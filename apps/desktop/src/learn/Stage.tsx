@@ -15,6 +15,9 @@ import type { Role, Step, TracerDef } from "./engine/types";
 import { roleName } from "./scenes/common";
 import { RoleSwatch } from "./stage/tiles";
 import { stepTag } from "./stage/stepTag";
+import { hasIso } from "./isoTopics";
+import { IsoView } from "./iso/IsoView";
+import { useTopicView } from "./iso/useTopicView";
 import { SCENES } from "./scenes";
 
 function Swatch({ role }: { role: Role }) {
@@ -66,6 +69,8 @@ export function StagePane({
 }) {
   const { t } = useTranslation();
   const Scene = SCENES[def.scene];
+  const iso = hasIso(def.id);
+  const [view, setView] = useTopicView(def.id, iso);
   const narration = t(`learn.narration.${step.narration.key}` as "learn.title", step.narration.params ?? {});
   return (
     <>
@@ -78,6 +83,7 @@ export function StagePane({
             </li>
           ))}
         </ul>
+        <div className="flex flex-wrap items-center gap-2">
         <dl className="flex flex-wrap gap-1.5 font-mono" data-testid="counters">
           {def.counters.map((c) => (
             <div key={c.label} className="flex gap-1.5 rounded-full border-[1.5px] border-ol bg-chip px-2.5 py-0.5">
@@ -89,10 +95,31 @@ export function StagePane({
             </div>
           ))}
         </dl>
+        {iso && (
+          <div role="radiogroup" aria-label={t("learn.stage.view")} className="flex overflow-hidden rounded-[11px] border-[1.5px] border-ol bg-chip font-mono text-xs font-bold" data-testid="view-switch">
+            {(["2d", "iso"] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={view === v}
+                onClick={() => setView(v)}
+                className={view === v ? "bg-foreground px-2.5 py-1 text-background" : "px-2.5 py-1 text-foreground hover:bg-accent"}
+              >
+                {t(`learn.stage.views.${v}`)}
+              </button>
+            ))}
+          </div>
+        )}
+        </div>
       </div>
 
       <div className="px-2 pt-1.5">
-        <Scene step={step} instant={instant} def={def} maxValue={maxValue} />
+        {iso && view === "iso" ? (
+          <IsoView step={step} def={def} maxValue={maxValue} />
+        ) : (
+          <Scene step={step} instant={instant} def={def} maxValue={maxValue} />
+        )}
       </div>
 
       <div className="flex min-h-12 items-start gap-2.5 rounded-xl border-[1.5px] border-border bg-panel2 px-3.5 py-2.5" data-testid="step-card">

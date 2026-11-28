@@ -1436,6 +1436,11 @@
         "place": "Colocar",
         "step": "Paso",
         "done": "Listo"
+      },
+      "view": "Vista",
+      "views": {
+        "2d": "2D",
+        "iso": "Iso"
       }
     },
     "roles": {
