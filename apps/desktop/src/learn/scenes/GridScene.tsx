@@ -6,6 +6,7 @@
 import { useTranslation } from "react-i18next";
 import type { Role } from "../engine/types";
 import { SceneFallback, outline, roleColor, sceneSummary, useTransitions, useWidth, type SceneProps } from "./common";
+import { roleFam } from "../stage/tiles";
 
 export function GridScene({ step, instant, def }: SceneProps) {
   const { t } = useTranslation();
@@ -41,8 +42,8 @@ export function GridScene({ step, instant, def }: SceneProps) {
                 height={size - 2}
                 rx={Math.min(5, size / 6)}
                 style={{
-                  fill: wall ? "var(--viz-edge)" : role === "idle" ? "var(--card)" : `color-mix(in srgb, ${roleColor(role)} 30%, var(--card))`,
-                  stroke: wall ? "var(--viz-edge)" : role === "idle" ? "var(--viz-out)" : roleColor(role),
+                  fill: wall ? "var(--viz-edge)" : role === "idle" ? "var(--card)" : roleFam(role, "base"),
+                  stroke: wall ? "var(--viz-edge)" : role === "idle" ? "var(--viz-out)" : "var(--ol)",
                   transition: tr.colors,
                 }}
                 strokeWidth={role === "key" ? 2.5 : 1}
@@ -53,7 +54,7 @@ export function GridScene({ step, instant, def }: SceneProps) {
                   x={size / 2}
                   y={size / 2 + font / 2.8}
                   textAnchor="middle"
-                  className={isStart || isGoal ? "fill-foreground font-mono font-bold" : g.text[k] !== undefined ? "fill-foreground font-mono" : "fill-muted-foreground font-mono"}
+                  className={role !== "idle" ? "fill-on-fam font-mono font-bold" : isStart || isGoal ? "fill-foreground font-mono font-bold" : g.text[k] !== undefined ? "fill-foreground font-mono" : "fill-muted-foreground font-mono"}
                   style={{ fontSize: isStart || isGoal ? font + 2 : font }}
                 >
                   {label}

@@ -3,7 +3,8 @@
 // positions. Roles keep their outline cues; text always says what colour shows.
 import { AnimatePresence, motion } from "motion/react";
 import type { StackEntry, TreeNode } from "../engine/types";
-import { outline, roleColor, type useTransitions } from "./common";
+import { outline, type useTransitions } from "./common";
+import { ROLE_FAMILY, Tile } from "../stage/tiles";
 
 type Tr = ReturnType<typeof useTransitions>;
 
@@ -54,24 +55,22 @@ export function StackColumn({
               data-frame={e.text}
               data-top={top || undefined}
             >
-              <rect
+              <Tile
                 x={x}
-                width={width}
-                height={FRAME_H}
-                rx={6}
-                style={{
-                  fill: `color-mix(in srgb, ${roleColor(role)} ${top ? 24 : 12}%, var(--card))`,
-                  stroke: roleColor(role),
-                  transition: tr.colors,
-                }}
-                strokeWidth={top ? 2.5 : 1.5}
-                strokeDasharray={outline(role).strokeDasharray}
+                w={width}
+                h={FRAME_H}
+                rx={8}
+                family={ROLE_FAMILY[role]}
+                shade={top ? "base" : "top"}
+                dash={outline(role).strokeDasharray}
+                strong={top}
+                style={{ transition: tr.colors }}
               />
               <text
                 x={x + 10}
                 y={FRAME_H / 2 + 4}
-                className="fill-foreground font-mono text-[12px]"
-                style={{ fontWeight: top ? 700 : 500 }}
+                className="font-mono text-[12px]"
+                style={{ fill: "var(--on-fam)", fontWeight: top ? 800 : 500 }}
               >
                 {e.text}
               </text>
@@ -138,26 +137,25 @@ export function TreeView({
           data-node={n.text}
           data-role={n.role}
         >
-          <rect
+          <Tile
             x={cx(n) - nodeW / 2}
             y={cy(n) - nodeH / 2}
-            width={nodeW}
-            height={nodeH}
-            rx={8}
-            style={{
-              fill: `color-mix(in srgb, ${roleColor(n.role)} 22%, var(--card))`,
-              stroke: roleColor(n.role),
-              transition: tr.colors,
-            }}
-            strokeWidth={n.role === "idle" ? 1.5 : 2.5}
-            strokeDasharray={outline(n.role).strokeDasharray}
+            w={nodeW}
+            h={nodeH}
+            rx={10}
+            family={ROLE_FAMILY[n.role]}
+            shade={n.role === "idle" ? "top" : "base"}
+            dash={outline(n.role).strokeDasharray}
+            dim={n.role === "out"}
+            strong={n.role !== "idle"}
+            style={{ transition: tr.colors }}
           />
           <text
             x={cx(n)}
             y={cy(n) + (n.result === undefined ? 4 : -2)}
             textAnchor="middle"
-            className="fill-foreground font-mono"
-            style={{ fontSize: nodeW < 50 ? 10 : 12 }}
+            className="font-mono"
+            style={{ fill: "var(--on-fam)", fontSize: nodeW < 50 ? 10 : 12 }}
           >
             {n.text}
           </text>
@@ -166,8 +164,8 @@ export function TreeView({
               x={cx(n)}
               y={cy(n) + 12}
               textAnchor="middle"
-              className="fill-foreground font-mono font-bold"
-              style={{ fontSize: nodeW < 50 ? 10 : 12 }}
+              className="font-mono font-bold"
+              style={{ fill: "var(--on-fam)", fontSize: nodeW < 50 ? 10 : 12 }}
             >
               {n.result}
             </text>

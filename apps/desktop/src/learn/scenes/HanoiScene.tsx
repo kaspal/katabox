@@ -3,7 +3,8 @@
 // call is moving it. The disk being moved is outlined and named in the narration.
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { SceneFallback, outline, roleColor, sceneSummary, useTransitions, useWidth, type SceneProps } from "./common";
+import { SceneFallback, outline, sceneSummary, useTransitions, useWidth, type SceneProps } from "./common";
+import { roleFam } from "../stage/tiles";
 import { StackColumn } from "./parts";
 
 const DISK_H = 22;
@@ -75,15 +76,15 @@ export function HanoiScene({ step, instant, def }: SceneProps) {
                 rx={7}
                 style={{
                   fill: active
-                    ? `color-mix(in srgb, ${roleColor(role)} 45%, var(--card))`
-                    : `color-mix(in srgb, var(--viz-pivot) ${18 + size * 8}%, var(--card))`,
-                  stroke: active ? roleColor(role) : "var(--viz-pivot)",
+                    ? roleFam(role, "base")
+                    : roleFam("pivot", size % 2 ? "top" : "base"),
+                  stroke: "var(--ol)",
                   transition: tr.colors,
                 }}
                 strokeWidth={active ? 2.5 : 1.5}
                 strokeDasharray={outline(role).strokeDasharray}
               />
-              <text x={w / 2} y={DISK_H / 2 + 2} textAnchor="middle" className="fill-foreground font-mono text-xs font-bold">
+              <text x={w / 2} y={DISK_H / 2 + 2} textAnchor="middle" className="fill-on-fam font-mono text-xs font-bold">
                 {size}
               </text>
             </motion.g>

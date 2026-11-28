@@ -1426,7 +1426,17 @@
       "summary_board": "A {{rows}} by {{cols}} board: {{cells}}.",
       "summary_strings": "{{rows}}.",
       "summary_plane": "Points: {{points}}.",
-      "summary_relations": "Tables: {{tables}}. {{result}}."
+      "summary_relations": "Tables: {{tables}}. {{result}}.",
+      "tags": {
+        "start": "Start",
+        "compare": "Compare",
+        "move": "Move",
+        "key": "Key",
+        "found": "Found",
+        "place": "Place",
+        "step": "Step",
+        "done": "Done"
+      }
     },
     "roles": {
       "idle": "Not yet placed",

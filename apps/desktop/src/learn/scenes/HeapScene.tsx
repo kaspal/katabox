@@ -6,7 +6,8 @@
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { Cell } from "./ArrayScene";
-import { IndexRow, Pointers, SceneFallback, outline, roleAt, roleColor, sceneSummary, useTransitions, useWidth, type SceneProps } from "./common";
+import { IndexRow, Pointers, SceneFallback, outline, roleAt, sceneSummary, useTransitions, useWidth, type SceneProps } from "./common";
+import { roleFam } from "../stage/tiles";
 
 const LEVEL = 54;
 const NODE = 34;
@@ -77,14 +78,14 @@ export function HeapScene({ step, instant, def }: SceneProps) {
               <circle
                 r={node / 2}
                 style={{
-                  fill: `color-mix(in srgb, ${roleColor(role)} 22%, var(--card))`,
-                  stroke: roleColor(role),
+                  fill: roleFam(role, "base"),
+                  stroke: "var(--ol)",
                   transition: tr.colors,
                 }}
                 strokeWidth={role === "idle" ? 1.5 : 2.5}
                 strokeDasharray={outline(role).strokeDasharray}
               />
-              <text y={4} textAnchor="middle" className="fill-foreground font-mono text-xs font-semibold">
+              <text y={4} textAnchor="middle" className="fill-on-fam font-mono text-xs font-semibold">
                 {it.value}
               </text>
             </motion.g>

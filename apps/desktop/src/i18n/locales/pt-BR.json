@@ -1426,7 +1426,17 @@
       "summary_board": "Um tabuleiro de {{rows}} por {{cols}}: {{cells}}.",
       "summary_strings": "{{rows}}.",
       "summary_plane": "Pontos: {{points}}.",
-      "summary_relations": "Tabelas: {{tables}}. {{result}}."
+      "summary_relations": "Tabelas: {{tables}}. {{result}}.",
+      "tags": {
+        "start": "Início",
+        "compare": "Comparar",
+        "move": "Mover",
+        "key": "Chave",
+        "found": "Achado",
+        "place": "Colocar",
+        "step": "Passo",
+        "done": "Pronto"
+      }
     },
     "roles": {
       "idle": "Ainda não posicionado",
