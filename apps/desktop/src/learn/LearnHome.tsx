@@ -12,19 +12,45 @@ import { cn } from "@/lib/utils";
 import { useLastTopic, useViewed } from "./engine/progress";
 import { subjectIcon } from "./icons";
 import { ReadingSection } from "./reading/ReadingSection";
+import TopicThumb from "./thumb/TopicThumb";
 
-/** Chip tints, by name (decorative; the subject name is always shown). */
-const TINTS: Record<string, string> = {
-  indigo: "bg-[color-mix(in_srgb,var(--viz-pivot)_14%,var(--card))] text-[var(--viz-ptr-pivot)]",
-  teal: "bg-[color-mix(in_srgb,var(--viz-sorted)_14%,var(--card))] text-[var(--viz-ptr-i)]",
-  amber: "bg-[color-mix(in_srgb,var(--viz-compare)_14%,var(--card))] text-[var(--viz-ptr-j)]",
-  orange: "bg-[color-mix(in_srgb,var(--viz-swap)_14%,var(--card))] text-[var(--viz-ptr-j)]",
-  violet: "bg-[color-mix(in_srgb,var(--viz-key)_14%,var(--card))] text-[var(--viz-ptr-key)]",
-  green: "bg-[color-mix(in_srgb,var(--viz-sorted)_14%,var(--card))] text-[var(--viz-ptr-i)]",
-  pink: "bg-[color-mix(in_srgb,var(--viz-key)_10%,var(--card))] text-[var(--viz-ptr-key)]",
-  yellow: "bg-[color-mix(in_srgb,var(--viz-compare)_12%,var(--card))] text-[var(--viz-ptr-j)]",
-  slate: "bg-muted text-foreground",
+/** Subject tints → stage families (decorative; the subject name is always shown). */
+const TINT_FAMILY: Record<string, string> = {
+  indigo: "blue",
+  teal: "green",
+  amber: "yellow",
+  orange: "orange",
+  violet: "violet",
+  green: "green",
+  pink: "red",
+  yellow: "yellow",
+  slate: "sand",
 };
+
+/** A stage icon tile in the subject's family. */
+function FamilyTile({ tint, children }: { tint: string; children: React.ReactNode }) {
+  const f = TINT_FAMILY[tint] ?? "sand";
+  return (
+    <span
+      className="flex size-10 flex-none items-center justify-center rounded-[11px] border-[1.8px] border-ol"
+      style={{ background: `var(--fam-${f}-top)`, color: "var(--on-fam)", boxShadow: `0 2px 0 var(--fam-${f}-side)` }}
+      data-family={f}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Stage segment strip: one segment per topic, done in "ok", the next one in the accent. */
+function SegmentStrip({ done, next }: { done: boolean[]; next: number }) {
+  return (
+    <span aria-hidden className="flex gap-[3px]" data-testid="segment-strip">
+      {done.map((d, k) => (
+        <i key={k} className={cn("block h-[7px] flex-1 rounded", d ? "bg-ok" : k === next ? "bg-primary" : "bg-border")} />
+      ))}
+    </span>
+  );
+}
 
 function SubjectCard({ s, viewed }: { s: LearnSubject; viewed: string[] }) {
   const { t } = useTranslation();
@@ -34,9 +60,9 @@ function SubjectCard({ s, viewed }: { s: LearnSubject; viewed: string[] }) {
   const body = (
     <>
       <div className="flex items-center gap-3">
-        <span className={cn("flex size-10 flex-none items-center justify-center rounded-lg", TINTS[tint])}>
+        <FamilyTile tint={tint}>
           <Icon aria-hidden className="size-5" />
-        </span>
+        </FamilyTile>
         <div>
           <h3 className="text-[15px] font-semibold">{s.name}</h3>
           <p className="text-xs text-muted-foreground">
@@ -54,9 +80,11 @@ function SubjectCard({ s, viewed }: { s: LearnSubject; viewed: string[] }) {
           aria-valuemin={0}
           aria-valuemax={s.topics.length}
           aria-valuenow={seen}
-          className="h-1.5 overflow-hidden rounded-full bg-muted"
         >
-          <div className="h-full rounded-full bg-primary" style={{ width: `${(seen / s.topics.length) * 100}%` }} />
+          <SegmentStrip
+            done={s.topics.map((tp) => viewed.includes(tp.id))}
+            next={s.topics.findIndex((tp) => !viewed.includes(tp.id))}
+          />
         </div>
       )}
     </>
@@ -98,9 +126,8 @@ function PathCard({ path, subjects, viewed }: { path: LearnPath; subjects: Learn
         aria-valuemin={0}
         aria-valuemax={topics.length}
         aria-valuenow={seen}
-        className="h-1.5 overflow-hidden rounded-full bg-muted"
       >
-        <div className="h-full rounded-full bg-primary" style={{ width: `${topics.length ? (seen / topics.length) * 100 : 0}%` }} />
+        <SegmentStrip done={topics.map((id) => viewed.includes(id))} next={next ? topics.indexOf(next) : -1} />
       </div>
       {next && subject && (
         <Button asChild variant={seen === 0 ? "default" : "outline"} size="sm" className="h-auto max-w-full self-start whitespace-normal py-1.5 text-left">
@@ -123,6 +150,7 @@ export function LearnHome() {
   const paths = useLearnPaths();
   const { viewed } = useViewed();
   const [last] = useLastTopic();
+  const [playing, setPlaying] = useState(false);
   const [q, setQ] = useState("");
   const search = useLearnSearch(q);
   const subjects = catalog.data ?? [];
@@ -180,19 +208,14 @@ export function LearnHome() {
           className="flex flex-wrap items-center gap-5 rounded-2xl border bg-card p-5"
           data-testid="learn-continue"
         >
-          <svg width="150" height="80" viewBox="0 0 150 80" aria-hidden className="flex-none">
-            {[44, 56, 66, 36, 78, 26, 88].map((h, k) => (
-              <rect
-                key={k}
-                x={k * 21 + 2}
-                y={80 - h * 0.9}
-                width="15"
-                height={h * 0.9}
-                rx="3"
-                style={{ fill: `var(--viz-${["sorted", "sorted", "sorted", "idle", "compare", "idle", "pivot"][k]})` }}
-              />
-            ))}
-          </svg>
+          {/* The topic's real scene frozen on your step; it plays while hovered (Stage K4). */}
+          <div
+            className="w-[220px] flex-none overflow-hidden rounded-xl border-[1.5px] border-border"
+            onPointerEnter={() => setPlaying(true)}
+            onPointerLeave={() => setPlaying(false)}
+          >
+            <TopicThumb topic={last.topic} frame={last.step} playing={playing} height={110} />
+          </div>
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {t("learn.home.continue")}

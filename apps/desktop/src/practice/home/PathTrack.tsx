@@ -172,7 +172,7 @@ function Track({ g }: { g: PathProgress }) {
   );
 }
 
-const RING = 2 * Math.PI * 17;
+const RING = 2 * Math.PI * 19;
 
 function StepNode({ step, index, pulse }: { step: PathStep; index: number; pulse: boolean }) {
   const { t } = useTranslation();
@@ -199,14 +199,15 @@ function StepNode({ step, index, pulse }: { step: PathStep; index: number; pulse
       data-state={state}
     >
       <span className="relative flex size-[34px] items-center justify-center">
-        {state === "current" && pulse && <span aria-hidden className="kb-pulse absolute inset-0 rounded-full bg-primary" />}
+        {state === "current" && pulse && <span aria-hidden className="kb-pulse absolute inset-0 rounded-[10px] bg-primary" />}
         <span
           aria-hidden
           className={cn(
-            "relative flex size-[34px] items-center justify-center rounded-full border-[3px] font-mono text-xs font-bold transition-transform group-hover:scale-110",
-            state === "done" && "border-primary bg-primary text-primary-foreground",
-            state === "current" && "border-border bg-card text-primary",
-            state === "todo" && "border-border bg-card text-muted-foreground",
+            // Stage trail tiles: outlined in ink with a hard drop; done is the "ok" tile.
+            "relative flex size-[34px] items-center justify-center rounded-[10px] border-[1.8px] border-ol font-mono text-xs font-extrabold shadow-[0_2px_0_var(--ol)] transition-transform group-hover:scale-110",
+            state === "done" && "bg-ok text-[var(--on-ok)]",
+            state === "current" && "bg-chip text-foreground",
+            state === "todo" && "bg-chip text-foreground",
           )}
         >
           {state === "done" ? <Check className="size-4" strokeWidth={3} /> : index + 1}
@@ -216,7 +217,7 @@ function StepNode({ step, index, pulse }: { step: PathStep; index: number; pulse
             <circle
               cx="20"
               cy="20"
-              r="17"
+              r="19"
               fill="none"
               className="stroke-primary"
               strokeWidth={3}
@@ -250,7 +251,7 @@ function MoreNode({ count, names }: { count: number; names: string[] }) {
     >
       <span
         aria-hidden
-        className="flex size-[34px] items-center justify-center rounded-full border-[3px] border-border/60 bg-card font-mono text-xs font-bold text-muted-foreground"
+        className="flex size-[34px] items-center justify-center rounded-[10px] border-[1.8px] border-dashed border-ol/60 bg-chip font-mono text-xs font-bold text-muted-foreground"
       >
         …
       </span>

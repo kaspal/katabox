@@ -123,14 +123,15 @@ function SessionRow({ item, n }: { item: SessionItem; n: number }) {
         className="flex items-center gap-3.5 rounded-xl border bg-background px-4 py-3 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {item.doneToday ? (
-          <span className="flex size-7 flex-none items-center justify-center rounded-full bg-verdict-accepted text-background">
+          <span className="flex size-7 flex-none items-center justify-center rounded-[9px] border-[1.8px] border-ol bg-ok text-[var(--on-ok)]">
             <Check aria-hidden className="size-4" strokeWidth={3} />
             <span className="sr-only">{t("home.session.doneLabel")}</span>
           </span>
         ) : (
           <span
             aria-hidden
-            className="flex size-7 flex-none items-center justify-center rounded-full bg-primary/15 text-[13px] font-semibold text-primary"
+            className="flex size-7 flex-none items-center justify-center rounded-[9px] border-[1.8px] border-ol bg-chip font-mono text-[12px] font-extrabold shadow-[0_2px_0_var(--ol)]"
+            data-badge="step"
           >
             {n}
           </span>
@@ -230,23 +231,25 @@ export function WeekCard() {
   );
 }
 
-// --- Solved rings ----------------------------------------------------------------------
+// --- Solved bars -----------------------------------------------------------------------
 
-/** A ring with any solved problem shows at least a 6° arc, not a dot. */
-export const MIN_ARC = 6 / 360;
+/** A bar with any solved problem shows at least this much, not an empty track. */
+export const MIN_ARC = 0.02;
 
-const RINGS: { d: Difficulty; r: number; w: number; stroke: string }[] = [
-  { d: "easy", r: 50, w: 10, stroke: "stroke-difficulty-easy" },
-  { d: "medium", r: 36, w: 8, stroke: "stroke-difficulty-medium" },
-  { d: "hard", r: 24, w: 6, stroke: "stroke-difficulty-hard" },
+const BARS: { d: Difficulty; fill: string }[] = [
+  { d: "easy", fill: "var(--ok)" },
+  { d: "medium", fill: "var(--warn)" },
+  { d: "hard", fill: "var(--bad)" },
 ];
 
+/** Home → Solved (Stage K4, screen 1): the total, then one bar per difficulty you can read at
+ * a glance; each bar comes with its difficulty label and count, never colour alone. */
 export function SolvedCard() {
   const { t } = useTranslation();
   const problems = useProblems();
-  const counts = RINGS.map((ring) => {
-    const all = (problems.data ?? []).filter((p) => p.difficulty === ring.d);
-    return { ...ring, total: all.length, solved: all.filter((p) => p.status === "solved").length };
+  const counts = BARS.map((bar) => {
+    const all = (problems.data ?? []).filter((p) => p.difficulty === bar.d);
+    return { ...bar, total: all.length, solved: all.filter((p) => p.status === "solved").length };
   });
   const solved = counts.reduce((s, c) => s + c.solved, 0);
   const total = counts.reduce((s, c) => s + c.total, 0);
@@ -256,59 +259,49 @@ export function SolvedCard() {
       className={cn(CARD, "flex flex-1 flex-col p-5")}
       data-testid="solved-card"
     >
-      <h2 id="home-solved-title" className="text-[13px] font-semibold">
-        {t("home.solved")}
-      </h2>
-      <div className="flex flex-1 items-center gap-5 pt-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="home-solved-title" className="text-[13px] font-semibold">
+          {t("home.solved")}
+        </h2>
+        {!problems.isPending && !problems.error && (
+          <span role="img" aria-label={t("home.rings.aria", { solved, total })} className="font-mono">
+            <b className="text-2xl font-extrabold">{solved}</b>
+            <span className="text-xs text-muted-foreground"> / {total}</span>
+          </span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col justify-center gap-2.5 pt-3">
         {problems.isPending ? (
           <Skeleton className="h-[104px] w-full" />
         ) : problems.error ? (
           <ErrorNotice error={problems.error} onRetry={() => void problems.refetch()} />
         ) : (
           <>
-            <svg width="104" height="104" viewBox="0 0 120 120" role="img" aria-label={t("home.rings.aria", { solved, total })}>
-              {counts.map((c) => {
-                const len = 2 * Math.PI * c.r;
-                const frac = c.total > 0 ? c.solved / c.total : 0;
-                return (
-                  <g key={c.d}>
-                    <circle cx="60" cy="60" r={c.r} fill="none" className="stroke-accent" strokeWidth={c.w} />
+            {counts.map((c) => {
+              const frac = c.total > 0 ? c.solved / c.total : 0;
+              return (
+                <div key={c.d} className="text-[13px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <DifficultyLabel difficulty={c.d} />
+                    <span className="font-mono text-xs tabular-nums" data-testid={`solved-${c.d}`}>
+                      {t("home.solvedOf", { solved: c.solved, total: c.total })}
+                    </span>
+                  </div>
+                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-border" aria-hidden>
                     {frac > 0 && (
-                      <circle
-                        cx="60"
-                        cy="60"
-                        r={c.r}
-                        fill="none"
-                        className={c.stroke}
-                        strokeWidth={c.w}
-                        strokeLinecap="round"
-                        strokeDasharray={`${Math.max(frac * len, MIN_ARC * len)} ${len}`}
-                        transform="rotate(-90 60 60)"
+                      <div
+                        className="h-full rounded-full"
+                        style={{ width: `${Math.max(frac, MIN_ARC) * 100}%`, background: c.fill }}
+                        data-bar={c.d}
                       />
                     )}
-                  </g>
-                );
-              })}
-              <text x="60" y="58" textAnchor="middle" className="fill-foreground text-[22px] font-bold">
-                {solved}
-              </text>
-              <text x="60" y="74" textAnchor="middle" className="fill-muted-foreground text-[10px]">
-                {t("home.rings.of", { total })}
-              </text>
-            </svg>
-            <div className="flex flex-1 flex-col gap-2 text-[13px]">
-              {counts.map((c) => (
-                <div key={c.d} className="flex items-center justify-between gap-2">
-                  <DifficultyLabel difficulty={c.d} />
-                  <span className="tabular-nums" data-testid={`solved-${c.d}`}>
-                    {t("home.solvedOf", { solved: c.solved, total: c.total })}
-                  </span>
+                  </div>
                 </div>
-              ))}
-              <Link to="/progress" className="text-xs text-primary hover:underline">
-                {t("home.rings.open")} →
-              </Link>
-            </div>
+              );
+            })}
+            <Link to="/progress" className="text-xs text-primary hover:underline">
+              {t("home.rings.open")} →
+            </Link>
           </>
         )}
       </div>
