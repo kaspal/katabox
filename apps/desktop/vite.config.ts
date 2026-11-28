@@ -18,6 +18,8 @@ export default defineConfig(() => ({
   define: { __APP_VERSION__: JSON.stringify(version) },
   resolve: {
     alias: { "@": path.resolve(import.meta.dirname, "src") },
+    // packages/stage (vendored, no dependencies of its own) uses the app's React: one copy.
+    dedupe: ["react", "react-dom"],
   },
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`

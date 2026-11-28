@@ -14,6 +14,9 @@
 //    Any other pre-release (alpha, a pre-release of a minor or patch version) is refused:
 //    extend the rule, and its self-test below, first.
 // The NSIS installer takes the app version as is (semver, pre-releases included).
+// 3. The vendored stage package (ADR 0042) must match its VERSION file:
+//    `scripts/sync-stage.mjs --check` (also `pnpm stage:check`) runs as part of this check.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -125,10 +128,20 @@ function main() {
     errors.push(e.message);
   }
   if (want && wix !== want) errors.push(`tauri.conf.json: bundle.windows.wix.version is ${wix}, the rule gives ${want}`);
+  let stage = "";
+  try {
+    stage = execFileSync(process.execPath, [path.join(root, "scripts", "sync-stage.mjs"), "--check"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+  } catch (e) {
+    errors.push(`packages/stage: ${(e.stderr || e.message).trim()}`);
+  }
   if (errors.length) {
     for (const e of errors) console.error(`error: ${e}`);
     process.exit(1);
   }
+  console.log(stage);
   console.log(`versions ok: ${cargo} everywhere; MSI ${want}`);
 }
 
