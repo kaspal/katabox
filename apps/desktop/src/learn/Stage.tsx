@@ -112,7 +112,7 @@ export function StagePane({
 }
 
 /** Segments above which the scrubber draws one continuous bar instead. */
-const MAX_SEGMENTS = 80;
+const MAX_SEGMENTS = 48;
 
 /** The stage scrubber: one segment per step (done, current, to come), with the real range
  * input laid over it, invisible but focusable, so keys, dragging and screen readers work as
@@ -121,7 +121,7 @@ function Scrubber({ step, total, children }: { step: number; total: number; chil
   const segs = total <= MAX_SEGMENTS;
   return (
     <span
-      className="relative flex h-6 min-w-0 flex-1 items-center gap-[3px] rounded-md has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring"
+      className={cn("relative flex h-6 min-w-0 flex-1 items-center rounded-md", total > 24 ? "gap-px" : "gap-[3px]", " has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring")}
       data-testid="scrubber"
       data-segments={segs ? total : undefined}
     >
@@ -131,7 +131,7 @@ function Scrubber({ step, total, children }: { step: number; total: number; chil
             key={k}
             aria-hidden
             className={cn(
-              "block flex-1 rounded",
+              "block min-w-px flex-1 rounded",
               k < step ? "h-2 bg-primary" : k === step ? "h-3.5 border-[1.5px] border-ol" : "h-2 bg-border",
             )}
             style={k === step ? { background: "var(--fam-orange-base)" } : undefined}

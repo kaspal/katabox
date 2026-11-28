@@ -5,6 +5,8 @@
 // equal to packages/stage's THEMES, so the contrast test covers every colour drawn here.
 // Roles still differ by outline (dashed while compared), lift and legend label, never by
 // colour alone.
+// TODO(stage): draw through a React adapter for stage VNodes once katabox-stage offers one
+// (Stage request in the K2 report); these components mirror `cell2`'s look meanwhile.
 import type { CSSProperties, ReactNode } from "react";
 import { FAMILIES, type Family, type Theme } from "@katabox/stage";
 import type { Role } from "../engine/types";
