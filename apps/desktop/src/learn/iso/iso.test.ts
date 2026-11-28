@@ -42,3 +42,13 @@ describe("iso allow-list", () => {
     for (const it of steps[0]!.items) expect(svg).toContain(`iso-${it.id}"`);
   });
 });
+
+describe("iso face text", () => {
+  it("sizes top-face text in ground units (the stage scales it into perspective)", () => {
+    const def = TRACERS["bubble-sort"]!;
+    const { steps, maxValue } = defaultTrace(def);
+    const svg = isoScene({ step: steps[0]!, scene: def.scene, maxValue, theme: PAPER, alt: "x" }).layers.map(toSvgString).join("");
+    const sizes = [...svg.matchAll(/font-size="([\d.]+)"/g)].map((m) => Number(m[1]));
+    expect(Math.max(...sizes)).toBeLessThan(1);
+  });
+});
