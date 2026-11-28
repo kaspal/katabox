@@ -9,6 +9,7 @@ import { ROLE_FAMILY } from "../stage/tiles";
 
 /** Ground units between neighbouring cells of a row. */
 const GAP = 1.15;
+// Face text sizes are in ground units (the stage draws top-face text in perspective).
 const CUBE = SHAPES.cube(0.92);
 const SLAB = SHAPES.slab(0.94, 0.94, 0.16);
 /** How high the compared item floats (the stage lifts the tile being compared). */
@@ -38,7 +39,7 @@ function row(sc: Scene, step: Step, scene: SceneKind, maxValue: number) {
       ring: CUBE,
       fam: famOf(role),
       text: String(it.text ?? it.value),
-      fs: n > 12 ? 11 : 14,
+      fs: n > 12 ? 0.28 : 0.36,
       dim: role === "out",
       id: `iso-${it.id}`,
     });
@@ -46,7 +47,7 @@ function row(sc: Scene, step: Step, scene: SceneKind, maxValue: number) {
   step.aux?.cells.forEach((c, k) => {
     if (!c) return;
     const x = ((step.aux!.offset ?? 0) + k) * GAP;
-    sc.prism({ x, y: 2, h: 0.45, ring: CUBE, fam: famOf(step.aux!.roles?.[k]), text: String(c.text ?? c.value), fs: 12, id: `iso-aux-${c.id}` });
+    sc.prism({ x, y: 2, h: 0.45, ring: CUBE, fam: famOf(step.aux!.roles?.[k]), text: String(c.text ?? c.value), fs: 0.3, id: `iso-aux-${c.id}` });
   });
 }
 
@@ -80,7 +81,7 @@ function hanoi(sc: Scene, step: Step) {
         fam: top && step.roles[k] ? famOf(step.roles[k]) : d % 2 ? "violet" : "blue",
         noShadow: j > 0,
         text: top ? String(d) : undefined,
-        fs: 12,
+        fs: 0.34,
         id: `disk-${d}`,
       });
     });
@@ -113,7 +114,7 @@ function cells(sc: Scene, step: Step) {
         thin: !role && !wall,
         noShadow: true,
         text: label,
-        fs: cols > 10 ? 9 : 12,
+        fs: cols > 10 ? 0.24 : 0.32,
         id: `cell-${k}`,
       });
     }
