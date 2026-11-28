@@ -63,8 +63,9 @@ export type KeymapPref = (typeof KEYMAPS)[number];
 export const FONT_SIZES = [12, 13, 14, 15, 16, 18, 20] as const;
 /** Spaces per indent; 0 keeps each language's own (4 for Python, PHP and Rust; 2 for TS). */
 export const TAB_WIDTHS = [0, 2, 4, 8] as const;
-/** Editor colour themes; `katabox` follows the app's tokens (styles/tokens.css). */
-export const EDITOR_THEMES = ["katabox", "high-ink", "paper", "dusk"] as const;
+/** Editor colour themes; `katabox` follows the app's tokens (styles/tokens.css); `paper` and
+ * `ink` are the stage editors (ADR 0042) and keep their own surface in every app theme. */
+export const EDITOR_THEMES = ["katabox", "paper", "ink", "high-ink", "dusk"] as const;
 export type EditorTheme = (typeof EDITOR_THEMES)[number];
 export const JUDGE_LANGUAGES: Language[] = ["python", "typescript", "php", "rust"];
 
@@ -110,4 +111,22 @@ export function useEditorPrefs() {
     theme,
     setTheme,
   };
+}
+
+// --- Visualizations (ADR 0042) ---------------------------------------------------------
+
+/** How Learn scenes open: flat, isometric where the topic supports it (`learn/isoTopics.ts`),
+ * or the view last chosen on each topic. Stored under `practice.` so it travels with an
+ * export without a new allow-list entry. */
+export const VIZ_MODES = ["2d", "iso", "remember"] as const;
+export type VizMode = (typeof VIZ_MODES)[number];
+export const SETTING_VIZ = "practice.visualizations";
+/** The view chosen per topic (`remember` mode): `{ [topicId]: "2d" | "iso" }`. */
+export const SETTING_VIZ_TOPICS = "practice.visualizations.topics";
+
+export const parseVizMode = (v: JsonValue | null): VizMode | undefined =>
+  typeof v === "string" && (VIZ_MODES as readonly string[]).includes(v) ? (v as VizMode) : undefined;
+
+export function useVisualizationsPref() {
+  return useSetting<VizMode>(SETTING_VIZ, "2d", parseVizMode, { mirror: true });
 }

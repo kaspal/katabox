@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { BarChart3, GraduationCap, Keyboard, Languages, Monitor, Moon, ScrollText, Search, Settings2, Square, Sun, Timer } from "lucide-react";
+import { BarChart3, GraduationCap, Keyboard, Languages, ScrollText, Search, Settings2, Square, Timer } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -20,10 +20,10 @@ import { useFocusActions, useFocusBreak, useFocusCurrent, useFocusWork } from "@
 import { paletteFilter } from "@/app/paletteFilter";
 import { PROGRESS_TABS, SETTINGS_SECTIONS } from "@/lib/pageTabs";
 import { UI_LANGS } from "@/i18n";
-import { THEMES, usePrefs, type ThemePref } from "@/lib/prefs";
+import { THEMES, usePrefs } from "@/lib/prefs";
+import { THEME_ICON } from "@/components/ThemePicker";
 import { useLearnCatalog, useProblems } from "@/lib/queries";
 
-const THEME_ICON: Record<ThemePref, typeof Sun> = { system: Monitor, light: Sun, dark: Moon };
 
 /** Ctrl+K: go to a page (or a Progress tab, a Settings section), open a problem, switch
  * theme or UI language, see the shortcuts. Every command is found by its label as shown,

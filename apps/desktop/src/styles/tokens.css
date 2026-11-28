@@ -1,98 +1,155 @@
 /*
- * KataBox design tokens (ADR 0012). Colors are hex so `tokens.test.ts` can check WCAG AA
- * contrast for both themes. Spacing follows Tailwind's 4 px step (0.25rem); radii and
- * the type scale are below. Semantic colors (verdict, difficulty, status) are always
- * shown with an icon or a text label, never by color alone.
+ * KataBox design tokens: the stage palette (ADR 0012, ADR 0042). Paper is :root (light, the
+ * default); Ink is `.dark` (the default dark theme) and Blueprint is `.dark.blueprint`;
+ * Paper-HC is `.hc` and Ink-HC is `.dark.hc` (Blueprint with high contrast uses Ink-HC).
+ * `lib/prefs.tsx` sets the classes and `data-theme` on <html>. Colors are 6-digit hex so
+ * `lib/static.test.ts` can check WCAG contrast in all five themes. Spacing follows
+ * Tailwind's 4 px step; radii and the type scale are below. Semantic colors (verdict,
+ * difficulty, status) always come with an icon or a text label, never by color alone.
+ *
+ * Stage roles: `--ol` is the ink outline of solid pieces (primary actions and tracked items
+ * only); `--panel2` the inset surface; `--chip` the chip and control fill; `--accent-soft`
+ * the selected-row tint; `--ok` / `--warn` / `--bad` fills for bars and badges (always with
+ * a glyph or a word; text uses the verdict and difficulty tokens). Families
+ * (`--fam-<f>-top / base / side`) are the stage's colour families (packages/stage `THEMES`,
+ * kept equal by a test: the stage theme bridge); they are decorative fills inside an `--ol`
+ * outline, `--on-fam` is the text on them (≥ 4.5:1) and `--fam-<f>-mark` the shade for glyphs
+ * and small marks (≥ 3:1 on the page and cards). Paper's text shades are darkened where the
+ * spec fell under 4.5:1.
  */
 
-:root {
+/* `.theme-paper` lets a preview show Paper inside a dark app (Settings → Appearance). */
+.theme-paper, :root {
   color-scheme: light;
 
   /* Surfaces and text */
-  --background: #f7f8fa;
-  --foreground: #16181d;
-  --card: #ffffff;
-  --card-foreground: #16181d;
-  --popover: #ffffff;
-  --popover-foreground: #16181d;
-  --muted: #eef0f4;
-  --muted-foreground: #555b69;
-  --accent: #e8ebf2;
-  --accent-foreground: #16181d;
-  --border: #dde0e7;
-  --input: #c9cdd6;
-  --rail: #eef0f4;
+  --background: #f6f1e7;
+  --foreground: #26231f;
+  --card: #fffaf1;
+  --card-foreground: #26231f;
+  --popover: #fffaf1;
+  --popover-foreground: #26231f;
+  --muted: #fbf6ec;
+  --muted-foreground: #625c50;
+  --accent: #f3ebdc;
+  --accent-foreground: #26231f;
+  --border: #e2d8c4;
+  --input: #d3c6ad;
+  --rail: #fffaf1;
+
+  /* Stage roles */
+  --panel2: #fbf6ec;
+  --ol: #26231f;
+  --chip: #ffffff;
+  --accent-soft: #dbe9fb;
+  --ok: #2f9e5a;
+  --warn: #d98a0b;
+  --bad: #e5533d;
+  --on-ok: #0b0d10;
+  --on-bad: #ffffff;
 
   /* Brand and focus */
-  --primary: #3651c9;
+  --primary: #2a64bd;
   --primary-foreground: #ffffff;
-  --secondary: #e8ebf2;
-  --secondary-foreground: #16181d;
-  --ring: #3651c9;
-  --destructive: #b42318;
+  --secondary: #fbf6ec;
+  --secondary-foreground: #26231f;
+  --ring: #2a64bd;
+  --destructive: #c0392a;
   --destructive-foreground: #ffffff;
 
   /* Semantic */
-  --verdict-accepted: #17732f;
-  --verdict-wrong: #b42318;
-  --verdict-error: #9a4b00;
-  --verdict-limit: #7c3aed;
-  --difficulty-easy: #17732f;
+  --verdict-accepted: #1f7340;
+  --verdict-wrong: #c0392a;
+  --verdict-error: #8a5a00;
+  --verdict-limit: #6a4bc4;
+  --difficulty-easy: #1f7340;
   --difficulty-medium: #8a5a00;
-  --difficulty-hard: #b42318;
-  --status-solved: #17732f;
+  --difficulty-hard: #c0392a;
+  --status-solved: #1f7340;
   --status-attempted: #8a5a00;
-  --dev-badge: #8a5a00;
+  --dev-badge: #a8481c;
   --dev-badge-foreground: #ffffff;
 
-  /* Progress heatmap: no Submit, then four levels of the busiest day (ADR 0021) */
-  --heat-0: #eceff5;
-  --heat-1: #c3cdf4;
-  --heat-2: #8b9eea;
-  --heat-3: #5570d8;
-  --heat-4: #3651c9;
+  /* Progress heatmap: no Submit, then four levels of the busiest day (ADR 0021), in the
+     "ok" colour */
+  --heat-0: #ece3d2;
+  --heat-1: #c6e8cf;
+  --heat-2: #8fd3a3;
+  --heat-3: #4fb367;
+  --heat-4: #2b8045;
 
   /* Complexity chart (ADR 0024): your line and the reference line; dashes tell them apart too */
-  --chart-you: #3651c9;
-  --chart-ref: #9a4b00;
+  --chart-you: #2a64bd;
+  --chart-ref: #a8481c;
 
   /* Visualizer (ADR 0027): node fill, links and outlines, pointer labels, changes since the
      previous step (always with a dashed outline and a marker too) */
-  --viz-node: #eef1f8;
-  --viz-edge: #5b6577;
-  --viz-pointer: #0b5cad;
-  --viz-changed: #9a4b00;
+  --viz-node: #f3ebdc;
+  --viz-edge: #6e675b;
+  --viz-pointer: #2a62b8;
+  --viz-changed: #a8481c;
 
   /* Learn scenes (ADR 0029): bar and cell roles (≥ 3:1 on the card; `out` is a deliberate
      fade, always with the range band and text too), pointer labels (text, ≥ 4.5:1), the
      active range band and the current code line. Roles also differ by outline, lift and
      legend label, never by color alone. */
-  --viz-idle: #8492a6;
-  --viz-out: #d5dbe4;
-  --viz-pivot: #4338ca;
-  --viz-compare: #d97706;
-  --viz-swap: #be123c;
-  --viz-sorted: #0f9d8a;
-  --viz-key: #7c3aed;
-  --viz-range: #f2f3fe;
-  --viz-code-line: #eef0ff;
-  --viz-ptr-pivot: #4338ca;
-  --viz-ptr-i: #0f766e;
-  --viz-ptr-j: #b45309;
-  --viz-ptr-key: #6d28d9;
+  --viz-idle: #7d7259;
+  --viz-out: #e2d8c4;
+  --viz-pivot: #3b72bd;
+  --viz-compare: #d4780f;
+  --viz-swap: #a8301f;
+  --viz-sorted: #2b8045;
+  --viz-key: #6f52d0;
+  --viz-range: #f3ebdc;
+  --viz-code-line: #dbe9fb;
+  --viz-ptr-pivot: #2a62b8;
+  --viz-ptr-i: #18675f;
+  --viz-ptr-j: #a8481c;
+  --viz-ptr-key: #6a4bc4;
+
+  /* Stage families (packages/stage PAPER) and their marks */
+  --on-fam: #26231f;
+  --fam-blue-top: #d7ebff;
+  --fam-blue-base: #9ccaf7;
+  --fam-blue-side: #5d97d6;
+  --fam-blue-mark: #3b72bd;
+  --fam-orange-top: #ffe0c7;
+  --fam-orange-base: #ffb37d;
+  --fam-orange-side: #e07f44;
+  --fam-orange-mark: #bd5a1f;
+  --fam-yellow-top: #fff0b8;
+  --fam-yellow-base: #ffd66b;
+  --fam-yellow-side: #e0a92c;
+  --fam-yellow-mark: #9c700a;
+  --fam-green-top: #d6f5dc;
+  --fam-green-base: #97dfa6;
+  --fam-green-side: #4fb367;
+  --fam-green-mark: #2b8045;
+  --fam-violet-top: #ebe3ff;
+  --fam-violet-base: #c4b1ff;
+  --fam-violet-side: #8a6fe0;
+  --fam-violet-mark: #6f52d0;
+  --fam-sand-top: #fbf6ec;
+  --fam-sand-base: #e9dfcc;
+  --fam-sand-side: #b8ab92;
+  --fam-sand-mark: #7d7259;
+  --fam-red-top: #ffd9d3;
+  --fam-red-base: #ff9b8c;
+  --fam-red-side: #d9553f;
+  --fam-red-mark: #c23f2b;
 
   /* Code syntax (editor and highlighted blocks; styles/syntax.css) */
-  --syntax-keyword: #6f42c1;
-  --syntax-string: #116329;
-  --syntax-number: #9a4b00;
-  --syntax-comment: #57606a;
-  --syntax-function: #0b5cad;
+  --syntax-keyword: #6a4bc4;
+  --syntax-string: #1f7340;
+  --syntax-number: #a8481c;
+  --syntax-comment: #625c50;
+  --syntax-function: #2a62b8;
   --syntax-type: #8a5a00;
-  --syntax-variable: #16181d;
-  --syntax-operator: #44546a;
-  --syntax-invalid: #b42318;
+  --syntax-variable: #26231f;
+  --syntax-operator: #5a5346;
+  --syntax-invalid: #c0392a;
 
-  /* Brand (ADR 0041): the app icon's colours, the same in both themes. Used by the Logo
+  /* Brand (ADR 0041): the app icon's colours, the same in every theme. Used by the Logo
      and the startup splash; the icon files (src-tauri/icons/katabox*.svg) repeat them. */
   --brand-bg-from: #232a52;
   --brand-bg-to: #121633;
@@ -112,134 +169,297 @@
   --splash-track: #1a1f33;
 
   /* Shape and type */
-  --radius: 0.5rem;
+  --radius: 0.75rem;
   --font-size-ui: 0.875rem;
 }
 
+/* Ink: the dark twin of Paper (the default dark theme). */
 .dark {
   color-scheme: dark;
 
-  --background: #111318;
-  --foreground: #e6e8ee;
-  --card: #171a21;
-  --card-foreground: #e6e8ee;
-  --popover: #1b1f27;
-  --popover-foreground: #e6e8ee;
-  --muted: #1e222b;
-  --muted-foreground: #a0a7b6;
-  --accent: #252a35;
-  --accent-foreground: #e6e8ee;
-  --border: #2b303b;
-  --input: #3a404d;
-  --rail: #0d0f13;
+  --background: #141518;
+  --foreground: #f3eee4;
+  --card: #1c1e22;
+  --card-foreground: #f3eee4;
+  --popover: #1c1e22;
+  --popover-foreground: #f3eee4;
+  --muted: #18191d;
+  --muted-foreground: #aaa396;
+  --accent: #24262b;
+  --accent-foreground: #f3eee4;
+  --border: #33363d;
+  --input: #4a4d55;
+  --rail: #1c1e22;
 
-  --primary: #8aa4ff;
-  --primary-foreground: #0b0d12;
-  --secondary: #252a35;
-  --secondary-foreground: #e6e8ee;
-  --ring: #8aa4ff;
-  --destructive: #ff8a80;
-  --destructive-foreground: #0b0d12;
+  --panel2: #18191d;
+  --ol: #efe9dc;
+  --chip: #232529;
+  --accent-soft: #1d3150;
+  --ok: #4fe08a;
+  --warn: #ffb547;
+  --bad: #ff6b5e;
+  --on-ok: #0b0d10;
+  --on-bad: #0b0d10;
 
-  --verdict-accepted: #4ac26b;
-  --verdict-wrong: #ff8a80;
-  --verdict-error: #e3b341;
-  --verdict-limit: #c297ff;
-  --difficulty-easy: #4ac26b;
-  --difficulty-medium: #e3b341;
-  --difficulty-hard: #ff8a80;
-  --status-solved: #4ac26b;
-  --status-attempted: #e3b341;
-  --dev-badge: #e3b341;
-  --dev-badge-foreground: #0b0d12;
+  --primary: #6aa8ff;
+  --primary-foreground: #0b0d10;
+  --secondary: #18191d;
+  --secondary-foreground: #f3eee4;
+  --ring: #6aa8ff;
+  --destructive: #ff6b5e;
+  --destructive-foreground: #0b0d10;
 
-  --heat-0: #232833;
-  --heat-1: #2c3a6b;
-  --heat-2: #3f58a8;
-  --heat-3: #6580e0;
-  --heat-4: #a3b8ff;
+  --verdict-accepted: #4fe08a;
+  --verdict-wrong: #ff6b5e;
+  --verdict-error: #ffb547;
+  --verdict-limit: #b59cff;
+  --difficulty-easy: #4fe08a;
+  --difficulty-medium: #ffb547;
+  --difficulty-hard: #ff6b5e;
+  --status-solved: #4fe08a;
+  --status-attempted: #ffb547;
+  --dev-badge: #ffa25c;
+  --dev-badge-foreground: #0b0d10;
 
-  --chart-you: #8aa4ff;
-  --chart-ref: #e3b341;
+  --heat-0: #24262b;
+  --heat-1: #1f4a33;
+  --heat-2: #2a7a4e;
+  --heat-3: #3fc27a;
+  --heat-4: #4fe08a;
 
-  --viz-node: #1b2130;
-  --viz-edge: #8f98a8;
-  --viz-pointer: #82aaff;
-  --viz-changed: #f0b871;
+  --chart-you: #6aa8ff;
+  --chart-ref: #ffa25c;
 
-  --viz-idle: #7d8794;
-  --viz-out: #3a4250;
-  --viz-pivot: #6366f1;
-  --viz-compare: #fbbf24;
-  --viz-swap: #fb7185;
-  --viz-sorted: #2dd4bf;
-  --viz-key: #a78bfa;
-  --viz-range: #1e2232;
-  --viz-code-line: #23284a;
-  --viz-ptr-pivot: #a5acff;
-  --viz-ptr-i: #5eead4;
-  --viz-ptr-j: #fcd34d;
-  --viz-ptr-key: #c4b5fd;
+  --viz-node: #24272c;
+  --viz-edge: #aaa396;
+  --viz-pointer: #6aa8ff;
+  --viz-changed: #ffa25c;
 
-  --syntax-keyword: #c792ea;
-  --syntax-string: #9ad18b;
-  --syntax-number: #f0b871;
-  --syntax-comment: #8f98a8;
-  --syntax-function: #82aaff;
-  --syntax-type: #e3b341;
-  --syntax-variable: #e6e8ee;
-  --syntax-operator: #a9b3c6;
-  --syntax-invalid: #ff8a80;
+  --viz-idle: #8a8478;
+  --viz-out: #33363d;
+  --viz-pivot: #6aa8ff;
+  --viz-compare: #ffc24b;
+  --viz-swap: #ff6b5e;
+  --viz-sorted: #4fe08a;
+  --viz-key: #b59cff;
+  --viz-range: #22252b;
+  --viz-code-line: #22344d;
+  --viz-ptr-pivot: #8fbcff;
+  --viz-ptr-i: #6fd0c4;
+  --viz-ptr-j: #ffc27a;
+  --viz-ptr-key: #c9b5ff;
+
+  --on-fam: #16171a;
+  --fam-blue-top: #a9cbff;
+  --fam-blue-base: #5d97f0;
+  --fam-blue-side: #2f5fb0;
+  --fam-blue-mark: #a9cbff;
+  --fam-orange-top: #ffc49a;
+  --fam-orange-base: #f08a4b;
+  --fam-orange-side: #a8521f;
+  --fam-orange-mark: #ffc49a;
+  --fam-yellow-top: #ffe58f;
+  --fam-yellow-base: #f0c43a;
+  --fam-yellow-side: #a2800f;
+  --fam-yellow-mark: #ffe58f;
+  --fam-green-top: #9dedb8;
+  --fam-green-base: #3fc27a;
+  --fam-green-side: #1f7f4a;
+  --fam-green-mark: #9dedb8;
+  --fam-violet-top: #d6c8ff;
+  --fam-violet-base: #9a7ff5;
+  --fam-violet-side: #5d42b8;
+  --fam-violet-mark: #d6c8ff;
+  --fam-sand-top: #ece5d6;
+  --fam-sand-base: #c3bba9;
+  --fam-sand-side: #7f7868;
+  --fam-sand-mark: #ece5d6;
+  --fam-red-top: #ffb0a6;
+  --fam-red-base: #f0624c;
+  --fam-red-side: #a8301f;
+  --fam-red-mark: #ffb0a6;
+
+  --syntax-keyword: #b59cff;
+  --syntax-string: #8fdca0;
+  --syntax-number: #ffa25c;
+  --syntax-comment: #aaa396;
+  --syntax-function: #6aa8ff;
+  --syntax-type: #ffc24b;
+  --syntax-variable: #f3eee4;
+  --syntax-operator: #c8c1b3;
+  --syntax-invalid: #ff6b5e;
 }
-/* High contrast (Settings → Appearance, ui.contrast): stronger text (≥ 7:1 on every
-   surface), borders and focus rings; the semantic colours keep their meaning. Placed after
-   .dark so `.hc` and `.dark.hc` win. */
+
+/* Blueprint: the optional drafting-table dark theme. */
+.dark.blueprint {
+  --background: #0b1730;
+  --foreground: #e4eeff;
+  --card: #0f1f3d;
+  --card-foreground: #e4eeff;
+  --popover: #0f1f3d;
+  --popover-foreground: #e4eeff;
+  --muted: #0d1b36;
+  --muted-foreground: #8ea6cc;
+  --accent: #16294d;
+  --accent-foreground: #e4eeff;
+  --border: #203a66;
+  --input: #34558c;
+  --rail: #0f1f3d;
+
+  --panel2: #0d1b36;
+  --ol: #8fd3ff;
+  --chip: #13264a;
+  --accent-soft: #123a5c;
+  --ok: #3ee6a0;
+  --warn: #ffc24b;
+  --bad: #ff6b7a;
+  --on-ok: #04121f;
+  --on-bad: #04121f;
+
+  --primary: #4cc9ff;
+  --primary-foreground: #04121f;
+  --secondary: #0d1b36;
+  --secondary-foreground: #e4eeff;
+  --ring: #4cc9ff;
+  --destructive: #ff6b7a;
+  --destructive-foreground: #04121f;
+
+  --verdict-accepted: #3ee6a0;
+  --verdict-wrong: #ff6b7a;
+  --verdict-error: #ffc24b;
+  --verdict-limit: #b29bff;
+  --difficulty-easy: #3ee6a0;
+  --difficulty-medium: #ffc24b;
+  --difficulty-hard: #ff6b7a;
+  --status-solved: #3ee6a0;
+  --status-attempted: #ffc24b;
+  --dev-badge: #ffb15c;
+  --dev-badge-foreground: #04121f;
+
+  --heat-0: #16294d;
+  --heat-1: #134a45;
+  --heat-2: #1f7a62;
+  --heat-3: #2fb886;
+  --heat-4: #3ee6a0;
+
+  --chart-you: #4cc9ff;
+  --chart-ref: #ffb15c;
+
+  --viz-node: #13264a;
+  --viz-edge: #8ea6cc;
+  --viz-pointer: #4cc9ff;
+  --viz-changed: #ffb15c;
+
+  --viz-idle: #6f8bb8;
+  --viz-out: #203a66;
+  --viz-pivot: #7fb0f0;
+  --viz-compare: #ffc24b;
+  --viz-swap: #ff6b7a;
+  --viz-sorted: #3ee6a0;
+  --viz-key: #b29bff;
+  --viz-range: #13264a;
+  --viz-code-line: #163a63;
+  --viz-ptr-pivot: #8fd3ff;
+  --viz-ptr-i: #6fe0d0;
+  --viz-ptr-j: #ffc27a;
+  --viz-ptr-key: #c2b0ff;
+
+  --on-fam: #eaf3ff;
+  --fam-blue-top: #2a5fae;
+  --fam-blue-base: #1c437f;
+  --fam-blue-side: #112b55;
+  --fam-blue-mark: #7fb0f0;
+  --fam-orange-top: #a8562e;
+  --fam-orange-base: #7a3c20;
+  --fam-orange-side: #4f2614;
+  --fam-orange-mark: #f2a06a;
+  --fam-yellow-top: #866819;
+  --fam-yellow-base: #715812;
+  --fam-yellow-side: #4a390b;
+  --fam-yellow-mark: #e6bf4d;
+  --fam-green-top: #1f7a57;
+  --fam-green-base: #155a40;
+  --fam-green-side: #0d3a29;
+  --fam-green-mark: #4fd69a;
+  --fam-violet-top: #5b44b8;
+  --fam-violet-base: #41308a;
+  --fam-violet-side: #2a1f5c;
+  --fam-violet-mark: #ab97f5;
+  --fam-sand-top: #2b4573;
+  --fam-sand-base: #1e3358;
+  --fam-sand-side: #13223d;
+  --fam-sand-mark: #9fb5d8;
+  --fam-red-top: #a83a45;
+  --fam-red-base: #7c2831;
+  --fam-red-side: #521a20;
+  --fam-red-mark: #ff8a95;
+
+  --syntax-keyword: #b29bff;
+  --syntax-string: #3ee6a0;
+  --syntax-number: #ffb15c;
+  --syntax-comment: #8ea6cc;
+  --syntax-function: #4cc9ff;
+  --syntax-type: #ffc24b;
+  --syntax-variable: #e4eeff;
+  --syntax-operator: #a9bde0;
+  --syntax-invalid: #ff6b7a;
+}
+
+/* Paper-HC and Ink-HC (Settings → Appearance, ui.contrast): stronger text (≥ 7:1 on every
+   surface), outlines, borders and focus rings; the semantic colours keep their meaning.
+   Placed after .dark and .dark.blueprint so `.hc` and `.dark.hc` win. */
 .hc {
-  --background: #ffffff;
+  --background: #fffcf5;
   --foreground: #000000;
   --card: #ffffff;
   --card-foreground: #000000;
   --popover: #ffffff;
   --popover-foreground: #000000;
-  --muted: #f0f1f4;
-  --muted-foreground: #2b2f38;
-  --accent: #e6e8ee;
+  --muted: #f7f1e4;
+  --muted-foreground: #2e2a22;
+  --accent: #f4ede0;
   --accent-foreground: #000000;
-  --border: #5a6070;
-  --input: #4a5060;
-  --rail: #f0f1f4;
-  --primary: #1f3399;
+  --border: #5c5446;
+  --input: #4a4337;
+  --rail: #f7f1e4;
+  --panel2: #f7f1e4;
+  --ol: #000000;
+  --primary: #1c4a8f;
   --primary-foreground: #ffffff;
-  --secondary: #e6e8ee;
+  --secondary: #efe7d6;
   --secondary-foreground: #000000;
-  --ring: #1f3399;
+  --ring: #1c4a8f;
 }
 
 .dark.hc {
   --background: #000000;
   --foreground: #ffffff;
-  --card: #0a0a0c;
+  --card: #0c0c0d;
   --card-foreground: #ffffff;
-  --popover: #0f1014;
+  --popover: #111214;
   --popover-foreground: #ffffff;
-  --muted: #16181d;
-  --muted-foreground: #d5d9e2;
-  --accent: #1f232b;
+  --muted: #16171a;
+  --muted-foreground: #dcd6c9;
+  --accent: #1f2024;
   --accent-foreground: #ffffff;
-  --border: #9aa1b0;
-  --input: #aab0bd;
+  --border: #a49d90;
+  --input: #b3ac9f;
   --rail: #000000;
-  --primary: #b3c4ff;
+  --panel2: #16171a;
+  --ol: #ffffff;
+  --primary: #a9cbff;
   --primary-foreground: #000000;
-  --secondary: #1f232b;
+  --secondary: #1f2024;
   --secondary-foreground: #ffffff;
-  --ring: #b3c4ff;
+  --ring: #a9cbff;
 }
 
 
-/* Editor colour themes (editor.theme; features-content M1). Scoped to the editor host:
-   each overrides the editor surface, its gutter text and the syntax colours, for light
-   and dark. `katabox` is the default and needs no block. Contrast is tested in
+/* Editor colour themes (editor.theme; features-content M1, Stage K1). Scoped to the editor
+   host: each overrides the editor surface, its gutter text and the syntax colours.
+   `katabox` is the default and follows the app's theme (no block). `paper` and `ink` are
+   the stage's Paper and Ink editors and keep their own surface whatever the app theme;
+   `high-ink` and `dusk` have a light and a dark variant. Contrast is tested in
    lib/static.test.ts. */
 .cm-theme-high-ink {
   --card: #ffffff;
@@ -270,32 +490,36 @@
   --syntax-invalid: #ff9a90;
 }
 .cm-theme-paper {
-  --card: #fbf6ea;
-  --muted-foreground: #6b5f4d;
-  --foreground: #2b241a;
-  --syntax-keyword: #7a2f6f;
-  --syntax-string: #3d6b1f;
-  --syntax-number: #9a3d00;
-  --syntax-comment: #6b5f4d;
-  --syntax-function: #1f5a8a;
-  --syntax-type: #7a5200;
-  --syntax-variable: #2b241a;
-  --syntax-operator: #5a4b3a;
-  --syntax-invalid: #a8261b;
+  color-scheme: light;
+  --card: #fbf6ec;
+  --muted-foreground: #625c50;
+  --foreground: #26231f;
+  --viz-code-line: #dbe9fb;
+  --syntax-keyword: #6a4bc4;
+  --syntax-string: #1f7340;
+  --syntax-number: #a8481c;
+  --syntax-comment: #625c50;
+  --syntax-function: #2a62b8;
+  --syntax-type: #8a5a00;
+  --syntax-variable: #26231f;
+  --syntax-operator: #5a5346;
+  --syntax-invalid: #c0392a;
 }
-.dark .cm-theme-paper {
-  --card: #1f1b16;
-  --muted-foreground: #b3a58e;
-  --foreground: #efe6d6;
-  --syntax-keyword: #e0a6d6;
-  --syntax-string: #b7d68f;
-  --syntax-number: #f2b47a;
-  --syntax-comment: #b3a58e;
-  --syntax-function: #9cc3e6;
-  --syntax-type: #e6c27a;
-  --syntax-variable: #efe6d6;
-  --syntax-operator: #cbbda6;
-  --syntax-invalid: #ff9b8a;
+.cm-theme-ink {
+  color-scheme: dark;
+  --card: #17181c;
+  --muted-foreground: #aaa396;
+  --foreground: #f3eee4;
+  --viz-code-line: #22344d;
+  --syntax-keyword: #b59cff;
+  --syntax-string: #8fdca0;
+  --syntax-number: #ffa25c;
+  --syntax-comment: #aaa396;
+  --syntax-function: #6aa8ff;
+  --syntax-type: #ffc24b;
+  --syntax-variable: #f3eee4;
+  --syntax-operator: #c8c1b3;
+  --syntax-invalid: #ff6b5e;
 }
 .cm-theme-dusk {
   --card: #f3f2fb;

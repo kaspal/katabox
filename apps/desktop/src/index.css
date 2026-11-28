@@ -32,6 +32,15 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-rail: var(--rail);
+  /* Stage roles (ADR 0042) */
+  --color-ol: var(--ol);
+  --color-chip: var(--chip);
+  --color-panel2: var(--panel2);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-on-fam: var(--on-fam);
 
   --color-verdict-accepted: var(--verdict-accepted);
   --color-heat-0: var(--heat-0);

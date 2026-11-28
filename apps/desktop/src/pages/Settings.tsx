@@ -5,7 +5,7 @@ import { Suspense, lazy, useCallback, useMemo, useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppWindow, Download, Gauge, Loader2, Monitor, Moon, Search, Sun, Upload } from "lucide-react";
+import { AppWindow, Download, Gauge, Loader2, Search, Upload } from "lucide-react";
 import type { ImportPreview, TransferCounts } from "@/bindings";
 import {
   Dialog,
@@ -32,7 +32,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { CONTENT_LANGS, UI_LANGS, isContentLang, type ContentLangCode, type UiLangCode } from "@/i18n";
-import { CONTRASTS, MOTIONS, THEMES, usePrefs, type ContrastPref, type MotionPref, type ThemePref } from "@/lib/prefs";
+import { CONTRASTS, MOTIONS, usePrefs, type ContrastPref, type MotionPref } from "@/lib/prefs";
+import { ThemePicker } from "@/components/ThemePicker";
 import { api } from "@/lib/api";
 import { useOnboardingDone } from "@/onboarding/state";
 import { copyText, diagnosticsText, recentErrors } from "@/lib/diagnostics";
@@ -49,15 +50,17 @@ import {
   FONT_SIZES,
   KEYMAPS,
   TAB_WIDTHS,
+  VIZ_MODES,
   useEditorPrefs,
+  useVisualizationsPref,
   type EditorTheme,
   type KeymapPref,
+  type VizMode,
 } from "@/lib/settings";
 
 // CodeMirror lives in the lazy workspace chunk; the preview loads it only here.
 const EditorPreview = lazy(() => import("@/workspace/editor/EditorPreview"));
 
-const THEME_ICON: Record<ThemePref, typeof Sun> = { system: Monitor, light: Sun, dark: Moon };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -485,6 +488,34 @@ function LearnSection() {
 
 /** Settings → Appearance → Window: back to the default size, centred (window memory). */
 /** Settings → Appearance → Startup animation (ADR 0041): read by the shell at start. */
+/** Visualizations default (ADR 0042): how Learn scenes open. */
+function VisualizationsRow() {
+  const { t } = useTranslation();
+  const [mode, setMode] = useVisualizationsPref();
+  return (
+    <Row label={t("settings.visualizations")}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          aria-label={t("settings.visualizations")}
+          value={mode}
+          onValueChange={(v) => v && setMode(v as VizMode)}
+          data-testid="viz-setting"
+        >
+          {VIZ_MODES.map((m) => (
+            <ToggleGroupItem key={m} value={m} className="px-3">
+              {t(`settings.visualizationModes.${m}`)}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <span className="break-normal text-xs text-muted-foreground">{t("settings.visualizationsHelp")}</span>
+      </div>
+    </Row>
+  );
+}
+
 function SplashRow() {
   const { t } = useTranslation();
   const [mode, setMode] = useSplashPref();
@@ -629,7 +660,11 @@ export function Settings() {
               <TabsTrigger
                 key={id}
                 value={id}
-                className={wide ? "h-auto justify-start px-3 py-1.5 text-left whitespace-normal" : "flex-none px-3"}
+                className={
+                  wide
+                    ? "h-auto justify-start px-3 py-1.5 text-left whitespace-normal data-[state=active]:bg-accent-soft data-[state=active]:shadow-[inset_3px_0_0_var(--primary)] group-data-[variant=line]/tabs-list:data-[state=active]:bg-accent-soft group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-0"
+                    : "flex-none px-3"
+                }
                 data-testid={`settings-section-${id}`}
               >
                 {t(`settings.sections.${id}`)}
@@ -643,24 +678,7 @@ export function Settings() {
             <Section title={t("settings.sections.appearance")}>
               <dl className="space-y-3">
                 <Row label={t("theme.label")}>
-                  <ToggleGroup
-                    type="single"
-                    variant="outline"
-                    size="sm"
-                    aria-label={t("theme.label")}
-                    value={theme}
-                    onValueChange={(v) => v && setTheme(v as ThemePref)}
-                  >
-                    {THEMES.map((th) => {
-                      const Icon = THEME_ICON[th];
-                      return (
-                        <ToggleGroupItem key={th} value={th} className="gap-1.5 px-3">
-                          <Icon aria-hidden />
-                          {t(`theme.${th}`)}
-                        </ToggleGroupItem>
-                      );
-                    })}
-                  </ToggleGroup>
+                  <ThemePicker value={theme} onChange={setTheme} />
                 </Row>
                 <Row label={t("language.label")}>
                   <ToggleGroup
@@ -729,7 +747,11 @@ export function Settings() {
                       </ToggleGroupItem>
                     ))}
                   </ToggleGroup>
+                  {motion === "off" && (
+                    <p className="mt-1.5 break-normal text-xs text-muted-foreground">{t("settings.motionHelp")}</p>
+                  )}
                 </Row>
+                <VisualizationsRow />
                 <SplashRow />
                 <ResetWindowRow />
               </dl>

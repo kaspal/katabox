@@ -33,9 +33,16 @@
   },
   "theme": {
     "label": "Theme",
-    "system": "System",
-    "light": "Light",
-    "dark": "Dark"
+    "paper": "Paper",
+    "ink": "Ink",
+    "blueprint": "Blueprint",
+    "system": "Follow the system",
+    "hints": {
+      "paper": "Light · default",
+      "ink": "Dark",
+      "blueprint": "Dark · optional",
+      "system": "Paper or Ink"
+    }
   },
   "language": {
     "label": "Language",
@@ -496,8 +503,9 @@
     "editorTheme": "Colour theme",
     "editorThemes": {
       "katabox": "KataBox",
-      "high-ink": "High ink",
       "paper": "Paper",
+      "ink": "Ink",
+      "high-ink": "High ink",
       "dusk": "Dusk"
     },
     "preview": "Preview",
@@ -539,8 +547,17 @@
     "motion": "Motion",
     "motions": {
       "system": "Follow the system",
-      "reduced": "Reduce"
+      "reduced": "Reduce",
+      "off": "Off"
     },
+    "motionHelp": "Off also stops looping thumbnails and auto-play.",
+    "visualizations": "Visualizations",
+    "visualizationModes": {
+      "2d": "2D",
+      "iso": "Iso",
+      "remember": "Remember per topic"
+    },
+    "visualizationsHelp": "Iso is offered where a topic supports it.",
     "contentDate": "released {{date}}",
     "licenses": {
       "label": "Licences",

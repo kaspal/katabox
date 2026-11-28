@@ -33,9 +33,16 @@
   },
   "theme": {
     "label": "Tema",
-    "system": "Sistema",
-    "light": "Claro",
-    "dark": "Escuro"
+    "paper": "Papel",
+    "ink": "Tinta",
+    "blueprint": "Cianótipo",
+    "system": "Seguir o sistema",
+    "hints": {
+      "paper": "Claro · padrão",
+      "ink": "Escuro",
+      "blueprint": "Escuro · opcional",
+      "system": "Papel ou Tinta"
+    }
   },
   "language": {
     "label": "Idioma",
@@ -496,8 +503,9 @@
     "editorTheme": "Tema de cores",
     "editorThemes": {
       "katabox": "KataBox",
-      "high-ink": "Tinta forte",
       "paper": "Papel",
+      "ink": "Tinta",
+      "high-ink": "Tinta forte",
       "dusk": "Anoitecer"
     },
     "preview": "Pré-visualização",
@@ -539,8 +547,17 @@
     "motion": "Movimento",
     "motions": {
       "system": "Seguir o sistema",
-      "reduced": "Reduzir"
+      "reduced": "Reduzir",
+      "off": "Desligado"
     },
+    "motionHelp": "Desligado também para as miniaturas em loop e a reprodução automática.",
+    "visualizations": "Visualizações",
+    "visualizationModes": {
+      "2d": "2D",
+      "iso": "Iso",
+      "remember": "Lembrar por tópico"
+    },
+    "visualizationsHelp": "Iso aparece onde o tópico permite.",
     "contentDate": "lançado em {{date}}",
     "licenses": {
       "label": "Licenças",

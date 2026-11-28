@@ -55,7 +55,8 @@ vi.mock("@/components/ui/resizable", () => import("@/test/resizableStub"));
 afterEach(() => {
   cleanup();
   localStorage.clear();
-  document.documentElement.classList.remove("dark");
+  document.documentElement.classList.remove("dark", "blueprint", "hc", "reduce-motion", "motion-off");
+  delete document.documentElement.dataset.theme;
   media.dark = false;
   media.listeners.clear();
   initI18n("en");
