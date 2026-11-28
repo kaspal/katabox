@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { PatternLessonPill } from "@/components/PatternPill";
 import { Link } from "@tanstack/react-router";
 import type { ProblemView } from "@/bindings";
 import { BookOpen, FileText, History, Lightbulb, ListChecks, Lock, NotebookPen, Table2 } from "lucide-react";
@@ -136,7 +137,9 @@ export function ProblemPane({
             <dt>{t("workspace.limits.memory")}</dt>
             <dd className="tabular-nums">{problem.memory_mb} MB</dd>
             <dt>{t("pattern.label")}</dt>
-            <dd>{patternLabel(problem.pattern)}</dd>
+            <dd>
+              <PatternLessonPill pattern={problem.pattern} label={patternLabel(problem.pattern)} />
+            </dd>
             <dt>{t("library.columns.tags")}</dt>
             <dd>{problem.tags.map(tagLabel).join(", ")}</dd>
           </dl>

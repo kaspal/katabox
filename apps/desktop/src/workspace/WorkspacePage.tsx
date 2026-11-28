@@ -63,6 +63,7 @@ import { ComplexityPanel } from "@/workspace/results/ComplexityPanel";
 import { ScriptModeToggle, useScriptMode } from "@/workspace/editor/ScriptMode";
 import { ResultsPane, type ResultsTab } from "@/workspace/results/ResultsPane";
 import { DebugPanel } from "@/workspace/debug/DebugPanel";
+import { VisualizeTab } from "@/workspace/debug/visualize/VisualizeTab";
 import { DebugCaseContext, type DebugCase } from "@/workspace/debug/context";
 import { ShrinkContext, type ShrinkCase } from "@/workspace/results/Shrink";
 import { useDebugLanguages, useDebugger } from "@/workspace/debug/useDebugger";
@@ -752,6 +753,17 @@ export function WorkspacePage() {
                   stressPanel={
                     language ? (
                       <StressPanel problemId={problemId} language={language} mode={p.mode} />
+                    ) : null
+                  }
+                  visualizePanel={
+                    canDebug || dbg.view ? (
+                      dbg.view ? (
+                        <VisualizeTab dbg={dbg} problem={problemId} params={signature?.params.map((p) => p.name) ?? NO_PARAMS} />
+                      ) : (
+                        <p className="p-4 text-sm text-muted-foreground" data-testid="visualize-empty">
+                          {t("debug.visualize.bottomEmpty")}
+                        </p>
+                      )
                     ) : null
                   }
                   debugPanel={

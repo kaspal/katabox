@@ -1108,7 +1108,8 @@
         "scalar": "{{name}} = {{value}}"
       },
       "changedCount_one": "{{count}} change",
-      "changedCount_other": "{{count}} changes"
+      "changedCount_other": "{{count}} changes",
+      "bottomEmpty": "Run Debug this case on a test: its trace, step by step, appears here. Every step is a sandboxed replay."
     },
     "programUnsupported": "Program problems can be debugged in Python and JavaScript/TypeScript.",
     "sqlUnsupported": "The debugger is not available for SQL problems: a query has no steps to replay.",

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PatternPill } from "@/components/PatternPill";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslation } from "react-i18next";
@@ -466,7 +467,7 @@ function ProblemGrid({
                     className={cn(
                       "absolute inset-x-0 grid cursor-default items-center gap-3 border-b px-3 text-sm",
                       COLUMNS,
-                      selected ? "bg-accent" : "hover:bg-accent/60",
+                      selected ? "bg-accent-soft" : "hover:bg-accent/60",
                     )}
                     style={{ height: ROW_HEIGHT, transform: `translateY(${item.start}px)` }}
                   >
@@ -482,8 +483,8 @@ function ProblemGrid({
                     <div role="gridcell">
                       <DifficultyLabel difficulty={p.difficulty} />
                     </div>
-                    <div role="gridcell" className="truncate text-muted-foreground">
-                      {patternLabel(p.pattern)}
+                    <div role="gridcell" className="min-w-0 truncate">
+                      <PatternPill pattern={p.pattern}>{patternLabel(p.pattern)}</PatternPill>
                     </div>
                     <div role="gridcell" className="truncate text-xs text-muted-foreground">
                       {p.tags.map(tagLabel).join(", ")}

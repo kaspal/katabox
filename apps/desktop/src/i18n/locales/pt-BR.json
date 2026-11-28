@@ -1108,7 +1108,8 @@
         "scalar": "{{name}} = {{value}}"
       },
       "changedCount_one": "{{count}} mudança",
-      "changedCount_other": "{{count}} mudanças"
+      "changedCount_other": "{{count}} mudanças",
+      "bottomEmpty": "Use Depurar este caso em um teste: o rastro, passo a passo, aparece aqui. Cada passo é uma repetição no sandbox."
     },
     "programUnsupported": "Problemas de programa podem ser depurados em Python e JavaScript/TypeScript.",
     "sqlUnsupported": "O depurador não está disponível para problemas SQL: uma consulta não tem passos para reproduzir.",
