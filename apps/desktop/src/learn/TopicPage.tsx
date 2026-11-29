@@ -119,8 +119,15 @@ function TopicView({
   const initialStep = last?.topic === topic.id ? last.step : 0;
   const save = useCallback(
     (step: number) =>
-      setLast({ subject: topic.subject, topic: topic.id, step, total: trace.steps.length }),
-    [setLast, topic.subject, topic.id, trace.steps.length],
+      setLast({
+        subject: topic.subject,
+        topic: topic.id,
+        step,
+        total: trace.steps.length,
+        // The input this step belongs to, for the Learn home's Continue frame (F5).
+        ...(trace.values.length <= 256 ? { input: [...trace.values] } : {}),
+      }),
+    [setLast, topic.subject, topic.id, trace.steps.length, trace.values],
   );
   const player = usePlayer(trace.steps.length, `${topic.id}:${trace.version}`, {
     initialStep,

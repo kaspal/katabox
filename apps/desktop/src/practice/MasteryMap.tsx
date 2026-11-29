@@ -1,7 +1,7 @@
 // Progress → Overview → mastery map (Stage K4, screen 7): one block per Learn subject, one
 // stage tile per topic; a topic watched to the end (`learn.viewed`) is a solid green tile,
 // the rest are sand outlines. Each block says its count in words, never by colour alone.
-import { useMemo } from "react";
+import { Suspense, lazy, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ErrorNotice } from "@/components/ErrorNotice";
@@ -9,14 +9,43 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useViewed } from "@/learn/engine/progress";
 import { useLearnCatalog } from "@/lib/queries";
 
+const MasteryIso = lazy(() => import("@/practice/MasteryIso"));
+
 export function MasteryMap() {
   const { t } = useTranslation();
   const catalog = useLearnCatalog();
   const { viewed } = useViewed();
   const seen = useMemo(() => new Set(viewed), [viewed]);
+  const [view, setView] = useState<"2d" | "iso">("2d");
   if (catalog.isPending) return <Skeleton className="h-28 w-full" />;
   if (catalog.error) return <ErrorNotice error={catalog.error} onRetry={() => void catalog.refetch()} />;
+  const blocks = (catalog.data ?? []).map((s) => ({
+    id: s.id,
+    name: s.name,
+    total: s.topics.length,
+    done: s.topics.filter((tp) => seen.has(tp.id)).length,
+  }));
   return (
+    <div className="space-y-2">
+      <div role="radiogroup" aria-label={t("learn.stage.view")} className="flex w-fit overflow-hidden rounded-[11px] border-[1.5px] border-ol bg-chip font-mono text-xs font-bold" data-testid="mastery-view">
+        {(["2d", "iso"] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={view === v}
+            onClick={() => setView(v)}
+            className={view === v ? "bg-foreground px-2.5 py-1 text-background" : "px-2.5 py-1 text-foreground hover:bg-accent"}
+          >
+            {t(`learn.stage.views.${v}`)}
+          </button>
+        ))}
+      </div>
+      {view === "iso" ? (
+        <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+          <MasteryIso blocks={blocks} label={t("progress.mastery.isoLabel", { done: blocks.reduce((a, b) => a + b.done, 0), total: blocks.reduce((a, b) => a + b.total, 0) })} />
+        </Suspense>
+      ) : (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-3" data-testid="mastery-map">
       {(catalog.data ?? []).map((s) => {
         const done = s.topics.filter((tp) => seen.has(tp.id)).length;
@@ -48,6 +77,8 @@ export function MasteryMap() {
         );
       })}
     </ul>
+      )}
+    </div>
   );
 }
 

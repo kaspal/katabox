@@ -479,7 +479,8 @@
       "viewed": "{{viewed}} of {{total}} viewed"
     },
     "mastery": {
-      "title": "Mastery map"
+      "title": "Mastery map",
+      "isoLabel": "Mastery map in Iso: {{done}} of {{total}} topics watched, one cube per topic"
     }
   },
   "settings": {

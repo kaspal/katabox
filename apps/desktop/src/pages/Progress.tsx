@@ -233,7 +233,9 @@ export function Progress() {
                 <p className="text-sm text-muted-foreground">{t("progress.reviews.none")}</p>
               ) : (
                 <div className="space-y-3">
-                  <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
+                  {/* The review queue as stage tiles (F5): a count tile per bucket, overdue in the
+                      "bad" family, due today in the "warn" one; every count says its bucket. */}
+                  <dl className="grid grid-cols-2 gap-2 text-sm">
                     {(
                       [
                         ["overdue", r.overdue],
@@ -242,9 +244,18 @@ export function Progress() {
                         ["later", r.later],
                       ] as const
                     ).map(([k, n]) => (
-                      <div key={k} className="flex justify-between gap-2" data-testid={`reviews-${k}`}>
-                        <dt className="text-muted-foreground">{t(`progress.reviews.${k}`)}</dt>
-                        <dd className="tabular-nums font-medium">{n}</dd>
+                      <div
+                        key={k}
+                        className="flex items-center justify-between gap-2 rounded-xl border-[1.5px] px-3 py-2"
+                        style={{
+                          borderColor: n > 0 && (k === "overdue" || k === "today") ? "var(--ol)" : "var(--border)",
+                          background: n > 0 && k === "overdue" ? "var(--fam-red-top)" : n > 0 && k === "today" ? "var(--fam-yellow-top)" : "var(--panel2)",
+                          color: n > 0 && (k === "overdue" || k === "today") ? "var(--on-fam)" : undefined,
+                        }}
+                        data-testid={`reviews-${k}`}
+                      >
+                        <dt className={n > 0 && (k === "overdue" || k === "today") ? "" : "text-muted-foreground"}>{t(`progress.reviews.${k}`)}</dt>
+                        <dd className="font-mono text-lg font-extrabold tabular-nums">{n}</dd>
                       </div>
                     ))}
                   </dl>

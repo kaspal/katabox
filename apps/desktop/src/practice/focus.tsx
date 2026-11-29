@@ -167,14 +167,20 @@ export function FocusCard() {
       {(sessions.data?.length ?? 0) === 0 ? (
         <p className="text-sm text-muted-foreground">{t("focus.none")}</p>
       ) : (
-        <ul className="divide-y rounded-lg border text-sm" data-testid="focus-sessions">
+        // The recent sessions on one line (Stage F5): a chip each, the date and length in mono,
+        // what was done in small print.
+        <ul className="flex flex-wrap gap-2 text-xs" data-testid="focus-sessions">
           {sessions.data!.slice(0, 5).map((s) => (
-            <li key={s.started_at} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2">
-              <span className="font-medium">{fmt.format(new Date(s.started_at))}</span>
-              <span className="tabular-nums text-muted-foreground">
+            <li
+              key={s.started_at}
+              className="flex items-center gap-2 rounded-full border-[1.5px] border-border bg-chip px-3 py-1"
+              title={t("focus.summary", s.summary)}
+            >
+              <span className="font-mono font-bold">{fmt.format(new Date(s.started_at))}</span>
+              <span className="font-mono tabular-nums text-muted-foreground">
                 {t("focus.length", { minutes: Math.round((s.ended_at - s.started_at) / 60_000), cycles: s.cycles })}
               </span>
-              <span>{t("focus.summary", s.summary)}</span>
+              <span className="text-muted-foreground">{t("focus.summary", s.summary)}</span>
             </li>
           ))}
         </ul>

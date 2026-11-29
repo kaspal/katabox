@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SCENES } from "../scenes";
 import { TRACERS } from "../tracers";
 import { caseInputs } from "../engine/cases";
+import { runTrace } from "../engine/useTrace";
 import { useMotionOff, useReducedMotion } from "../engine/media";
 import type { Step } from "../engine/types";
 
@@ -56,6 +57,7 @@ export default function TopicThumb({
   playing = false,
   frame,
   height = 120,
+  input,
 }: {
   topic: string;
   /** Loop the steps (only one thumbnail in view should). */
@@ -63,6 +65,8 @@ export default function TopicThumb({
   /** The step to show when still (a saved place); defaults to the last step. */
   frame?: number;
   height?: number;
+  /** The input to trace (Continue: the one you watched); else the topic's first case input. */
+  input?: number[];
 }) {
   const [ref, visible] = useVisible<HTMLDivElement>();
   const width = useWidthWhenVisible(ref.current, visible);
@@ -76,13 +80,18 @@ export default function TopicThumb({
   }, [visible]);
   const trace = useMemo<{ steps: Step[]; max: number } | null>(() => {
     if (!seen || !def) return null;
+    const tryTrace = (values: readonly number[]) => {
+      const r = runTrace(def, values);
+      return "steps" in r ? { steps: r.steps, max: Math.max(1, ...values) } : null;
+    };
     try {
-      const input = caseInputs(def)[0]!.input;
-      return { steps: def.trace(input), max: Math.max(1, ...input) };
+      return (input && tryTrace(input)) || tryTrace(caseInputs(def)[0]!.input);
     } catch {
       return null;
     }
-  }, [seen, def]);
+    // The input's contents, not its identity, decide the trace.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seen, def, input?.join(",")]);
   const still = off || reduce;
   const n = trace?.steps.length ?? 0;
   const rest = Math.min(Math.max(0, frame ?? n - 1), Math.max(0, n - 1));
