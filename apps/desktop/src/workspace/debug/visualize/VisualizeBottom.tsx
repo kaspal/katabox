@@ -7,10 +7,13 @@
 // Before Run there is also "See the reference on Example 1" (a button, never automatic): the
 // problem's reference solution in the same sandboxed debugger (ADR 0043), drawn by the same
 // visualizer and labelled "Reference solution".
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { BookOpenCheck, Play } from "lucide-react";
+import { BookOpenCheck, GitCompare, Loader2, Play } from "lucide-react";
+import { DivergenceView } from "@/workspace/debug/visualize/DivergenceView";
+import { firstDivergence, type Side } from "@/workspace/debug/visualize/divergence";
+import { ErrorNotice } from "@/components/ErrorNotice";
 import { isAppError } from "@/lib/errors";
 import type { Failure } from "@/bindings";
 import type { CustomInput } from "@/lib/api";
@@ -33,6 +36,7 @@ export function VisualizeBottom({
   onTrace,
   example,
   onReference,
+  onCompare,
 }: {
   dbg: Debugger;
   problem: string;
@@ -46,9 +50,12 @@ export function VisualizeBottom({
   /** The first public test, for "See the reference on Example 1". */
   example?: { input: CustomInput; label: string } | null;
   onReference?: (input: CustomInput, label: string) => void;
+  /** D3: run your code and the reference on the failing test and collect both sides' stops. */
+  onCompare?: (input: CustomInput) => Promise<{ mine: Side; reference: Side }>;
 }) {
   const { t } = useTranslation();
   const byPattern = useLearnByPattern();
+  const [compare, setCompare] = useState<{ busy: boolean; result?: { mine: Side; reference: Side }; error?: unknown }>({ busy: false });
   if (dbg.view && dbg.reference) {
     return (
       <div data-testid="visualize-reference">
@@ -78,7 +85,30 @@ export function VisualizeBottom({
           <Play aria-hidden />
           {t("debug.visualize.trace")}
         </Button>
+        {onCompare && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={disabledReason !== null || compare.busy}
+            onClick={() => {
+              setCompare({ busy: true });
+              onCompare(failure.input as CustomInput).then(
+                (result) => setCompare({ busy: false, result }),
+                (error) => setCompare({ busy: false, error }),
+              );
+            }}
+            data-testid="visualize-compare"
+          >
+            {compare.busy ? <Loader2 aria-hidden className="animate-spin" /> : <GitCompare aria-hidden />}
+            {t("debug.compare.compare")}
+          </Button>
+        )}
         {disabledReason && <p className="text-xs text-muted-foreground">{disabledReason}</p>}
+        {compare.busy && <p className="text-xs text-muted-foreground" role="status">{t("debug.compare.comparing")}</p>}
+        {compare.error !== undefined && <ErrorNotice error={compare.error} />}
+        {compare.result && (
+          <DivergenceView d={firstDivergence(compare.result.mine, compare.result.reference)} mine={compare.result.mine} reference={compare.result.reference} />
+        )}
       </div>
     );
   }

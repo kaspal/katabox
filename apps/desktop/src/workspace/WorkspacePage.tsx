@@ -65,6 +65,7 @@ import { ResultsPane, type ResultsTab } from "@/workspace/results/ResultsPane";
 import { DebugPanel } from "@/workspace/debug/DebugPanel";
 import { VisualizeBottom } from "@/workspace/debug/visualize/VisualizeBottom";
 import { entryLine } from "@/workspace/debug/entry";
+import { compareWithReference } from "@/workspace/debug/visualize/compare";
 import { DebugCaseContext, type DebugCase } from "@/workspace/debug/context";
 import { ShrinkContext, type ShrinkCase } from "@/workspace/results/Shrink";
 import { useDebugLanguages, useDebugger } from "@/workspace/debug/useDebugger";
@@ -309,10 +310,13 @@ export function WorkspacePage() {
       setTab("testcases");
       return;
     }
+    // A reference session (ADR 0043) ends first: leaving the Visualize tab would otherwise
+    // replay it while the run needs the judge (one sandbox run at a time).
+    if (dbg.reference) await dbg.stop();
     setTab("result");
     await session.flush();
     await judge.run(language, session.code, customInputs.filter((i) => i !== null));
-  }, [ready, language, session, customsValid, customInputs, judge]);
+  }, [ready, language, session, customsValid, customInputs, judge, dbg]);
 
   // A custom input was refused (its constraints, keys, or the reference): show why where
   // the input is edited.
@@ -322,10 +326,11 @@ export function WorkspacePage() {
 
   const submit = useCallback(async () => {
     if (!ready || !language || session.code === null) return;
+    if (dbg.reference) await dbg.stop();
     setTab("result");
     await session.flush();
     await judge.submit(language, session.code, { review: locked, kata: kataView?.started_at ?? null });
-  }, [ready, language, session, judge, locked, kataView]);
+  }, [ready, language, session, judge, locked, kataView, dbg]);
 
   // A brief celebration when a submission is Accepted.
   useEffect(() => {
@@ -773,6 +778,18 @@ export function WorkspacePage() {
                             ? { input: p.public_tests[0].input, label: t("debug.visualize.example", { n: p.public_tests[0].index }) }
                             : null
                         }
+                        onCompare={async (input) => {
+                          // The backend holds one session: end yours first; both sides run in turn.
+                          await dbg.stop();
+                          await session.flush();
+                          return compareWithReference({
+                            problem: problemId,
+                            language: language!,
+                            code: session.code ?? "",
+                            input,
+                            entryLine: entryLine(session.code ?? "", signature?.name),
+                          });
+                        }}
                         onReference={(input, label) => {
                           setTab("visualize");
                           void dbg.startReference(input, label);
