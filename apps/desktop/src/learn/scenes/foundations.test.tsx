@@ -5,7 +5,7 @@ import { render, screen } from "@testing-library/react";
 import { GROWTH_CLASSES } from "../engine/growth";
 import { TRACERS } from "../tracers";
 import { BigOScene, shapeOf } from "./BigOScene";
-import { BITS, focusRow, towerHeight } from "./BitSwitchesScene";
+import { BITS, BitSwitchesScene, focusRow, towerHeight } from "./BitSwitchesScene";
 import { outputOf } from "../engine/types";
 import "@/i18n";
 
@@ -48,11 +48,45 @@ describe("Big-O shapes of work", () => {
 });
 
 describe("bits switches and towers", () => {
-  it("draws each tower twice the next, to scale", () => {
-    for (let k = 4; k < BITS; k++) expect(towerHeight(k)).toBeCloseTo(2 * towerHeight(k - 1));
+  it("draws each tower twice the next, to scale: 256 is 160 px, none under 6 px", () => {
+    expect(towerHeight(BITS - 1)).toBe(160);
+    for (let k = 0; k < BITS; k++) expect(towerHeight(k)).toBeGreaterThanOrEqual(6);
+    for (let k = 5; k < BITS; k++) expect(towerHeight(k)).toBeCloseTo(2 * towerHeight(k - 1));
+  });
+
+  it("labels every standing tower, totals them, and shows a shift doubling every tower", () => {
+    const def = TRACERS["bit-manipulation"]!;
+    const steps = def.trace([44, 26]);
+    const shift = steps.find((s) => s.bits?.some((r) => r.shift === -1))!;
+    const { container } = render(<BitSwitchesScene step={shift} instant def={def} maxValue={255} />);
+    const towers = [...container.querySelectorAll("[data-tower]")];
+    const ghosts = [...container.querySelectorAll("[data-ghost]")].map((g) => Number(g.getAttribute("data-ghost")));
+    expect(towers.map((t) => Number(t.getAttribute("data-tower")))).toEqual(ghosts.map((k) => k + 1));
+    for (const t of towers) expect(t.textContent).toBe(String(2 ** Number(t.getAttribute("data-tower"))));
+    const total = towers.reduce((a, t) => a + 2 ** Number(t.getAttribute("data-tower")), 0);
+    expect(container.querySelector("[data-testid=tower-total]")!.getAttribute("data-total")).toBe(String(total));
   });
   it("stands the towers for the result row, else x", () => {
     expect(focusRow([{ label: "x", value: 44 }, { label: "y", value: 26 }])!.label).toBe("x");
     expect(focusRow([{ label: "x", value: 44 }, { label: "y", value: 26 }, { label: "x & y", value: 8, role: "sorted" }])!.label).toBe("x & y");
+  });
+});
+
+describe("recursion: one colour per call in tree and stack", () => {
+  it("draws the running call yellow in both, waiting calls violet, and no returned frame on the stack", async () => {
+    const { RecursionScene } = await import("./RecursionScene");
+    const def = TRACERS["recursion-call-stack"]!;
+    const steps = def.trace([5, 7, 2, 9]);
+    for (const step of steps) {
+      const { container, unmount } = render(<RecursionScene step={step} instant def={def} maxValue={99} />);
+      const top = container.querySelector('[data-testid=stack] [data-top] [data-tile]');
+      const running = container.querySelector('[data-testid=tree] [data-role="key"] [data-tile]');
+      if (top && running) expect(top.getAttribute("data-tile")).toBe(running.getAttribute("data-tile"));
+      if (top) expect(top.getAttribute("data-tile")).toBe("yellow");
+      for (const f of container.querySelectorAll("[data-testid=stack] [data-tile]")) {
+        expect(f.getAttribute("data-tile"), "no green (returned) frame stays on the stack").not.toBe("green");
+      }
+      unmount();
+    }
   });
 });

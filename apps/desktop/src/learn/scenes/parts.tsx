@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from "motion/react";
 import type { StackEntry, TreeNode } from "../engine/types";
 import { outline, type useTransitions } from "./common";
 import { ROLE_FAMILY, Tile } from "../stage/tiles";
-import type { Family } from "@katabox/stage";
 
 type Tr = ReturnType<typeof useTransitions>;
 
@@ -21,7 +20,7 @@ export function StackColumn({
   title,
   empty,
   tr,
-  depthFamily,
+  pathShades,
 }: {
   entries: readonly StackEntry[];
   x: number;
@@ -30,8 +29,9 @@ export function StackColumn({
   title: string;
   empty: string;
   tr: Tr;
-  /** Stage K6: frame k (its depth) in its depth's family. */
-  depthFamily?: (depth: number) => Family;
+  /** Stage K6, "the stack is the path": waiting frames alternate their family's two shades
+   * by depth, the same as their nodes in the tree. */
+  pathShades?: boolean;
 }) {
   const instant = tr.colors === "none";
   return (
@@ -64,8 +64,8 @@ export function StackColumn({
                 w={width}
                 h={FRAME_H}
                 rx={8}
-                family={depthFamily ? depthFamily(k) : ROLE_FAMILY[role]}
-                shade={top ? "base" : "top"}
+                family={ROLE_FAMILY[role]}
+                shade={pathShades ? (top || k % 2 === 0 ? "base" : "top") : top ? "base" : "top"}
                 dash={outline(role).strokeDasharray}
                 strong={top}
                 style={{ transition: tr.colors }}
@@ -98,7 +98,7 @@ export function TreeView({
   top,
   level,
   tr,
-  depthFamily,
+  pathShades,
 }: {
   nodes: readonly TreeNode[];
   columns: number;
@@ -107,8 +107,8 @@ export function TreeView({
   top: number;
   level: number;
   tr: Tr;
-  /** Stage K6: colour each depth of the running path by its own family (the stack is the path). */
-  depthFamily?: (depth: number) => Family;
+  /** Stage K6: waiting calls alternate their family's two shades by depth (as in the stack). */
+  pathShades?: boolean;
 }) {
   const col = width / Math.max(1, columns);
   const nodeW = Math.max(30, Math.min(92, col - 6));
@@ -150,8 +150,8 @@ export function TreeView({
             w={nodeW}
             h={nodeH}
             rx={10}
-            family={depthFamily && n.role !== "idle" && n.result === undefined ? depthFamily(n.depth ?? 0) : ROLE_FAMILY[n.role]}
-            shade={n.role === "idle" ? "top" : "base"}
+            family={ROLE_FAMILY[n.role]}
+            shade={n.role === "idle" ? "top" : pathShades && n.role === "pivot" && (n.depth ?? 0) % 2 === 1 ? "top" : "base"}
             dash={outline(n.role).strokeDasharray}
             dim={n.role === "out"}
             strong={n.role !== "idle"}
