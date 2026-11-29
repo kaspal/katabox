@@ -7,7 +7,8 @@
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import type { ListData, Step, TableData } from "../engine/types";
-import { Pointers, SceneFallback, outline, roleColor, sceneSummary, useTransitions, useWidth, type SceneProps } from "./common";
+import { Pointers, SceneFallback, outline, sceneSummary, useTransitions, useWidth, type SceneProps } from "./common";
+import { roleFam } from "../stage/tiles";
 
 const NODE_H = 40;
 const TOP = 16;
@@ -91,11 +92,11 @@ function Table({ table, x, tr }: { table: TableData; x: number; tr: ReturnType<t
               width={TABLE_W - 8}
               height={26}
               rx={6}
-              style={{ fill: `color-mix(in srgb, ${roleColor(role)} 18%, var(--card))`, stroke: roleColor(role), transition: tr.colors }}
+              style={{ fill: roleFam(role, "base"), stroke: "var(--ol)", transition: tr.colors }}
               strokeWidth={role === "idle" ? 1 : 2}
               strokeDasharray={outline(role).strokeDasharray}
             />
-            <text x={x + 10} y={17} className="fill-foreground font-mono text-xs">
+            <text x={x + 10} y={17} className="fill-on-fam font-mono text-xs">
               {r.key} → {r.value}
             </text>
           </motion.g>
@@ -151,7 +152,7 @@ export function ListScene({ step, instant, def }: SceneProps) {
                 width={nodeW}
                 height={NODE_H}
                 rx={8}
-                style={{ fill: `color-mix(in srgb, ${roleColor(role)} 22%, var(--card))`, stroke: roleColor(role), transition: tr.colors }}
+                style={{ fill: roleFam(role, "base"), stroke: "var(--ol)", transition: tr.colors }}
                 strokeWidth={role === "idle" ? 1.5 : 2.5}
                 strokeDasharray={outline(role).strokeDasharray}
               />
@@ -159,7 +160,7 @@ export function ListScene({ step, instant, def }: SceneProps) {
                 x={nodeW / 2}
                 y={TOP + NODE_H / 2 + 5}
                 textAnchor="middle"
-                className="fill-foreground font-mono font-semibold"
+                className="fill-on-fam font-mono font-semibold"
                 style={{ fontSize: nd.text && nd.text.length > 3 ? 12 : 15 }}
               >
                 {nd.text ?? nd.value}

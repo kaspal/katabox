@@ -14,12 +14,12 @@ import {
   SceneFallback,
   outline,
   roleAt,
-  roleColor,
   sceneSummary,
   useTransitions,
   useWidth,
   type SceneProps,
 } from "./common";
+import { ROLE_FAMILY, Tile, TileText, liftOf } from "../stage/tiles";
 
 const LIFTED_ROW_Y = 86; // cells sit here when a key can be lifted above them (y = 0)
 const ROW_Y_FLAT = 14;
@@ -48,33 +48,25 @@ export function Cell({
   return (
     <motion.g
       initial={false}
-      animate={{ x, y }}
+      animate={{ x, y: y - liftOf(role) }}
       transition={{ x: tr.move, y: tr.lift }}
       data-id={`${keyPrefix}${item.id}`}
       data-role={role}
       data-lifted={lifted || undefined}
     >
-      <rect
-        width={cell}
-        height={cell}
-        rx={Math.min(8, cell / 4)}
-        style={{
-          fill: `color-mix(in srgb, ${roleColor(role)} 22%, var(--card))`,
-          stroke: roleColor(role),
-          transition: tr.colors,
-        }}
-        strokeWidth={role === "idle" || role === "out" ? 1.5 : 2.5}
-        strokeDasharray={outline(role).strokeDasharray}
-      />
-      <text
-        x={cell / 2}
-        y={cell / 2 + (cell < 30 ? 4 : 5)}
-        textAnchor="middle"
-        className="fill-foreground font-mono font-semibold"
-        style={{ fontSize: cell < 24 ? 10 : cell < 30 ? 11 : 15 }}
+      <Tile
+        w={cell}
+        h={cell}
+        family={ROLE_FAMILY[role]}
+        dash={outline(role).strokeDasharray}
+        dim={role === "out"}
+        strong={role !== "idle" && role !== "out"}
+        style={{ transition: tr.colors }}
       >
-        {item.text ?? item.value}
-      </text>
+        <TileText x={cell / 2} y={cell / 2 + (cell < 30 ? 4 : 5)} size={cell < 24 ? 10 : cell < 30 ? 11 : 15}>
+          {item.text ?? item.value}
+        </TileText>
+      </Tile>
     </motion.g>
   );
 }

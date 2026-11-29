@@ -119,8 +119,19 @@ export function Pointers({
             style={{ color: `var(--viz-ptr-${p.tone})` }}
             data-pointer={p.label}
           >
-            <path d={`M0 ${y} l5 8 h-10 z`} fill="currentColor" />
-            <text y={y + 22} textAnchor="middle" fill="currentColor" className="font-mono text-xs font-semibold">
+            <path d={`M0 ${y} l5 7 h-10 z`} fill="currentColor" />
+            <rect
+              x={-width(p) / 2 + 2}
+              y={y + 7}
+              width={width(p) - 4}
+              height={18}
+              rx={9}
+              style={{ fill: "var(--chip)" }}
+              stroke="currentColor"
+              strokeWidth={1.6}
+              data-tag={p.label}
+            />
+            <text y={y + 20} textAnchor="middle" fill="currentColor" className="font-mono text-xs font-bold">
               {p.label}
             </text>
           </motion.g>

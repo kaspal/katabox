@@ -9,6 +9,7 @@ import { layoutGraph } from "../engine/graphLayout";
 import type { NoteKey, Role } from "../engine/types";
 import { Cell } from "./ArrayScene";
 import { SceneFallback, outline, roleColor, sceneSummary, useTransitions, useWidth, type SceneProps } from "./common";
+import { roleFam } from "../stage/tiles";
 
 const R = 17;
 const PAD = R + 16;
@@ -97,11 +98,11 @@ export function GraphScene({ step, instant, def }: SceneProps) {
               {v.mark && <circle r={R + 4} fill="none" stroke={roleColor(role === "idle" ? "sorted" : role)} strokeWidth={1.5} />}
               <circle
                 r={R}
-                style={{ fill: `color-mix(in srgb, ${roleColor(role)} 22%, var(--card))`, stroke: roleColor(role), transition: tr.colors }}
+                style={{ fill: roleFam(role, "base"), stroke: "var(--ol)", transition: tr.colors }}
                 strokeWidth={role === "idle" ? 1.5 : 2.5}
                 strokeDasharray={outline(role).strokeDasharray}
               />
-              <text y={5} textAnchor="middle" className="fill-foreground font-mono text-sm font-semibold">
+              <text y={5} textAnchor="middle" className="fill-on-fam font-mono text-sm font-semibold">
                 {v.text ?? v.id}
               </text>
               {v.note && (
@@ -149,11 +150,11 @@ export function GraphScene({ step, instant, def }: SceneProps) {
                         width={mc}
                         height={mc}
                         rx={4}
-                        style={{ fill: `color-mix(in srgb, ${roleColor(role)} ${role === "idle" ? 8 : 26}%, var(--card))`, stroke: roleColor(role), transition: tr.colors }}
+                        style={{ fill: roleFam(role, "base"), stroke: "var(--ol)", transition: tr.colors }}
                         strokeWidth={role === "idle" ? 1 : 2}
                         strokeDasharray={outline(role).strokeDasharray}
                       />
-                      <text x={mc / 2} y={mc / 2 + 4} textAnchor="middle" className="fill-foreground font-mono" style={{ fontSize: mc < 24 ? 10 : 12 }}>
+                      <text x={mc / 2} y={mc / 2 + 4} textAnchor="middle" className="fill-on-fam font-mono" style={{ fontSize: mc < 24 ? 10 : 12 }}>
                         {v === null ? "∞" : v}
                       </text>
                     </g>

@@ -1426,7 +1426,22 @@
       "summary_board": "Un tablero de {{rows}} por {{cols}}: {{cells}}.",
       "summary_strings": "{{rows}}.",
       "summary_plane": "Puntos: {{points}}.",
-      "summary_relations": "Tablas: {{tables}}. {{result}}."
+      "summary_relations": "Tablas: {{tables}}. {{result}}.",
+      "tags": {
+        "start": "Inicio",
+        "compare": "Comparar",
+        "move": "Mover",
+        "key": "Clave",
+        "found": "Hallado",
+        "place": "Colocar",
+        "step": "Paso",
+        "done": "Listo"
+      },
+      "view": "Vista",
+      "views": {
+        "2d": "2D",
+        "iso": "Iso"
+      }
     },
     "roles": {
       "idle": "Aún sin colocar",

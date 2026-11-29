@@ -5,7 +5,7 @@ import { Markdown } from "@/workspace/problem/Markdown";
 
 export function TheoryTab({ theory }: { theory: string }) {
   return (
-    <div className="p-5 text-sm leading-relaxed" data-testid="theory">
+    <div className="kb-theory p-5 text-sm leading-relaxed" data-testid="theory">
       <Markdown
         text={theory}
         internalLink={(href, children) => {

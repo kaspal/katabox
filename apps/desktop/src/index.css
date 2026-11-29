@@ -210,3 +210,72 @@
 .hc [role="tab"][data-state="active"] {
   box-shadow: inset 0 0 0 2px var(--ring);
 }
+
+/* Stage (ADR 0042): a value that just changed flashes once (counters, variables). Off with
+   reduced motion (the rules above stop every animation). */
+@keyframes kb-flash {
+  0% {
+    background-color: color-mix(in srgb, var(--fam-orange-base) 70%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--fam-orange-base) 45%, transparent);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+.kb-flash {
+  animation: kb-flash 0.7s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-flash {
+    animation: none;
+  }
+}
+
+/* Learn Theory (stage, screen 3): numbered steps on solid badges, inline code as cost
+   chips, and pitfalls (list items that open with a bold phrase) as callouts. Content
+   files stay Markdown; only the look changes. */
+.kb-theory ol {
+  list-style: none;
+  counter-reset: kb-step;
+  padding-left: 0;
+}
+.kb-theory ol > li {
+  counter-increment: kb-step;
+  position: relative;
+  padding-left: 2.25rem;
+  margin: 0.45rem 0;
+}
+.kb-theory ol > li::before {
+  content: counter(kb-step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--ol);
+  border-radius: 0.5rem;
+  background: var(--chip);
+  box-shadow: 0 2px 0 var(--ol);
+  font: 800 0.72rem var(--font-mono);
+}
+.kb-theory td code,
+.kb-theory p code,
+.kb-theory li code {
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: var(--chip);
+  padding: 0 0.4rem;
+  font-weight: 700;
+}
+.kb-theory ul > li:has(> strong:first-child) {
+  list-style: none;
+  margin: 0.5rem 0 0.5rem -1.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--border);
+  border-left: 4px solid var(--warn);
+  border-radius: 0.75rem;
+  background: var(--panel2);
+}

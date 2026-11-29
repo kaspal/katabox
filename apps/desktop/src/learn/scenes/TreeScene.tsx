@@ -9,6 +9,7 @@ import { layoutForest } from "../engine/layout";
 import type { NoteKey } from "../engine/types";
 import { Cell } from "./ArrayScene";
 import { SceneFallback, outline, roleColor, sceneSummary, useTransitions, useWidth, type SceneProps } from "./common";
+import { roleFam } from "../stage/tiles";
 
 const R = 18;
 const LEVEL = 60;
@@ -112,19 +113,19 @@ export function TreeScene({ step, instant, def }: SceneProps) {
                   width={n.text.length * 9.2 + 20}
                   height={2 * R}
                   rx={8}
-                  style={{ fill: `color-mix(in srgb, ${roleColor(role)} 22%, var(--card))`, stroke: roleColor(role), transition: tr.colors }}
+                  style={{ fill: roleFam(role, "base"), stroke: "var(--ol)", transition: tr.colors }}
                   strokeWidth={role === "idle" ? 1.5 : 2.5}
                   strokeDasharray={outline(role).strokeDasharray}
                 />
               ) : (
                 <circle
                   r={R}
-                  style={{ fill: `color-mix(in srgb, ${roleColor(role)} 22%, var(--card))`, stroke: roleColor(role), transition: tr.colors }}
+                  style={{ fill: roleFam(role, "base"), stroke: "var(--ol)", transition: tr.colors }}
                   strokeWidth={role === "idle" ? 1.5 : 2.5}
                   strokeDasharray={outline(role).strokeDasharray}
                 />
               )}
-              <text y={5} textAnchor="middle" className="fill-foreground font-mono font-semibold" style={{ fontSize: n.text.length === 3 ? 11 : 14 }}>
+              <text y={5} textAnchor="middle" className="fill-on-fam font-mono font-semibold" style={{ fontSize: n.text.length === 3 ? 11 : 14 }}>
                 {n.text}
               </text>
               {n.note && (

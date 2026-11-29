@@ -136,9 +136,12 @@ export function CodeTab({
           {def.vars.map((name) => {
             const value = formatVar(step.vars[name], lang, t("learn.code.none"));
             return (
-              <div key={name} className="min-w-0 rounded-md border px-1.5 py-1 font-mono" title={`${name} = ${value}`}>
+              <div key={name} className="min-w-0 rounded-xl border-[1.5px] bg-chip px-2 py-1 font-mono" title={`${name} = ${value}`}>
                 <dt className="truncate text-[11px] text-muted-foreground">{name}</dt>
-                <dd className="truncate text-[14px] font-medium">{value}</dd>
+                {/* Keyed by the value: a change remounts it and it flashes once (stage). */}
+                <dd key={value} className="kb-flash truncate rounded text-[15px] font-extrabold">
+                  {value}
+                </dd>
               </div>
             );
           })}

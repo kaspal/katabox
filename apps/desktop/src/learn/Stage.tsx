@@ -12,26 +12,16 @@ import { fieldsOf, presetIds, valueLimits, type PresetId } from "./engine/inputs
 import type { TraceError } from "./engine/useTrace";
 import { SPEEDS, isSpeed, type Player } from "./engine/usePlayer";
 import type { Role, Step, TracerDef } from "./engine/types";
-import { outline, roleColor, roleName } from "./scenes/common";
+import { roleName } from "./scenes/common";
+import { RoleSwatch } from "./stage/tiles";
+import { stepTag } from "./stage/stepTag";
+import { hasIso } from "./isoTopics";
+import { IsoView } from "./iso/IsoView";
+import { useTopicView } from "./iso/useTopicView";
 import { SCENES } from "./scenes";
 
 function Swatch({ role }: { role: Role }) {
-  const o = outline(role);
-  return (
-    <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" className="flex-none">
-      <rect
-        x="1"
-        y="1"
-        width="10"
-        height="10"
-        rx="2.5"
-        style={{ fill: roleColor(role) }}
-        stroke={o.stroke}
-        strokeWidth={o.stroke ? 1.5 : undefined}
-        strokeDasharray={o.strokeDasharray ? "3 2" : undefined}
-      />
-    </svg>
-  );
+  return <RoleSwatch role={role} />;
 }
 
 function errorText(t: TFunction, e: TraceError): string {
@@ -64,6 +54,8 @@ export function StagePane({
   instant,
   maxValue,
   live = true,
+  index,
+  total,
 }: {
   def: TracerDef;
   step: Step;
@@ -71,43 +63,114 @@ export function StagePane({
   maxValue: number;
   /** Announce the narration (one pane per page does, so compare mode is not read twice). */
   live?: boolean;
+  /** The step's place in the trace, for the step card's tag (Start, Done…). */
+  index?: number;
+  total?: number;
 }) {
   const { t } = useTranslation();
   const Scene = SCENES[def.scene];
+  const iso = hasIso(def.id);
+  const [view, setView] = useTopicView(def.id, iso);
   const narration = t(`learn.narration.${step.narration.key}` as "learn.title", step.narration.params ?? {});
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs text-muted-foreground">
-        <ul aria-label={t("learn.stage.legend")} className="flex flex-wrap gap-x-3.5 gap-y-1.5">
+        <ul aria-label={t("learn.stage.legend")} className="flex flex-wrap gap-1.5">
           {def.legend.map((role) => (
-            <li key={role} className="flex items-center gap-1.5">
+            <li key={role} className="flex items-center gap-1.5 rounded-full border-[1.5px] border-border bg-chip px-2 py-0.5 text-foreground">
               <Swatch role={role} />
               {roleName(t, role, def)}
             </li>
           ))}
         </ul>
-        <dl className="flex flex-wrap gap-x-4 gap-y-1 font-mono" data-testid="counters">
+        <div className="flex flex-wrap items-center gap-2">
+        <dl className="flex flex-wrap gap-1.5 font-mono" data-testid="counters">
           {def.counters.map((c) => (
-            <div key={c.label} className="flex gap-1.5">
+            <div key={c.label} className="flex gap-1.5 rounded-full border-[1.5px] border-ol bg-chip px-2.5 py-0.5">
               <dt>{t(`learn.stage.counter.${c.label}`)}</dt>
-              <dd className="font-semibold text-foreground">{step.counters[c.slot]}</dd>
+              {/* Keyed by the value: a change remounts it and the chip flashes once. */}
+              <dd key={step.counters[c.slot]} className="kb-flash rounded font-bold text-foreground">
+                {step.counters[c.slot]}
+              </dd>
             </div>
           ))}
         </dl>
+        {iso && (
+          <div role="radiogroup" aria-label={t("learn.stage.view")} className="flex overflow-hidden rounded-[11px] border-[1.5px] border-ol bg-chip font-mono text-xs font-bold" data-testid="view-switch">
+            {(["2d", "iso"] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={view === v}
+                onClick={() => setView(v)}
+                className={view === v ? "bg-foreground px-2.5 py-1 text-background" : "px-2.5 py-1 text-foreground hover:bg-accent"}
+              >
+                {t(`learn.stage.views.${v}`)}
+              </button>
+            ))}
+          </div>
+        )}
+        </div>
       </div>
 
       <div className="px-2 pt-1.5">
-        <Scene step={step} instant={instant} def={def} maxValue={maxValue} />
+        {iso && view === "iso" ? (
+          <IsoView step={step} def={def} maxValue={maxValue} />
+        ) : (
+          <Scene step={step} instant={instant} def={def} maxValue={maxValue} />
+        )}
       </div>
 
-      <p
-        aria-live={live ? "polite" : "off"}
-        className="min-h-12 rounded-lg border bg-muted/40 px-3.5 py-3 text-sm leading-relaxed"
-        data-testid="narration"
-      >
-        {narration}
-      </p>
+      <div className="flex min-h-12 items-start gap-2.5 rounded-xl border-[1.5px] border-border bg-panel2 px-3.5 py-2.5" data-testid="step-card">
+        <span
+          className="mt-0.5 flex-none rounded-md border-[1.5px] border-ol px-2 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider"
+          style={{ background: "var(--fam-orange-top)", color: "var(--on-fam)" }}
+          data-tag={stepTag(step, index, total)}
+        >
+          {t(`learn.stage.tags.${stepTag(step, index, total)}`)}
+        </span>
+        <p aria-live={live ? "polite" : "off"} className="text-sm leading-relaxed" data-testid="narration">
+          {narration}
+        </p>
+      </div>
     </>
+  );
+}
+
+/** Segments above which the scrubber draws one continuous bar instead. */
+const MAX_SEGMENTS = 48;
+
+/** The stage scrubber: one segment per step (done, current, to come), with the real range
+ * input laid over it, invisible but focusable, so keys, dragging and screen readers work as
+ * before. Long traces get one continuous bar. */
+function Scrubber({ step, total, children }: { step: number; total: number; children: React.ReactNode }) {
+  const segs = total <= MAX_SEGMENTS;
+  return (
+    <span
+      className={cn("relative flex h-6 min-w-0 flex-1 items-center rounded-md", total > 24 ? "gap-px" : "gap-[3px]", " has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring")}
+      data-testid="scrubber"
+      data-segments={segs ? total : undefined}
+    >
+      {segs ? (
+        Array.from({ length: total }, (_, k) => (
+          <i
+            key={k}
+            aria-hidden
+            className={cn(
+              "block min-w-px flex-1 rounded",
+              k < step ? "h-2 bg-primary" : k === step ? "h-3.5 border-[1.5px] border-ol" : "h-2 bg-border",
+            )}
+            style={k === step ? { background: "var(--fam-orange-base)" } : undefined}
+          />
+        ))
+      ) : (
+        <i aria-hidden className="block h-2 flex-1 overflow-hidden rounded bg-border">
+          <i className="block h-full bg-primary" style={{ width: `${total > 1 ? (step / (total - 1)) * 100 : 100}%` }} />
+        </i>
+      )}
+      {children}
+    </span>
   );
 }
 
@@ -151,6 +214,7 @@ export function PlayerControls({ player, total }: { player: Player; total: numbe
         {control(t("learn.controls.forward"), <SkipForward aria-hidden className="size-4" />, player.forward, "ArrowRight")}
       </div>
       <label className="flex min-w-56 flex-1 items-center gap-2.5 font-mono text-xs text-muted-foreground">
+        <Scrubber step={player.step} total={total}>
         <input
           type="range"
           min={0}
@@ -162,8 +226,9 @@ export function PlayerControls({ player, total }: { player: Player; total: numbe
           onPointerUp={player.endDrag}
           onKeyUp={player.endDrag}
           onBlur={player.endDrag}
-          className="w-full min-w-0 flex-1 accent-primary"
+          className="absolute inset-0 h-full w-full min-w-0 cursor-pointer opacity-0"
         />
+        </Scrubber>
         <span className="flex-none whitespace-nowrap tabular-nums" data-testid="step-label">
           {t("learn.controls.step", { step: player.step + 1, total })}
         </span>
@@ -308,7 +373,7 @@ export function Stage({
       className="flex flex-col gap-3.5 rounded-2xl border bg-card p-5"
       data-testid="stage"
     >
-      <StagePane def={def} step={step} instant={player.dragging} maxValue={maxValue} />
+      <StagePane def={def} step={step} instant={player.dragging} maxValue={maxValue} index={player.step} total={total} />
       <PlayerControls player={player} total={total} />
       <InputRow def={def} {...input} />
     </section>

@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { Role } from "../engine/types";
 import { DecisionOutline } from "./DecisionScene";
 import { SceneFallback, outline, roleColor, sceneSummary, useTransitions, useWidth, type SceneProps } from "./common";
+import { roleFam } from "../stage/tiles";
 
 export function BoardScene({ step, instant, def }: SceneProps) {
   const { t } = useTranslation();
@@ -39,8 +40,8 @@ export function BoardScene({ step, instant, def }: SceneProps) {
                 width={size}
                 height={size}
                 style={{
-                  fill: role !== "idle" ? `color-mix(in srgb, ${roleColor(role)} 30%, var(--card))` : b.checker && !light ? "var(--viz-range)" : "var(--card)",
-                  stroke: role === "idle" ? "var(--viz-out)" : roleColor(role),
+                  fill: role !== "idle" ? roleFam(role, "base") : b.checker && !light ? "var(--viz-range)" : "var(--card)",
+                  stroke: role === "idle" ? "var(--viz-out)" : "var(--ol)",
                   transition: tr.colors,
                 }}
                 strokeWidth={role === "idle" ? 1 : 2.5}
@@ -48,7 +49,7 @@ export function BoardScene({ step, instant, def }: SceneProps) {
               />
               {shade.has(k) && role === "idle" && <rect width={size} height={size} fill="url(#kb-hatch)" opacity={0.7} />}
               {text && (
-                <text x={size / 2} y={size / 2 + 5} textAnchor="middle" className="fill-foreground font-mono" style={{ fontSize: size > 34 ? 16 : 12, fontWeight: given.has(k) || text === "Q" ? 700 : 400 }}>
+                <text x={size / 2} y={size / 2 + 5} textAnchor="middle" className={role !== "idle" ? "fill-on-fam font-mono" : "fill-foreground font-mono"} style={{ fontSize: size > 34 ? 16 : 12, fontWeight: given.has(k) || text === "Q" ? 700 : 400 }}>
                   {text}
                 </text>
               )}

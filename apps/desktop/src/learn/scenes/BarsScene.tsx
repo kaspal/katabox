@@ -8,12 +8,12 @@ import {
   SceneFallback,
   outline,
   roleAt,
-  roleColor,
   sceneSummary,
   useTransitions,
   useWidth,
   type SceneProps,
 } from "./common";
+import { ROLE_FAMILY, Tile } from "../stage/tiles";
 
 const BARS_H = 250; // tallest bar plus its label and lift
 const MAX_BAR = 210;
@@ -81,14 +81,17 @@ export function BarsScene({ step, instant, def, maxValue }: SceneProps) {
               >
                 {it.value}
               </text>
-              <rect
+              <Tile
                 x={pad}
                 y={BARS_H - h}
-                width={barW}
-                height={h}
-                rx={Math.min(6, barW / 3)}
-                style={{ fill: roleColor(role), transition: tr.colors }}
-                {...outline(role)}
+                w={barW}
+                h={h}
+                rx={Math.min(8, barW / 3)}
+                family={ROLE_FAMILY[role]}
+                dash={outline(role).strokeDasharray}
+                dim={role === "out"}
+                strong={active}
+                style={{ transition: tr.colors }}
               />
             </motion.g>
           );
