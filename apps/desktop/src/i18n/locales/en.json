@@ -472,6 +472,9 @@
     "learn": {
       "title": "Learn topics viewed",
       "viewed": "{{viewed}} of {{total}} viewed"
+    },
+    "mastery": {
+      "title": "Mastery map"
     }
   },
   "settings": {

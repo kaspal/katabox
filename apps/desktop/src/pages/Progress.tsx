@@ -5,6 +5,7 @@
 // - By topic: solved by tag, and Learn topics viewed per subject;
 // - History: past mock interviews.
 // The tab is in the URL (`?tab=`) and the last one is remembered (`progress.tab`).
+import { MasteryMap, Monogram } from "@/practice/MasteryMap";
 import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -189,6 +190,10 @@ export function Progress() {
             <FocusCard />
           </Section>
 
+          <Section title={t("progress.mastery.title")} testId="mastery">
+            <MasteryMap />
+          </Section>
+
           <Section title={t("progress.heatmap.title")} testId="activity">
             {activity.isPending ? (
               <Skeleton className="h-28 w-full" />
@@ -265,9 +270,12 @@ export function Progress() {
             <Section title={t("practice.patterns.byLanguage")}>
               <ul className="grid grid-cols-2 gap-2" data-testid="solved-by-language">
                 {(byLanguage.data ?? []).map((c) => (
-                  <li key={c.language} className="rounded-md border px-3 py-2" data-testid={`lang-${c.language}`}>
-                    <span className="text-sm text-muted-foreground">{t(`languages.${c.language}`)}</span>
-                    <p className="text-lg font-semibold tabular-nums">{c.solved}</p>
+                  <li key={c.language} className="flex items-center gap-2.5 rounded-xl border-[1.5px] bg-panel2 px-3 py-2" data-testid={`lang-${c.language}`}>
+                    <Monogram language={c.language} />
+                    <span className="min-w-0">
+                      <span className="block text-sm text-muted-foreground">{t(`languages.${c.language}`)}</span>
+                      <span className="block font-mono text-lg font-extrabold tabular-nums">{c.solved}</span>
+                    </span>
                   </li>
                 ))}
               </ul>

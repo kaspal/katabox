@@ -1,9 +1,11 @@
 // Home → "Watch next" (ADR 0041): up to three Learn topics. 1: the path's next topic;
 // 2: a watched topic with an unsolved linked problem (useTopicToReview); 3: an unwatched
 // topic for the daily problem's pattern (the daily leans toward the weakest pattern), else
-// the next unwatched one on the path, else in the catalogue. Thumbnails are small static
-// SVGs per subject family, drawn with the Learn scene tokens; the Learn engine never runs
-// on the Home.
+// the next unwatched one on the path, else in the catalogue. Thumbnails are the topics' own
+// scenes looping their steps (Stage K4, `learn/thumb/TopicThumb`, lazy): at most one plays
+// at a time (the hovered card, else the first), off-screen ones pause, motion off shows a
+// still frame. The small static SVG per subject family is the loading fallback.
+import { Suspense, lazy, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { LearnSubject, LearnTopicSummary, ProblemSummary } from "@/bindings";
@@ -19,6 +21,8 @@ import { CARD } from "@/practice/home/TodayRow";
 type Pick = { topic: LearnTopicSummary; kind: "path" | "review" | "weak"; problem: ProblemSummary | null };
 
 export const WATCH_CARDS = 3;
+
+const TopicThumb = lazy(() => import("@/learn/thumb/TopicThumb"));
 
 /** Up to three distinct topics, never one the session already offers (`exclude`): the
  * path's next topic, a watched topic to practise, then unwatched topics for the daily's
@@ -73,6 +77,8 @@ export function WatchNext({
   const pending = catalog.isPending || byPattern.isPending || path === undefined;
   const error = catalog.error ?? byPattern.error;
   const pattern = daily.data?.problem.pattern;
+  // One moving scene in view: the hovered or focused card, else the first.
+  const [hover, setHover] = useState<string | null>(null);
   const picks =
     pending || error
       ? []
@@ -112,9 +118,19 @@ export function WatchNext({
         <p className="text-sm text-muted-foreground">{t("home.watch.empty")}</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 min-[68.75rem]:grid-cols-3">
-          {picks.map((p) => (
-            <li key={p.topic.id}>
-              <WatchCard pick={p} subject={subjects.get(p.topic.subject)} />
+          {picks.map((p, i) => (
+            <li
+              key={p.topic.id}
+              onPointerEnter={() => setHover(p.topic.id)}
+              onPointerLeave={() => setHover(null)}
+              onFocus={() => setHover(p.topic.id)}
+              onBlur={() => setHover(null)}
+            >
+              <WatchCard
+                pick={p}
+                subject={subjects.get(p.topic.subject)}
+                playing={hover ? hover === p.topic.id : i === 0}
+              />
             </li>
           ))}
         </ul>
@@ -123,7 +139,7 @@ export function WatchNext({
   );
 }
 
-function WatchCard({ pick, subject }: { pick: Pick; subject: LearnSubject | undefined }) {
+function WatchCard({ pick, subject, playing }: { pick: Pick; subject: LearnSubject | undefined; playing: boolean }) {
   const { t } = useTranslation();
   const { topic } = pick;
   return (
@@ -131,7 +147,9 @@ function WatchCard({ pick, subject }: { pick: Pick; subject: LearnSubject | unde
       className={cn(CARD, "relative overflow-hidden transition-colors hover:border-primary/50", pick.kind === "path" && "border-primary/40")}
       data-testid={`watch-${pick.kind}`}
     >
-      <Thumb icon={subject?.icon ?? ""} />
+      <Suspense fallback={<Thumb icon={subject?.icon ?? ""} />}>
+        <TopicThumb topic={topic.id} playing={playing} height={110} />
+      </Suspense>
       <div className="px-4 py-3">
         <h3 className="font-semibold">
           {/* The title link covers the card; the problem link below sits above it. */}

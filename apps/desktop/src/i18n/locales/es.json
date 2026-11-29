@@ -472,6 +472,9 @@
     "learn": {
       "title": "Temas de Aprender vistos",
       "viewed": "{{viewed}} de {{total}} vistos"
+    },
+    "mastery": {
+      "title": "Mapa de dominio"
     }
   },
   "settings": {
