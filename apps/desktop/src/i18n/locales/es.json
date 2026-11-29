@@ -1190,7 +1190,11 @@
     "startup": "El arranque del programa (unos {{startup}} ms) se descuenta de cada tamaño.",
     "fast": "Complejidad estimada: demasiado rápido para distinguirla aquí",
     "fastWhy": "Se ejecutaron todos los tamaños hasta n = {{n}}, y el trabajo de tu programa nunca tardó más que arrancarlo (unos {{startup}} ms aquí, descontados de cada tamaño). Las soluciones lentas, como las O(n²), crecen claramente con estos tamaños; una clase más rápida no se distingue del ruido del arranque.",
-    "referenceFast": "Solución de referencia: también demasiado rápida para distinguirla aquí"
+    "referenceFast": "Solución de referencia: también demasiado rápida para distinguirla aquí",
+    "blocks": {
+      "caption": "{{label}} · en bloques: una ficha es el trabajo de tu código con el tamaño más pequeño",
+      "legend": "Relleno: tu código. Discontinuo: la referencia. La ficha mide lo mismo en cada n, así que las formas se comparan; son tiempos medidos, así que es una estimación."
+    }
   },
   "learn": {
     "title": "Aprender",

@@ -1190,7 +1190,11 @@
     "startup": "Program startup (about {{startup}} ms) is taken off every size.",
     "fast": "Estimated complexity: too fast to tell apart here",
     "fastWhy": "Every size up to n = {{n}} ran, and your program's work never took longer than starting it (about {{startup}} ms here, taken off every size). Slow solutions, such as O(n²) ones, show clear growth at these sizes; a faster class can't be told apart from start-up noise.",
-    "referenceFast": "Reference solution: also too fast to tell apart here"
+    "referenceFast": "Reference solution: also too fast to tell apart here",
+    "blocks": {
+      "caption": "{{label}} · as blocks: one tile is your code's work at the smallest size",
+      "legend": "Solid: your code. Dashed: the reference. Same tile size at every n, so the shapes compare; measured times, so this is an estimate."
+    }
   },
   "learn": {
     "title": "Learn",

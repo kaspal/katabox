@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { ComplexityBlocks } from "@/workspace/results/ComplexityBlocks";
 import type { TFunction } from "i18next";
 import { ChartSpline, Loader2, RotateCcw } from "lucide-react";
 import type { ComplexityClass, Estimate, ProfileStop, ProfileView } from "@/bindings";
@@ -256,6 +257,7 @@ export function ComplexityResult({ view }: { view: ProfileView }) {
           <Legend />
         </figcaption>
       </figure>
+      {view.points.length > 0 && <ComplexityBlocks view={view} label={summary} />}
       <p className="text-xs text-muted-foreground">{t("complexity.explanation")}</p>
       <table className="w-full max-w-md text-sm" data-testid="complexity-table">
         <caption className="mb-1 text-left text-xs text-muted-foreground">{t("complexity.table.caption")}</caption>

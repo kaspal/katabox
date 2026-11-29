@@ -1190,7 +1190,11 @@
     "startup": "A inicialização do programa (cerca de {{startup}} ms) é descontada de cada tamanho.",
     "fast": "Complexidade estimada: rápido demais para distinguir aqui",
     "fastWhy": "Todos os tamanhos até n = {{n}} foram executados, e o trabalho do seu programa nunca levou mais tempo do que iniciá-lo (cerca de {{startup}} ms aqui, descontados de cada tamanho). Soluções lentas, como as O(n²), mostram crescimento claro nesses tamanhos; uma classe mais rápida não se distingue do ruído da inicialização.",
-    "referenceFast": "Solução de referência: também rápida demais para distinguir aqui"
+    "referenceFast": "Solução de referência: também rápida demais para distinguir aqui",
+    "blocks": {
+      "caption": "{{label}} · em blocos: um bloco é o trabalho do seu código no menor tamanho",
+      "legend": "Cheio: seu código. Tracejado: a referência. O bloco tem o mesmo tamanho em cada n, então as formas se comparam; são tempos medidos, então é uma estimativa."
+    }
   },
   "learn": {
     "title": "Aprender",
