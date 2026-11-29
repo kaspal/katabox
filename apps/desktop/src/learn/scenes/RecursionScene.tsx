@@ -14,11 +14,11 @@ const TOP = 26;
 // the "returned" colour; returned calls have left the stack.
 const LEVEL = 58;
 
-export function RecursionScene({ step, instant, def }: SceneProps) {
+export function RecursionScene({ step, instant, def, stackless = false }: SceneProps & { stackless?: boolean }) {
   const { t } = useTranslation();
   const [ref, width] = useWidth<HTMLDivElement>();
   const tr = useTransitions(instant);
-  const stackW = Math.min(230, Math.max(150, width * 0.3));
+  const stackW = stackless ? 0 : Math.min(230, Math.max(150, width * 0.3));
   const treeW = Math.max(120, width - stackW - 20);
   const n = step.items.length;
   const slot = treeW / Math.max(1, n);
@@ -64,6 +64,7 @@ export function RecursionScene({ step, instant, def }: SceneProps) {
           tr={tr}
           pathShades
         />
+        {!stackless && (
         <StackColumn
           entries={step.stack ?? []}
           x={width - stackW}
@@ -74,6 +75,7 @@ export function RecursionScene({ step, instant, def }: SceneProps) {
           tr={tr}
           pathShades
         />
+        )}
       </svg>
       <SceneFallback t={t} step={step} def={def} />
     </div>

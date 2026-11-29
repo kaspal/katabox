@@ -311,13 +311,48 @@ function list(sc: Scene, step: Step, theme: Theme): Edge[] {
   return edges;
 }
 
+// --- Recursion (F3, screen 8b): the call stack as a tower of frames. ---
+
+const FRAME = SHAPES.slab(3.2, 1.3, 0.22);
+const FRAME_H = 0.3;
+
+/** One slab per frame, the outermost call at the bottom; the running call (the top frame) in
+ * the "running" family, waiting calls in the "waiting" family, as in the 2D tree and legend. */
+function tower(sc: Scene, step: Step) {
+  const frames = step.stack ?? [];
+  sc.floor({ x0: -2, x1: 2, y0: -1.1, y1: 1.1 });
+  frames.forEach((f, k) => {
+    const top = k === frames.length - 1;
+    sc.prism({
+      x: 0,
+      y: 0,
+      z: k * (FRAME_H + 0.04),
+      h: FRAME_H,
+      ring: FRAME,
+      fam: famOf(f.role ?? (top ? "key" : "pivot")),
+      text: f.text,
+      fs: 0.22,
+      noShadow: k > 0,
+      id: `frame-${f.id}`,
+    });
+    // Every frame's call on its left edge, so the frames under the top one still read.
+    if (!top) {
+      const [x, y] = P(-1.6, 0.65, k * (FRAME_H + 0.04) + FRAME_H / 2);
+      sc.overlay(
+        h("text", { x: x - 6, y: y + 4, "text-anchor": "end", "font-size": 11, "font-weight": 700, fill: sc.theme.ink, "font-family": "JetBrains Mono,ui-monospace,monospace" }, [], f.text),
+      );
+    }
+  });
+}
+
 /** The kinds with an Iso builder. */
-export const ISO_KINDS: readonly SceneKind[] = ["array", "merge", "bars", "hanoi", "grid", "board", "tree", "graph", "heap", "list"];
+export const ISO_KINDS: readonly SceneKind[] = ["recursion", "array", "merge", "bars", "hanoi", "grid", "board", "tree", "graph", "heap", "list"];
 
 export function isoScene({ step, scene, maxValue, theme, alt, noteText = (n) => n }: IsoArgs): SceneOutput {
   const sc = new Scene(theme);
   let edges: Edge[] | null = null;
   if (scene === "hanoi") hanoi(sc, step);
+  else if (scene === "recursion") tower(sc, step);
   else if (scene === "grid" || scene === "board") cells(sc, step);
   else if (scene === "tree") edges = forest(sc, step, noteText);
   else if (scene === "heap") edges = heapTree(sc, step);
