@@ -11,6 +11,7 @@ import type { Step, TracerDef } from "../engine/types";
 import { SceneFallback, sceneSummary } from "../scenes/common";
 import { useReducedMotion } from "../engine/media";
 import { isoScene } from "./isoScene";
+import { RecursionScene } from "../scenes/RecursionScene";
 
 /** The app theme as a stage theme id (high contrast keeps its base theme). */
 export function useStageThemeId(): ThemeId {
@@ -46,6 +47,20 @@ export function IsoView({ step, def, maxValue }: { step: Step; def: TracerDef; m
       }),
     [step, def.scene, maxValue, alt, t],
   );
+  if (def.scene === "recursion") {
+    // Screen 8b: the 2D call tree, with the call stack beside it as an Iso tower of frames.
+    return (
+      <div className="relative flex w-full items-start gap-2" data-testid="iso-scene">
+        <div className="min-w-0 flex-1">
+          <RecursionScene step={step} instant def={def} maxValue={maxValue} stackless />
+        </div>
+        <div className="w-[38%] flex-none" data-testid="iso-tower">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("learn.stage.call_stack")}</p>
+          <Stage scene={scene} theme={theme} view="iso" reducedMotion={reduce} className="block h-[280px] w-full" pad={14} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="relative w-full" data-testid="iso-scene">
       <Stage scene={scene} theme={theme} view="iso" reducedMotion={reduce} className="block h-[300px] w-full" pad={18} />

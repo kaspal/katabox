@@ -22,6 +22,8 @@ export const ISO_TOPICS: ReadonlySet<string> = new Set<string>([
   "merge-sort",
   // Hanoi
   "towers-of-hanoi",
+  // Recursion (F3): the 2D call tree beside an Iso tower of frames.
+  "recursion-call-stack",
   // Node-link scenes (F1): the 2D layout on the floor, straight edges, values on posts,
   // notes under nodes and the helper row in front. Off: lru-cache (its hash table panel),
   // floyd-warshall and graph-representations (matrix and adjacency panels stay 2D),
