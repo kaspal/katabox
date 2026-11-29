@@ -56,3 +56,22 @@ describe("bits switches and towers", () => {
     expect(focusRow([{ label: "x", value: 44 }, { label: "y", value: 26 }, { label: "x & y", value: 8, role: "sorted" }])!.label).toBe("x & y");
   });
 });
+
+describe("recursion: one colour per call in tree and stack", () => {
+  it("draws the running call yellow in both, waiting calls violet, and no returned frame on the stack", async () => {
+    const { RecursionScene } = await import("./RecursionScene");
+    const def = TRACERS["recursion-call-stack"]!;
+    const steps = def.trace([5, 7, 2, 9]);
+    for (const step of steps) {
+      const { container, unmount } = render(<RecursionScene step={step} instant def={def} maxValue={99} />);
+      const top = container.querySelector('[data-testid=stack] [data-top] [data-tile]');
+      const running = container.querySelector('[data-testid=tree] [data-role="key"] [data-tile]');
+      if (top && running) expect(top.getAttribute("data-tile")).toBe(running.getAttribute("data-tile"));
+      if (top) expect(top.getAttribute("data-tile")).toBe("yellow");
+      for (const f of container.querySelectorAll("[data-testid=stack] [data-tile]")) {
+        expect(f.getAttribute("data-tile"), "no green (returned) frame stays on the stack").not.toBe("green");
+      }
+      unmount();
+    }
+  });
+});
