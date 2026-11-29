@@ -6,6 +6,42 @@ All notable changes to KataBox are recorded in this file. The format follows
 
 ## [Unreleased]
 
+## [1.0.0-beta.3] - 2026-11-29
+
+A new look, shared with KataBox Arch: the **Stage** visual language (ADR 0042). Layouts stay
+where they were; the skin and the visualizations change.
+
+### Added
+- **Three themes:** Paper (light, the default), Ink (the new dark theme) and Blueprint, plus
+  Paper and Ink in high contrast. Settings → Appearance shows them as small previews; a theme
+  saved as Light or Dark opens as Paper or Ink.
+- **Motion → Off** stops looping thumbnails and auto-play too; **Visualizations** chooses 2D,
+  Iso, or the view you last used on each topic.
+- **Learn scenes in the stage style:** outlined tiles with one colour family per role, the
+  compared item lifted, ruled-out items faded, pointer tags, a step card with a tag (Start,
+  Compare, Found…), counters that flash when they change, a segmented scrubber, and table
+  topics drawn as sheet cards. Theory gets numbered steps, cost chips and pitfall callouts.
+- **Iso view** for 14 topics (sorting bars, array searches and sorts, Towers of Hanoi), switched
+  from the scene's header.
+- **New Foundations lessons:** Big-O as "shapes of work" (one tile is one step; n doubles 1 → 8;
+  times at a million items), recursion where the stack is the path, and bits as switches and
+  towers.
+- **Home:** Watch next cards play each topic's own steps (one at a time), solid numbered session
+  steps, difficulty bars for Solved, and the path as a trail of tiles. **Learn:** Continue shows
+  the topic's scene on your step; progress as segment strips. **Progress:** a mastery map and
+  language monograms.
+- **Library:** pattern pills and a quick-look panel on wide windows (statement, pattern lesson,
+  Learn first, Open, Add to list). **Workspace:** constraints as chips, the pattern links to its
+  lesson, and **Visualize** is its own tab: the pattern's lesson before you run, and your own
+  trace of a failing test after.
+- Solid, ink-outlined primary buttons, status shapes (✓, half ring, dashed ring) and new editor
+  themes Paper and Ink.
+
+### Changed
+- The Big-O topic's six-curve chart is replaced by the shapes of work.
+- Developers: the stage renderer is vendored into `packages/stage` from `katabox-stage`;
+  `pnpm versions:check` also verifies it.
+
 ## [1.0.0-beta.2] - 2026-11-22
 
 The first public release. The Windows installers are unsigned for now (see the release
@@ -236,6 +272,7 @@ The first release. Everything below is new.
   third-party notices.
 - A "What's new" dialog after an upgrade.
 
-[Unreleased]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.2...HEAD
+[Unreleased]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.3...HEAD
+[1.0.0-beta.3]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.2...v1.0.0-beta.3
 [1.0.0-beta.2]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.1...v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/kaspal/katabox/releases/tag/v1.0.0-beta.1

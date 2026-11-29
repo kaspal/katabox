@@ -17,23 +17,36 @@
 - **Debugger and visualizer** for Python and TypeScript: step through a test case and see your arrays, grids, linked lists, trees, maps and graphs change.
 - **Estimated complexity** for 95 problems: runs your solution on growing inputs and estimates its time complexity.
 - **Help when you are stuck:** three tiers of hints and an editorial for every problem.
-- **Learn:** 118 topics in 14 subjects, with step-by-step animations, theory, sample code and quizzes, plus 3 learning paths and 8 sets of "read the code" exercises.
+- **Learn:** 118 topics in 14 subjects, with step-by-step animations (14 also in an isometric view), theory, sample code and quizzes, plus 3 learning paths and 8 sets of "read the code" exercises.
 - **A Home that plans your session:** continue your draft, the daily problem, a daily kata and the next step on your path, with time estimates; your week, your solved count and what to watch next.
 - **Practice modes:** timed mock interviews, spaced reviews, a daily problem, a streak and personal lists; kata drills against the clock, a skill rating per pattern, study plans, a mistake journal, focus sessions and a stress test against your own brute force.
 - **Progress:** stats, an activity heatmap, progress by difficulty and topic, and a history of your submissions and code snapshots.
 - **Problem packs and classroom mode:** import verified `.kbpack` problem sets, make your own with the in-app editor, and hand out assignments.
 - **Export and import** of your progress as a single file, and automatic backups to a folder you choose.
 - **Three interface languages:** English, Spanish and Portuguese (Brazil).
+- **Three themes:** Paper (light), Ink (dark) and Blueprint, plus high contrast versions of Paper and Ink.
 
 ## Screenshots
 
-![Home: today's session, the week, the solved rings and the learning path](docs/images/home.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-ink.png">
+  <img alt="Home: today's session, the week, the solved bars and the learning path" src="docs/images/home.png">
+</picture>
 
-![A problem workspace: the statement, the editor and the test results](docs/images/workspace.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/workspace-ink.png">
+  <img alt="A problem workspace: the statement, the editor and the test results" src="docs/images/workspace.png">
+</picture>
 
-![A Learn topic with its step-by-step animation](docs/images/learn.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/learn-ink.png">
+  <img alt="A Learn topic with its step-by-step animation" src="docs/images/learn.png">
+</picture>
 
-![The Progress page](docs/images/progress.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/progress-ink.png">
+  <img alt="The Progress page" src="docs/images/progress.png">
+</picture>
 
 ## System requirements
 

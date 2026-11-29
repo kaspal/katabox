@@ -17,23 +17,36 @@
 - **Depurador y visualizador** para Python y TypeScript: avanza paso a paso por un caso de prueba y mira cómo cambian tus arreglos, cuadrículas, listas enlazadas, árboles, mapas y grafos.
 - **Complejidad estimada** en 95 problemas: ejecuta tu solución con entradas cada vez más grandes y estima su complejidad temporal.
 - **Ayuda cuando te atascas:** pistas en tres niveles y una explicación para cada problema.
-- **Aprender:** 118 temas en 14 materias, con animaciones paso a paso, teoría, código de ejemplo y cuestionarios, además de 3 rutas de aprendizaje y 8 series de ejercicios de "leer el código".
+- **Aprender:** 118 temas en 14 materias, con animaciones paso a paso (14 también en vista isométrica), teoría, código de ejemplo y cuestionarios, además de 3 rutas de aprendizaje y 8 series de ejercicios de "leer el código".
 - **Un Inicio que planifica tu sesión:** continúa tu borrador, el problema del día, una kata del día y el siguiente paso de tu ruta, con tiempos estimados; tu semana, tus resueltos y qué ver ahora.
 - **Modos de práctica:** entrevistas simuladas con tiempo, repasos espaciados, problema del día, racha y listas personales; katas contra el reloj, una valoración por patrón, planes de estudio, un diario de errores, sesiones de concentración y una prueba de estrés contra tu propia fuerza bruta.
 - **Progreso:** estadísticas, un mapa de actividad, el avance por dificultad y por tema, y el historial de tus envíos y de las versiones de tu código.
 - **Paquetes de problemas y modo aula:** importa series `.kbpack` verificadas, crea las tuyas con el editor integrado y reparte tareas.
 - **Exportar e importar** tu progreso en un solo archivo, y copias de seguridad automáticas en la carpeta que elijas.
 - **Tres idiomas de interfaz:** inglés, español y portugués (Brasil).
+- **Tres temas:** Papel (claro), Tinta (oscuro) y Cianotipo, más versiones de alto contraste de Papel y Tinta.
 
 ## Capturas de pantalla
 
-![Inicio: la sesión de hoy, la semana, los anillos de resueltos y la ruta de aprendizaje](docs/images/home.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-ink.png">
+  <img alt="Inicio: la sesión de hoy, la semana, las barras de resueltos y la ruta de aprendizaje" src="docs/images/home.png">
+</picture>
 
-![El espacio de trabajo de un problema: el enunciado, el editor y los resultados de las pruebas](docs/images/workspace.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/workspace-ink.png">
+  <img alt="El espacio de trabajo de un problema: el enunciado, el editor y los resultados de las pruebas" src="docs/images/workspace.png">
+</picture>
 
-![Un tema de Aprender con su animación paso a paso](docs/images/learn.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/learn-ink.png">
+  <img alt="Un tema de Aprender con su animación paso a paso" src="docs/images/learn.png">
+</picture>
 
-![La página de Progreso](docs/images/progress.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/progress-ink.png">
+  <img alt="La página de Progreso" src="docs/images/progress.png">
+</picture>
 
 ## Requisitos del sistema
 
