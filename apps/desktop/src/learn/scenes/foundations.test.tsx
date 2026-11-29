@@ -5,7 +5,7 @@ import { render, screen } from "@testing-library/react";
 import { GROWTH_CLASSES } from "../engine/growth";
 import { TRACERS } from "../tracers";
 import { BigOScene, shapeOf } from "./BigOScene";
-import { BITS, focusRow, towerHeight } from "./BitSwitchesScene";
+import { BITS, BitSwitchesScene, focusRow, towerHeight } from "./BitSwitchesScene";
 import { outputOf } from "../engine/types";
 import "@/i18n";
 
@@ -48,8 +48,23 @@ describe("Big-O shapes of work", () => {
 });
 
 describe("bits switches and towers", () => {
-  it("draws each tower twice the next, to scale", () => {
-    for (let k = 4; k < BITS; k++) expect(towerHeight(k)).toBeCloseTo(2 * towerHeight(k - 1));
+  it("draws each tower twice the next, to scale: 256 is 160 px, none under 6 px", () => {
+    expect(towerHeight(BITS - 1)).toBe(160);
+    for (let k = 0; k < BITS; k++) expect(towerHeight(k)).toBeGreaterThanOrEqual(6);
+    for (let k = 5; k < BITS; k++) expect(towerHeight(k)).toBeCloseTo(2 * towerHeight(k - 1));
+  });
+
+  it("labels every standing tower, totals them, and shows a shift doubling every tower", () => {
+    const def = TRACERS["bit-manipulation"]!;
+    const steps = def.trace([44, 26]);
+    const shift = steps.find((s) => s.bits?.some((r) => r.shift === -1))!;
+    const { container } = render(<BitSwitchesScene step={shift} instant def={def} maxValue={255} />);
+    const towers = [...container.querySelectorAll("[data-tower]")];
+    const ghosts = [...container.querySelectorAll("[data-ghost]")].map((g) => Number(g.getAttribute("data-ghost")));
+    expect(towers.map((t) => Number(t.getAttribute("data-tower")))).toEqual(ghosts.map((k) => k + 1));
+    for (const t of towers) expect(t.textContent).toBe(String(2 ** Number(t.getAttribute("data-tower"))));
+    const total = towers.reduce((a, t) => a + 2 ** Number(t.getAttribute("data-tower")), 0);
+    expect(container.querySelector("[data-testid=tower-total]")!.getAttribute("data-total")).toBe(String(total));
   });
   it("stands the towers for the result row, else x", () => {
     expect(focusRow([{ label: "x", value: 44 }, { label: "y", value: 26 }])!.label).toBe("x");
