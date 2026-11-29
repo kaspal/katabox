@@ -21,6 +21,7 @@
       { "en": "None: it moves disk 3 at once", "es": "Ninguna: mueve el disco 3 enseguida" }
     ],
     "answer": 0,
+    "step": 1,
     "explain_en": "Disk 3 can only move once the two smaller disks are out of the way, so they go to peg 2 first, with peg 3 as their spare.",
     "explain_es": "El disco 3 solo puede moverse cuando los dos discos pequeños están apartados, así que primero van a la varilla 2, con la 3 como varilla libre."
   },

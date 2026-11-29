@@ -8,6 +8,7 @@
       { "en": "22 > 20: empty the window and restart at 7", "es": "22 > 20: se vacía la ventana y se empieza de nuevo en 7" }
     ],
     "answer": 0,
+    "step": 0,
     "explain_en": "Only the left edge shrinks the window. Dropping 4 gives 18 ≤ 20, so the window 9, 2, 7 fits again.",
     "explain_es": "Solo el borde izquierdo encoge la ventana. Al salir 4 queda 18 ≤ 20, así que la ventana 9, 2, 7 vuelve a caber."
   },

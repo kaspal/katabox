@@ -1,5 +1,6 @@
 // The Practice tab (ADR 0029): "predict the next step" questions, then the linked
 // catalogue problems. Right and wrong answers are marked with an icon and a word.
+import TopicThumb from "../thumb/TopicThumb";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -9,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { DifficultyLabel, StatusIcon, usePatternLabel } from "@/components/Semantic";
 import { cn } from "@/lib/utils";
 
-function Question({ q, n, total }: { q: QuizQuestion; n: number; total: number }) {
+function Question({ q, n, total, topic, input }: { q: QuizQuestion; n: number; total: number; topic?: string; input?: number[] }) {
   const { t } = useTranslation();
   const [picked, setPicked] = useState<number | null>(null);
   const right = picked === q.answer;
@@ -19,6 +20,12 @@ function Question({ q, n, total }: { q: QuizQuestion; n: number; total: number }
       <div className="mb-1 text-xs font-medium text-muted-foreground" aria-hidden>
         {t("learn.practice.question", { n, total })}
       </div>
+      {/* The frame the question is about (F6), from the topic's default trace: still, small. */}
+      {q.step !== null && topic && (
+        <div className="mb-3 overflow-hidden rounded-xl border-[1.5px] border-border" data-testid="quiz-frame" data-step={q.step}>
+          <TopicThumb topic={topic} input={input} frame={q.step} height={130} />
+        </div>
+      )}
       <p className="mb-3 leading-relaxed">{q.prompt}</p>
       <div className="flex flex-col gap-1.5">
         {q.options.map((o, k) => {
@@ -67,10 +74,15 @@ function Question({ q, n, total }: { q: QuizQuestion; n: number; total: number }
 
 export function PracticeTab({
   quiz,
+  topic,
+  input,
   problems,
   reading = [],
 }: {
   quiz: QuizQuestion[];
+  /** The topic and its default input: the frames questions point at (F6). */
+  topic?: string;
+  input?: number[];
   problems: ProblemSummary[];
   /** Reading exercises linked to this topic (expansion M7). */
   reading?: ReadingLink[];
@@ -81,7 +93,7 @@ export function PracticeTab({
     <div className="flex flex-col gap-3 p-4 text-sm">
       <h2 className="font-semibold">{t("learn.practice.quiz")}</h2>
       {quiz.map((q, k) => (
-        <Question key={k} q={q} n={k + 1} total={quiz.length} />
+        <Question key={k} q={q} n={k + 1} total={quiz.length} topic={topic} input={input} />
       ))}
       <h2 className="mt-2 font-semibold">{t("learn.practice.problems")}</h2>
       {problems.length === 0 && <p className="text-muted-foreground">{t("learn.practice.no_problems")}</p>}

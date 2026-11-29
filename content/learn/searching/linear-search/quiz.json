@@ -8,6 +8,7 @@
       { "en": "8", "es": "8" }
     ],
     "answer": 2,
+    "step": 0,
     "explain_en": "55 sits at position 7, so positions 0 to 7 are checked: 8 values. The search stops there and never looks at 21 or 64.",
     "explain_es": "55 está en la posición 7, así que se comprueban las posiciones 0 a 7: 8 valores. La búsqueda para ahí y nunca mira 21 ni 64."
   },

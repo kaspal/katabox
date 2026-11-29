@@ -8,6 +8,7 @@
       { "en": "Both pointers move", "es": "Se mueven los dos punteros" }
     ],
     "answer": 1,
+    "step": 0,
     "explain_en": "44 > 40: too big. Even with 3, the smallest partner, 41 overshoots, so 41 can be in no pair and j moves left.",
     "explain_es": "44 > 40: se pasa. Incluso con 3, la menor pareja, 41 se pasa, así que 41 no puede estar en ningún par y j retrocede."
   },

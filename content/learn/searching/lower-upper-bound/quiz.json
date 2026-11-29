@@ -8,6 +8,7 @@
       { "en": "lo = 5: the answer is to the right", "es": "lo = 5: la respuesta está a la derecha" }
     ],
     "answer": 1,
+    "step": 0,
     "explain_en": "27 is not < 27, so the first value ≥ 27 is at position 4 or earlier. The search keeps going left and ends at lower bound 2.",
     "explain_es": "27 no es < 27, así que el primer valor ≥ 27 está en la posición 4 o antes. La búsqueda sigue hacia la izquierda y termina en la cota inferior 2."
   },

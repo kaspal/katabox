@@ -112,6 +112,10 @@ pub struct PackQuizQuestion {
     pub options: Vec<PackQuizOption>,
     /// 0-based index into `options`.
     pub answer: u32,
+    /// The step of the topic's default trace the question is about (0-based), drawn above
+    /// it in the Practice tab; optional.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub step: Option<u32>,
     pub explain_en: String,
     pub explain_es: String,
 }
@@ -158,6 +162,8 @@ pub struct QuizQuestion {
     pub prompt: String,
     pub options: Vec<String>,
     pub answer: u32,
+    /// The step of the default trace the question is about, if the content names one.
+    pub step: Option<u32>,
     pub explain: String,
 }
 
@@ -437,6 +443,7 @@ impl ContentDb {
                     .map(|o| if es { o.es } else { o.en })
                     .collect(),
                 answer: q.answer,
+                step: q.step,
                 explain: if es { q.explain_es } else { q.explain_en },
             })
             .collect();
@@ -536,6 +543,7 @@ pub(crate) mod tests {
                     },
                 ],
                 answer: 1,
+                step: Some(2),
                 explain_en: "Because.".into(),
                 explain_es: "Porque.".into(),
             }],
@@ -706,6 +714,7 @@ pub(crate) mod tests {
         assert!(en.samples[0].source.contains("# @step a"));
         assert_eq!(en.quiz[0].options, ["Swap", "Stay"]);
         assert_eq!(en.quiz[0].answer, 1);
+        assert_eq!(en.quiz[0].step, Some(2));
         let es = db.learn_topic("bubble-sort", UiLang::Es).await.unwrap();
         assert_eq!(es.theory, "Intercambia vecinos.");
         assert_eq!(es.quiz[0].prompt, "¿Siguiente?");

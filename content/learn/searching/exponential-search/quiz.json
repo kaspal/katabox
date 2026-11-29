@@ -8,6 +8,7 @@
       { "en": "1, 2, 3", "es": "1, 2, 3" }
     ],
     "answer": 1,
+    "step": 0,
     "explain_en": "a[1] = 9 and a[2] = 10 are smaller than 21, so the bound doubles. a[4] = 27 is not smaller, so the doubling stops at 4.",
     "explain_es": "a[1] = 9 y a[2] = 10 son menores que 21, así que el límite se duplica. a[4] = 27 no es menor, así que la duplicación para en 4."
   },

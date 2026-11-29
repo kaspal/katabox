@@ -8,6 +8,7 @@
       { "en": "9 to 44", "es": "De 9 a 44" }
     ],
     "answer": 2,
+    "step": 0,
     "explain_en": "The heaviest parcel, 9, must fit in one day, and the total, 44, ships everything on day one.",
     "explain_es": "El paquete más pesado, 9, tiene que caber en un día, y el total, 44, lo envía todo el primer día."
   },

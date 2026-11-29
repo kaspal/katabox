@@ -2918,7 +2918,11 @@ reference_fast: boolean }
  * A public test as shown in the UI.
  */
 export type PublicTest = { index: number; input: Partial<{ [key in string]: JsonValue }>; output: JsonValue }
-export type QuizQuestion = { prompt: string; options: string[]; answer: number; explain: string }
+export type QuizQuestion = { prompt: string; options: string[]; answer: number; 
+/**
+ * The step of the default trace the question is about, if the content names one.
+ */
+step: number | null; explain: string }
 export type RatingPoint = { at: number; rating: number }
 export type RatingView = { 
 /**

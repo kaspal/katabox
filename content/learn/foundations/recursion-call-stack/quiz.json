@@ -17,6 +17,7 @@
       }
     ],
     "answer": 2,
+    "step": 1,
     "explain_en": "mid = (0 + 5) // 2 = 2. The left half runs to the end, all its own calls included, before total(3, 5) starts.",
     "explain_es": "mid = (0 + 5) // 2 = 2. La mitad izquierda se ejecuta hasta el final, con todas sus llamadas, antes de que empiece total(3, 5)."
   },

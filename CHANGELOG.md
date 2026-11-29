@@ -6,6 +6,22 @@ All notable changes to KataBox are recorded in this file. The format follows
 
 ## [Unreleased]
 
+### Added
+- **See the reference:** before your first Run, Visualize can step through the problem's
+  reference on an example, in the same sandboxed replay debugger (ADR 0043). It is locked during
+  mock interviews, katas and assignments.
+- **Compare with the reference:** after a failing Run, Visualize shows the first place where
+  your code and the reference differ: a variable, the number of calls, or the returned value.
+- **More Iso views:** trees, graphs, heaps and linked lists (35 topics); grids and boards again,
+  with low walls, labels on the tiles and the path as a ribbon; and recursion, where the call
+  stack becomes a tower of frames beside the call tree.
+- **Complexity as blocks:** under the estimate's chart, your code's measured work at each size
+  is shown as columns of tiles, with the reference beside it.
+- **Practice frames:** quiz questions in Foundations and Searching show the step of the lesson
+  they are about.
+- **Home and Progress:** Continue shows the step on the input you were using; the mastery map
+  gains an Iso view; the review queue is shown as tiles and focus sessions as chips.
+
 ## [1.0.0-beta.3] - 2026-11-29
 
 A new look, shared with KataBox Arch: the **Stage** visual language (ADR 0042). Layouts stay

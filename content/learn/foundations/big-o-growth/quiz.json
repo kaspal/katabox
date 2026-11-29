@@ -8,6 +8,7 @@
       { "en": "4", "es": "4" }
     ],
     "answer": 2,
+    "step": 2,
     "explain_en": "i takes the values 1, 2, 4 and 8; doubling again gives 16, which is past 10, so the loop stops after 4 steps.",
     "explain_es": "i toma los valores 1, 2, 4 y 8; al doblar otra vez da 16, que pasa de 10, así que el bucle para tras 4 pasos."
   },
