@@ -20,6 +20,7 @@ export function StackColumn({
   title,
   empty,
   tr,
+  pathShades,
 }: {
   entries: readonly StackEntry[];
   x: number;
@@ -28,6 +29,9 @@ export function StackColumn({
   title: string;
   empty: string;
   tr: Tr;
+  /** Stage K6, "the stack is the path": waiting frames alternate their family's two shades
+   * by depth, the same as their nodes in the tree. */
+  pathShades?: boolean;
 }) {
   const instant = tr.colors === "none";
   return (
@@ -61,7 +65,7 @@ export function StackColumn({
                 h={FRAME_H}
                 rx={8}
                 family={ROLE_FAMILY[role]}
-                shade={top ? "base" : "top"}
+                shade={pathShades ? (top || k % 2 === 0 ? "base" : "top") : top ? "base" : "top"}
                 dash={outline(role).strokeDasharray}
                 strong={top}
                 style={{ transition: tr.colors }}
@@ -94,6 +98,7 @@ export function TreeView({
   top,
   level,
   tr,
+  pathShades,
 }: {
   nodes: readonly TreeNode[];
   columns: number;
@@ -102,6 +107,8 @@ export function TreeView({
   top: number;
   level: number;
   tr: Tr;
+  /** Stage K6: waiting calls alternate their family's two shades by depth (as in the stack). */
+  pathShades?: boolean;
 }) {
   const col = width / Math.max(1, columns);
   const nodeW = Math.max(30, Math.min(92, col - 6));
@@ -144,7 +151,7 @@ export function TreeView({
             h={nodeH}
             rx={10}
             family={ROLE_FAMILY[n.role]}
-            shade={n.role === "idle" ? "top" : "base"}
+            shade={n.role === "idle" ? "top" : pathShades && n.role === "pivot" && (n.depth ?? 0) % 2 === 1 ? "top" : "base"}
             dash={outline(n.role).strokeDasharray}
             dim={n.role === "out"}
             strong={n.role !== "idle"}

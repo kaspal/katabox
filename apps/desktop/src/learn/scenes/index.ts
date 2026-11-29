@@ -4,14 +4,14 @@ import type { SceneKind } from "../engine/types";
 import { ArrayScene } from "./ArrayScene";
 import { BarsScene } from "./BarsScene";
 import { BoardScene } from "./BoardScene";
-import { BitsScene } from "./BitsScene";
+import { BitSwitchesScene } from "./BitSwitchesScene";
 import { BucketsScene } from "./BucketsScene";
 import type { SceneProps } from "./common";
 import { DecisionScene } from "./DecisionScene";
 import { DPTableScene } from "./DPTableScene";
 import { GraphScene } from "./GraphScene";
 import { GridScene } from "./GridScene";
-import { GrowthScene } from "./GrowthScene";
+import { BigOScene } from "./BigOScene";
 import { HanoiScene } from "./HanoiScene";
 import { BitArrayScene, HashScene } from "./HashScene";
 import { HeapScene } from "./HeapScene";
@@ -28,10 +28,10 @@ import { TreeScene } from "./TreeScene";
 export const SCENES: Record<SceneKind, ComponentType<SceneProps>> = {
   bars: BarsScene,
   array: ArrayScene,
-  growth: GrowthScene,
+  growth: BigOScene,
   recursion: RecursionScene,
   hanoi: HanoiScene,
-  bits: BitsScene,
+  bits: BitSwitchesScene,
   buckets: BucketsScene,
   merge: ArrayScene,
   heap: HeapScene,

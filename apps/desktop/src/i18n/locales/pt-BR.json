@@ -1455,6 +1455,12 @@
       "views": {
         "2d": "2D",
         "iso": "Iso"
+      },
+      "bigo": {
+        "steps": "{{count}} passos",
+        "steps_one": "{{count}} passo",
+        "atScale": "com um milhão de itens",
+        "double": "n dobrado"
       }
     },
     "roles": {
@@ -2027,7 +2033,9 @@
         "nlogn": "O(n log n): um laço que dobra dentro de um laço sobre n: {{n}} × {{log}} = {{steps}} passos.",
         "quadratic": "O(n²): um passo para cada par (i, j): {{n}} × {{n}} = {{steps}} passos.",
         "exponential": "O(2ⁿ): um passo por subconjunto de n itens: {{steps}} passos. Cada item extra dobra o trabalho.",
-        "done": "Com n = {{n}}, as contagens vão de {{fastest}} a {{slowest}}. Mova o controle de n para comparar as curvas em qualquer n."
+        "done": "Com n = {{n}}, as contagens vão de {{fastest}} a {{slowest}}. Digite outro n abaixo da animação e clique em Aplicar para comparar as formas com qualquer n.",
+        "double": "Dobre n para {{n}} (de {{prev}}): O(1) continua com um bloco, O(log n) ganha uma dobra, O(n) dobra sua linha, O(n log n) um pouco mais que dobra, O(n²) quadruplica seu quadrado.",
+        "at_scale": "Com um milhão de itens e um passo por nanossegundo: O(1) leva 1 ns, O(log n) 20 ns, O(n) 1 ms, O(n log n) 20 ms, O(n²) cerca de 17 minutos e O(2ⁿ) mais que a idade do universo."
       },
       "recursion-call-stack": {
         "ready": "Some {{n}} valores com recursão: a chamada para um intervalo soma os resultados das suas duas metades.",

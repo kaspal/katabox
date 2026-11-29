@@ -120,6 +120,9 @@ export type SceneData = {
   runs?: [[number, number], [number, number]] | null;
   /** Growth chart: how many curves are shown, and the input n. */
   chart?: { shown: number; n: number };
+  /** Big-O "shapes of work" (Stage K6): n doubling (with the previous n, 0 for the first),
+   * or the shapes as times at a million items. */
+  growth?: { double?: number; prev?: number; atScale?: boolean };
   /** Dynamic array: the backing capacity. */
   capacity?: number;
   /** Ids drawn somewhere else this step (in the merge buffer or a bucket), so their main-row
