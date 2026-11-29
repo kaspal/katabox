@@ -3147,12 +3147,12 @@
     "title": "Novedades de KataBox {{version}}",
     "intro": "KataBox se actualizó. Tu progreso, tus borradores y tus ajustes siguen aquí.",
     "items": {
-      "home": "Un Inicio nuevo: la sesión de hoy (tu borrador, el problema del día, una kata y el siguiente paso de tu ruta), tu semana y qué ver ahora.",
-      "brand": "Un icono nuevo y una breve animación de inicio (Ajustes → Apariencia → Animación de inicio).",
-      "content": "273 paquetes de problemas: 233 problemas, entre ellos 24 de «arregla el error», y 40 variantes más difíciles; además, 70 ejercicios de «leer el código» en Aprender.",
-      "practice": "Nuevas formas de practicar: katas, una valoración por patrón, planes de estudio, un diario de errores, sesiones de concentración y una prueba de estrés contra tu propia fuerza bruta.",
-      "packs": "Paquetes de problemas, un editor de problemas integrado y tareas para clase.",
-      "app": "Português (Brasil), Progreso y Ajustes en pestañas, búsqueda global (Ctrl+Shift+P), fragmentos y copias de seguridad automáticas."
+      "stage": "Un aspecto nuevo: temas Papel, Tinta y Cianotipo (Ajustes → Apariencia), con versiones de alto contraste de Papel y Tinta.",
+      "learn": "Escenas de Aprender redibujadas: fichas con contorno, una tarjeta por paso, una barra de pasos segmentada y hojas para los temas de tablas.",
+      "iso": "Vista Iso en 14 temas y una visualización predeterminada (2D, Iso o recordar por tema).",
+      "foundations": "Big-O, recursión y manipulación de bits rehechos como formas de trabajo, la pila como camino, e interruptores y torres.",
+      "home": "A continuación reproduce los pasos de cada tema, Continuar muestra dónde lo dejaste y Progreso tiene un mapa de dominio.",
+      "workspace": "Píldoras de patrón, una vista rápida en la Biblioteca, restricciones como etiquetas y una pestaña Visualizar con tu propia traza."
     },
     "more": "La lista completa está en CHANGELOG.md (Ajustes → Acerca de).",
     "close": "Entendido"

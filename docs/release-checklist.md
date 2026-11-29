@@ -28,8 +28,9 @@ happens locally on Windows, on a `chore/release-<version>` branch from an up-to-
   one No). Reports go through GitHub private vulnerability reporting; no email address.
 - **`docs/known-issues.md` and `.es.md`:** add what's new, remove what's fixed.
 - **README and user guide:** update the numbers if the catalogue changed. Retake the
-  `docs/images/` screenshots when the UI changed visibly (1280 × 800, light theme):
-  Home, a problem workspace, Learn and Progress.
+  `docs/images/` screenshots when the UI changed visibly (1280 × 800, Paper and Ink):
+  Home, a problem workspace, Learn and Progress; the Ink ones are `<name>-ink.png`, shown by
+  the README's `<picture>` for dark mode.
   - A dev build shows a **DEV DATA** badge that release builds don't have; hide it for
     the screenshots (or take them from an installed build).
   - If port 1420 is taken (for example by another checkout's dev server), run

@@ -1,6 +1,6 @@
 # Problemas conocidos
 
-Problemas y límites conocidos de KataBox 1.0.0-beta.2. Cada punto explica qué pasa y, cuando
+Problemas y límites conocidos de KataBox 1.0.0-beta.3. Cada punto explica qué pasa y, cuando
 existe, qué se puede hacer.
 
 [English](known-issues.md)
@@ -151,3 +151,15 @@ el tema del viajante con máscara de bits hasta 5 ciudades, y una animación tie
 **Qué pasa:** el código de ejemplo junto a cada animación está en Python y TypeScript; no hay
 ejemplos en PHP ni en Rust.
 **Solución:** ninguna.
+
+### Vistas Iso solo en algunos temas
+**Qué pasa:** el selector 2D / Iso aparece en 14 temas (barras de ordenación, búsquedas y
+ordenaciones en arreglos, Torres de Hanói). Los demás temas, incluidas cuadrículas, tableros,
+árboles y grafos, se muestran solo en 2D, aunque Ajustes → Apariencia → Visualizaciones esté en Iso.
+**Solución:** ninguna; más temas tendrán vista Iso más adelante.
+
+### Visualizar muestra solo tu propia traza
+**Qué pasa:** en un problema, la pestaña Visualizar muestra la animación de Aprender del patrón
+antes de ejecutar, y tu propia traza después de una ejecución que falla. Todavía no la compara con
+la solución de referencia.
+**Solución:** recorre tu traza junto a la animación de Aprender del patrón.
