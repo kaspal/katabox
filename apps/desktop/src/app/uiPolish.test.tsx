@@ -43,13 +43,13 @@ describe("command palette", () => {
     await user.keyboard("{Enter}");
   }
 
-  it('switches the theme with "Theme: Dark" typed with its colon', async () => {
+  it('switches the theme with "Theme: Ink" typed with its colon', async () => {
     const { user } = renderApp("/");
     await screen.findByRole("heading", { name: "Home" });
-    await palette(user, "Theme: Dark");
+    await palette(user, "Theme: Ink");
     expect(document.documentElement).toHaveClass("dark");
-    expect(fake().api.setSetting).toHaveBeenCalledWith("theme", "dark");
-    await palette(user, "Theme: Light");
+    expect(fake().api.setSetting).toHaveBeenCalledWith("theme", "ink");
+    await palette(user, "Theme: Paper");
     expect(document.documentElement).not.toHaveClass("dark");
   });
 
@@ -78,7 +78,7 @@ describe("command palette", () => {
     setFakeApi({ settings: { ui_lang: "es" } });
     const { user, history } = renderApp("/");
     await screen.findByRole("heading", { name: "Inicio" });
-    await palette(user, "Tema: Oscuro");
+    await palette(user, "Tema: Tinta");
     expect(document.documentElement).toHaveClass("dark");
     await palette(user, "Progreso: Por patron");
     expect(await screen.findByRole("tab", { name: "Por patrón", selected: true })).toBeInTheDocument();

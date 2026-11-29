@@ -1,4 +1,4 @@
-// UI preferences: theme, UI language, contrast and motion (ADR 0012). user.db (get/set_setting) is the
+// UI preferences: theme, UI language, contrast and motion (ADR 0012, ADR 0042). user.db (get/set_setting) is the
 // source of truth; localStorage only mirrors them so the first paint is in the right
 // theme and language before the backend answers.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -13,8 +13,11 @@ import {
 } from "@/i18n";
 import { api } from "@/lib/api";
 
-export const THEMES = ["system", "light", "dark"] as const;
+/** The stage themes (ADR 0042): Paper (light, default), Ink (dark), Blueprint (dark,
+ * optional), or follow the system (Paper or Ink). */
+export const THEMES = ["paper", "ink", "blueprint", "system"] as const;
 export type ThemePref = (typeof THEMES)[number];
+export type ResolvedTheme = Exclude<ThemePref, "system">;
 
 export const SETTING_THEME = "theme";
 export const SETTING_UI_LANG = "ui_lang";
@@ -28,8 +31,9 @@ const MIRROR_CONTENT = "katabox.content_lang";
 /** High contrast: stronger text, borders and focus rings (`.hc` tokens, ≥ 7:1 text). */
 export const CONTRASTS = ["normal", "high"] as const;
 export type ContrastPref = (typeof CONTRASTS)[number];
-/** Motion: follow the system's "reduce motion", or always reduce it in KataBox. */
-export const MOTIONS = ["system", "reduced"] as const;
+/** Motion: follow the system's "reduce motion", always reduce it in KataBox (still frames
+ * on each step), or turn it off (no auto-playing loops or thumbnails either; ADR 0042). */
+export const MOTIONS = ["system", "reduced", "off"] as const;
 export type MotionPref = (typeof MOTIONS)[number];
 export const SETTING_CONTRAST = "ui.contrast";
 export const SETTING_MOTION = "ui.motion";
@@ -45,13 +49,20 @@ export function applyContrast(pref: ContrastPref) {
 }
 
 /** `.reduce-motion` on <html> stops CSS transitions and animations, and Learn's scenes
- * read it as well as the system setting (`useReducedMotion`). */
+ * read it as well as the system setting (`useReducedMotion`). "Off" adds `.motion-off`,
+ * which also stops looping thumbnails and auto-play (`useMotionOff`). */
 export function applyMotion(pref: MotionPref) {
-  document.documentElement.classList.toggle("reduce-motion", pref === "reduced");
+  const root = document.documentElement.classList;
+  root.toggle("reduce-motion", pref !== "system");
+  root.toggle("motion-off", pref === "off");
 }
 
-function isTheme(v: unknown): v is ThemePref {
-  return typeof v === "string" && (THEMES as readonly string[]).includes(v);
+/** A stored theme; the values before the stage themes read as their twins (light → Paper,
+ * dark → Ink). */
+export function parseTheme(v: unknown): ThemePref | undefined {
+  if (v === "light") return "paper";
+  if (v === "dark") return "ink";
+  return typeof v === "string" && (THEMES as readonly string[]).includes(v) ? (v as ThemePref) : undefined;
 }
 
 function readMirror(key: string): string | null {
@@ -75,13 +86,19 @@ const darkQuery = () =>
     ? window.matchMedia("(prefers-color-scheme: dark)")
     : null;
 
-export function resolveTheme(pref: ThemePref): "light" | "dark" {
+export function resolveTheme(pref: ThemePref): ResolvedTheme {
   if (pref !== "system") return pref;
-  return darkQuery()?.matches ? "dark" : "light";
+  return darkQuery()?.matches ? "ink" : "paper";
 }
 
+/** `.dark` (Ink and Blueprint, for Tailwind's dark variant and the Ink tokens),
+ * `.blueprint`, and `data-theme` (the stage theme bridge reads it) on <html>. */
 export function applyTheme(pref: ThemePref) {
-  document.documentElement.classList.toggle("dark", resolveTheme(pref) === "dark");
+  const id = resolveTheme(pref);
+  const root = document.documentElement;
+  root.classList.toggle("dark", id !== "paper");
+  root.classList.toggle("blueprint", id === "blueprint");
+  root.dataset.theme = id;
 }
 
 /** `lang` is the UI language here. */
@@ -101,7 +118,7 @@ export function initialPrefs(): Required<Initial> {
   const motion = readMirror(MIRROR_MOTION);
   const content = readMirror(MIRROR_CONTENT);
   return {
-    theme: isTheme(theme) ? theme : "system",
+    theme: parseTheme(theme) ?? "system",
     lang: isUiLang(lang) ? lang : detectUiLang(),
     contrast: isContrast(contrast) ? contrast : "normal",
     motion: isMotion(motion) ? motion : "system",
@@ -177,9 +194,10 @@ export function PrefsProvider({
           setMotionState(m);
           writeMirror(MIRROR_MOTION, m);
         }
-        if (isTheme(t)) {
-          setThemeState(t);
-          writeMirror(MIRROR_THEME, t);
+        const th = parseTheme(t);
+        if (th) {
+          setThemeState(th);
+          writeMirror(MIRROR_THEME, th);
         }
         if (isUiLang(l)) {
           setUiLangState(l);

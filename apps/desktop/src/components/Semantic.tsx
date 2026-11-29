@@ -1,6 +1,6 @@
 // Semantic badges (ADR 0012): color is always paired with an icon and a text label.
 import { useTranslation } from "react-i18next";
-import { Bug, CheckCircle2, CircleDashed, CircleDot, Database, Package, SquareTerminal } from "lucide-react";
+import { Bug, Database, Package, SquareTerminal } from "lucide-react";
 import type { Difficulty, ProblemMode, ProblemStatus } from "@/bindings";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +10,8 @@ const DIFFICULTY = {
   hard: { bars: 3, className: "text-difficulty-hard" },
 } as const;
 
-/** Three rising bars; the first `filled` are solid, the rest faded (never invisible). */
+/** Three rising bars; the first `filled` are solid, the rest in the input line colour
+ * (never invisible). */
 export function DifficultyBars({ filled, className }: { filled: number; className?: string }) {
   return (
     <svg viewBox="0 0 14 14" aria-hidden className={cn("size-3.5", className)} data-filled={filled}>
@@ -22,8 +23,7 @@ export function DifficultyBars({ filled, className }: { filled: number; classNam
           width="3"
           height={4 + i * 3.5}
           rx="0.75"
-          fill="currentColor"
-          opacity={i < filled ? 1 : 0.3}
+          fill={i < filled ? "currentColor" : "var(--input)"}
         />
       ))}
     </svg>
@@ -107,29 +107,31 @@ export function PackLabel({ pack, className }: { pack: string | null; className?
   );
 }
 
-/** Status icon with an accessible label; `null` means not attempted yet. */
+/** Status icon with an accessible label; `null` means not attempted yet. Each status has its
+ * own shape (stage): solved is a check in a filled, outlined disc, attempted a half ring,
+ * not started a dashed ring. */
 export function StatusIcon({ status }: { status: ProblemStatus | null }) {
   const { t } = useTranslation();
   if (status === "solved") {
     return (
-      <CheckCircle2
-        role="img"
-        aria-label={t("status.solved")}
-        className="size-4 text-status-solved"
-      />
+      <svg viewBox="0 0 16 16" role="img" aria-label={t("status.solved")} className="size-4 text-status-solved" data-status="solved">
+        <circle cx="8" cy="8" r="6.6" fill="var(--ok)" stroke="var(--ol)" strokeWidth="1.3" />
+        <path d="M5 8.3 7.1 10.3 11 6" fill="none" stroke="var(--on-ok)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     );
   }
   if (status === "attempted") {
     return (
-      <CircleDot
-        role="img"
-        aria-label={t("status.attempted")}
-        className="size-4 text-status-attempted"
-      />
+      <svg viewBox="0 0 16 16" role="img" aria-label={t("status.attempted")} className="size-4 text-status-attempted" data-status="attempted">
+        <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
+        <path d="M8 2a6 6 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
     );
   }
   return (
-    <CircleDashed role="img" aria-label={t("status.todo")} className="size-4 text-muted-foreground" />
+    <svg viewBox="0 0 16 16" role="img" aria-label={t("status.todo")} className="size-4 text-muted-foreground" data-status="todo">
+      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="2.6 2.1" />
+    </svg>
   );
 }
 

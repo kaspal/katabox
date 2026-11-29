@@ -34,3 +34,7 @@ export const useReducedMotion = () => {
   const app = useRootClass("reduce-motion");
   return system || app;
 };
+
+/** Motion off (Settings → Appearance, ui.motion = off; ADR 0042): no looping thumbnails or
+ * auto-play either. Implies reduced motion. */
+export const useMotionOff = () => useRootClass("motion-off");

@@ -8,6 +8,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describeError, describeMessage } from "@/lib/errors";
 import { resources } from "@/i18n";
+import { FAMILIES, THEMES as STAGE_THEMES } from "@katabox/stage";
 
 function keys(obj: object, prefix = ""): string[] {
   return Object.entries(obj).flatMap(([k, v]) =>
@@ -146,41 +147,60 @@ const SEMANTIC = [
   "syntax-invalid",
 ];
 
-// Editor colour themes (editor.theme): every syntax colour and the gutter text on the
-// theme's own editor surface, in light and dark.
-const EDITOR_THEMES = ["high-ink", "paper", "dusk"];
+// The five app themes (ADR 0042): Paper (:root), Ink (.dark), Blueprint (.dark.blueprint),
+// Paper-HC (.hc) and Ink-HC (.dark.hc).
+const PAPER = block(":root");
+const INK = { ...PAPER, ...block(".dark") };
+const BLUEPRINT = { ...INK, ...block(".dark.blueprint") };
+const PAPER_HC = { ...PAPER, ...block(".hc") };
+const INK_HC = { ...INK, ...block(".dark.hc") };
+const THEMES: [string, Record<string, string>][] = [
+  ["Paper", PAPER],
+  ["Ink", INK],
+  ["Blueprint", BLUEPRINT],
+  ["Paper-HC", PAPER_HC],
+  ["Ink-HC", INK_HC],
+];
+
+// Editor colour themes (editor.theme): every syntax colour, the gutter text and the current
+// line on the theme's own editor surface. `paper` and `ink` keep one surface in every app
+// theme; `high-ink` and `dusk` have a light and a dark variant.
 const EDITOR_TEXT = [...SEMANTIC.filter((k) => k.startsWith("syntax-")), "muted-foreground", "foreground"];
-describe.each(
-  EDITOR_THEMES.flatMap((id): [string, Record<string, string>][] => [
+const EDITOR_CASES: [string, Record<string, string>][] = [
+  ["paper", block(".cm-theme-paper")],
+  ["ink", block(".cm-theme-ink")],
+  ...["high-ink", "dusk"].flatMap((id): [string, Record<string, string>][] => [
     [`${id} light`, block(`.cm-theme-${id}`)],
     [`${id} dark`, { ...block(`.cm-theme-${id}`), ...block(`.dark .cm-theme-${id}`) }],
   ]),
-)("editor theme %s contrast (WCAG AA)", (_, t) => {
+];
+describe.each(EDITOR_CASES)("editor theme %s contrast (WCAG AA)", (_, t) => {
   it.each(EDITOR_TEXT)("%s is ≥ 4.5:1 on the editor surface", (fg) => {
     expect(t[fg], fg).toBeDefined();
     expect(contrast(t[fg], t.card), `${fg} on card`).toBeGreaterThanOrEqual(4.5);
   });
 });
+it("the stage editors keep the current line readable", () => {
+  for (const id of ["paper", "ink"]) {
+    const t = block(`.cm-theme-${id}`);
+    expect(contrast(t.foreground, t["viz-code-line"]), id).toBeGreaterThanOrEqual(4.5);
+  }
+});
 
 // High contrast (ui.contrast): text tokens reach 7:1 (WCAG AAA) on every surface; the
-// semantic colours keep AA; borders, inputs and the focus ring reach 3:1 (WCAG 1.4.11).
+// semantic colours keep AA; borders, inputs, outlines and the focus ring reach 3:1.
 const HC_TEXT = ["foreground", "muted-foreground", "primary", "card-foreground", "popover-foreground", "accent-foreground"];
 describe.each([
-  ["light high contrast", { ...block(":root"), ...block(".hc") }],
-  ["dark high contrast", { ...block(":root"), ...block(".dark"), ...block(".dark.hc") }],
+  ["Paper-HC", PAPER_HC],
+  ["Ink-HC", INK_HC],
 ])("%s (WCAG AAA text)", (_, t) => {
   it.each(HC_TEXT)("%s text is ≥ 7:1 on every surface", (fg) => {
     for (const bg of TEXT_ON) {
       expect(contrast(t[fg], t[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(7);
     }
   });
-  it.each(SEMANTIC)("%s stays ≥ 4.5:1 on every surface", (fg) => {
-    for (const bg of TEXT_ON) {
-      expect(contrast(t[fg], t[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-  it("borders, inputs and the focus ring are ≥ 3:1 on the surfaces", () => {
-    for (const line of ["border", "input", "ring"]) {
+  it("borders, inputs, outlines and the focus ring are ≥ 3:1 on the surfaces", () => {
+    for (const line of ["border", "input", "ring", "ol"]) {
       for (const bg of ["background", "card"]) {
         expect(contrast(t[line], t[bg]), `${line} on ${bg}`).toBeGreaterThanOrEqual(3);
       }
@@ -189,12 +209,9 @@ describe.each([
   });
 });
 
-describe.each([
-  ["light", block(":root")],
-  ["dark", { ...block(":root"), ...block(".dark") }],
-])("%s theme contrast (WCAG AA)", (_, t) => {
+describe.each(THEMES)("%s theme contrast (WCAG AA)", (_, t) => {
   it.each(SEMANTIC)("%s text is ≥ 4.5:1 on every surface", (fg) => {
-    for (const bg of TEXT_ON) {
+    for (const bg of [...TEXT_ON, "panel2"]) {
       expect(contrast(t[fg], t[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     }
   });
@@ -203,6 +220,27 @@ describe.each([
     expect(contrast(t["primary-foreground"], t.primary)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t["destructive-foreground"], t.destructive)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t["dev-badge-foreground"], t["dev-badge"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t["on-ok"], t.ok), "on-ok").toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t["on-bad"], t.bad), "on-bad").toBeGreaterThanOrEqual(3);
+    expect(contrast(t.foreground, t["accent-soft"]), "text on the selected row").toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t.foreground, t.chip), "text on chips").toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("solid pieces: the ink outline stands out (≥ 3:1)", () => {
+    for (const bg of ["background", "card", "panel2", "chip"]) {
+      expect(contrast(t.ol, t[bg]), `ol on ${bg}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("stage families: text on fills reads, marks stand out (≥ 4.5:1 / ≥ 3:1)", () => {
+    for (const f of FAMILIES) {
+      for (const shade of ["top", "base"]) {
+        expect(contrast(t["on-fam"], t[`fam-${f}-${shade}`]), `on-fam on ${f}-${shade}`).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const bg of ["background", "card"]) {
+        expect(contrast(t[`fam-${f}-mark`], t[bg]), `${f}-mark on ${bg}`).toBeGreaterThanOrEqual(3);
+      }
+    }
   });
 
   it("heatmap levels grow in contrast and the busiest stands out (≥ 3:1, WCAG 1.4.11)", () => {
@@ -241,14 +279,30 @@ describe.each([
     }
     expect(contrast(t.foreground, t["viz-code-line"])).toBeGreaterThanOrEqual(4.5);
     // Compared and moving bars are told apart by outline too, but keep them apart in
-    // lightness as well as hue (amber vs rose), and moving apart from the pivot's indigo.
+    // lightness as well as hue (amber vs rose), and moving apart from the sorted green.
     expect(contrast(t["viz-compare"], t["viz-swap"])).toBeGreaterThan(1.6);
     expect(contrast(t["viz-swap"], t["viz-sorted"])).toBeGreaterThan(1.3);
   });
 
-  it("the focus ring and inputs stand out (≥ 3:1)", () => {
+  it("the focus ring stands out (≥ 3:1)", () => {
     for (const bg of ["background", "card"]) {
       expect(contrast(t.ring, t[bg]), `ring on ${bg}`).toBeGreaterThanOrEqual(3);
     }
+  });
+});
+
+// The stage theme bridge (ADR 0042): the family tokens are the stage package's own colours,
+// so what a scene draws through the stage is what this contrast test checks.
+describe("stage theme bridge", () => {
+  it.each([
+    ["paper", PAPER],
+    ["ink", INK],
+    ["blueprint", BLUEPRINT],
+  ] as const)("%s families equal packages/stage", (id, t) => {
+    for (const f of FAMILIES) {
+      const [top, base, side] = STAGE_THEMES[id].fam[f];
+      expect([t[`fam-${f}-top`], t[`fam-${f}-base`], t[`fam-${f}-side`]], f).toEqual([top, base, side]);
+    }
+    expect(t.ol.toLowerCase(), "outline = stage ink").toBe(STAGE_THEMES[id].ink.toLowerCase());
   });
 });

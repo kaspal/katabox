@@ -2,7 +2,7 @@
 // link, and nothing interactive is left without a name a screen reader can read. An
 // axe-like check without a new dependency: buttons, links, inputs, selects and textareas.
 import { describe, expect, it, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderApp } from "@/test/renderApp";
 import { setFakeApi, useFakeApi } from "@/test/mockApi";
@@ -66,7 +66,7 @@ describe("accessibility pass", () => {
     expect(document.documentElement).toHaveClass("reduce-motion");
     expect(fake.api.setSetting).toHaveBeenCalledWith("ui.motion", "reduced");
     await user.click(screen.getByRole("radio", { name: "Normal" }));
-    await user.click(screen.getByRole("radio", { name: "Follow the system" }));
+    await user.click(within(screen.getByRole("radiogroup", { name: "Motion" })).getByRole("radio", { name: "Follow the system" }));
     expect(document.documentElement).not.toHaveClass("hc");
     expect(document.documentElement).not.toHaveClass("reduce-motion");
   });

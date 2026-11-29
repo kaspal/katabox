@@ -119,7 +119,7 @@ export function Shell() {
                 aria-label={t(item.labelKey)}
                 data-tour={item.to === "/learn" ? "learn" : undefined}
                 activeOptions={{ exact: item.to === "/" }}
-                className="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground"
+                className="flex size-10 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-[inset_0_0_0_1.5px_var(--border)]"
               >
                 <item.icon aria-hidden className="size-5" />
               </Link>
@@ -129,8 +129,8 @@ export function Shell() {
         ))}
       </nav>
 
-      <header hidden={focus} className="flex items-center justify-between gap-3 border-b px-4">
-        <span className="font-semibold">{t("app.name")}</span>
+      <header hidden={focus} className="flex items-center justify-between gap-3 border-b bg-card px-4">
+        <span className="font-mono font-extrabold">{t("app.name")}</span>
         <div className="flex items-center gap-3">
           <InterviewTimer />
           <FocusTimer />

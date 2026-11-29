@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { renderApp } from "@/test/renderApp";
 import { setFakeApi, useFakeApi } from "@/test/mockApi";
 import { media } from "@/test/setup";
@@ -33,30 +33,63 @@ describe("UI language", () => {
 describe("Theme", () => {
   const fake = useFakeApi();
 
-  it("switches to dark and back to system, following the OS", async () => {
+  it("switches to Ink, Blueprint and back to system, following the OS", async () => {
     const { user } = renderApp("/settings");
     await screen.findByRole("heading", { name: "Settings" });
     expect(document.documentElement).not.toHaveClass("dark");
+    expect(document.documentElement.dataset.theme).toBe("paper");
 
-    await user.click(screen.getByRole("radio", { name: "Dark" }));
+    await user.click(screen.getByRole("radio", { name: "Ink" }));
     expect(document.documentElement).toHaveClass("dark");
-    expect(fake().api.setSetting).toHaveBeenCalledWith("theme", "dark");
-    expect(localStorage.getItem("katabox.theme")).toBe("dark");
+    expect(document.documentElement.dataset.theme).toBe("ink");
+    expect(fake().api.setSetting).toHaveBeenCalledWith("theme", "ink");
+    expect(localStorage.getItem("katabox.theme")).toBe("ink");
 
-    await user.click(screen.getByRole("radio", { name: "System" }));
+    await user.click(screen.getByRole("radio", { name: "Blueprint" }));
+    expect(document.documentElement).toHaveClass("dark", "blueprint");
+    expect(document.documentElement.dataset.theme).toBe("blueprint");
+
+    await user.click(within(screen.getByTestId("theme-picker")).getByRole("radio", { name: "Follow the system" }));
     expect(document.documentElement).not.toHaveClass("dark");
-    // The OS switches to dark while "System" is selected.
+    expect(document.documentElement).not.toHaveClass("blueprint");
+    // The OS switches to dark while "Follow the system" is selected: Ink.
     act(() => {
       media.dark = true;
       media.listeners.forEach((cb) => cb());
     });
     expect(document.documentElement).toHaveClass("dark");
+    expect(document.documentElement.dataset.theme).toBe("ink");
   });
 
   it("applies the theme stored in user.db", async () => {
+    setFakeApi({ settings: { theme: "blueprint" } });
+    renderApp("/");
+    await waitFor(() => expect(document.documentElement).toHaveClass("dark", "blueprint"));
+  });
+
+  it("reads the themes stored before the stage ones as their twins (dark is Ink)", async () => {
     setFakeApi({ settings: { theme: "dark" } });
     renderApp("/");
-    await waitFor(() => expect(document.documentElement).toHaveClass("dark"));
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("ink"));
+    expect(document.documentElement).not.toHaveClass("blueprint");
+  });
+
+  it("motion off stops motion and looping (ADR 0042)", async () => {
+    const { user } = renderApp("/settings");
+    await screen.findByRole("heading", { name: "Settings" });
+    await user.click(screen.getByRole("radio", { name: "Off" }));
+    expect(document.documentElement).toHaveClass("reduce-motion", "motion-off");
+    expect(fake().api.setSetting).toHaveBeenCalledWith("ui.motion", "off");
+    await user.click(screen.getByRole("radio", { name: "Reduce" }));
+    expect(document.documentElement).toHaveClass("reduce-motion");
+    expect(document.documentElement).not.toHaveClass("motion-off");
+  });
+
+  it("saves the visualizations default", async () => {
+    const { user } = renderApp("/settings");
+    await screen.findByRole("heading", { name: "Settings" });
+    await user.click(screen.getByRole("radio", { name: "Remember per topic" }));
+    expect(fake().api.setSetting).toHaveBeenCalledWith("practice.visualizations", "remember");
   });
 
   it("shows the DEV DATA badge and app info", async () => {

@@ -34,10 +34,10 @@ describe("Command palette", () => {
     await screen.findByRole("heading", { name: "Home" });
 
     await user.keyboard("{Control>}k{/Control}");
-    await user.type(await screen.findByRole("combobox"), "theme dark");
+    await user.type(await screen.findByRole("combobox"), "theme ink");
     await user.keyboard("{Enter}");
     expect(document.documentElement).toHaveClass("dark");
-    expect(fake().api.setSetting).toHaveBeenCalledWith("theme", "dark");
+    expect(fake().api.setSetting).toHaveBeenCalledWith("theme", "ink");
 
     await user.keyboard("{Control>}k{/Control}");
     await user.type(await screen.findByRole("combobox"), "español");
