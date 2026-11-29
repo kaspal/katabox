@@ -1059,3 +1059,71 @@ async fn an_sql_problem_end_to_end() {
         .unwrap_err();
     assert_eq!(e.code, AppErrorCode::ProfileUnavailable);
 }
+
+/// `debug_reference` (ADR 0043): the reference solution through the same sandboxed debug
+/// harness, paused at its first body line; stepping works; the console and watches are refused.
+#[tokio::test]
+async fn a_debug_session_on_the_reference() {
+    use kb_app::debug::{DebugAction, DebugInspect, DebugReference, DebugState};
+    let app = app("debug-reference").await;
+    let input = json!({"nums": [5, 8, 12, 1, 3], "target": 15});
+    for language in [Language::Python, Language::TypeScript] {
+        let v = app
+            .debug_reference(DebugReference {
+                problem: "two-sum".into(),
+                language,
+                input: input.as_object().unwrap().clone(),
+                visualize: Some(vec!["nums".into()]),
+            })
+            .await
+            .unwrap();
+        let DebugState::Paused { line, stop } = &v.state else {
+            panic!("{language}: not paused: {v:?}")
+        };
+        assert!(
+            *line >= 2,
+            "{language}: paused at the first body line, got {line}"
+        );
+        assert!(
+            stop.locals.iter().any(|l| l.name == "nums"),
+            "{language}: {stop:?}"
+        );
+        assert!(
+            stop.snapshot.is_some(),
+            "{language}: the visualizer's snapshot"
+        );
+        // Watches are ignored and the console is refused: they run expressions.
+        let v = app
+            .debug_inspect(
+                v.session,
+                DebugInspect {
+                    frame: 0,
+                    expand: vec![],
+                    watches: vec!["1 + 1".into()],
+                    visualize: None,
+                },
+            )
+            .await
+            .unwrap();
+        let DebugState::Paused { stop, .. } = &v.state else {
+            panic!("{v:?}")
+        };
+        assert!(stop.evals.is_empty(), "{language}: watches ignored");
+        let e = app
+            .debug_evaluate(v.session, 0, "1 + 1".into())
+            .await
+            .unwrap_err();
+        assert_eq!(e.code, kb_app::AppErrorCode::DebugUnsupported);
+        // Continue: the breakpoint is the entry line, hit once; then the result.
+        let v = app
+            .debug_action(v.session, DebugAction::Continue)
+            .await
+            .unwrap();
+        let DebugState::Finished { outcome, truncated } = &v.state else {
+            panic!("{language}: {v:?}")
+        };
+        assert!(truncated.is_none());
+        assert_eq!(outcome.as_ref().unwrap().value, json!([2, 4]), "{language}");
+        app.debug_end(v.session);
+    }
+}
