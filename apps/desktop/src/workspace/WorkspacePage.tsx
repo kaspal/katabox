@@ -63,7 +63,8 @@ import { ComplexityPanel } from "@/workspace/results/ComplexityPanel";
 import { ScriptModeToggle, useScriptMode } from "@/workspace/editor/ScriptMode";
 import { ResultsPane, type ResultsTab } from "@/workspace/results/ResultsPane";
 import { DebugPanel } from "@/workspace/debug/DebugPanel";
-import { VisualizeTab } from "@/workspace/debug/visualize/VisualizeTab";
+import { VisualizeBottom } from "@/workspace/debug/visualize/VisualizeBottom";
+import { entryLine } from "@/workspace/debug/entry";
 import { DebugCaseContext, type DebugCase } from "@/workspace/debug/context";
 import { ShrinkContext, type ShrinkCase } from "@/workspace/results/Shrink";
 import { useDebugLanguages, useDebugger } from "@/workspace/debug/useDebugger";
@@ -246,14 +247,14 @@ export function WorkspacePage() {
   // when another problem opens, and another problem's input would not fit its signature.
   const lastDebugCase = useRef<{ problem: string; input: CustomInput; label: string } | null>(null);
   const startDebug = useCallback(
-    async (input: CustomInput, label: string) => {
+    async (input: CustomInput, label: string, tab: "debug" | "visualize" = "debug") => {
       if (!ready || !canDebug || session.code === null) return;
       lastDebugCase.current = { problem: problemId, input, label };
-      setTab("debug");
+      setTab(tab);
       await session.flush();
-      await dbg.start(session.code, input, label);
+      await dbg.start(session.code, input, label, tab === "visualize" ? { entryLine: entryLine(session.code, signature?.name) } : {});
     },
-    [ready, canDebug, session, dbg, problemId],
+    [ready, canDebug, session, dbg, problemId, signature],
   );
   const debugCase: DebugCase = {
     onDebug: (input, label) => void startDebug(input, label),
@@ -757,13 +758,16 @@ export function WorkspacePage() {
                   }
                   visualizePanel={
                     canDebug || dbg.view ? (
-                      dbg.view ? (
-                        <VisualizeTab dbg={dbg} problem={problemId} params={signature?.params.map((p) => p.name) ?? NO_PARAMS} />
-                      ) : (
-                        <p className="p-4 text-sm text-muted-foreground" data-testid="visualize-empty">
-                          {t("debug.visualize.bottomEmpty")}
-                        </p>
-                      )
+                      <VisualizeBottom
+                        dbg={dbg}
+                        problem={problemId}
+                        params={signature?.params.map((p) => p.name) ?? NO_PARAMS}
+                        pattern={p.pattern}
+                        failure={judge.report?.first_failure ?? null}
+                        judged={judge.report !== null}
+                        disabledReason={debugCase.disabledReason}
+                        onTrace={(input, label) => void startDebug(input, label, "visualize")}
+                      />
                     ) : null
                   }
                   debugPanel={

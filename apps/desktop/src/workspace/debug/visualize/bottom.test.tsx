@@ -1,0 +1,45 @@
+// Visualize as a bottom tab (Stage K5): before Run it shows the pattern's lesson and "Run to
+// see your code"; after a failing Run it offers to trace that test with the ordinary debugger.
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { Failure } from "@/bindings";
+import type { Debugger } from "@/workspace/debug/useDebugger";
+import { VisualizeBottom } from "./VisualizeBottom";
+import { excerpt } from "@/pages/QuickLook";
+import { PrefsProvider } from "@/lib/prefs";
+
+vi.mock("@/lib/api", async () => (await import("@/test/mockApi")).apiModule);
+
+const dbg = { view: null } as unknown as Debugger;
+const wrap = (ui: React.ReactNode) =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <PrefsProvider initial={{ theme: "paper", lang: "en" }}>{ui}</PrefsProvider>
+    </QueryClientProvider>,
+  );
+
+describe("VisualizeBottom", () => {
+  it("before Run: says to run, nothing executes", async () => {
+    const onTrace = vi.fn();
+    wrap(<VisualizeBottom dbg={dbg} problem="two-sum" params={[]} pattern="arrays-hashing" failure={null} judged={false} disabledReason={null} onTrace={onTrace} />);
+    expect(await screen.findByText("Run to see your code.")).toBeInTheDocument();
+    expect(onTrace).not.toHaveBeenCalled();
+  });
+
+  it("after a failing Run: traces that test with the debugger", async () => {
+    const onTrace = vi.fn();
+    const failure = { kind: "public", index: 2, verdict: "wrong_answer", input: { nums: [1, 2], target: 3 }, expected: [0, 1], actual: [], message: null, stdout: "" } as unknown as Failure;
+    wrap(<VisualizeBottom dbg={dbg} problem="two-sum" params={["nums", "target"]} pattern={null} failure={failure} judged disabledReason={null} onTrace={onTrace} />);
+    await userEvent.click(screen.getByTestId("visualize-trace"));
+    expect(onTrace).toHaveBeenCalledWith({ nums: [1, 2], target: 3 }, expect.stringContaining("2"));
+  });
+});
+
+describe("quick look excerpt", () => {
+  it("takes the first paragraph as plain text", () => {
+    expect(excerpt("A shop's `ledger` has **lines**.\n\n### Example 1\n\nx")).toBe("A shop's ledger has lines.");
+    expect(excerpt("word ".repeat(100), 20).endsWith("…")).toBe(true);
+  });
+});

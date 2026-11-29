@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { splitConstraints } from "./constraints";
 import { PatternLessonPill } from "@/components/PatternPill";
 import { Link } from "@tanstack/react-router";
 import type { ProblemView } from "@/bindings";
@@ -131,7 +132,7 @@ export function ProblemPane({
       </TabsList>
       <div className="min-h-0 flex-1 overflow-auto p-4">
         <TabsContent value="description" className="space-y-4">
-          <Markdown text={problem.statement} trust={problem.pack ? "pack" : "app"} />
+          <Statement text={problem.statement} trust={problem.pack ? "pack" : "app"} />
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t pt-3 text-xs text-muted-foreground">
             <TimeLimit problem={problem} language={currentLanguage} />
             <dt>{t("workspace.limits.memory")}</dt>
@@ -175,5 +176,32 @@ export function ProblemPane({
         </TabsContent>
       </div>
     </Tabs>
+  );
+}
+
+/** The statement, with its constraints list shown as chips (Stage K5; the text is unchanged). */
+function Statement({ text, trust }: { text: string; trust: "pack" | "app" }) {
+  const split = splitConstraints(text);
+  if (!split) return <Markdown text={text} trust={trust} />;
+  return (
+    <>
+      <Markdown text={split.before} trust={trust} />
+      <section aria-labelledby="statement-constraints" className="space-y-2">
+        <h3 id="statement-constraints" className="font-semibold">
+          {split.heading}
+        </h3>
+        <ul className="flex flex-wrap gap-1.5" data-testid="constraint-chips">
+          {split.items.map((item, k) => (
+            <li
+              key={k}
+              className="rounded-full border-[1.5px] border-border bg-chip px-2.5 py-0.5 font-mono text-xs [&_p]:inline [&_p]:m-0"
+            >
+              <Markdown text={item} trust={trust} />
+            </li>
+          ))}
+        </ul>
+      </section>
+      {split.after.trim() && <Markdown text={split.after} trust={trust} />}
+    </>
   );
 }

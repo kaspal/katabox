@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { QuickLook } from "@/pages/QuickLook";
 import { PatternPill } from "@/components/PatternPill";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -404,7 +405,8 @@ function ProblemGrid({
 
   const activeRow = rows[active];
   return (
-    <div className="flex min-h-0 flex-1 flex-col rounded-lg border bg-card">
+    <div className="flex min-h-0 flex-1 gap-4">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col rounded-lg border bg-card">
       <div
         role="grid"
         aria-label={t("library.table")}
@@ -500,6 +502,8 @@ function ProblemGrid({
         )}
       </div>
       <p className="border-t px-3 py-1.5 text-xs text-muted-foreground">{t("library.keyboardHint")}</p>
+    </div>
+    {!loading && <QuickLook problem={activeRow} />}
     </div>
   );
 }
