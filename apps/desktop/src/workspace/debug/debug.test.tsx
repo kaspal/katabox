@@ -197,3 +197,22 @@ describe("Debugger (ADR 0022)", () => {
     expect(fake.api.debugStart).toHaveBeenCalled();
   });
 });
+
+describe("Visualize: the reference before Run (D2, ADR 0043)", () => {
+  useFakeApi();
+
+  it("runs the reference on Example 1 on request, labelled, without touching the editor", async () => {
+    const { user, fake, view } = await openTwoSum();
+    await user.click(screen.getByRole("tab", { name: "Visualize" }));
+    expect(fake.api.debugReference).not.toHaveBeenCalled();
+    await user.click(await screen.findByRole("button", { name: /See the reference on Example 1/ }));
+    expect(fake.api.debugReference).toHaveBeenCalledWith(
+      expect.objectContaining({ problem: "two-sum", language: "python", input: { nums: [5, 8, 12, 1, 3], target: 15 } }),
+    );
+    const panel = await screen.findByTestId("visualize-reference");
+    expect(panel).toHaveTextContent("Reference solution");
+    // The reference's lines are not the editor's: no highlight, and the editor stays editable.
+    expect(view.dom.querySelector("[data-debug-line]")).toBeNull();
+    expect(view.state.readOnly).toBe(false);
+  });
+});

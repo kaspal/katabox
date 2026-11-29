@@ -1120,7 +1120,11 @@
       "passed": "All tests passed.",
       "lesson": "The idea, animated in the lesson:",
       "failing": "Your code fails {{test}}. Trace that test to see your own steps here.",
-      "trace": "Trace this test"
+      "trace": "Trace this test",
+      "referenceTag": "Reference solution",
+      "referenceOn": "stepping through the reference on {{test}}",
+      "seeReference": "See the reference on {{test}}",
+      "example": "Example {{n}}"
     },
     "programUnsupported": "Program problems can be debugged in Python and JavaScript/TypeScript.",
     "sqlUnsupported": "The debugger is not available for SQL problems: a query has no steps to replay.",

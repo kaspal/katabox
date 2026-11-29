@@ -47,6 +47,9 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
   const [visualize, setVisualizeState] = useState<string[] | null>(null);
   // The stop before the last step action, for "changed since the previous step".
   const [previous, setPrevious] = useState<StopInfo | null>(null);
+  // A session on the reference solution (ADR 0043): its lines are the reference's, not the
+  // editor's, so it never takes the editor's breakpoints or current-line highlight.
+  const [reference, setReference] = useState(false);
   const running = useRef(false);
   const nextId = useRef(1);
 
@@ -81,6 +84,7 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
         setConsoleLog([]);
         setPrevious(null);
         setLabel(testLabel);
+        setReference(false);
         const v = await api.debugStart({
           problem,
           language,
@@ -95,6 +99,30 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
         setView(v);
       }),
     [guard, language, problem, lines, watches, view, visualize],
+  );
+
+  /** Debug-run the problem's reference solution on one test (ADR 0043): the same sandboxed
+   * debug harness; it pauses at the reference's first body line. */
+  const startReference = useCallback(
+    (input: CustomInput, testLabel: string, names: string[] | null = visualize) =>
+      guard(async () => {
+        if (!language) return;
+        if (view && view.state.state !== "failed") await api.debugEnd(view.session).catch(() => null);
+        setExpanded([]);
+        setFrame(0);
+        setConsoleLog([]);
+        setPrevious(null);
+        setLabel(testLabel);
+        setReference(true);
+        const v = await api.debugReference({
+          problem,
+          language,
+          input: input as { [key in string]: JsonValue },
+          visualize: names,
+        });
+        setView(v);
+      }),
+    [guard, language, problem, view, visualize],
   );
 
   const act = useCallback(
@@ -146,9 +174,9 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
       else set.add(line);
       const next = [...set].sort((a, b) => a - b);
       setBreakpoints((b) => ({ ...b, [docKey]: next }));
-      if (session !== null) void api.debugSetBreakpoints(session, next).catch(setError);
+      if (session !== null && !reference) void api.debugSetBreakpoints(session, next).catch(setError);
     },
-    [lines, docKey, session],
+    [lines, docKey, session, reference],
   );
 
   const toggleExpand = useCallback(
@@ -182,6 +210,7 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
     setExpanded([]);
     setConsoleLog([]);
     setPrevious(null);
+    setReference(false);
   }, [view]);
 
   // The workspace page is reused when another problem opens: a session belongs to the
@@ -198,6 +227,9 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
   return {
     view,
     label,
+    /** The session runs the reference solution (ADR 0043), not the editor's code. */
+    reference,
+    startReference,
     busy,
     error,
     /** A session the backend still holds (paused or finished). */
