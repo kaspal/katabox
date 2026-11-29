@@ -2075,9 +2075,10 @@ export const GOLDEN: Record<string, Golden> = {
   },
   "big-o-growth": {
     input: [2],
-    markers: [null, "constant", "log", "log", "log", "linear", "nlogn", "quadratic", "exponential", null],
-    py: [null, 2, 10, 10, 10, 18, 27, 36, 43, null],
-    ts: [null, 2, 9, 9, 9, 17, 26, 36, 45, null],
+    // Stage K6 appended five steps with no code line: n doubling 1 → 8, then "at scale".
+    markers: [null, "constant", "log", "log", "log", "linear", "nlogn", "quadratic", "exponential", null, null, null, null, null, null],
+    py: [null, 2, 10, 10, 10, 18, 27, 36, 43, null, null, null, null, null, null],
+    ts: [null, 2, 9, 9, 9, 17, 26, 36, 45, null, null, null, null, null, null],
   },
   "recursion-call-stack": {
     input: [5, 7, 2],

@@ -1455,6 +1455,12 @@
       "views": {
         "2d": "2D",
         "iso": "Iso"
+      },
+      "bigo": {
+        "steps": "{{count}} pasos",
+        "steps_one": "{{count}} paso",
+        "atScale": "con un millón de elementos",
+        "double": "n duplicado"
       }
     },
     "roles": {
@@ -2027,7 +2033,9 @@
         "nlogn": "O(n log n): un bucle que dobla dentro de un bucle sobre n: {{n}} × {{log}} = {{steps}} pasos.",
         "quadratic": "O(n²): un paso por cada par (i, j): {{n}} × {{n}} = {{steps}} pasos.",
         "exponential": "O(2ⁿ): un paso por cada subconjunto de n elementos: {{steps}} pasos. Cada elemento más duplica el trabajo.",
-        "done": "Con n = {{n}} los recuentos van de {{fastest}} a {{slowest}}. Mueve el control de n para comparar las curvas en cualquier n."
+        "done": "Con n = {{n}} los recuentos van de {{fastest}} a {{slowest}}. Mueve el control de n para comparar las curvas en cualquier n.",
+        "double": "Duplica n a {{n}} (desde {{prev}}): O(1) sigue en una baldosa, O(log n) gana un pliegue, O(n) duplica su línea, O(n log n) algo más que duplica, O(n²) cuadruplica su cuadrado.",
+        "at_scale": "Con un millón de elementos y un paso por nanosegundo: O(1) tarda 1 ns, O(log n) 20 ns, O(n) 1 ms, O(n log n) 20 ms, O(n²) unos 17 minutos y O(2ⁿ) más que la edad del universo."
       },
       "recursion-call-stack": {
         "ready": "Suma {{n}} valores con recursión: la llamada para un tramo suma los resultados de sus dos mitades.",

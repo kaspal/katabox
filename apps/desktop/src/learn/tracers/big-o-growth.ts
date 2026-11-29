@@ -16,6 +16,8 @@ const KEYS = [
   "big-o-growth.quadratic",
   "big-o-growth.exponential",
   "big-o-growth.done",
+  "big-o-growth.double",
+  "big-o-growth.at_scale",
 ] as const satisfies readonly Key[];
 const say = (key: (typeof KEYS)[number], params?: NarrationParams<number>) => ({ key, params });
 
@@ -97,6 +99,29 @@ function trace(input: readonly number[]): Step[] {
     narration: say("big-o-growth.done", { n, fastest: counts[0]!, slowest: counts[5]! }),
     marker: null,
     chart: chart(6),
+    vars: { n, steps: null, i: null },
+    result: counts,
+  });
+  // Stage K6 ("shapes of work"): n doubles 1 → 8, each shape growing by its own factor, then
+  // the shapes as times at a million items. Appended after the original last step and keeping
+  // its result, so the cases (the result) do not change. No code line: marker null.
+  let prev = 0;
+  for (const nn of [1, 2, 4, 8]) {
+    r.snap({
+      narration: say("big-o-growth.double", { n: nn, prev }),
+      marker: null,
+      chart: { shown: 6, n: nn },
+      growth: { double: nn, prev },
+      vars: { n: nn, steps: null, i: null },
+      result: counts,
+    });
+    prev = nn;
+  }
+  r.snap({
+    narration: say("big-o-growth.at_scale"),
+    marker: null,
+    chart: { shown: 6, n },
+    growth: { atScale: true },
     vars: { n, steps: null, i: null },
     result: counts,
   });

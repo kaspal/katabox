@@ -1455,6 +1455,12 @@
       "views": {
         "2d": "2D",
         "iso": "Iso"
+      },
+      "bigo": {
+        "steps": "{{count}} steps",
+        "steps_one": "{{count}} step",
+        "atScale": "at a million items",
+        "double": "n doubled"
       }
     },
     "roles": {
@@ -2027,7 +2033,9 @@
         "nlogn": "O(n log n): a doubling loop inside a loop over n: {{n}} × {{log}} = {{steps}} steps.",
         "quadratic": "O(n²): one step for every pair (i, j): {{n}} × {{n}} = {{steps}} steps.",
         "exponential": "O(2ⁿ): one step per subset of n items: {{steps}} steps. Each extra item doubles the work.",
-        "done": "At n = {{n}} the counts run from {{fastest}} to {{slowest}}. Move the n slider to compare the curves at any n."
+        "done": "At n = {{n}} the counts run from {{fastest}} to {{slowest}}. Move the n slider to compare the curves at any n.",
+        "double": "Double n to {{n}} (from {{prev}}): O(1) stays one tile, O(log n) gains one fold, O(n) doubles its line, O(n log n) a bit more than doubles, O(n²) quadruples its square.",
+        "at_scale": "At a million items and one step per nanosecond: O(1) takes 1 ns, O(log n) 20 ns, O(n) 1 ms, O(n log n) 20 ms, O(n²) about 17 minutes, and O(2ⁿ) longer than the universe has existed."
       },
       "recursion-call-stack": {
         "ready": "Sum {{n}} values by recursion: the call for a range adds up the sums of its two halves.",

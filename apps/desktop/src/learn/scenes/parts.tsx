@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { StackEntry, TreeNode } from "../engine/types";
 import { outline, type useTransitions } from "./common";
 import { ROLE_FAMILY, Tile } from "../stage/tiles";
+import type { Family } from "@katabox/stage";
 
 type Tr = ReturnType<typeof useTransitions>;
 
@@ -20,6 +21,7 @@ export function StackColumn({
   title,
   empty,
   tr,
+  depthFamily,
 }: {
   entries: readonly StackEntry[];
   x: number;
@@ -28,6 +30,8 @@ export function StackColumn({
   title: string;
   empty: string;
   tr: Tr;
+  /** Stage K6: frame k (its depth) in its depth's family. */
+  depthFamily?: (depth: number) => Family;
 }) {
   const instant = tr.colors === "none";
   return (
@@ -60,7 +64,7 @@ export function StackColumn({
                 w={width}
                 h={FRAME_H}
                 rx={8}
-                family={ROLE_FAMILY[role]}
+                family={depthFamily ? depthFamily(k) : ROLE_FAMILY[role]}
                 shade={top ? "base" : "top"}
                 dash={outline(role).strokeDasharray}
                 strong={top}
@@ -94,6 +98,7 @@ export function TreeView({
   top,
   level,
   tr,
+  depthFamily,
 }: {
   nodes: readonly TreeNode[];
   columns: number;
@@ -102,6 +107,8 @@ export function TreeView({
   top: number;
   level: number;
   tr: Tr;
+  /** Stage K6: colour each depth of the running path by its own family (the stack is the path). */
+  depthFamily?: (depth: number) => Family;
 }) {
   const col = width / Math.max(1, columns);
   const nodeW = Math.max(30, Math.min(92, col - 6));
@@ -143,7 +150,7 @@ export function TreeView({
             w={nodeW}
             h={nodeH}
             rx={10}
-            family={ROLE_FAMILY[n.role]}
+            family={depthFamily && n.role !== "idle" && n.result === undefined ? depthFamily(n.depth ?? 0) : ROLE_FAMILY[n.role]}
             shade={n.role === "idle" ? "top" : "base"}
             dash={outline(n.role).strokeDasharray}
             dim={n.role === "out"}

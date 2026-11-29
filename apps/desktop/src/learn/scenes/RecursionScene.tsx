@@ -7,6 +7,11 @@ import { SceneFallback, roleAt, sceneSummary, useTransitions, useWidth, type Sce
 import { StackColumn, TreeView } from "./parts";
 
 const TOP = 26;
+
+/** Stage K6, "the stack is the path": each depth has one family, so the running path from the
+ * root down to the running call is coloured exactly like the tower of frames on the right. */
+const DEPTH_FAMILIES = ["blue", "orange", "yellow", "green", "violet", "red"] as const;
+const depthFamily = (d: number) => DEPTH_FAMILIES[d % DEPTH_FAMILIES.length]!;
 const LEVEL = 58;
 
 export function RecursionScene({ step, instant, def }: SceneProps) {
@@ -57,6 +62,7 @@ export function RecursionScene({ step, instant, def }: SceneProps) {
           top={treeTop}
           level={LEVEL}
           tr={tr}
+          depthFamily={depthFamily}
         />
         <StackColumn
           entries={step.stack ?? []}
@@ -66,6 +72,7 @@ export function RecursionScene({ step, instant, def }: SceneProps) {
           title={t("learn.stage.call_stack")}
           empty={t("learn.stage.stack_empty")}
           tr={tr}
+          depthFamily={depthFamily}
         />
       </svg>
       <SceneFallback t={t} step={step} def={def} />
