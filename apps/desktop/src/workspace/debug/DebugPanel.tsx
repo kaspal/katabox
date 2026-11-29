@@ -330,6 +330,7 @@ function Status({ dbg, program }: { dbg: Debugger; program: boolean }) {
   return (
     <div className="space-y-1" data-testid="debug-status">
       <p className="text-sm" role="status">
+        {dbg.reference && <span className="font-semibold">{t("debug.visualize.referenceTag")} · </span>}
         <span className="font-medium">{dbg.label}</span> · {text}
       </p>
       {s.state === "finished" && s.outcome?.status === "error" && s.outcome.error && (
@@ -382,11 +383,12 @@ export function DebugPanel({
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-3">
               {stop && <Variables stop={stop} dbg={dbg} />}
-              <Watch stop={stop} dbg={dbg} />
+              {/* A reference session (ADR 0043) runs no expressions: no watches, no console. */}
+              {!dbg.reference && <Watch stop={stop} dbg={dbg} />}
             </div>
             <div className="space-y-3">
               {stop && <CallStack stop={stop} dbg={dbg} />}
-              <DebugConsole dbg={dbg} />
+              {!dbg.reference && <DebugConsole dbg={dbg} />}
             </div>
           </div>
         </TabsContent>

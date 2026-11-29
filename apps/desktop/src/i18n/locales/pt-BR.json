@@ -1120,7 +1120,11 @@
       "passed": "Todos os testes passaram.",
       "lesson": "A ideia, animada na lição:",
       "failing": "Seu código falha em {{test}}. Rastreie esse teste para ver aqui seus próprios passos.",
-      "trace": "Rastrear este teste"
+      "trace": "Rastrear este teste",
+      "referenceTag": "Solução de referência",
+      "referenceOn": "percorrendo a referência em {{test}}",
+      "seeReference": "Ver a referência em {{test}}",
+      "example": "Exemplo {{n}}"
     },
     "programUnsupported": "Problemas de programa podem ser depurados em Python e JavaScript/TypeScript.",
     "sqlUnsupported": "O depurador não está disponível para problemas SQL: uma consulta não tem passos para reproduzir.",

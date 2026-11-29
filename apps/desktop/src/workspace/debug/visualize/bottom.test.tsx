@@ -37,6 +37,49 @@ describe("VisualizeBottom", () => {
   });
 });
 
+describe("VisualizeBottom: the reference before Run (D2)", () => {
+  it("offers the reference on Example 1 only as a button", async () => {
+    const onReference = vi.fn();
+    wrap(
+      <VisualizeBottom
+        dbg={{ ...dbg, busy: false, error: null } as unknown as Debugger}
+        problem="two-sum"
+        params={[]}
+        pattern={null}
+        failure={null}
+        judged={false}
+        disabledReason={null}
+        onTrace={vi.fn()}
+        example={{ input: { nums: [4, 11], target: 15 }, label: "Example 1" }}
+        onReference={onReference}
+      />,
+    );
+    expect(onReference).not.toHaveBeenCalled();
+    await userEvent.click(await screen.findByRole("button", { name: "See the reference on Example 1" }));
+    expect(onReference).toHaveBeenCalledWith({ nums: [4, 11], target: 15 }, "Example 1");
+  });
+
+  it("keeps the lesson fallback when the language has no reference", async () => {
+    wrap(
+      <VisualizeBottom
+        dbg={{ ...dbg, busy: false, error: { code: "reference_unavailable", message: "x" } } as unknown as Debugger}
+        problem="p"
+        params={[]}
+        pattern={null}
+        failure={null}
+        judged={false}
+        disabledReason={null}
+        onTrace={vi.fn()}
+        example={{ input: {}, label: "Example 1" }}
+        onReference={vi.fn()}
+      />,
+    );
+    expect(await screen.findByText(/no reference solution in this language/)).toBeInTheDocument();
+    expect(screen.queryByTestId("visualize-see-reference")).toBeNull();
+    expect(screen.getByText("Run to see your code.")).toBeInTheDocument();
+  });
+});
+
 describe("quick look excerpt", () => {
   it("takes the first paragraph as plain text", () => {
     expect(excerpt("A shop's `ledger` has **lines**.\n\n### Example 1\n\nx")).toBe("A shop's ledger has lines.");

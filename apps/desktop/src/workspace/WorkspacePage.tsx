@@ -284,7 +284,8 @@ export function WorkspacePage() {
           },
         }
       : null;
-  const debugCurrent = dbg.view?.state.state === "paused" ? dbg.view.state.line : null;
+  // A reference session's lines are the reference's: never highlighted in the editor.
+  const debugCurrent = dbg.view?.state.state === "paused" && !dbg.reference ? dbg.view.state.line : null;
   const debugEditor = useMemo(
     () =>
       canDebug
@@ -690,7 +691,7 @@ export function WorkspacePage() {
                       colorTheme={editorTheme}
                       lspExtension={editorExtras}
                       debugExtension={debugEditor}
-                      readOnly={dbg.active}
+                      readOnly={dbg.active && !dbg.reference}
                       ariaLabel={t("workspace.editorLabel", { language: t(`languages.${session.doc.lang}`) })}
                       onChange={(text) => {
                         session.onChange(text);
@@ -767,6 +768,15 @@ export function WorkspacePage() {
                         judged={judge.report !== null}
                         disabledReason={debugCase.disabledReason}
                         onTrace={(input, label) => void startDebug(input, label, "visualize")}
+                        example={
+                          p.public_tests[0]
+                            ? { input: p.public_tests[0].input, label: t("debug.visualize.example", { n: p.public_tests[0].index }) }
+                            : null
+                        }
+                        onReference={(input, label) => {
+                          setTab("visualize");
+                          void dbg.startReference(input, label);
+                        }}
                       />
                     ) : null
                   }

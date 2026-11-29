@@ -4,11 +4,14 @@
 //    (a sandboxed replay of the debug harness, exactly like "Debug this case");
 //  - before Run (or all passed): the Learn animation of the problem's pattern when there is
 //    one (read-only, nothing runs), with "Run to see your code".
-// No reference trace and no divergence view (deferred: review of 2026-11-28).
+// Before Run there is also "See the reference on Example 1" (a button, never automatic): the
+// problem's reference solution in the same sandboxed debugger (ADR 0043), drawn by the same
+// visualizer and labelled "Reference solution".
 import { Suspense, lazy } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Play } from "lucide-react";
+import { BookOpenCheck, Play } from "lucide-react";
+import { isAppError } from "@/lib/errors";
 import type { Failure } from "@/bindings";
 import type { CustomInput } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -28,6 +31,8 @@ export function VisualizeBottom({
   judged,
   disabledReason,
   onTrace,
+  example,
+  onReference,
 }: {
   dbg: Debugger;
   problem: string;
@@ -38,9 +43,25 @@ export function VisualizeBottom({
   judged: boolean;
   disabledReason: string | null;
   onTrace: (input: CustomInput, label: string) => void;
+  /** The first public test, for "See the reference on Example 1". */
+  example?: { input: CustomInput; label: string } | null;
+  onReference?: (input: CustomInput, label: string) => void;
 }) {
   const { t } = useTranslation();
   const byPattern = useLearnByPattern();
+  if (dbg.view && dbg.reference) {
+    return (
+      <div data-testid="visualize-reference">
+        <p className="flex items-center gap-2 px-4 pt-3 text-sm font-semibold">
+          <span className="rounded-md border-[1.5px] border-ol px-2 py-0.5 font-mono text-[11px] font-extrabold uppercase tracking-wider" style={{ background: "var(--fam-violet-top)", color: "var(--on-fam)" }}>
+            {t("debug.visualize.referenceTag")}
+          </span>
+          {t("debug.visualize.referenceOn", { test: dbg.label })}
+        </p>
+        <VisualizeTab dbg={dbg} problem={problem} params={params} />
+      </div>
+    );
+  }
   if (dbg.view) return <VisualizeTab dbg={dbg} problem={problem} params={params} />;
   if (failure) {
     const label = testLabel(t, failure.kind, failure.index);
@@ -62,6 +83,7 @@ export function VisualizeBottom({
     );
   }
   const topic = pattern ? byPattern.data?.find((p) => p.pattern === pattern)?.topics[0] : undefined;
+  const noReference = isAppError(dbg.error) && dbg.error.code === "reference_unavailable";
   return (
     <div className="flex flex-wrap items-start gap-4 p-4 text-sm" data-testid="visualize-before">
       {topic && (
@@ -81,6 +103,19 @@ export function VisualizeBottom({
             </Link>
           </p>
         )}
+        {example && onReference && !noReference && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => onReference(example.input, example.label)}
+            disabled={disabledReason !== null || dbg.busy}
+            data-testid="visualize-see-reference"
+          >
+            <BookOpenCheck aria-hidden />
+            {t("debug.visualize.seeReference", { test: example.label })}
+          </Button>
+        )}
+        {noReference && <p className="text-xs text-muted-foreground">{t("errors.reference_unavailable")}</p>}
         <p className="text-xs text-muted-foreground">{t("debug.visualize.bottomEmpty")}</p>
       </div>
     </div>
