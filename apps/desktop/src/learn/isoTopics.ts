@@ -65,8 +65,14 @@ export const ISO_TOPICS: ReadonlySet<string> = new Set<string>([
   "scc",
   "topological-sort",
   "zero-one-bfs",
-  // Grids and boards have an Iso builder but stay off until reviewed: raised walls hide
-  // the cell labels and the path behind them (K3 side-by-side review).
+  // Grids and boards (F2): low walls, labels on posts, the path as a raised ribbon.
+  "grid-bfs",
+  "grid-dijkstra",
+  "a-star",
+  "greedy-best-first",
+  "maze-generation",
+  "n-queens",
+  "word-search",
 ]);
 
 export const hasIso = (id: TopicId | string): boolean => ISO_TOPICS.has(id);

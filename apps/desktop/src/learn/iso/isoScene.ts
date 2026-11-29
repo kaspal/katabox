@@ -98,14 +98,19 @@ function hanoi(sc: Scene, step: Step) {
   });
 }
 
-/** Grids and boards: a slab per cell, walls and queens raised. */
-function cells(sc: Scene, step: Step) {
+/** Grids and boards (F2): flat slabs, walls kept low (a quarter of a cell) so nothing hides
+ * behind them, labels on the slab tops (start, goal and queens on posts), and the path as a
+ * raised ribbon. */
+const WALL_H = 0.25;
+
+function cells(sc: Scene, step: Step): void {
   const g = step.grid;
   const b = step.board;
   const rows = g?.rows ?? b?.rows ?? 0;
   const cols = g?.cols ?? b?.cols ?? 0;
   sc.floor({ x0: -0.6, x1: cols - 0.4, y0: -0.6, y1: rows - 0.4 });
-  const path = new Set(g?.path ?? b?.path ?? []);
+  const pathCells = g?.path ?? b?.path ?? [];
+  const path = new Set(pathCells);
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const k = r * cols + c;
@@ -115,19 +120,35 @@ function cells(sc: Scene, step: Step) {
       const goal = g?.goal?.[0] === r && g.goal[1] === c;
       const label = g ? (start ? "S" : goal ? "G" : g.text[k]) : b!.cells[k] || undefined;
       const queen = b ? b.cells[k] === "Q" : false;
+      // A plain open grid cell is just floor, so walls read as the raised tiles they are.
+      if (g && !wall && !role && !start && !goal && label === undefined && !path.has(k)) continue;
       sc.prism({
         x: c,
         y: r,
-        h: wall ? 0.75 : queen ? 0.6 : role ? 0.24 : 0.12,
+        h: wall ? WALL_H : queen ? 0.2 : role ? 0.12 : 0.06,
         ring: SLAB,
         fam: wall ? "sand" : path.has(k) && !role ? "green" : role ? famOf(role) : start || goal ? "yellow" : "sand",
-        thin: !role && !wall,
+        thin: !role && !wall && !queen,
         noShadow: true,
-        text: label,
-        fs: cols > 10 ? 0.24 : 0.32,
+        // Start, goal and queens ride on posts; every other label sits on its slab's top (with
+        // low walls nothing hides it, and a post per cell would bury the grid).
+        tag: start || goal || queen ? label : undefined,
+        text: start || goal || queen ? undefined : label,
+        fs: cols > 10 ? 0.26 : 0.34,
         id: `cell-${k}`,
       });
     }
+  }
+  // The path: a raised ribbon through the cell centres, above the slabs and low walls.
+  if (pathCells.length > 1) {
+    const pts = pathCells.map((k) => P(k % cols, Math.floor(k / cols), WALL_H + 0.08));
+    const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    sc.overlay(
+      h("g", { class: "stg-ribbon" }, [
+        h("path", { d, fill: "none", stroke: sc.theme.ink, "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.85 }),
+        h("path", { d, fill: "none", stroke: sc.theme.fam.green[1], "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      ]),
+    );
   }
 }
 
