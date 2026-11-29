@@ -21,6 +21,9 @@ describe("iso allow-list", () => {
     const def = TRACERS[id]!;
     const { steps, maxValue } = defaultTrace(def);
     expect(steps.length).toBeGreaterThan(1);
+    // One warm-up build: a graph's force layout is computed once per shape and cached; it is
+    // not a per-step cost.
+    isoScene({ step: steps[0]!, scene: def.scene, maxValue, theme: PAPER, alt: "x" });
     let worst = 0;
     for (const step of steps) {
       const t0 = performance.now();
