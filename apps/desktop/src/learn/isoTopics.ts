@@ -22,6 +22,49 @@ export const ISO_TOPICS: ReadonlySet<string> = new Set<string>([
   "merge-sort",
   // Hanoi
   "towers-of-hanoi",
+  // Node-link scenes (F1): the 2D layout on the floor, straight edges, values on posts,
+  // notes under nodes and the helper row in front. Off: lru-cache (its hash table panel),
+  // floyd-warshall and graph-representations (matrix and adjacency panels stay 2D),
+  // tree-traversals (its 30-cell output row dwarfs the tree).
+  // heap
+  "binary-heap",
+  "heap-sort",
+  // list
+  "doubly-linked-list",
+  "floyd-cycle",
+  "reverse-list",
+  "singly-linked-list",
+  // tree
+  "aho-corasick",
+  "avl-rotations",
+  "b-tree-insert",
+  "bst-operations",
+  "fenwick-tree",
+  "huffman-coding",
+  "lazy-propagation",
+  "lca-binary-lifting",
+  "level-order",
+  "red-black-insert",
+  "segment-tree",
+  "tree-diameter",
+  "trie",
+  "union-find",
+  // graph
+  "bellman-ford",
+  "bfs",
+  "bipartite-check",
+  "bridges-articulation",
+  "connected-components",
+  "cycle-detection",
+  "dfs",
+  "dijkstra",
+  "eulerian-path",
+  "kruskal",
+  "max-flow",
+  "prim",
+  "scc",
+  "topological-sort",
+  "zero-one-bfs",
   // Grids and boards have an Iso builder but stay off until reviewed: raised walls hide
   // the cell labels and the path behind them (K3 side-by-side review).
 ]);

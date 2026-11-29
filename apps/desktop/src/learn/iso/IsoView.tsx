@@ -34,8 +34,17 @@ export function IsoView({ step, def, maxValue }: { step: Step; def: TracerDef; m
   const reduce = useReducedMotion();
   const alt = sceneSummary(t, step);
   const scene = useCallback<SceneFn>(
-    ({ theme: th }) => isoScene({ step, scene: def.scene, maxValue, theme: th, alt }),
-    [step, def.scene, maxValue, alt],
+    ({ theme: th }) =>
+      isoScene({
+        step,
+        scene: def.scene,
+        maxValue,
+        theme: th,
+        alt,
+        // "@key" notes are translated, as in the 2D scenes.
+        noteText: (n) => (n.startsWith("@") ? t(`learn.stage.notes.${n.slice(1)}` as "learn.title") : n),
+      }),
+    [step, def.scene, maxValue, alt, t],
   );
   return (
     <div className="relative w-full" data-testid="iso-scene">
