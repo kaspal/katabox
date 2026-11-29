@@ -2603,3 +2603,31 @@ async fn authoring_drafts_issues_and_export() {
     assert!(!p.local_data_dir.join("authoring/broken").exists());
     assert_eq!(a.authoring_drafts().await.unwrap().len(), 1);
 }
+
+/// `debug_reference` (ADR 0043) refuses what the debugger cannot run, before any sandbox work.
+#[tokio::test]
+async fn debug_reference_refuses_sql_and_undebuggable_languages() {
+    use crate::debug::DebugReference;
+    let app = app("debug-reference-refusals").await;
+    let req = |problem: &str, language| DebugReference {
+        problem: problem.into(),
+        language,
+        input: serde_json::Map::new(),
+        visualize: None,
+    };
+    let sql = app
+        .debug_reference(req("late-returns", Language::Python))
+        .await
+        .unwrap_err();
+    assert_eq!(sql.code, AppErrorCode::DebugUnsupported, "{sql:?}");
+    let php = app
+        .debug_reference(req("two-sum", Language::Php))
+        .await
+        .unwrap_err();
+    assert_eq!(php.code, AppErrorCode::DebugUnsupported, "{php:?}");
+    let missing = app
+        .debug_reference(req("no-such-problem", Language::Python))
+        .await
+        .unwrap_err();
+    assert_ne!(missing.code, AppErrorCode::Internal, "{missing:?}");
+}

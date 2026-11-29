@@ -75,6 +75,8 @@ pub enum AppErrorCode {
     DebugUnsupported,
     /// The program behaves differently on each run, so it cannot be replayed (ADR 0022).
     DebugDiverged,
+    /// The problem has no reference solution in this language to debug (ADR 0043).
+    ReferenceUnavailable,
     /// This problem has no complexity profile (ADR 0024).
     ProfileUnavailable,
     /// The failing-test shrinker does not work here (a program problem, no reference).

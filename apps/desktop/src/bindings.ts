@@ -1313,6 +1313,18 @@ async debugStart(start: DebugStart) : Promise<Result<DebugView, AppError>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Debug-run the problem's reference solution on one test (ADR 0043): the same sandboxed
+ * debug harness and session as `debug_start`; pauses at the reference's first body line.
+ */
+async debugReference(reference: DebugReference) : Promise<Result<DebugView, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("debug_reference", { reference }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async debugAction(session: number, action: DebugAction) : Promise<Result<DebugView, AppError>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("debug_action", { session, action }) };
@@ -1593,6 +1605,10 @@ export type AppErrorCode =
  */
 "debug_diverged" | 
 /**
+ * The problem has no reference solution in this language to debug (ADR 0043).
+ */
+"reference_unavailable" | 
+/**
  * This problem has no complexity profile (ADR 0024).
  */
 "profile_unavailable" | 
@@ -1869,6 +1885,23 @@ line?: number | null;
  * The last step that ran.
  */
 step: number }
+/**
+ * A debug session on the problem's reference solution (ADR 0043): the same sandboxed
+ * debug harness and session code as [`DebugStart`], with the reference's source from
+ * content.db instead of the user's code. The source never leaves kb-app: the session only
+ * shows stops (lines and variables), and it refuses console evaluation and watches, which
+ * run expressions that could read it.
+ */
+export type DebugReference = { problem: string; language: Language; 
+/**
+ * The test's arguments, keyed by parameter name (a public test, or the failing test
+ * the user already sees).
+ */
+input: Partial<{ [key in string]: JsonValue }>; 
+/**
+ * Variables for the visualizer's snapshot at every stop (ADR 0027).
+ */
+visualize?: string[] | null }
 /**
  * A bounded, structured copy of the variables the visualizer asked for, taken at the
  * stop (ADR 0027). Objects are numbered within one snapshot; a shared node or a cycle

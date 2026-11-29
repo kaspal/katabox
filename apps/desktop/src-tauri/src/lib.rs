@@ -9,7 +9,7 @@ mod window_state;
 use std::path::{Path, PathBuf};
 
 use kb_app::comforts::{SearchResults, SnippetInput};
-use kb_app::debug::{DebugAction, DebugInspect, DebugStart, DebugView};
+use kb_app::debug::{DebugAction, DebugInspect, DebugReference, DebugStart, DebugView};
 use kb_app::interview::{InterviewResult, InterviewSetup, InterviewView};
 use kb_app::journal::{JournalOverview, MistakeView};
 use kb_app::kata::{KataOptions, KataOverview, KataStart, KataView};
@@ -1387,6 +1387,14 @@ async fn debug_start(state: State<'_, AppState>, start: DebugStart) -> Res<Debug
     state.app()?.debug_start(start).await
 }
 
+/// Debug-run the problem's reference solution on one test (ADR 0043): the same sandboxed
+/// debug harness and session as `debug_start`; pauses at the reference's first body line.
+#[tauri::command]
+#[specta::specta]
+async fn debug_reference(state: State<'_, AppState>, reference: DebugReference) -> Res<DebugView> {
+    state.app()?.debug_reference(reference).await
+}
+
 #[tauri::command]
 #[specta::specta]
 async fn debug_action(
@@ -1668,6 +1676,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         import_cancel,
         debug_languages,
         debug_start,
+        debug_reference,
         debug_action,
         debug_set_breakpoints,
         debug_inspect,

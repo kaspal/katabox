@@ -658,7 +658,8 @@
     "stress_unavailable": "The stress test is not available here (an SQL problem, or a program problem without its generator or the Python runtime).",
     "pack_refused": "This pack can't be imported.",
     "locked_in_assignment": "This is locked while the assignment runs. It opens again when the assignment ends.",
-    "assignment_active": "Another assignment is running. Finish it first."
+    "assignment_active": "Another assignment is running. Finish it first.",
+    "reference_unavailable": "This problem has no reference solution in this language to show."
   },
   "judge": {
     "verdict": {

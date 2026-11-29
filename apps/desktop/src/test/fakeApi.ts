@@ -68,6 +68,7 @@ import type {
   DebugAction,
   DebugInspect,
   DebugSnapshot,
+  DebugReference,
   DebugStart,
   DebugView,
   EvalResult,
@@ -356,6 +357,8 @@ export function createFakeApi(
   const submissions: (SubmissionSummary & { code: string; report: Report })[] = [];
   let nextId = 1;
   const state = {
+    /** debugReference answers reference_unavailable (ADR 0043). */
+    noReference: false,
     /** Report returned by the next run/submit (default Accepted). */
     nextReport: null as Report | null,
     /** When set, run/submit wait for this before answering. */
@@ -1516,6 +1519,15 @@ export function createFakeApi(
       dbg.breakpoints = new Set(start.breakpoints);
       dbg.inspect = { frame: 0, expand: [], watches: start.watches, visualize: start.visualize ?? null };
       dbg.at = nextBreakpoint(-1);
+      return debugView();
+    }),
+    // The reference (ADR 0043): the same scripted trace, paused at its first step.
+    debugReference: vi.fn(async (reference: DebugReference) => {
+      if (state.noReference) throw { code: "reference_unavailable", message: "no reference" };
+      dbg.session += 1;
+      dbg.breakpoints = new Set<number>();
+      dbg.inspect = { frame: 0, expand: [], watches: [], visualize: reference.visualize ?? null };
+      dbg.at = 0;
       return debugView();
     }),
     debugAction: vi.fn(async (session: number, action: DebugAction) => {

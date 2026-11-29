@@ -35,6 +35,7 @@ import {
   type AcceptedSolution,
   type DebugAction,
   type DebugInspect,
+  type DebugReference,
   type DebugStart,
   type DebugView,
   type ProfileView,
@@ -383,6 +384,8 @@ export const api = {
   // Debugger (ADR 0022): replay runs in the sandbox, one session at a time
   debugLanguages: (): Promise<Language[]> => commands.debugLanguages(),
   debugStart: (start: DebugStart): Promise<DebugView> => call(commands.debugStart(start)),
+  /** The problem's reference solution in the same debugger (ADR 0043). */
+  debugReference: (reference: DebugReference): Promise<DebugView> => call(commands.debugReference(reference)),
   debugAction: (session: number, action: DebugAction): Promise<DebugView> =>
     call(commands.debugAction(session, action)),
   debugSetBreakpoints: (session: number, lines: number[]): Promise<null> =>

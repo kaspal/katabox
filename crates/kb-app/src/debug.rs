@@ -78,6 +78,65 @@ pub struct DebugStart {
     pub visualize: Option<Vec<String>>,
 }
 
+/// A debug session on the problem's reference solution (ADR 0043): the same sandboxed
+/// debug harness and session code as [`DebugStart`], with the reference's source from
+/// content.db instead of the user's code. The source never leaves kb-app: the session only
+/// shows stops (lines and variables), and it refuses console evaluation and watches, which
+/// run expressions that could read it.
+#[derive(Debug, Clone, Deserialize)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+pub struct DebugReference {
+    pub problem: String,
+    pub language: Language,
+    /// The test's arguments, keyed by parameter name (a public test, or the failing test
+    /// the user already sees).
+    pub input: Map<String, Value>,
+    /// Variables for the visualizer's snapshot at every stop (ADR 0027).
+    #[serde(default)]
+    pub visualize: Option<Vec<String>>,
+}
+
+/// The line after the declaration of `function` in `code` (1-based), where a reference
+/// session first pauses; `None` when the declaration is not found (a program problem's
+/// script, an unusual layout), and the session then pauses at its first step.
+pub fn entry_line(code: &str, function: &str) -> Option<u32> {
+    let lines: Vec<&str> = code.lines().collect();
+    let declares = |l: &str| {
+        let t = l.trim_start();
+        [
+            "def ",
+            "function ",
+            "fn ",
+            "pub fn ",
+            "export function ",
+            "async function ",
+        ]
+        .iter()
+        .any(|kw| {
+            t.strip_prefix(kw)
+                .and_then(|rest| rest.strip_prefix(function))
+                .is_some_and(|rest| rest.trim_start().starts_with(['(', '<']))
+        })
+    };
+    let k = lines.iter().position(|l| declares(l))?;
+    (k + 1 < lines.len()).then(|| u32::try_from(k + 2).unwrap_or(u32::MAX))
+}
+
+/// The reference source, or `reference_unavailable` when the problem has none in `language`
+/// (a pack problem that ships fewer languages).
+pub(crate) fn reference_code(
+    code: Option<String>,
+    problem: &str,
+    language: Language,
+) -> Result<String> {
+    code.ok_or_else(|| {
+        AppError::new(
+            AppErrorCode::ReferenceUnavailable,
+            format!("{problem} has no {language} reference solution"),
+        )
+    })
+}
+
 /// The UI's view state, replayed at every stop.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[cfg_attr(feature = "specta", derive(specta::Type))]
@@ -105,6 +164,8 @@ pub(crate) struct Session {
     at: Option<usize>,
     breakpoints: BTreeSet<u32>,
     inspect: DebugInspect,
+    /// A session on the reference solution (ADR 0043): no console, no watches.
+    reference: bool,
 }
 
 impl Session {
@@ -115,7 +176,12 @@ impl Session {
             step: u32::try_from(at).unwrap_or(u32::MAX),
             frame: self.inspect.frame,
             expand: self.inspect.expand.clone(),
-            evals: self.inspect.watches.clone(),
+            // Watches run expressions; a reference session never runs the user's.
+            evals: if self.reference {
+                vec![]
+            } else {
+                self.inspect.watches.clone()
+            },
             visualize: self.inspect.visualize.clone(),
         }
     }
@@ -203,6 +269,55 @@ fn no_session() -> AppError {
 impl App {
     /// Record one test and stop at its first breakpoint (or show the result).
     pub async fn debug_start(&self, start: DebugStart) -> Result<DebugView> {
+        self.start_session(start, false, false).await
+    }
+
+    /// Debug-run the problem's reference solution on one test (ADR 0043), through the same
+    /// sandboxed debug harness as [`App::debug_start`]: same limits, output budget and
+    /// replay. It pauses at the reference's first body line (else its first step). Locked
+    /// like the editorial and solutions during an interview, a kata or an assignment.
+    pub async fn debug_reference(&self, r: DebugReference) -> Result<DebugView> {
+        self.ensure_unlocked(&r.problem).await?;
+        if !kb_judge::debug::supported(r.language) {
+            return Err(AppError::new(
+                AppErrorCode::DebugUnsupported,
+                format!("{} cannot be debugged yet", r.language),
+            ));
+        }
+        let problem = self.problem(&r.problem).await?;
+        if problem.mode == kb_core::ProblemMode::Sql {
+            return Err(AppError::new(
+                AppErrorCode::DebugUnsupported,
+                "SQL problems cannot be debugged",
+            ));
+        }
+        let code = reference_code(
+            self.store
+                .content
+                .reference_solution(&r.problem, r.language)
+                .await?,
+            &r.problem,
+            r.language,
+        )?;
+        let entry = entry_line(&code, &problem.signature.function_name(r.language));
+        let start = DebugStart {
+            problem: r.problem,
+            language: r.language,
+            code,
+            input: r.input,
+            breakpoints: entry.into_iter().collect(),
+            watches: vec![],
+            visualize: r.visualize,
+        };
+        self.start_session(start, true, entry.is_none()).await
+    }
+
+    async fn start_session(
+        &self,
+        start: DebugStart,
+        reference: bool,
+        pause_at_start: bool,
+    ) -> Result<DebugView> {
         if !kb_judge::debug::supported(start.language) {
             return Err(AppError::new(
                 AppErrorCode::DebugUnsupported,
@@ -246,7 +361,11 @@ impl App {
             other => return Ok(self.failed_view(id, &other)),
         };
         let breakpoints: BTreeSet<u32> = start.breakpoints.into_iter().collect();
-        let at = next_breakpoint(&trace, None, &breakpoints);
+        let at = if pause_at_start && !trace.steps.is_empty() {
+            Some(0)
+        } else {
+            next_breakpoint(&trace, None, &breakpoints)
+        };
         let session = Session {
             id,
             problem: start.problem,
@@ -257,10 +376,11 @@ impl App {
             at,
             breakpoints,
             inspect: DebugInspect {
-                watches: start.watches,
+                watches: if reference { vec![] } else { start.watches },
                 visualize: start.visualize,
                 ..Default::default()
             },
+            reference,
         };
         self.show(session).await
     }
@@ -304,6 +424,13 @@ impl App {
     ) -> Result<EvalResult> {
         let _one = self.judge_slot()?;
         let s = self.take_session(session)?;
+        if s.reference {
+            self.put_session(s);
+            return Err(AppError::new(
+                AppErrorCode::DebugUnsupported,
+                "the console is not available in a reference session",
+            ));
+        }
         let Some(at) = s.at else {
             self.put_session(s);
             return Err(AppError::new(
@@ -433,6 +560,81 @@ impl App {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn entry_line_finds_the_first_body_line() {
+        let py = "class ListNode:
+    pass
+
+def two_sum(nums, target):
+    seen = {}
+";
+        assert_eq!(entry_line(py, "two_sum"), Some(5));
+        let ts = "export function twoSum(nums: number[], target: number): number[] {
+  const m = new Map();
+}
+";
+        assert_eq!(entry_line(ts, "twoSum"), Some(2));
+        let rs = "pub fn two_sum(nums: Vec<i32>) -> Vec<i32> {
+    vec![]
+}";
+        assert_eq!(entry_line(rs, "two_sum"), Some(2));
+        // Another function with the name as a prefix is not the solution.
+        assert_eq!(
+            entry_line(
+                "def two_sums(a):
+    pass
+",
+                "two_sum"
+            ),
+            None
+        );
+        // A program's script has no function: the session pauses at its first step.
+        assert_eq!(
+            entry_line(
+                "import sys
+print(sys.stdin.read())
+",
+                "main"
+            ),
+            None
+        );
+        // A declaration on the last line has no body line.
+        assert_eq!(entry_line("def f(x): return x", "f"), None);
+    }
+
+    /// A reference session (ADR 0043) never sends watches: they run expressions.
+    #[test]
+    fn a_reference_session_runs_no_watches() {
+        let s = Session {
+            id: 1,
+            problem: "p".into(),
+            language: Language::Python,
+            code: String::new(),
+            input: Map::new(),
+            trace: trace(&[(3, 1)]),
+            at: Some(0),
+            breakpoints: BTreeSet::new(),
+            inspect: DebugInspect {
+                frame: 0,
+                expand: vec![],
+                watches: vec!["open('solution.py').read()".into()],
+                visualize: None,
+            },
+            reference: true,
+        };
+        assert!(s.stop_request(0).evals.is_empty());
+    }
+
+    #[test]
+    fn a_missing_reference_is_reference_unavailable() {
+        let e = reference_code(None, "pack-problem", Language::TypeScript).unwrap_err();
+        assert_eq!(e.code, AppErrorCode::ReferenceUnavailable);
+        assert_eq!(
+            reference_code(Some("x".into()), "p", Language::Python).unwrap(),
+            "x"
+        );
+    }
     use super::*;
     use kb_core::debug::Step;
 
@@ -469,6 +671,7 @@ mod tests {
                 watches: vec!["x".into()],
                 visualize: Some(vec!["nums".into(), "i".into()]),
             },
+            reference: false,
         };
         let names = Some(vec!["nums".to_string(), "i".to_string()]);
         for action in [

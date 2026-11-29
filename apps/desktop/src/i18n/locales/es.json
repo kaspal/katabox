@@ -658,7 +658,8 @@
     "stress_unavailable": "La prueba de estrés no está disponible aquí (un problema SQL, o un problema de programa sin su generador o sin el entorno de Python).",
     "pack_refused": "Este paquete no se puede importar.",
     "locked_in_assignment": "Esto está bloqueado mientras la tarea está en curso. Se abre de nuevo cuando la tarea termina.",
-    "assignment_active": "Hay otra tarea en curso. Termínala primero."
+    "assignment_active": "Hay otra tarea en curso. Termínala primero.",
+    "reference_unavailable": "Este problema no tiene una solución de referencia en este lenguaje para mostrar."
   },
   "judge": {
     "verdict": {
