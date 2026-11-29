@@ -80,6 +80,22 @@ describe("VisualizeBottom: the reference before Run (D2)", () => {
   });
 });
 
+describe("VisualizeBottom: first divergence (D3)", () => {
+  it("compares your stops with the reference's and outlines the first difference", async () => {
+    const failure = { kind: "public", index: 1, verdict: "wrong_answer", input: { n: 3 }, expected: 6, actual: 5, message: null, stdout: "" } as unknown as Failure;
+    const onCompare = vi.fn(async () => ({
+      mine: { stops: [{ line: 2, vars: { n: "3", acc: "0" } }, { line: 2, vars: { n: "2", acc: "3" } }], returned: "5" },
+      reference: { stops: [{ line: 4, vars: { n: "3", acc: "0" } }, { line: 4, vars: { n: "2", acc: "4" } }], returned: "6" },
+    }));
+    wrap(<VisualizeBottom dbg={dbg} problem="p" params={["n"]} pattern={null} failure={failure} judged disabledReason={null} onTrace={vi.fn()} onCompare={onCompare} />);
+    await userEvent.click(screen.getByTestId("visualize-compare"));
+    expect(onCompare).toHaveBeenCalledWith({ n: 3 });
+    expect(await screen.findByText("First difference: acc at stop 2.")).toBeInTheDocument();
+    expect(screen.getByTestId("divergence-mine").querySelector("[data-diff]")).toHaveTextContent("3");
+    expect(screen.getByTestId("divergence-reference").querySelector("[data-diff]")).toHaveTextContent("4");
+  });
+});
+
 describe("quick look excerpt", () => {
   it("takes the first paragraph as plain text", () => {
     expect(excerpt("A shop's `ledger` has **lines**.\n\n### Example 1\n\nx")).toBe("A shop's ledger has lines.");

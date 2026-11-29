@@ -1134,6 +1134,20 @@
       "pause": "Pausar el avance automático",
       "speed": "Velocidad de reproducción",
       "times": "{{speed}}×"
+    },
+    "compare": {
+      "compare": "Comparar con la referencia",
+      "comparing": "Ejecutando tu código y la referencia en esta prueba…",
+      "mine": "Tu código",
+      "at": "Parada {{n}} · línea {{line}}",
+      "returned": "devolvió {{value}}",
+      "compared": "Comparadas: {{names}}",
+      "variable": "Primera diferencia: {{name}} en la parada {{n}}.",
+      "stops": "Los mismos valores mientras ambos corrían, pero tu código se detuvo {{mine}} veces y la referencia {{reference}}.",
+      "return": "Todas las paradas comparadas coinciden; los valores devueltos difieren.",
+      "returnOnly": "Ningún nombre de variable coincide, así que solo se comparan los valores devueltos: difieren.",
+      "none": "Sin diferencias en las variables comparadas ni en el valor devuelto.",
+      "noneReturnOnly": "Ningún nombre de variable coincide; los valores devueltos son iguales."
     }
   },
   "complexity": {

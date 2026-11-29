@@ -1134,6 +1134,20 @@
       "pause": "Pause automatic stepping",
       "speed": "Playback speed",
       "times": "{{speed}}×"
+    },
+    "compare": {
+      "compare": "Compare with the reference",
+      "comparing": "Running your code and the reference on this test…",
+      "mine": "Your code",
+      "at": "Stop {{n}} · line {{line}}",
+      "returned": "returned {{value}}",
+      "compared": "Compared: {{names}}",
+      "variable": "First difference: {{name}} at stop {{n}}.",
+      "stops": "Same values while both ran, but your code stopped {{mine}} times and the reference {{reference}}.",
+      "return": "Every compared stop agreed; the return values differ.",
+      "returnOnly": "No variable names match, so only the return values are compared: they differ.",
+      "none": "No difference in the compared variables or the return value.",
+      "noneReturnOnly": "No variable names match; the return values are the same."
     }
   },
   "complexity": {
