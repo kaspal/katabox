@@ -232,7 +232,12 @@
       "pattern": "Pattern",
       "tags": "Tags"
     },
-    "sortBy": "Sort by {{column}}"
+    "sortBy": "Sort by {{column}}",
+    "quickLook": {
+      "label": "Quick look",
+      "learnFirst": "Learn first: {{topic}}",
+      "open": "Open"
+    }
   },
   "home": {
     "continueEdited": "{{language}} · edited {{when}}",
@@ -1108,7 +1113,13 @@
         "scalar": "{{name}} = {{value}}"
       },
       "changedCount_one": "{{count}} change",
-      "changedCount_other": "{{count}} changes"
+      "changedCount_other": "{{count}} changes",
+      "bottomEmpty": "Run Debug this case on a test: its trace, step by step, appears here. Every step is a sandboxed replay.",
+      "beforeRun": "Run to see your code.",
+      "passed": "All tests passed.",
+      "lesson": "The idea, animated in the lesson:",
+      "failing": "Your code fails {{test}}. Trace that test to see your own steps here.",
+      "trace": "Trace this test"
     },
     "programUnsupported": "Program problems can be debugged in Python and JavaScript/TypeScript.",
     "sqlUnsupported": "The debugger is not available for SQL problems: a query has no steps to replay.",

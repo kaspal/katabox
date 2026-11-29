@@ -232,7 +232,12 @@
       "pattern": "Padrão",
       "tags": "Etiquetas"
     },
-    "sortBy": "Ordenar por {{column}}"
+    "sortBy": "Ordenar por {{column}}",
+    "quickLook": {
+      "label": "Olhada rápida",
+      "learnFirst": "Aprenda primeiro: {{topic}}",
+      "open": "Abrir"
+    }
   },
   "home": {
     "continueEdited": "{{language}} · editado {{when}}",
@@ -1108,7 +1113,13 @@
         "scalar": "{{name}} = {{value}}"
       },
       "changedCount_one": "{{count}} mudança",
-      "changedCount_other": "{{count}} mudanças"
+      "changedCount_other": "{{count}} mudanças",
+      "bottomEmpty": "Use Depurar este caso em um teste: o rastro, passo a passo, aparece aqui. Cada passo é uma repetição no sandbox.",
+      "beforeRun": "Execute para ver seu código.",
+      "passed": "Todos os testes passaram.",
+      "lesson": "A ideia, animada na lição:",
+      "failing": "Seu código falha em {{test}}. Rastreie esse teste para ver aqui seus próprios passos.",
+      "trace": "Rastrear este teste"
     },
     "programUnsupported": "Problemas de programa podem ser depurados em Python e JavaScript/TypeScript.",
     "sqlUnsupported": "O depurador não está disponível para problemas SQL: uma consulta não tem passos para reproduzir.",

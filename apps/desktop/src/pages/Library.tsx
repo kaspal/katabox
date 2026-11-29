@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { QuickLook } from "@/pages/QuickLook";
+import { PatternPill } from "@/components/PatternPill";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslation } from "react-i18next";
@@ -403,7 +405,8 @@ function ProblemGrid({
 
   const activeRow = rows[active];
   return (
-    <div className="flex min-h-0 flex-1 flex-col rounded-lg border bg-card">
+    <div className="flex min-h-0 flex-1 gap-4">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col rounded-lg border bg-card">
       <div
         role="grid"
         aria-label={t("library.table")}
@@ -466,7 +469,7 @@ function ProblemGrid({
                     className={cn(
                       "absolute inset-x-0 grid cursor-default items-center gap-3 border-b px-3 text-sm",
                       COLUMNS,
-                      selected ? "bg-accent" : "hover:bg-accent/60",
+                      selected ? "bg-accent-soft" : "hover:bg-accent/60",
                     )}
                     style={{ height: ROW_HEIGHT, transform: `translateY(${item.start}px)` }}
                   >
@@ -482,8 +485,8 @@ function ProblemGrid({
                     <div role="gridcell">
                       <DifficultyLabel difficulty={p.difficulty} />
                     </div>
-                    <div role="gridcell" className="truncate text-muted-foreground">
-                      {patternLabel(p.pattern)}
+                    <div role="gridcell" className="min-w-0 truncate">
+                      <PatternPill pattern={p.pattern}>{patternLabel(p.pattern)}</PatternPill>
                     </div>
                     <div role="gridcell" className="truncate text-xs text-muted-foreground">
                       {p.tags.map(tagLabel).join(", ")}
@@ -499,6 +502,8 @@ function ProblemGrid({
         )}
       </div>
       <p className="border-t px-3 py-1.5 text-xs text-muted-foreground">{t("library.keyboardHint")}</p>
+    </div>
+    {!loading && <QuickLook problem={activeRow} />}
     </div>
   );
 }

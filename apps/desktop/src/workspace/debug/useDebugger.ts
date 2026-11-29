@@ -72,7 +72,7 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
   }, []);
 
   const start = useCallback(
-    (code: string, input: CustomInput, testLabel: string) =>
+    (code: string, input: CustomInput, testLabel: string, opts: { entryLine?: number | null } = {}) =>
       guard(async () => {
         if (!language) return;
         if (view && view.state.state !== "failed") await api.debugEnd(view.session).catch(() => null);
@@ -86,7 +86,9 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
           language,
           code,
           input: input as { [key in string]: JsonValue },
-          breakpoints: lines,
+          // A trace from the Visualize tab with no breakpoints of the user's pauses on the
+          // solution's first line (Stage K5), so there is a stop to draw.
+          breakpoints: lines.length === 0 && opts.entryLine ? [opts.entryLine] : lines,
           watches,
           visualize,
         });
