@@ -8,6 +8,7 @@
       { "en": "Both are popped and get 43; then position 2 is pushed", "es": "Salen los dos y reciben 43; después entra la posición 2" }
     ],
     "answer": 2,
+    "step": 0,
     "explain_en": "27 < 43, so position 1 gets 43 and is popped. The new top, 38, is also smaller, so position 0 gets 43 too. The stack is empty, and 43 is pushed.",
     "explain_es": "27 < 43, así que la posición 1 recibe 43 y sale. La nueva cima, 38, también es menor, así que la posición 0 también recibe 43. La pila queda vacía y entra 43."
   },

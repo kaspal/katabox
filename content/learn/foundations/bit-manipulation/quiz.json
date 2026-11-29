@@ -9,6 +9,7 @@
       { "en": "0", "es": "0" }
     ],
     "answer": 1,
+    "step": 0,
     "explain_en": "Only the lowest 1 bit (worth 4) is cleared: 00101000 = 40. The next round clears the 8, then the 32, so 44 has 3 bits set.",
     "explain_es": "Solo se borra el 1 más bajo (que vale 4): 00101000 = 40. La siguiente vuelta borra el 8 y luego el 32, así que 44 tiene 3 bits a 1."
   },

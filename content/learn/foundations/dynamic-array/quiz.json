@@ -17,6 +17,7 @@
       }
     ],
     "answer": 2,
+    "step": 11,
     "explain_en": "The storage is full, so it doubles to 8 and the 4 values are copied across before 18 goes into position 4. The next three appends will need no copies.",
     "explain_es": "El almacenamiento está lleno, así que se dobla a 8 y se copian los 4 valores antes de que 18 entre en la posición 4. Las tres inserciones siguientes no necesitarán copias."
   },

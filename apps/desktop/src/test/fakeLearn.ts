@@ -12,6 +12,7 @@ type PackQuizQuestion = {
   answer: number;
   explain_en: string;
   explain_es: string;
+  step?: number;
 };
 
 const CONTENT = path.resolve(process.cwd(), "../../content/learn");
@@ -61,6 +62,7 @@ export function fakeTopic(id: string, lang: Lang): LearnTopic | null {
       options: q.options.map((o) => (lang === "es" ? o.es : o.en)),
       answer: q.answer,
       explain: lang === "es" ? q.explain_es : q.explain_en,
+      step: q.step ?? null,
     }),
   );
   return {

@@ -8,6 +8,7 @@
       { "en": "lo = 5", "es": "lo = 5" }
     ],
     "answer": 2,
+    "step": 0,
     "explain_en": "27 < 55, so the target can only be to the right of position 4. Position 4 is already checked, so lo = mid + 1 = 5.",
     "explain_es": "27 < 55, así que el objetivo solo puede estar a la derecha de la posición 4. La posición 4 ya está comprobada, así que lo = mid + 1 = 5."
   },

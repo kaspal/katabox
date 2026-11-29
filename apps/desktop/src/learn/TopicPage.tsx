@@ -289,7 +289,7 @@ function TopicView({
           <CodeTab samples={topic.samples} step={step} def={def} lang={lang} onLang={setLang} />
         </TabsContent>
         <TabsContent value="practice">
-          <PracticeTab quiz={topic.quiz} problems={problems} reading={readingLinks.data ?? []} />
+          <PracticeTab quiz={topic.quiz} problems={problems} reading={readingLinks.data ?? []} topic={topic.id} input={topic.default_input} />
         </TabsContent>
       </div>
     </Tabs>
