@@ -479,7 +479,8 @@
       "viewed": "{{viewed}} de {{total}} vistos"
     },
     "mastery": {
-      "title": "Mapa de domínio"
+      "title": "Mapa de domínio",
+      "isoLabel": "Mapa de domínio em Iso: {{done}} de {{total}} tópicos assistidos, um cubo por tópico"
     }
   },
   "settings": {

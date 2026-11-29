@@ -214,7 +214,7 @@ export function LearnHome() {
             onPointerEnter={() => setPlaying(true)}
             onPointerLeave={() => setPlaying(false)}
           >
-            <TopicThumb topic={last.topic} frame={last.step} playing={playing} height={110} />
+            <TopicThumb topic={last.topic} frame={last.step} input={last.input} playing={playing} height={110} />
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
