@@ -7,10 +7,16 @@
 // Before Run there is also "See the reference on Example 1" (a button, never automatic): the
 // problem's reference solution in the same sandboxed debugger (ADR 0043), drawn by the same
 // visualizer and labelled "Reference solution".
+// After a failing Run, "Compare with the reference" reports the first divergence (D3), and
+// "Side by side" (B1) steps through both traces with one scrubber; the reference code is shown
+// only in that view.
 import { Suspense, lazy, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { BookOpenCheck, GitCompare, Loader2, Play } from "lucide-react";
+import { BookOpenCheck, Columns2, GitCompare, Loader2, Play } from "lucide-react";
+import { SideBySide } from "@/workspace/debug/visualize/SideBySide";
+import type { SideTrace } from "@/workspace/debug/visualize/sideTrace";
+import { arrayParams } from "@/workspace/debug/visualize/traceAlign";
 import { DivergenceView } from "@/workspace/debug/visualize/DivergenceView";
 import { firstDivergence, type Side } from "@/workspace/debug/visualize/divergence";
 import { ErrorNotice } from "@/components/ErrorNotice";
@@ -37,6 +43,8 @@ export function VisualizeBottom({
   example,
   onReference,
   onCompare,
+  onSideBySide,
+  code = "",
 }: {
   dbg: Debugger;
   problem: string;
@@ -52,10 +60,19 @@ export function VisualizeBottom({
   onReference?: (input: CustomInput, label: string) => void;
   /** D3: run your code and the reference on the failing test and collect both sides' stops. */
   onCompare?: (input: CustomInput) => Promise<{ mine: Side; reference: Side }>;
+  /** B1: both traces step by step, and the reference code for that view only. */
+  onSideBySide?: (input: CustomInput) => Promise<{ mine: SideTrace; reference: SideTrace; referenceCode: string }>;
+  /** Your code as it ran (the left side's code strip). */
+  code?: string;
 }) {
   const { t } = useTranslation();
   const byPattern = useLearnByPattern();
   const [compare, setCompare] = useState<{ busy: boolean; result?: { mine: Side; reference: Side }; error?: unknown }>({ busy: false });
+  const [side, setSide] = useState<{
+    busy: boolean;
+    result?: { mine: SideTrace; reference: SideTrace; referenceCode: string; code: string };
+    error?: unknown;
+  }>({ busy: false });
   if (dbg.view && dbg.reference) {
     return (
       <div data-testid="visualize-reference">
@@ -103,11 +120,40 @@ export function VisualizeBottom({
             {t("debug.compare.compare")}
           </Button>
         )}
+        {onSideBySide && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={disabledReason !== null || side.busy || compare.busy}
+            onClick={() => {
+              setSide({ busy: true });
+              onSideBySide(failure.input as CustomInput).then(
+                (result) => setSide({ busy: false, result: { ...result, code } }),
+                (error) => setSide({ busy: false, error }),
+              );
+            }}
+            data-testid="visualize-side-by-side"
+          >
+            {side.busy ? <Loader2 aria-hidden className="animate-spin" /> : <Columns2 aria-hidden />}
+            {t("debug.sideBySide.open")}
+          </Button>
+        )}
         {disabledReason && <p className="text-xs text-muted-foreground">{disabledReason}</p>}
         {compare.busy && <p className="text-xs text-muted-foreground" role="status">{t("debug.compare.comparing")}</p>}
         {compare.error !== undefined && <ErrorNotice error={compare.error} />}
         {compare.result && (
           <DivergenceView d={firstDivergence(compare.result.mine, compare.result.reference)} mine={compare.result.mine} reference={compare.result.reference} />
+        )}
+        {side.busy && <p className="text-xs text-muted-foreground" role="status">{t("debug.sideBySide.tracing")}</p>}
+        {side.error !== undefined && <ErrorNotice error={side.error} />}
+        {side.result && (
+          <SideBySide
+            mine={side.result.mine}
+            reference={side.result.reference}
+            code={side.result.code}
+            referenceCode={side.result.referenceCode}
+            arrays={arrayParams(failure.input as Record<string, unknown>)}
+          />
         )}
       </div>
     );

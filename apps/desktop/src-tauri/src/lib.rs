@@ -1395,6 +1395,18 @@ async fn debug_reference(state: State<'_, AppState>, reference: DebugReference) 
     state.app()?.debug_reference(reference).await
 }
 
+/// The reference source, read-only, for the side-by-side trace (B1; ADR 0043): locked like
+/// `debug_reference`.
+#[tauri::command]
+#[specta::specta]
+async fn debug_reference_source(
+    state: State<'_, AppState>,
+    problem: String,
+    language: Language,
+) -> Res<String> {
+    state.app()?.debug_reference_source(problem, language).await
+}
+
 #[tauri::command]
 #[specta::specta]
 async fn debug_action(
@@ -1677,6 +1689,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         debug_languages,
         debug_start,
         debug_reference,
+        debug_reference_source,
         debug_action,
         debug_set_breakpoints,
         debug_inspect,

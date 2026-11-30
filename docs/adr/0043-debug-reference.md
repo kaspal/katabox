@@ -27,3 +27,21 @@ nothing could debug it: the debugger (ADR 0022) only replayed the user's code.
   reference's on a failing test (D3), with no new execution path.
 - Stops reveal the reference's variables and line numbers; that is the feature's purpose, only on demand, and never
   during an interview, kata or locked assignment.
+
+## Amendment (2026-11-29): side-by-side trace (B1)
+The first-divergence report (D3) only compares variables with the same name, so two different algorithms reduce to
+"the return values differ". Visualize › **Side by side** adds both traces, stepped line by line, with one shared
+scrubber. The maintainer approved showing the reference source in this view.
+- New command `debug_reference_source(problem, language)` returns the reference source. It shares
+  `debug_reference`'s checks (`ensure_unlocked`, `debug_unsupported` for SQL and undebuggable languages,
+  `reference_unavailable`). The UI calls it only when the user opens the side-by-side view and shows the code only
+  there, read-only, labelled "Reference solution". This replaces "the source never leaves kb-app" for that view only.
+- Session rules are unchanged: reference sessions still refuse console evaluation and watches.
+- Each side is two ordinary debug sessions in turn (one session slot), `step_into` up to 30 stops each, with visualizer
+  snapshots of that side's own locals. The rest of the run goes to the end for its returned value. There is no new
+  execution path and no runner change.
+- Alignment (pure, `workspace/debug/visualize/traceAlign.ts`):
+  - **By a loop index:** when each side has an int that only grows and stays within the same array parameter (`i` over
+    `nums`), the sides advance by that progress.
+  - **Otherwise proportionally:** step k of n ↔ step round(k·m/n) of m, labelled "aligned by progress".
+- The D3 report stays above it when it has run.

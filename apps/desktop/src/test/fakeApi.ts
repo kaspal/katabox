@@ -1530,6 +1530,19 @@ export function createFakeApi(
       dbg.at = 0;
       return debugView();
     }),
+    // The reference source, for the side-by-side trace only (B1).
+    debugReferenceSource: vi.fn(async (_problem: string, _language: Language) => {
+      if (state.noReference) throw { code: "reference_unavailable", message: "no reference" };
+      return [
+        "def two_sum(nums, target):",
+        "    seen = {}",
+        "    for i, n in enumerate(nums):",
+        "        if target - n in seen:",
+        "            return [seen[target - n], i]",
+        "        seen[n] = i",
+        "",
+      ].join("\n");
+    }),
     debugAction: vi.fn(async (session: number, action: DebugAction) => {
       if (session !== dbg.session) throw { code: "not_found", message: "no debug session is running" };
       const at = dbg.at;

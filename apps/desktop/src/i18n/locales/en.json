@@ -1149,6 +1149,21 @@
       "returnOnly": "No variable names match, so only the return values are compared: they differ.",
       "none": "No difference in the compared variables or the return value.",
       "noneReturnOnly": "No variable names match; the return values are the same."
+    },
+    "sideBySide": {
+      "open": "Side by side",
+      "tracing": "Tracing your code and the reference step by step…",
+      "title": "Both traces, side by side",
+      "step": "Step {{n}} of {{total}}",
+      "noStop": "No steps",
+      "alignedIndex": "Aligned by {{mine}} and {{reference}} over {{param}}",
+      "alignedProgress": "Aligned by progress",
+      "scrubber": "Step through both traces",
+      "position": "Position {{n}} of {{total}}",
+      "prev": "Previous step",
+      "next": "Next step",
+      "truncated": "The first {{n}} steps; the rest ran to the end.",
+      "failed": "Stopped early: {{reason}}"
     }
   },
   "complexity": {

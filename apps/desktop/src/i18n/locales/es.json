@@ -1149,6 +1149,21 @@
       "returnOnly": "Ningún nombre de variable coincide, así que solo se comparan los valores devueltos: difieren.",
       "none": "Sin diferencias en las variables comparadas ni en el valor devuelto.",
       "noneReturnOnly": "Ningún nombre de variable coincide; los valores devueltos son iguales."
+    },
+    "sideBySide": {
+      "open": "Lado a lado",
+      "tracing": "Trazando tu código y la referencia paso a paso…",
+      "title": "Las dos trazas, lado a lado",
+      "step": "Paso {{n}} de {{total}}",
+      "noStop": "Sin pasos",
+      "alignedIndex": "Alineadas por {{mine}} y {{reference}} sobre {{param}}",
+      "alignedProgress": "Alineadas por avance",
+      "scrubber": "Recorre las dos trazas",
+      "position": "Posición {{n}} de {{total}}",
+      "prev": "Paso anterior",
+      "next": "Paso siguiente",
+      "truncated": "Los primeros {{n}} pasos; el resto se ejecutó hasta el final.",
+      "failed": "Se detuvo antes: {{reason}}"
     }
   },
   "complexity": {

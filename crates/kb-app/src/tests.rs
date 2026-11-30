@@ -860,6 +860,12 @@ async fn mock_interview_locks_resumes_and_scores() {
             .await
             .unwrap_err(),
     );
+    // The reference source (B1, side-by-side trace) is locked like the editorial.
+    locked(
+        app.debug_reference_source(pid.into(), Language::Python)
+            .await
+            .unwrap_err(),
+    );
     assert!(
         app.get_problem(pid, UiLang::En)
             .await
@@ -2630,4 +2636,19 @@ async fn debug_reference_refuses_sql_and_undebuggable_languages() {
         .await
         .unwrap_err();
     assert_ne!(missing.code, AppErrorCode::Internal, "{missing:?}");
+    // The reference source (B1) refuses the same, and returns the source otherwise.
+    let src = |p: &str, l| app.debug_reference_source(p.into(), l);
+    assert_eq!(
+        src("late-returns", Language::Python)
+            .await
+            .unwrap_err()
+            .code,
+        AppErrorCode::DebugUnsupported
+    );
+    assert_eq!(
+        src("two-sum", Language::Php).await.unwrap_err().code,
+        AppErrorCode::DebugUnsupported
+    );
+    let code = src("two-sum", Language::Python).await.unwrap();
+    assert!(code.contains("def two_sum"), "{code}");
 }
