@@ -3186,12 +3186,12 @@
     "title": "What's new in KataBox {{version}}",
     "intro": "KataBox was updated. Your progress, drafts and settings are all still here.",
     "items": {
-      "stage": "A new look: Paper, Ink and Blueprint themes (Settings → Appearance), with high contrast versions of Paper and Ink.",
-      "learn": "Learn scenes redrawn: outlined tiles, a step card for every step, a segmented scrubber and sheet cards for table topics.",
-      "iso": "An Iso view for 14 topics, and a Visualizations default (2D, Iso or remember per topic).",
-      "foundations": "Big-O, recursion and bit manipulation rebuilt as shapes of work, the stack as a path, and switches and towers.",
-      "home": "Watch next plays each topic's steps, Continue shows where you left off, and Progress has a mastery map.",
-      "workspace": "Pattern pills, a quick look in the Library, constraints as chips, and a Visualize tab for your own trace."
+      "sideBySide": "Side by side: after a failing Run, step through your code and the reference on that test with one scrubber (Visualize tab).",
+      "reference": "See the reference on an example before you run, and Compare to find the first place your code and the reference differ.",
+      "iso": "Iso views for 58 topics: trees, graphs, heaps, linked lists, grids and boards, and recursion as a tower of frames.",
+      "links": "katabox:// links from KataBox Arch open the lesson or problem, even when KataBox is already open.",
+      "complexity": "The complexity estimate also shows your code's measured work as columns of blocks, beside the reference's.",
+      "learn": "Quiz questions show the step they are about; Continue opens the step you were on; Progress has an Iso mastery map."
     },
     "more": "The full list is in CHANGELOG.md (Settings → About).",
     "close": "Got it"

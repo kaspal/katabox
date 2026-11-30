@@ -6,7 +6,7 @@
 
 [Read in English](README.md)
 
-> **Estado:** 1.0.0-beta.2, solo para Windows. Las versiones para Linux todavía no están disponibles. [Descárgalo desde la página de Releases](https://github.com/kaspal/katabox/releases).
+> **Estado:** 1.0.0-beta.4, solo para Windows. Las versiones para Linux todavía no están disponibles. [Descárgalo desde la página de Releases](https://github.com/kaspal/katabox/releases).
 
 ## Funciones
 
@@ -14,14 +14,15 @@
 - **Cinco lenguajes:** Python, JavaScript/TypeScript, PHP y Rust para los problemas de función y de programa; SQL para los problemas de SQL.
 - **Pruebas:** ejemplos públicos, tus propias pruebas y pruebas ocultas que muestran la primera entrada que falla tras un envío fallido. En los problemas de función, un reductor encuentra una entrada más pequeña que sigue fallando.
 - **Editor:** autocompletado y diagnósticos de servidores de lenguaje locales (Python, TypeScript, Rust).
-- **Depurador y visualizador** para Python y TypeScript: avanza paso a paso por un caso de prueba y mira cómo cambian tus arreglos, cuadrículas, listas enlazadas, árboles, mapas y grafos.
+- **Depurador y visualizador** para Python y TypeScript: avanza paso a paso por un caso de prueba y mira cómo cambian tus arreglos, cuadrículas, listas enlazadas, árboles, mapas y grafos; tras una ejecución que falla, recorre tu código y la solución de referencia lado a lado.
 - **Complejidad estimada** en 95 problemas: ejecuta tu solución con entradas cada vez más grandes y estima su complejidad temporal.
 - **Ayuda cuando te atascas:** pistas en tres niveles y una explicación para cada problema.
-- **Aprender:** 118 temas en 14 materias, con animaciones paso a paso (14 también en vista isométrica), teoría, código de ejemplo y cuestionarios, además de 3 rutas de aprendizaje y 8 series de ejercicios de "leer el código".
+- **Aprender:** 118 temas en 14 materias, con animaciones paso a paso (58 también en vista isométrica), teoría, código de ejemplo y cuestionarios, además de 3 rutas de aprendizaje y 8 series de ejercicios de "leer el código".
 - **Un Inicio que planifica tu sesión:** continúa tu borrador, el problema del día, una kata del día y el siguiente paso de tu ruta, con tiempos estimados; tu semana, tus resueltos y qué ver ahora.
 - **Modos de práctica:** entrevistas simuladas con tiempo, repasos espaciados, problema del día, racha y listas personales; katas contra el reloj, una valoración por patrón, planes de estudio, un diario de errores, sesiones de concentración y una prueba de estrés contra tu propia fuerza bruta.
 - **Progreso:** estadísticas, un mapa de actividad, el avance por dificultad y por tema, y el historial de tus envíos y de las versiones de tu código.
 - **Paquetes de problemas y modo aula:** importa series `.kbpack` verificadas, crea las tuyas con el editor integrado y reparte tareas.
+- **Enlaces desde KataBox Arch:** los enlaces `katabox://` abren una lección o un problema.
 - **Exportar e importar** tu progreso en un solo archivo, y copias de seguridad automáticas en la carpeta que elijas.
 - **Tres idiomas de interfaz:** inglés, español y portugués (Brasil).
 - **Tres temas:** Papel (claro), Tinta (oscuro) y Cianotipo, más versiones de alto contraste de Papel y Tinta.

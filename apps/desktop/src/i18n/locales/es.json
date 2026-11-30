@@ -3186,12 +3186,12 @@
     "title": "Novedades de KataBox {{version}}",
     "intro": "KataBox se actualizó. Tu progreso, tus borradores y tus ajustes siguen aquí.",
     "items": {
-      "stage": "Un aspecto nuevo: temas Papel, Tinta y Cianotipo (Ajustes → Apariencia), con versiones de alto contraste de Papel y Tinta.",
-      "learn": "Escenas de Aprender redibujadas: fichas con contorno, una tarjeta por paso, una barra de pasos segmentada y hojas para los temas de tablas.",
-      "iso": "Vista Iso en 14 temas y una visualización predeterminada (2D, Iso o recordar por tema).",
-      "foundations": "Big-O, recursión y manipulación de bits rehechos como formas de trabajo, la pila como camino, e interruptores y torres.",
-      "home": "A continuación reproduce los pasos de cada tema, Continuar muestra dónde lo dejaste y Progreso tiene un mapa de dominio.",
-      "workspace": "Píldoras de patrón, una vista rápida en la Biblioteca, restricciones como etiquetas y una pestaña Visualizar con tu propia traza."
+      "sideBySide": "Lado a lado: tras una ejecución que falla, recorre tu código y la referencia en esa prueba con un solo control (pestaña Visualizar).",
+      "reference": "Mira la referencia en un ejemplo antes de ejecutar, y usa Comparar para encontrar el primer punto en que tu código y la referencia difieren.",
+      "iso": "Vistas Iso en 58 temas: árboles, grafos, montículos, listas enlazadas, cuadrículas y tableros, y la recursión como una torre de marcos.",
+      "links": "Los enlaces katabox:// de KataBox Arch abren la lección o el problema, aunque KataBox ya esté abierto.",
+      "complexity": "La estimación de complejidad también muestra el trabajo medido de tu código como columnas de bloques, junto a la referencia.",
+      "learn": "Las preguntas del cuestionario muestran el paso del que tratan; Continuar abre el paso en que estabas; Progreso tiene un mapa de dominio Iso."
     },
     "more": "La lista completa está en CHANGELOG.md (Ajustes → Acerca de).",
     "close": "Entendido"

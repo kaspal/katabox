@@ -6,7 +6,7 @@
 
 [Leer en español](README.es.md)
 
-> **Status:** 1.0.0-beta.2, Windows only. Linux builds are not available yet. [Download it from the Releases page](https://github.com/kaspal/katabox/releases).
+> **Status:** 1.0.0-beta.4, Windows only. Linux builds are not available yet. [Download it from the Releases page](https://github.com/kaspal/katabox/releases).
 
 ## Features
 
@@ -14,14 +14,15 @@
 - **Five languages:** Python, JavaScript/TypeScript, PHP and Rust for function and program problems; SQL for SQL problems.
 - **Tests:** public examples, your own custom tests, and hidden tests that show the first failing input after a failed submit. For function problems, a shrinker finds a smaller input that still fails.
 - **Editor:** autocomplete and diagnostics from local language servers (Python, TypeScript, Rust).
-- **Debugger and visualizer** for Python and TypeScript: step through a test case and see your arrays, grids, linked lists, trees, maps and graphs change.
+- **Debugger and visualizer** for Python and TypeScript: step through a test case and see your arrays, grids, linked lists, trees, maps and graphs change; after a failing run, step through your code and the reference solution side by side.
 - **Estimated complexity** for 95 problems: runs your solution on growing inputs and estimates its time complexity.
 - **Help when you are stuck:** three tiers of hints and an editorial for every problem.
-- **Learn:** 118 topics in 14 subjects, with step-by-step animations (14 also in an isometric view), theory, sample code and quizzes, plus 3 learning paths and 8 sets of "read the code" exercises.
+- **Learn:** 118 topics in 14 subjects, with step-by-step animations (58 also in an isometric view), theory, sample code and quizzes, plus 3 learning paths and 8 sets of "read the code" exercises.
 - **A Home that plans your session:** continue your draft, the daily problem, a daily kata and the next step on your path, with time estimates; your week, your solved count and what to watch next.
 - **Practice modes:** timed mock interviews, spaced reviews, a daily problem, a streak and personal lists; kata drills against the clock, a skill rating per pattern, study plans, a mistake journal, focus sessions and a stress test against your own brute force.
 - **Progress:** stats, an activity heatmap, progress by difficulty and topic, and a history of your submissions and code snapshots.
 - **Problem packs and classroom mode:** import verified `.kbpack` problem sets, make your own with the in-app editor, and hand out assignments.
+- **Links from KataBox Arch:** `katabox://` links open a lesson or a problem.
 - **Export and import** of your progress as a single file, and automatic backups to a folder you choose.
 - **Three interface languages:** English, Spanish and Portuguese (Brazil).
 - **Three themes:** Paper (light), Ink (dark) and Blueprint, plus high contrast versions of Paper and Ink.
