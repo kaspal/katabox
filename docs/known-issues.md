@@ -1,6 +1,6 @@
 # Known issues
 
-Known issues and limits in KataBox 1.0.0-beta.3. Each item says what happens and, where
+Known issues and limits in KataBox 1.0.0-beta.4. Each item says what happens and, where
 there is one, what to do about it.
 
 [Español](known-issues.es.md)
@@ -148,13 +148,22 @@ are no PHP or Rust samples.
 **Workaround:** none.
 
 ### Iso views for some topics only
-**What happens:** the 2D / Iso switch appears on 14 topics (sorting bars, array searches and
-sorts, Towers of Hanoi). Other topics, including grids, boards, trees and graphs, show 2D only,
-even with Settings → Appearance → Visualizations set to Iso.
+**What happens:** the 2D / Iso switch appears on 58 of the 118 topics: sorting, array searches,
+Towers of Hanoi, trees, heaps, graphs, linked lists, grids and boards, and recursion. Topics drawn as
+tables, matrices or hash tables (dynamic programming, strings, LRU cache, Floyd–Warshall…) show 2D
+only, even with Settings → Appearance → Visualizations set to Iso.
 **Workaround:** none; more topics get an Iso view later.
 
-### Visualize shows your own trace only
-**What happens:** in a problem, the Visualize tab shows the pattern's Learn animation before you
-run, and your own trace after a failing run. It does not yet compare your trace with the reference
-solution.
-**Workaround:** step through your trace next to the Learn animation of the pattern.
+### Side by side shows the first 30 steps
+**What happens:** Visualize › Side by side steps through at most 30 lines of each solution (every
+step is a sandboxed replay); the rest runs to the end for the returned value, and the view says so.
+When the two solutions share no loop index over the same input, the steps are lined up by progress,
+which is approximate.
+**Workaround:** use a small failing input (a public test or a custom test), or step through your
+own trace with the debugger.
+
+### `katabox://` links need an installed KataBox
+**What happens:** links from KataBox Arch (`katabox://learn/…`, `katabox://problem/…`) open KataBox
+only after the installer has registered them. They are registered for the user who installed; with
+the MSI on a shared machine, other users' links do nothing.
+**Workaround:** install with the setup program for each user who wants links, or reinstall.

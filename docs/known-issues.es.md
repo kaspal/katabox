@@ -1,6 +1,6 @@
 # Problemas conocidos
 
-Problemas y límites conocidos de KataBox 1.0.0-beta.3. Cada punto explica qué pasa y, cuando
+Problemas y límites conocidos de KataBox 1.0.0-beta.4. Cada punto explica qué pasa y, cuando
 existe, qué se puede hacer.
 
 [English](known-issues.md)
@@ -153,13 +153,23 @@ ejemplos en PHP ni en Rust.
 **Solución:** ninguna.
 
 ### Vistas Iso solo en algunos temas
-**Qué pasa:** el selector 2D / Iso aparece en 14 temas (barras de ordenación, búsquedas y
-ordenaciones en arreglos, Torres de Hanói). Los demás temas, incluidas cuadrículas, tableros,
-árboles y grafos, se muestran solo en 2D, aunque Ajustes → Apariencia → Visualizaciones esté en Iso.
+**Qué pasa:** el selector 2D / Iso aparece en 58 de los 118 temas: ordenación, búsquedas en arreglos,
+Torres de Hanói, árboles, montículos, grafos, listas enlazadas, cuadrículas y tableros, y recursión.
+Los temas dibujados como tablas, matrices o tablas hash (programación dinámica, cadenas, caché LRU,
+Floyd–Warshall…) se muestran solo en 2D, aunque Ajustes → Apariencia → Visualizaciones esté en Iso.
 **Solución:** ninguna; más temas tendrán vista Iso más adelante.
 
-### Visualizar muestra solo tu propia traza
-**Qué pasa:** en un problema, la pestaña Visualizar muestra la animación de Aprender del patrón
-antes de ejecutar, y tu propia traza después de una ejecución que falla. Todavía no la compara con
-la solución de referencia.
-**Solución:** recorre tu traza junto a la animación de Aprender del patrón.
+### Lado a lado muestra los primeros 30 pasos
+**Qué pasa:** Visualizar › Lado a lado recorre como mucho 30 líneas de cada solución (cada paso es
+una repetición en el sandbox); el resto se ejecuta hasta el final para obtener el valor devuelto, y
+la vista lo indica. Si las dos soluciones no comparten un índice de bucle sobre la misma entrada, los
+pasos se alinean por avance, que es aproximado.
+**Solución:** usa una entrada pequeña que falle (una prueba pública o una prueba propia), o recorre
+tu propia traza con el depurador.
+
+### Los enlaces `katabox://` necesitan KataBox instalado
+**Qué pasa:** los enlaces de KataBox Arch (`katabox://learn/…`, `katabox://problem/…`) abren KataBox
+solo después de que el instalador los registre. Se registran para el usuario que instaló; con el MSI
+en un equipo compartido, los enlaces de otros usuarios no hacen nada.
+**Solución:** instala con el programa de instalación para cada usuario que quiera enlaces, o
+reinstala.

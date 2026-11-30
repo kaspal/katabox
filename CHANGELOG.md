@@ -6,7 +6,20 @@ All notable changes to KataBox are recorded in this file. The format follows
 
 ## [Unreleased]
 
+## [1.0.0-beta.4] - 2026-11-29
+
+Learning from the reference solution, more Iso views, and links from KataBox Arch.
+
 ### Added
+- **Side by side:** after a failing Run, Visualize can step through your code and the reference
+  on that test with one shared scrubber. Each side shows its current line and its variables
+  drawn by the visualizer. The steps are lined up by a shared loop index when there is one (`i`
+  over `nums`), otherwise by progress. The reference code appears only in this view, and never
+  during mock interviews, katas or assignments.
+- **`katabox://` links:** `katabox://learn/<subject>/<topic>` and `katabox://problem/<id>`
+  open that lesson or problem, whether KataBox is closed or already open (KataBox Arch sends
+  them). The installers register the links for your user and remove them on uninstall
+  (ADR 0044). Nothing else is accepted, and links only open pages.
 - **See the reference:** before your first Run, Visualize can step through the problem's
   reference on an example, in the same sandboxed replay debugger (ADR 0043). It is locked during
   mock interviews, katas and assignments.
@@ -21,6 +34,12 @@ All notable changes to KataBox are recorded in this file. The format follows
   they are about.
 - **Home and Progress:** Continue shows the step on the input you were using; the mastery map
   gains an Iso view; the review queue is shown as tiles and focus sessions as chips.
+
+### Changed
+- Starting KataBox while it is already running brings the open window forward instead of
+  starting a second copy.
+- Learn's tiles and the Iso views' edges are drawn by the shared stage package (its new edge
+  primitive, tile and React adapter); they look the same as before.
 
 ## [1.0.0-beta.3] - 2026-11-29
 
@@ -288,7 +307,8 @@ The first release. Everything below is new.
   third-party notices.
 - A "What's new" dialog after an upgrade.
 
-[Unreleased]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.3...HEAD
+[Unreleased]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.4...HEAD
+[1.0.0-beta.4]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.3...v1.0.0-beta.4
 [1.0.0-beta.3]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.2...v1.0.0-beta.3
 [1.0.0-beta.2]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.1...v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/kaspal/katabox/releases/tag/v1.0.0-beta.1

@@ -6,9 +6,10 @@ KataBox runs code on the user's machine: the user's own solutions, and the probl
 
 | Version | Supported |
 | --- | --- |
-| 1.0.0-beta.3 | Yes |
-| 1.0.0-beta.2 | No (upgrade to 1.0.0-beta.3) |
-| 1.0.0-beta.1 | No (upgrade to 1.0.0-beta.3) |
+| 1.0.0-beta.4 | Yes |
+| 1.0.0-beta.3 | No (upgrade to 1.0.0-beta.4) |
+| 1.0.0-beta.2 | No (upgrade to 1.0.0-beta.4) |
+| 1.0.0-beta.1 | No (upgrade to 1.0.0-beta.4) |
 | Earlier development builds | No |
 
 Fixes ship in a new release; there is no automatic update, so users install it themselves.
