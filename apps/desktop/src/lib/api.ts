@@ -5,6 +5,7 @@ import { Channel } from "@tauri-apps/api/core";
 import { recordError } from "@/lib/diagnostics";
 import {
   commands,
+  type LinkTarget,
   type CustomCheck,
   type BackupStatus,
   type PackPreview,
@@ -386,6 +387,12 @@ export const api = {
   debugStart: (start: DebugStart): Promise<DebugView> => call(commands.debugStart(start)),
   /** The problem's reference solution in the same debugger (ADR 0043). */
   debugReference: (reference: DebugReference): Promise<DebugView> => call(commands.debugReference(reference)),
+  /** katabox:// links (ADR 0044): one channel per page load; a pending link comes at once. */
+  linksSubscribe: (onLink: (t: LinkTarget) => void): Promise<null> => {
+    const ch = new Channel<LinkTarget>();
+    ch.onmessage = onLink;
+    return call(commands.linksSubscribe(ch));
+  },
   /** The reference source, read-only, for the side-by-side trace only (B1; ADR 0043). */
   debugReferenceSource: (problem: string, language: Language): Promise<string> =>
     call(commands.debugReferenceSource(problem, language)),

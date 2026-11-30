@@ -37,6 +37,8 @@ specta.workspace = true
 specta-typescript = "=0.0.9"
 tauri-specta = { version = "=2.0.0-rc.21", features = ["typescript"] }
 tauri-plugin-dialog = "2"
+# katabox:// links reach a running app (ADR 0044); pinned exactly.
+tauri-plugin-single-instance = "=2.5.5"
 # The data folders for `--uninstall-cleanup`, located before Tauri starts (as Tauri does).
 dirs = "6"
 # Auto-update, prepared but off (ADR 0021): only `--features updater` registers it.

@@ -24,6 +24,7 @@ pub mod interview;
 pub mod journal;
 pub mod kata;
 pub mod learn_links;
+pub mod links;
 pub mod packs;
 pub mod plan;
 pub mod plan_app;

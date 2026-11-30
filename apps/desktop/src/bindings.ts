@@ -1337,6 +1337,18 @@ async debugReferenceSource(problem: string, language: Language) : Promise<Result
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Open the UI's channel for `katabox://` links (ADR 0044); a link that arrived before is
+ * sent at once. Called once per page load; a reload replaces the channel.
+ */
+async linksSubscribe(onLink: TAURI_CHANNEL<LinkTarget>) : Promise<Result<null, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("links_subscribe", { onLink }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async debugAction(session: number, action: DebugAction) : Promise<Result<DebugView, AppError>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("debug_action", { session, action }) };
@@ -2401,6 +2413,10 @@ problems: string[] }
  * (ids the catalogue no longer has are left out).
  */
 export type LearnTopicView = { topic: LearnTopic; problems: ProblemSummary[] }
+/**
+ * Where a link goes.
+ */
+export type LinkTarget = { kind: "learn"; subject: string; topic: string } | { kind: "problem"; id: string }
 /**
  * One entry of a list: the problem, or its id when content no longer has it.
  */
