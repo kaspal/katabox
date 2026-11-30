@@ -66,6 +66,7 @@ import { DebugPanel } from "@/workspace/debug/DebugPanel";
 import { VisualizeBottom } from "@/workspace/debug/visualize/VisualizeBottom";
 import { entryLine } from "@/workspace/debug/entry";
 import { compareWithReference } from "@/workspace/debug/visualize/compare";
+import { traceSideBySide } from "@/workspace/debug/visualize/sideTrace";
 import { DebugCaseContext, type DebugCase } from "@/workspace/debug/context";
 import { ShrinkContext, type ShrinkCase } from "@/workspace/results/Shrink";
 import { useDebugLanguages, useDebugger } from "@/workspace/debug/useDebugger";
@@ -787,6 +788,20 @@ export function WorkspacePage() {
                             language: language!,
                             code: session.code ?? "",
                             input,
+                            entryLine: entryLine(session.code ?? "", signature?.name),
+                          });
+                        }}
+                        code={session.code ?? ""}
+                        onSideBySide={async (input) => {
+                          // One session at a time: yours ends first; both sides run in turn.
+                          await dbg.stop();
+                          await session.flush();
+                          return traceSideBySide({
+                            problem: problemId,
+                            language: language!,
+                            code: session.code ?? "",
+                            input,
+                            params: signature?.params.map((p) => p.name) ?? NO_PARAMS,
                             entryLine: entryLine(session.code ?? "", signature?.name),
                           });
                         }}

@@ -1325,6 +1325,18 @@ async debugReference(reference: DebugReference) : Promise<Result<DebugView, AppE
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * The reference source, read-only, for the side-by-side trace (B1; ADR 0043): locked like
+ * `debug_reference`.
+ */
+async debugReferenceSource(problem: string, language: Language) : Promise<Result<string, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("debug_reference_source", { problem, language }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async debugAction(session: number, action: DebugAction) : Promise<Result<DebugView, AppError>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("debug_action", { session, action }) };

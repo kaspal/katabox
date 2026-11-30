@@ -277,28 +277,7 @@ impl App {
     /// replay. It pauses at the reference's first body line (else its first step). Locked
     /// like the editorial and solutions during an interview, a kata or an assignment.
     pub async fn debug_reference(&self, r: DebugReference) -> Result<DebugView> {
-        self.ensure_unlocked(&r.problem).await?;
-        if !kb_judge::debug::supported(r.language) {
-            return Err(AppError::new(
-                AppErrorCode::DebugUnsupported,
-                format!("{} cannot be debugged yet", r.language),
-            ));
-        }
-        let problem = self.problem(&r.problem).await?;
-        if problem.mode == kb_core::ProblemMode::Sql {
-            return Err(AppError::new(
-                AppErrorCode::DebugUnsupported,
-                "SQL problems cannot be debugged",
-            ));
-        }
-        let code = reference_code(
-            self.store
-                .content
-                .reference_solution(&r.problem, r.language)
-                .await?,
-            &r.problem,
-            r.language,
-        )?;
+        let (problem, code) = self.reference_for(&r.problem, r.language).await?;
         let entry = entry_line(&code, &problem.signature.function_name(r.language));
         let start = DebugStart {
             problem: r.problem,
@@ -310,6 +289,46 @@ impl App {
             visualize: r.visualize,
         };
         self.start_session(start, true, entry.is_none()).await
+    }
+
+    /// The reference source for the side-by-side trace (B1, ADR 0043 amendment): shown read-only,
+    /// on demand, next to the reference's stops. The same locks and refusals as
+    /// [`App::debug_reference`]: locked during an interview, a kata or an assignment; never for
+    /// SQL or a language the debugger does not support.
+    pub async fn debug_reference_source(
+        &self,
+        problem: String,
+        language: Language,
+    ) -> Result<String> {
+        Ok(self.reference_for(&problem, language).await?.1)
+    }
+
+    /// The checks every reference feature shares, then the problem and its reference source.
+    async fn reference_for(
+        &self,
+        id: &str,
+        language: Language,
+    ) -> Result<(kb_judge::Problem, String)> {
+        self.ensure_unlocked(id).await?;
+        if !kb_judge::debug::supported(language) {
+            return Err(AppError::new(
+                AppErrorCode::DebugUnsupported,
+                format!("{language} cannot be debugged yet"),
+            ));
+        }
+        let problem = self.problem(id).await?;
+        if problem.mode == kb_core::ProblemMode::Sql {
+            return Err(AppError::new(
+                AppErrorCode::DebugUnsupported,
+                "SQL problems cannot be debugged",
+            ));
+        }
+        let code = reference_code(
+            self.store.content.reference_solution(id, language).await?,
+            id,
+            language,
+        )?;
+        Ok((problem, code))
     }
 
     async fn start_session(

@@ -1149,6 +1149,21 @@
       "returnOnly": "Nenhum nome de variável coincide, então só os valores retornados são comparados: eles diferem.",
       "none": "Nenhuma diferença nas variáveis comparadas nem no valor retornado.",
       "noneReturnOnly": "Nenhum nome de variável coincide; os valores retornados são iguais."
+    },
+    "sideBySide": {
+      "open": "Lado a lado",
+      "tracing": "Rastreando seu código e a referência passo a passo…",
+      "title": "Os dois rastros, lado a lado",
+      "step": "Passo {{n}} de {{total}}",
+      "noStop": "Sem passos",
+      "alignedIndex": "Alinhados por {{mine}} e {{reference}} sobre {{param}}",
+      "alignedProgress": "Alinhados por progresso",
+      "scrubber": "Percorra os dois rastros",
+      "position": "Posição {{n}} de {{total}}",
+      "prev": "Passo anterior",
+      "next": "Próximo passo",
+      "truncated": "Os primeiros {{n}} passos; o resto rodou até o fim.",
+      "failed": "Parou antes: {{reason}}"
     }
   },
   "complexity": {

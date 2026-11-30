@@ -34,7 +34,7 @@ export function useVizSettings(problem: string) {
 }
 
 /** The drawings for one stop, compared with the previous step's. */
-function Canvas({
+export function StopCanvas({
   stop,
   previous,
   names,
@@ -200,7 +200,7 @@ export function VisualizeTab({ dbg, problem, params }: { dbg: Debugger; problem:
       <ChangeLegend />
       <div className="grid gap-3 md:grid-cols-[minmax(10rem,14rem)_1fr]">
         <Picker vars={vars} names={names} settings={settings} onChange={setSettings} />
-        <Canvas stop={stop} previous={dbg.previous} names={names} settings={settings} zoom={1} />
+        <StopCanvas stop={stop} previous={dbg.previous} names={names} settings={settings} zoom={1} />
       </div>
       <Dialog open={large} onOpenChange={setLarge}>
         <DialogContent className="max-h-[92vh] overflow-auto sm:max-w-6xl" data-testid="viz-large">
@@ -235,7 +235,7 @@ export function VisualizeTab({ dbg, problem, params }: { dbg: Debugger; problem:
             </div>
           </div>
           <ChangeLegend />
-          <Canvas stop={stop} previous={dbg.previous} names={names} settings={settings} zoom={zoom} large />
+          <StopCanvas stop={stop} previous={dbg.previous} names={names} settings={settings} zoom={zoom} large />
         </DialogContent>
       </Dialog>
     </div>
