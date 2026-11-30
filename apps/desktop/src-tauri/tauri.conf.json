@@ -86,8 +86,8 @@
       "wix": {
         "version": "0.99.3",
         "language": ["en-US", "es-ES"],
-        "fragmentPaths": ["windows/cleanup.wxs"],
-        "componentGroupRefs": ["KbUninstallCleanup"]
+        "fragmentPaths": ["windows/cleanup.wxs", "windows/protocol.wxs"],
+        "componentGroupRefs": ["KbUninstallCleanup", "KbUrlProtocol"]
       }
     }
   }

@@ -43,6 +43,7 @@ import type {
 } from "@/bindings";
 import type { Api, CustomInput } from "@/lib/api";
 import type {
+  LinkTarget,
   ReadingAnswer,
   ReadingAnswerRow,
   ReadingLink,
@@ -359,6 +360,8 @@ export function createFakeApi(
   const state = {
     /** debugReference answers reference_unavailable (ADR 0043). */
     noReference: false,
+    /** The UI's katabox:// link callback, once it subscribed (ADR 0044). */
+    sendLink: null as ((t: LinkTarget) => void) | null,
     /** Report returned by the next run/submit (default Accepted). */
     nextReport: null as Report | null,
     /** When set, run/submit wait for this before answering. */
@@ -1529,6 +1532,11 @@ export function createFakeApi(
       dbg.inspect = { frame: 0, expand: [], watches: [], visualize: reference.visualize ?? null };
       dbg.at = 0;
       return debugView();
+    }),
+    // katabox:// links (ADR 0044): tests send one with `state.sendLink`.
+    linksSubscribe: vi.fn(async (onLink: (t: LinkTarget) => void) => {
+      state.sendLink = onLink;
+      return null;
     }),
     // The reference source, for the side-by-side trace only (B1).
     debugReferenceSource: vi.fn(async (_problem: string, _language: Language) => {

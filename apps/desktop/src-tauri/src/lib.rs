@@ -3,6 +3,7 @@
 //! it belongs in `crates/` (mostly kb-app). Every command is a short forward to kb-app
 //! and returns `Result<T, AppError>`.
 
+mod links;
 mod splash;
 mod window_state;
 
@@ -1395,6 +1396,18 @@ async fn debug_reference(state: State<'_, AppState>, reference: DebugReference) 
     state.app()?.debug_reference(reference).await
 }
 
+/// Open the UI's channel for `katabox://` links (ADR 0044); a link that arrived before is
+/// sent at once. Called once per page load; a reload replaces the channel.
+#[tauri::command]
+#[specta::specta]
+fn links_subscribe(
+    links: State<'_, links::Links>,
+    on_link: Channel<kb_app::links::LinkTarget>,
+) -> Res<()> {
+    links.subscribe(on_link);
+    Ok(())
+}
+
 /// The reference source, read-only, for the side-by-side trace (B1; ADR 0043): locked like
 /// `debug_reference`.
 #[tauri::command]
@@ -1690,6 +1703,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         debug_start,
         debug_reference,
         debug_reference_source,
+        links_subscribe,
         debug_action,
         debug_set_breakpoints,
         debug_inspect,
@@ -1802,6 +1816,12 @@ pub fn run_app() {
     export_bindings_from(&builder);
 
     let app = tauri::Builder::default()
+        // First: a second launch (e.g. a katabox:// link, ADR 0044) hands its command line to
+        // the running app and exits.
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            links::deliver(app, argv);
+            links::focus_main(app);
+        }))
         // File pickers for Export/Import, used only from Rust commands (ADR 0020): no
         // dialog permission is granted to the webview.
         .plugin(tauri_plugin_dialog::init());
@@ -1817,6 +1837,10 @@ pub fn run_app() {
             }
             // A backup when one is due (expansion M10), in the background.
             app.manage(AppState(state));
+            // A katabox:// link on the first launch's command line (ADR 0044), kept until the
+            // UI subscribes.
+            app.manage(links::Links::default());
+            links::deliver(app.handle(), std::env::args());
             let handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {
                 if let Some(s) = handle.try_state::<AppState>()
