@@ -5,10 +5,11 @@
 // equal to packages/stage's THEMES, so the contrast test covers every colour drawn here.
 // Roles still differ by outline (dashed while compared), lift and legend label, never by
 // colour alone.
-// TODO(stage): draw through a React adapter for stage VNodes once katabox-stage offers one
-// (Stage request in the K2 report); these components mirror `cell2`'s look meanwhile.
+// Tiles are the stage's `tile2`, drawn as ordinary React elements by the stage's React
+// adapter (`toReact`), so scenes keep their keyed motion and colour transitions (B3).
 import type { CSSProperties, ReactNode } from "react";
-import { FAMILIES, type Family, type Theme } from "@katabox/stage";
+import { FAMILIES, tile2, tileDrop, type Family, type Theme } from "@katabox/stage";
+import { toReact } from "@katabox/stage/react";
 import type { Role } from "../engine/types";
 
 /** Each role's family: work still to look at is blue, the compared item orange, a move red,
@@ -48,8 +49,8 @@ export const BRIDGE_THEME: Theme = {
 export const COMPARE_LIFT = 6;
 export const liftOf = (role: Role) => (role === "compare" ? COMPARE_LIFT : 0);
 
-/** The drop under a tile: about a tenth of its size, 2–5 px. */
-export const dropOf = (size: number) => Math.max(2, Math.min(5, size * 0.1));
+/** The drop under a tile: about a tenth of its size, 2–5 px (the stage's `tileDrop`). */
+export const dropOf = tileDrop;
 
 /**
  * A stage tile at (x, y) of `w` × `h`: the drop (a path, so the face stays the tile's first
@@ -84,28 +85,12 @@ export function Tile({
   style?: CSSProperties;
   children?: ReactNode;
 }) {
-  const r = rx ?? Math.min(12, Math.min(w, h) / 4);
-  const d = dropOf(Math.min(w, h));
-  return (
-    <g opacity={dim ? 0.45 : 1} data-tile={family}>
-      <path
-        d={`M${x} ${y + r} v${h - 2 * r + d} a${r} ${r} 0 0 0 ${r} ${r} h${w - 2 * r} a${r} ${r} 0 0 0 ${r} ${-r} v${-(h - 2 * r + d)} z`}
-        style={{ fill: fam(family, "side"), transition: style?.transition }}
-        aria-hidden
-      />
-      <rect
-        x={x}
-        y={y}
-        width={w}
-        height={h}
-        rx={r}
-        style={{ fill: fam(family, shade), stroke: "var(--ol)", ...style }}
-        strokeWidth={strong ? 2.6 : 1.8}
-        strokeDasharray={dash}
-      />
-      {children}
-    </g>
-  );
+  // Paint goes into `style` (CSS colour transitions, `var(--fam-*)` tokens), as before.
+  return toReact(tile2(BRIDGE_THEME, x, y, { fam: family, w, h, rx, shade, dash, dim, strong }), {
+    paintAsStyle: true,
+    style: style?.transition ? { transition: style.transition } : undefined,
+    children,
+  });
 }
 
 /** Text drawn on a tile (≥ 4.5:1 on every family's top and base: `--on-fam`). */
