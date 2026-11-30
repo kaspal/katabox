@@ -2,7 +2,7 @@
 // isometric vocabulary (prisms on a floor, tags), through packages/stage. Pure: a step in,
 // display lists out (K-D6: scenes only read snapshots). One builder per scene kind that has
 // an Iso view; `isoTopics.ts` decides which topics offer it.
-import { P, SHAPES, Scene, UV, g, h, layersOf, ngon, type Family, type Theme, type VNode } from "@katabox/stage";
+import { P, SHAPES, Scene, UV, h, layersOf, ngon, type Family, type Theme, type VNode } from "@katabox/stage";
 import { layoutForest } from "../engine/layout";
 import { layoutGraph } from "../engine/graphLayout";
 import type { SceneOutput } from "@katabox/stage/react";
@@ -155,35 +155,6 @@ function cells(sc: Scene, step: Step): void {
 // --- Node-link scenes (F1): the 2D layout on the floor, straight edges, values on posts. ---
 
 const NODE = SHAPES.cyl(0.42);
-
-/** Straight floor edges between ground points, drawn under the bodies (an edge layer of this
- * adapter; the stage's wires are grid-routed, which tangles graphs). */
-function floorEdges(theme: Theme, edges: Edge[]): VNode {
-  const kids: VNode[] = [];
-  for (const e of edges) {
-    const [x1, y1] = P(e.a[0], e.a[1], 0.02);
-    const [x2, y2] = P(e.b[0], e.b[1], 0.02);
-    const active = e.role && e.role !== "idle";
-    const stroke = active ? theme.fam[famOf(e.role)][2] : theme.ink;
-    kids.push(
-      h("line", { x1, y1, x2, y2, stroke, "stroke-width": active ? 4 : 2, "stroke-linecap": "round", opacity: e.role === "out" ? 0.35 : 0.8 }),
-    );
-    if (e.arrow) {
-      // An arrowhead short of the target node (directed graphs, next links).
-      const L = Math.hypot(x2 - x1, y2 - y1) || 1;
-      const [ux, uy] = [(x2 - x1) / L, (y2 - y1) / L];
-      const tip: [number, number] = [x2 - ux * 22, y2 - uy * 22];
-      const back: [number, number] = [tip[0] - ux * 10, tip[1] - uy * 10];
-      const pts = [tip, [back[0] - uy * 6, back[1] + ux * 6], [back[0] + uy * 6, back[1] - ux * 6]] as const;
-      kids.push(h("polygon", { points: pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" "), fill: stroke }));
-    }
-    if (e.label) {
-      const [mx, my] = P((e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2, 0.02);
-      kids.push(h("text", { x: mx, y: my - 4, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: theme.ink, "font-family": "JetBrains Mono,ui-monospace,monospace" }, [], e.label));
-    }
-  }
-  return g({ class: "stg-edges" }, kids);
-}
 
 /** A node: a short cylinder in its role's family, its value on a post above it. */
 function node(sc: Scene, id: string, at: [number, number], text: string, role: Role | undefined) {
@@ -362,9 +333,13 @@ export function isoScene({ step, scene, maxValue, theme, alt, noteText = (n) => 
     row(sc, step, scene, maxValue);
     pointers(sc, step, theme);
   }
+  // Node-link edges: the stage's straight floor edges, drawn under the bodies (B3; they were
+  // an adapter layer here). An active edge takes its role's family; a ruled-out one fades.
+  for (const e of edges ?? []) {
+    const active = e.role !== undefined && e.role !== "idle";
+    sc.edge(e.a, e.b, { fam: active ? famOf(e.role) : null, opacity: e.role === "out" ? 0.35 : undefined, arrow: e.arrow, label: e.label });
+  }
   const layers: VNode[] = layersOf(sc.build());
-  // Node-link edges go between the floor and the bodies (defs, floor, edges, wires, bodies, top).
-  if (edges) layers.splice(2, 0, floorEdges(theme, edges));
   return { layers, alt };
 }
 
