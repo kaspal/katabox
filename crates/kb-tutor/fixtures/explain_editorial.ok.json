@@ -1,0 +1,1 @@
+{"_marker": "KB_FAKE_PROVIDER_v1", "answer": "That paragraph says that after sorting, the two ends of the array bound every remaining pair. If the sum of the ends is too large, the largest price can't be in any fitting pair, so you move the right end inward:\n\n```python\nif s > budget:\n    hi -= 1\n```\n\nEach step removes one price, so the scan is linear after the sort."}

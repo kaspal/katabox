@@ -1,0 +1,1 @@
+{"_marker": "KB_FAKE_PROVIDER_v1", "nudge": "Your loop already looks at every pair, so it finds the right answer. Before changing anything, count how many pairs it checks when there are 100 000 prices.", "question": "If the prices were sorted, what could you say about the smallest and the largest one?", "lines": [{"from": 3, "to": 4}]}
