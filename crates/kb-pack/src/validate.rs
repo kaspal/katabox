@@ -364,8 +364,11 @@ pub fn validate_all(dir: &Path) -> ExitCode {
         let errors = crate::tutor::check_tutor(&tutor);
         if !errors.is_empty() {
             failed += 1;
-            println!("
-FAIL  {}", tutor.display());
+            println!(
+                "
+FAIL  {}",
+                tutor.display()
+            );
             for e in errors {
                 println!("        - {e}");
             }

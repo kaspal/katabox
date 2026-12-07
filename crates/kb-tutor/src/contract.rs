@@ -191,6 +191,7 @@ pub struct Alternative {
 /// Where a link goes: a Learn topic, a pattern (a tag), or a problem.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[cfg_attr(feature = "specta", derive(specta::Type))]
+#[cfg_attr(feature = "specta", specta(rename = "AiLinkTarget"))]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum LinkTarget {
     Learn { subject: String, topic: String },

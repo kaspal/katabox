@@ -41,6 +41,9 @@ use tokio::sync::watch;
 
 use crate::{App, AppError, AppErrorCode, EDITORIAL_FAILURES, Result};
 
+/// The tutor's features, as the UI names them.
+pub use kb_tutor::Feature as AiFeature;
+
 /// The Rust-only setting holding the AI config. Never exported: it is not on the import
 /// allow-list (`editor.`, `workspace.`, `practice.`, `focus.`).
 pub const AI_CONFIG_KEY: &str = "ai.config";

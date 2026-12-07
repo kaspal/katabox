@@ -9,6 +9,10 @@ mod window_state;
 
 use std::path::{Path, PathBuf};
 
+use kb_app::ai::{
+    AiAssisted, AiConfig, AiConfigInput, AiConnection, AiFeature, AiFollowupRequest, AiNudges,
+    AiOutcome, AiPreview, AiRequest, AiTurn, AiUsage,
+};
 use kb_app::comforts::{SearchResults, SnippetInput};
 use kb_app::debug::{DebugAction, DebugInspect, DebugReference, DebugStart, DebugView};
 use kb_app::interview::{InterviewResult, InterviewSetup, InterviewView};
@@ -1559,6 +1563,153 @@ async fn uninstall_language(state: State<'_, AppState>, language: Language) -> R
     state.app()?.uninstall_language(language).await
 }
 
+// --- AI tutor (ADRs 0045-0048) ---------------------------------------------------------
+// Off until the user picks a provider. Only `ai_run`, `ai_followup` and `test_ai_connection`
+// make a network request, and only when the user starts one. The key goes UI → keychain once
+// (`set_ai_key`); no command ever returns it.
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_config(state: State<'_, AppState>) -> Res<AiConfig> {
+    state.app()?.ai_config().await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn set_ai_config(state: State<'_, AppState>, input: AiConfigInput) -> Res<AiConfig> {
+    state.app()?.set_ai_config(input).await
+}
+
+/// Development builds with the dev data folder only: the fake provider's scenario.
+#[tauri::command]
+#[specta::specta]
+async fn set_ai_fake(state: State<'_, AppState>, scenario: Option<String>) -> Res<AiConfig> {
+    state.app()?.set_ai_fake(scenario).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn set_ai_key(state: State<'_, AppState>, key: String) -> Res<AiConfig> {
+    state.app()?.set_ai_key(key).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn remove_ai_key(state: State<'_, AppState>) -> Res<AiConfig> {
+    state.app()?.remove_ai_key().await
+}
+
+/// Whether KataBox Arch has an Anthropic key saved here (never the key).
+#[tauri::command]
+#[specta::specta]
+async fn ai_arch_key_status(state: State<'_, AppState>) -> Res<bool> {
+    state.app()?.ai_arch_key_status()
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn use_arch_key(state: State<'_, AppState>) -> Res<AiConfig> {
+    state.app()?.use_arch_key().await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn reset_ai_previews(state: State<'_, AppState>) -> Res<AiConfig> {
+    state.app()?.reset_ai_previews().await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn test_ai_connection(state: State<'_, AppState>) -> Res<AiConnection> {
+    state.app()?.test_ai_connection().await
+}
+
+/// Exactly what a request would send. Makes no request.
+#[tauri::command]
+#[specta::specta]
+async fn ai_preview(state: State<'_, AppState>, request: AiRequest) -> Res<AiPreview> {
+    state.app()?.ai_preview(request).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_run(
+    state: State<'_, AppState>,
+    request: AiRequest,
+    request_id: u32,
+    force: bool,
+) -> Res<AiOutcome> {
+    state.app()?.ai_run(request, request_id, force).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_cancel(state: State<'_, AppState>, request_id: u32) -> Res<()> {
+    state.app()?.ai_cancel(request_id);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_latest(
+    state: State<'_, AppState>,
+    feature: AiFeature,
+    problem_id: String,
+    code: String,
+) -> Res<Option<AiOutcome>> {
+    state.app()?.ai_latest(feature, problem_id, code).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_show_anyway(state: State<'_, AppState>, response_id: i64) -> Res<AiOutcome> {
+    state.app()?.ai_show_anyway(response_id).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_thread(
+    state: State<'_, AppState>,
+    response_id: i64,
+    question: u32,
+) -> Res<Vec<AiTurn>> {
+    state.app()?.ai_thread(response_id, question).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_followup(
+    state: State<'_, AppState>,
+    request: AiFollowupRequest,
+    request_id: u32,
+) -> Res<AiTurn> {
+    state.app()?.ai_followup(request, request_id).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_usage(state: State<'_, AppState>) -> Res<Vec<AiUsage>> {
+    state.app()?.ai_usage().await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn clear_ai_history(state: State<'_, AppState>) -> Res<()> {
+    state.app()?.clear_ai_history().await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_assisted(state: State<'_, AppState>) -> Res<Vec<AiAssisted>> {
+    state.app()?.ai_assisted().await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_nudges_left(state: State<'_, AppState>, problem_id: String) -> Res<AiNudges> {
+    state.app()?.ai_nudges_left(problem_id).await
+}
+
 /// Every command, for the invoke handler and the TypeScript bindings.
 fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
@@ -1716,6 +1867,26 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         install_languages,
         cancel_install,
         uninstall_language,
+        ai_config,
+        set_ai_config,
+        set_ai_fake,
+        set_ai_key,
+        remove_ai_key,
+        ai_arch_key_status,
+        use_arch_key,
+        reset_ai_previews,
+        test_ai_connection,
+        ai_preview,
+        ai_run,
+        ai_cancel,
+        ai_latest,
+        ai_show_anyway,
+        ai_thread,
+        ai_followup,
+        ai_usage,
+        clear_ai_history,
+        ai_assisted,
+        ai_nudges_left,
     ])
 }
 
@@ -1801,7 +1972,11 @@ fn open_app(handle: &tauri::AppHandle) -> Res<App> {
             .flatten()
             .map(|repo| repo.join("target").join("katabox")),
     };
-    tauri::async_runtime::block_on(App::open(&paths))
+    let mut app = tauri::async_runtime::block_on(App::open(&paths))?;
+    // The AI tutor's keys live in the OS keychain (ADR 0046); nothing reads them until the
+    // user starts a request.
+    app.use_system_keychain();
+    Ok(app)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

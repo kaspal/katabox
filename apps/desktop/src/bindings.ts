@@ -1467,6 +1467,175 @@ async uninstallLanguage(language: Language) : Promise<Result<null, AppError>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+async aiConfig() : Promise<Result<AiConfig, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_config") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async setAiConfig(input: AiConfigInput) : Promise<Result<AiConfig, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_ai_config", { input }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Development builds with the dev data folder only: the fake provider's scenario.
+ */
+async setAiFake(scenario: string | null) : Promise<Result<AiConfig, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_ai_fake", { scenario }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async setAiKey(key: string) : Promise<Result<AiConfig, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_ai_key", { key }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async removeAiKey() : Promise<Result<AiConfig, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("remove_ai_key") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Whether KataBox Arch has an Anthropic key saved here (never the key).
+ */
+async aiArchKeyStatus() : Promise<Result<boolean, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_arch_key_status") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async useArchKey() : Promise<Result<AiConfig, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("use_arch_key") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async resetAiPreviews() : Promise<Result<AiConfig, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reset_ai_previews") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async testAiConnection() : Promise<Result<AiConnection, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("test_ai_connection") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Exactly what a request would send. Makes no request.
+ */
+async aiPreview(request: AiRequest) : Promise<Result<AiPreview, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_preview", { request }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiRun(request: AiRequest, requestId: number, force: boolean) : Promise<Result<AiOutcome, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_run", { request, requestId, force }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiCancel(requestId: number) : Promise<Result<null, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_cancel", { requestId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiLatest(feature: AiFeature, problemId: string, code: string) : Promise<Result<AiOutcome | null, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_latest", { feature, problemId, code }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiShowAnyway(responseId: number) : Promise<Result<AiOutcome, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_show_anyway", { responseId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiThread(responseId: number, question: number) : Promise<Result<AiTurn[], AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_thread", { responseId, question }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiFollowup(request: AiFollowupRequest, requestId: number) : Promise<Result<AiTurn, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_followup", { request, requestId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiUsage() : Promise<Result<AiUsage[], AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_usage") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async clearAiHistory() : Promise<Result<null, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("clear_ai_history") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiAssisted() : Promise<Result<AiAssisted[], AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_assisted") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiNudgesLeft(problemId: string) : Promise<Result<AiNudges, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_nudges_left", { problemId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -1492,6 +1661,255 @@ export type ActivityRow = {
  * UTC milliseconds.
  */
 at: number; problem_id: string; accepted: boolean }
+/**
+ * A problem marked "assisted": the user chose to see an answer the spoiler filter held back.
+ */
+export type AiAssisted = { problem_id: string; feature: string; marked_at: number }
+export type AiCategory = "complexity" | "correctness_risk" | "readability" | "idiom" | "robustness"
+/**
+ * Settings › AI tutor as the UI sees it. Never the key: only whether one is stored.
+ */
+export type AiConfig = { 
+/**
+ * `anthropic` or `openai-compat`; None while the tutor is off (the default).
+ */
+provider: string | null; model: string; base_url: string | null; connect_timeout_s: number; total_timeout_s: number; 
+/**
+ * "Don't show the preview again".
+ */
+preview_skip: boolean; has_key: boolean; 
+/**
+ * False where the system has no keychain this release can use.
+ */
+keychain_available: boolean; 
+/**
+ * Debug builds with dev data: the fake provider's scenario, when one is chosen.
+ */
+fake: string | null; 
+/**
+ * Debug builds with dev data: the scenarios Settings › Developer offers. Empty otherwise.
+ */
+fake_scenarios: string[]; models: AiModelPreset[]; servers: AiServerPreset[] }
+/**
+ * What Settings › AI tutor sends to save.
+ */
+export type AiConfigInput = { provider: string | null; model: string; base_url: string | null; connect_timeout_s: number; total_timeout_s: number; preview_skip: boolean }
+/**
+ * "Test connection": the endpoint checked and the models the server lists.
+ */
+export type AiConnection = { endpoint: string; models: string[] }
+/**
+ * A stress or shrink counterexample the user asks about (checked and capped in Rust).
+ */
+export type AiCounterexample = { 
+/**
+ * Argument values keyed by parameter name.
+ */
+input: JsonValue; brute_output: JsonValue; user_output: JsonValue }
+/**
+ * Why the spoiler filter held an answer back.
+ */
+export type AiCut = 
+/**
+ * The answer had a code block longer than the limit.
+ */
+"code_block" | 
+/**
+ * The answer was too close to a reference or brute-force solution.
+ */
+"similar"
+/**
+ * Visualize › Compare's first divergence (sent only after the unlock).
+ */
+export type AiDivergence = { step: number; 
+/**
+ * The user's side around the divergence (a few stops, as text).
+ */
+user: string; 
+/**
+ * The reference's side.
+ */
+reference: string }
+/**
+ * What the tutor can be asked for. Each has its own prompt, schema and token cap.
+ */
+export type AiFeature = 
+/**
+ * "Give me a nudge": one Socratic step past the hint tiers already unlocked.
+ */
+"nudge" | 
+/**
+ * "Why is this failing?": after a non-Accepted verdict.
+ */
+"why" | 
+/**
+ * "Explain my code" (or a selection of it).
+ */
+"explain" | 
+/**
+ * "Explain the editorial": after unlock only.
+ */
+"explain_editorial" | 
+/**
+ * "Review my solution": after Accepted only.
+ */
+"review" | 
+/**
+ * A "What if…" thread on one of a review's questions.
+ */
+"followup" | 
+/**
+ * One turn of the AI interviewer.
+ */
+"interview_turn" | 
+/**
+ * The interviewer's debrief after the session.
+ */
+"debrief"
+/**
+ * A "What if…" question on one of a review's three follow-ups.
+ */
+export type AiFollowupRequest = { response_id: number; 
+/**
+ * Which of the review's follow-up questions (0–2).
+ */
+question: number; text: string; 
+/**
+ * The same inputs as the review (the code must still be the reviewed one).
+ */
+request: AiRequest }
+/**
+ * Where a link goes: a Learn topic, a pattern (a tag), or a problem.
+ */
+export type AiLinkTarget = { type: "learn"; subject: string; topic: string } | { type: "pattern"; id: string } | { type: "problem"; id: string }
+/**
+ * An Anthropic model the picker offers, with its list price (US dollars per million tokens).
+ */
+export type AiModelPreset = { id: string; 
+/**
+ * "balanced", "cheapest" or "deepest" (an i18n key).
+ */
+hint: string; input_usd: number | null; output_usd: number | null }
+/**
+ * Nudges left at the current hint level.
+ */
+export type AiNudges = { 
+/**
+ * Hint tiers unlocked (the level the count belongs to).
+ */
+level: number; used: number; left: number; 
+/**
+ * Tiers the problem has (the UI suggests the next one when no nudges are left).
+ */
+hint_tiers: number }
+/**
+ * A validated answer, fresh or from the cache. A filtered one has no output until the user
+ * confirms "Show anyway".
+ */
+export type AiOutcome = { response_id: number; cached: boolean; output: AiOutput | null; 
+/**
+ * Held back by the spoiler filter (the output is None).
+ */
+filtered: AiCut | null; provider: string; model: string; input_tokens: number; output_tokens: number; cost_usd: number | null; created_at: number; 
+/**
+ * The hash of the code it is about: the UI marks the answer stale when the code moves on.
+ */
+code_hash: string }
+/**
+ * A validated answer for any feature.
+ */
+export type AiOutput = { feature: "nudge"; output: NudgeOut } | { feature: "why"; output: WhyOut } | { feature: "explain"; output: ExplainOut } | { feature: "explain_editorial"; output: EditorialOut } | { feature: "review"; output: ReviewOut } | { feature: "followup"; output: FollowupOut } | { feature: "interview_turn"; output: InterviewTurnOut } | { feature: "debrief"; output: DebriefOut }
+/**
+ * Exactly what would be sent, before anything is.
+ */
+export type AiPreview = { feature: AiFeature; provider: string; model: string; 
+/**
+ * `scheme://host/path`; the API-key header is named in the UI, never shown.
+ */
+endpoint: string; 
+/**
+ * The exact JSON body.
+ */
+body: string; 
+/**
+ * About how many input tokens (a heuristic).
+ */
+est_input_tokens: number; max_output_tokens: number; 
+/**
+ * At most this much (Anthropic models with a listed price only).
+ */
+est_cost_usd: number | null; 
+/**
+ * A stored answer exists for these exact inputs: sending would reuse it.
+ */
+cached: boolean; 
+/**
+ * The editorial and reference are part of the request (the problem is unlocked).
+ */
+unlocked: boolean }
+/**
+ * A tutor request: nudge, why, explain, explain the editorial or review.
+ */
+export type AiRequest = { feature: AiFeature; problem_id: string; language: Language; 
+/**
+ * The TypeScript entry edited as JavaScript (ADR 0024).
+ */
+script_mode: boolean; 
+/**
+ * The editor's code (Review reads the submission's code instead).
+ */
+code: string; 
+/**
+ * The answer language: en, es or pt-BR.
+ */
+lang: string; 
+/**
+ * The language problem text is read in.
+ */
+content_lang: UiLang; 
+/**
+ * A stored submission whose result is sent (read from user.db); Review requires an
+ * Accepted one.
+ */
+submission_id: number | null; 
+/**
+ * A Run's report, as the Results pane has it (Runs aren't stored). Checked in Rust.
+ */
+run: Report | null; counterexample: AiCounterexample | null; divergence: AiDivergence | null; 
+/**
+ * The profiler's estimate, when the user ran it.
+ */
+complexity: ComplexityClass | null; 
+/**
+ * "Explain a selection".
+ */
+selection: LineRange | null; 
+/**
+ * Explain the editorial: the user's question (with the paragraph it is about).
+ */
+question: string | null }
+export type AiScore = { score: number; why: string }
+/**
+ * An OpenAI-compatible server the picker offers.
+ */
+export type AiServerPreset = { id: string; base_url: string }
+/**
+ * One turn of a "What if…" thread.
+ */
+export type AiTurn = { ai: boolean; 
+/**
+ * The user's words, or the model's answer.
+ */
+text: string; lines: LineRange[]; created_at: number }
+/**
+ * Tokens spent per provider and model, with the cost where the model has a listed price.
+ */
+export type AiUsage = { provider: string; model: string; requests: number; input_tokens: number; output_tokens: number; cost_usd: number | null }
+export type Alternative = { title: string; 
+/**
+ * Markdown; code is allowed (a review comes after Accepted).
+ */
+detail: string }
 export type AppError = { code: AppErrorCode; 
 /**
  * English text: for logs, the developer console and as a fallback.
@@ -1659,6 +2077,78 @@ export type AppErrorCode =
  * Another assignment is already running (expansion M12).
  */
 "assignment_active" | 
+/**
+ * The AI tutor is off: no provider is set up (ADR 0045).
+ */
+"ai_not_configured" | 
+/**
+ * The AI provider needs a key and none is stored.
+ */
+"ai_no_key" | 
+/**
+ * The provider refused the key (401/403).
+ */
+"ai_bad_key" | 
+/**
+ * The provider is rate limiting; the message is the seconds to wait, when known.
+ */
+"ai_rate_limited" | 
+/**
+ * The provider failed (5xx).
+ */
+"ai_server" | 
+/**
+ * The provider refused the request (another 4xx, e.g. an unknown model).
+ */
+"ai_bad_request" | 
+/**
+ * The AI request timed out.
+ */
+"ai_timeout" | 
+/**
+ * The user cancelled the AI request.
+ */
+"ai_cancelled" | 
+/**
+ * The AI server could not be reached.
+ */
+"ai_unreachable" | 
+/**
+ * The AI server on this computer (Ollama, LM Studio) is not running.
+ */
+"ai_unreachable_local" | 
+/**
+ * The answer was not valid, even after one repair turn.
+ */
+"ai_invalid_output" | 
+/**
+ * The base URL breaks the rule: http only for localhost, https everywhere else.
+ */
+"ai_url_not_allowed" | 
+/**
+ * The system keychain failed or is not available.
+ */
+"ai_keychain" | 
+/**
+ * No nudges left at this hint level: unlock the next hint (plan D-T10).
+ */
+"ai_nudge_limit" | 
+/**
+ * A review needs an Accepted submission of this problem.
+ */
+"ai_needs_accepted" | 
+/**
+ * "Why is this failing?" needs a failing Run or Submit.
+ */
+"ai_needs_failure" | 
+/**
+ * The editorial or reference is still locked (solve it, or fail 3 submissions).
+ */
+"ai_locked_until_unlock" | 
+/**
+ * Only development builds with the dev data folder have this (the fake AI provider).
+ */
+"dev_only" | 
 /**
  * Anything else, including the app failing to start.
  */
@@ -1830,6 +2320,11 @@ export type ComplexityClass =
  * O(2ⁿ)
  */
 "exponential"
+/**
+ * The time and space complexity the model reads from the code. The app sets it beside the
+ * profiler's estimate when there is one.
+ */
+export type ComplexityRead = { time: string; space: string; note: string }
 export type ComponentPhase = "queued" | "downloading" | "verifying" | "extracting" | "installing" | "installed"
 export type ContentMeta = { pack_id: string; pack_version: string; 
 /**
@@ -1868,6 +2363,7 @@ export type DailyProblem = {
  * `YYYY-MM-DD`, the local date it is for.
  */
 day: string; problem: ProblemSummary; solved: boolean; streak: number }
+export type DebriefOut = { problems: ProblemDebrief[]; rubric: InterviewRubric; strengths?: string[]; practise?: PractiseLink[] }
 /**
  * A debugger command.
  */
@@ -2042,6 +2538,7 @@ export type DraftSummary = { id: string; title: string;
  */
 updated_at: number }
 export type DraftTest = { input: Partial<{ [key in string]: JsonValue }>; output: JsonValue }
+export type EditorialOut = { answer: string }
 /**
  * Why the editorial is unlocked.
  */
@@ -2111,6 +2608,8 @@ export type Expansion = { path: JsonValue[]; children: VarInfo[];
  * Children not listed (beyond the first 100).
  */
 more: number }
+export type ExplainOut = { overview: string; steps: ExplainStep[] }
+export type ExplainStep = { text: string; lines: LineRange }
 /**
  * Details of the first test that did not pass. For hidden tests this is the only one
  * revealed, and only after submitting.
@@ -2146,6 +2645,7 @@ katas: number;
  * Study plan items marked done.
  */
 plan_items: number }
+export type FollowupOut = { answer: string; lines?: LineRange[] }
 /**
  * A follow-up as listed on its base problem's page (expansion M5).
  */
@@ -2188,6 +2688,10 @@ used_s: number; mix: string; languages: Language[]; problems: ProblemScore[]; so
  */
 titles: ([string, string])[] }
 /**
+ * The interview rubric, labelled "AI opinion" beside the judge's results.
+ */
+export type InterviewRubric = { communication: AiScore; problem_solving: AiScore; code_quality: AiScore; testing: AiScore; complexity_analysis: AiScore }
+/**
  * What the setup dialog sends.
  */
 export type InterviewSetup = { duration_min: number; mix: string; 
@@ -2195,6 +2699,7 @@ export type InterviewSetup = { duration_min: number; mix: string;
  * The languages allowed during the session (at least one).
  */
 languages: Language[] }
+export type InterviewTurnOut = { say: string; phase: Phase; highlight?: LineRange[]; done?: boolean }
 /**
  * The running session.
  */
@@ -2203,6 +2708,7 @@ export type InterviewView = { id: number;
  * UTC milliseconds.
  */
 started_at: number; ends_at: number; duration_s: number; remaining_s: number; mix: string; languages: Language[]; problems: ProblemSummary[] }
+export type Issue = { title: string; detail: string; severity: Severity; category: AiCategory; lines?: LineRange[] }
 export type JournalOverview = { 
 /**
  * Failed submissions in the journal.
@@ -2414,6 +2920,10 @@ problems: string[] }
  */
 export type LearnTopicView = { topic: LearnTopic; problems: ProblemSummary[] }
 /**
+ * Lines `from..=to` of the code that was sent, 1-based.
+ */
+export type LineRange = { from: number; to: number }
+/**
  * Where a link goes.
  */
 export type LinkTarget = { kind: "learn"; subject: string; topic: string } | { kind: "problem"; id: string }
@@ -2599,6 +3109,7 @@ export type MistakeTagCount = { tag: string; count: number;
  */
 examples: MistakeExample[] }
 export type MistakeView = { auto_tags: string[]; tags: string[]; note: string }
+export type NudgeOut = { nudge: string; question: string; lines?: LineRange[] }
 /**
  * How the traced call ended.
  */
@@ -2654,6 +3165,12 @@ export type PatternRating = { pattern: string; rating: RatingView }
  * The Learn topics for one practice pattern, in Learn's own order.
  */
 export type PatternTopics = { pattern: string; topics: LearnTopicSummary[] }
+/**
+ * The interviewer's five phases per problem. The clock leads: the app tells the model the
+ * current phase every turn.
+ */
+export type Phase = "clarify" | "approach" | "code" | "test" | "complexity"
+export type PhaseNote = { phase: Phase; note: string }
 /**
  * The words the calendar file uses, in the UI language (the UI sends them).
  */
@@ -2724,10 +3241,12 @@ daily_solved: boolean; streak: number;
  * What to solve next (after Accepted only).
  */
 next: ProblemSummary | null }
+export type PractiseLink = { text: string; target: AiLinkTarget }
 /**
  * Prints made while the step `step` ran (or before the first step).
  */
 export type PrintChunk = { step: number; text: string }
+export type ProblemDebrief = { problem_id: string; phases: PhaseNote[] }
 /**
  * Everything the editor's form holds.
  */
@@ -3095,6 +3614,7 @@ final_hash: string }
  * A due review on Home.
  */
 export type ReviewItem = { problem: ProblemSummary; review: ReviewState }
+export type ReviewOut = { summary: string; strengths?: string[]; issues?: Issue[]; complexity: ComplexityRead; rubric: Rubric; alternatives?: Alternative[]; links?: PractiseLink[]; followups: string[] }
 /**
  * What a review-mode Submit did to the schedule.
  */
@@ -3160,6 +3680,10 @@ export type RootSource =
  */
 "app_data"
 /**
+ * The review rubric. Always shown apart from the verdict, labelled "AI opinion".
+ */
+export type Rubric = { complexity: AiScore; readability: AiScore; robustness: AiScore; idiom: AiScore }
+/**
  * One judge language: whether its runtime is installed, and the pinned version folder.
  */
 export type RuntimeDiag = { language: Language; installed: boolean; 
@@ -3177,6 +3701,7 @@ rusty: number;
  */
 days: number | null }
 export type SearchResults = { problems: ProblemSummary[]; topics: LearnTopicSummary[]; snippets: SnippetRow[] }
+export type Severity = "high" | "medium" | "low"
 /**
  * Progress, after each round.
  */
@@ -3365,6 +3890,7 @@ practice: PracticeOutcome;
  * Such a Submit stores no submission (`submission_id` is 0).
  */
 kata: KataOutcome | null }
+export type Suspect = { lines: LineRange; why: string }
 export type TAURI_CHANNEL<TSend> = null
 export type TagCount = { tag: string; solved: number; total: number }
 /**
@@ -3414,7 +3940,7 @@ export type TopicReview = { topic: LearnTopicSummary; problem: ProblemSummary }
 /**
  * How many records of each kind a file holds.
  */
-export type TransferCounts = { statuses: number; submissions: number; snapshots: number; notes: number; drafts: number; hint_unlocks: number; opens: number; reviews: number; daily_picks: number; lists: number; interviews: number; settings: number; kata_sessions: number; kata_attempts: number; study_plans: number; plan_items: number; mistakes: number; reflections: number; snippets: number; reading_answers: number; stress_brutes: number; focus_sessions: number }
+export type TransferCounts = { statuses: number; submissions: number; snapshots: number; notes: number; drafts: number; hint_unlocks: number; opens: number; reviews: number; daily_picks: number; lists: number; interviews: number; settings: number; kata_sessions: number; kata_attempts: number; study_plans: number; plan_items: number; mistakes: number; reflections: number; snippets: number; reading_answers: number; stress_brutes: number; focus_sessions: number; ai_responses: number; ai_threads: number; ai_nudges: number; ai_assisted: number }
 /**
  * Why a trace stopped before the program ended.
  */
@@ -3452,6 +3978,7 @@ children: number }
  * (DMOJ / Judge0) so users recognize them.
  */
 export type Verdict = "accepted" | "wrong_answer" | "time_limit_exceeded" | "memory_limit_exceeded" | "output_limit_exceeded" | "runtime_error" | "compilation_error" | "internal_error"
+export type WhyOut = { explanation: string; suspects: Suspect[]; question: string }
 
 /** tauri-specta globals **/
 
