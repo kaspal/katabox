@@ -446,6 +446,8 @@ pub fn build_pack_db(pack: &OpenedPack, out: &Path) -> Result<usize, String> {
         p.id = format!("{}--{}", pack.manifest.id, p.id);
         p.parent = p.parent.map(|base| format!("{}--{base}", pack.manifest.id));
         p.pack = Some(pack.manifest.id.clone());
+        // The tutor's brute solutions are core content only (plan D-T5).
+        p.brute = None;
         problems.push(p);
     }
     let meta = kb_store::PackMeta {

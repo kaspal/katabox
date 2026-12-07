@@ -159,6 +159,8 @@ fn read_package_with(dir: &Path, pack: bool) -> Result<PackProblem, String> {
         pack: None,
         // The stress lab (expansion M8) generates inputs with gen.py.
         generator: fs::read_to_string(dir.join("gen.py")).ok(),
+        // The AI tutor's spoiler filter compares answers with it (ADR 0047).
+        brute: fs::read_to_string(dir.join("solutions/brute.py")).ok(),
         // Fix the bug (expansion M6): the buggy code becomes the starter.
         fix: match meta.kind.as_deref() {
             Some("fix") => Some(

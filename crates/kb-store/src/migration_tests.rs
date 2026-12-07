@@ -101,6 +101,18 @@ fn seeds(version: i64) -> Vec<String> {
         8 => vec![
             "INSERT INTO snippets VALUES ('0123456789abcdef', 'python', 'BFS', '[\"graphs\"]', 'from collections import deque', 1700000070000, 1700000070000)".into(),
         ],
+        14 => vec![
+            "INSERT INTO ai_responses (cache_key, feature, provider, model, prompt_version, problem_id, language, code_hash, verdict_ref, lang, output, filtered, input_tokens, output_tokens, created_at)
+                 VALUES ('k1', 'nudge', 'anthropic', 'claude-sonnet-5-5', 1, 'two-sum', 'python', 'h1', NULL, 'en', '{\"nudge\":\"Look at line 2.\"}', 0, 900, 120, 1700000130000)"
+                .into(),
+            "INSERT INTO ai_threads (response_id, question, created_at) VALUES (1, 0, 1700000130500)".into(),
+            "INSERT INTO ai_thread_turns VALUES (1, 1, 'user', 'What if it is sorted?', 1700000131000)".into(),
+            "INSERT INTO ai_interviews (session_id, provider, model, lang, started_at) VALUES (1, 'anthropic', 'claude-haiku-5-5', 'es', 1700000132000)".into(),
+            "INSERT INTO ai_interview_turns (interview_id, n, problem_id, role, phase, text, created_at) VALUES (1, 1, 'two-sum', 'ai', 'clarify', '{}', 1700000132500)".into(),
+            "INSERT INTO ai_usage VALUES ('anthropic', 'claude-sonnet-5-5', 3, 2700, 360)".into(),
+            "INSERT INTO ai_nudges VALUES ('two-sum', 0, 2)".into(),
+            "INSERT INTO ai_assisted VALUES ('two-sum', 'nudge', 1700000133000)".into(),
+        ],
         13 => vec![
             "INSERT INTO assignments VALUES ('drills', 'ab12', '{\"title\":\"Week 1\"}', 1700000120000, 1700000121000, NULL)".into(),
             "INSERT INTO class_results (assignment_id, student, file_sha256, data, chain_ok, imported_at)
@@ -215,6 +227,14 @@ async fn every_version_upgrades_without_losing_rows() {
     for from in 1..=MIGRATIONS.len() {
         assert_upgrade_keeps(&format!("upgrade-v{from}"), from).await;
     }
+}
+
+/// 1.0.0-beta.4 shipped user.db v13; beta.5 adds the AI tutor's tables (0014) and must keep every
+/// beta.4 row.
+#[tokio::test]
+async fn a_beta4_database_upgrades_to_the_ai_schema() {
+    assert_eq!(MIGRATIONS.len(), 14);
+    assert_upgrade_keeps("upgrade-beta4", 13).await;
 }
 
 #[tokio::test]
