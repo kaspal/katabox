@@ -3969,6 +3969,13 @@
       "label": "Your follow-up question",
       "placeholder": "And if the input were sorted?",
       "ask": "Send"
+    },
+    "assisted": {
+      "label": "With help",
+      "title": "You chose to see a held-back tutor answer for this problem. Solved status, verdicts and streaks don't change.",
+      "history": "You saw a held-back tutor answer for this problem.",
+      "progress_one": "{{count}} problem where you saw a held-back tutor answer (a label only: nothing else changes).",
+      "progress_other": "{{count}} problems where you saw a held-back tutor answer (a label only: nothing else changes)."
     }
   }
 }

@@ -3969,6 +3969,13 @@
       "label": "Tu pregunta",
       "placeholder": "¿Y si la entrada estuviera ordenada?",
       "ask": "Enviar"
+    },
+    "assisted": {
+      "label": "Con ayuda",
+      "title": "Elegiste ver una respuesta retenida del tutor en este problema. El estado de resuelto, los veredictos y las rachas no cambian.",
+      "history": "Viste una respuesta retenida del tutor en este problema.",
+      "progress_one": "{{count}} problema en el que viste una respuesta retenida del tutor (solo una etiqueta: nada más cambia).",
+      "progress_other": "{{count}} problemas en los que viste una respuesta retenida del tutor (solo una etiqueta: nada más cambia)."
     }
   }
 }

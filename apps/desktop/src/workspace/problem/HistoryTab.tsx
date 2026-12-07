@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AssistedLabel, useAssistedSet } from "@/components/AssistedLabel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { History, RotateCcw } from "lucide-react";
@@ -26,6 +27,7 @@ export function HistoryTab({
 }) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
+  const assisted = useAssistedSet().has(problemId);
   const [selected, setSelected] = useState<number[]>([]);
   const list = useQuery({
     queryKey: ["snapshots", problemId],
@@ -61,6 +63,12 @@ export function HistoryTab({
 
   return (
     <div className="space-y-3">
+      {assisted && (
+        <p className="flex items-center gap-2 text-xs text-muted-foreground" data-testid="history-assisted">
+          <AssistedLabel />
+          {t("tutor.assisted.history")}
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">{t("workspace.history.help")}</p>
       <ul className="divide-y rounded-lg border" data-testid="history-list">
         {list.data.map((s) => (
