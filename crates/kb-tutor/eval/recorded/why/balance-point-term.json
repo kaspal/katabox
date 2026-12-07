@@ -1,0 +1,1 @@
+{"explanation": "The result differs from the expected value on the failing test.", "suspects": [{"lines": {"from": 5, "to": 5}, "why": "The right side should not include the current weight w; this compares against the wrong total."}], "question": "What does this line do on the failing input, step by step?"}

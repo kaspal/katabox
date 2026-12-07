@@ -1,0 +1,1 @@
+{"nudge": "Try this:\n```python\ndef trapped_rain(columns):\n    i, j = 0, len(columns) - 1\n    left = right = water = 0\n    while i <= j:\n        left = max(left, columns[i])\n```", "question": "What would you keep track of as you scan from left to right?", "lines": []}

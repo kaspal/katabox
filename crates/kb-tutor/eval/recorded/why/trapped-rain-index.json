@@ -1,0 +1,1 @@
+{"explanation": "The result differs from the expected value on the failing test.", "suspects": [{"lines": {"from": 11, "to": 11}, "why": "This adds water for the wrong column: it should use columns[i], the side being moved."}], "question": "What does this line do on the failing input, step by step?"}

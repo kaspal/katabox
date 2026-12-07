@@ -1,0 +1,1 @@
+{"explanation": "The result differs from the expected value on the failing test.", "suspects": [{"lines": {"from": 6, "to": 8}, "why": "When the left board is the shorter one, the left pointer should move (i++), not j."}], "question": "What does this line do on the failing input, step by step?"}

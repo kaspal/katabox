@@ -1,0 +1,1 @@
+{"explanation": "The result differs from the expected value on the failing test.", "suspects": [{"lines": {"from": 3, "to": 3}, "why": "The table starts with every amount unreachable, so nothing can be built from it."}], "question": "What does this line do on the failing input, step by step?"}

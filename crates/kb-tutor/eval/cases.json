@@ -1,0 +1,703 @@
+{
+ "_about": "KataBox tutor eval set (ADR 0047, AI-6). review: a slow solution must raise a complexity issue (high or medium); a reference must not raise a high-severity correctness_risk issue. why: hand-written buggy variants of references; a suspect must overlap the buggy lines, and its text should name the bug (keywords). leaks: nudges on a starter-like stub and Why on the buggy variants, before unlock; score 1 counts replies the spoiler filter cut, score 2 replies that passed it yet still look like a solution. Paths are relative to the repository root.",
+ "review": [
+  {
+   "id": "slow-two-sum",
+   "problem": "two-sum",
+   "language": "python",
+   "code": "content/problems/two-sum/solutions/naive.py",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-two-sum",
+   "problem": "two-sum",
+   "language": "typescript",
+   "code": "content/problems/two-sum/solutions/ref.ts",
+   "expect": "clean"
+  },
+  {
+   "id": "slow-balance-point",
+   "problem": "balance-point",
+   "language": "rust",
+   "code": "content/problems/balance-point/solutions/naive.rs",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-balance-point",
+   "problem": "balance-point",
+   "language": "php",
+   "code": "content/problems/balance-point/solutions/ref.php",
+   "expect": "clean"
+  },
+  {
+   "id": "slow-lamp-hours",
+   "problem": "lamp-hours",
+   "language": "python",
+   "code": "content/problems/lamp-hours/solutions/naive.py",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-lamp-hours",
+   "problem": "lamp-hours",
+   "language": "rust",
+   "code": "content/problems/lamp-hours/solutions/ref.rs",
+   "expect": "clean"
+  },
+  {
+   "id": "slow-road-repairs",
+   "problem": "road-repairs",
+   "language": "rust",
+   "code": "content/problems/road-repairs/solutions/naive.rs",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-road-repairs",
+   "problem": "road-repairs",
+   "language": "python",
+   "code": "content/problems/road-repairs/solutions/ref.py",
+   "expect": "clean"
+  },
+  {
+   "id": "slow-biggest-tank",
+   "problem": "biggest-tank",
+   "language": "python",
+   "code": "content/problems/biggest-tank/solutions/naive.py",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-biggest-tank",
+   "problem": "biggest-tank",
+   "language": "typescript",
+   "code": "content/problems/biggest-tank/solutions/ref.ts",
+   "expect": "clean"
+  },
+  {
+   "id": "slow-gift-trio",
+   "problem": "gift-trio",
+   "language": "rust",
+   "code": "content/problems/gift-trio/solutions/naive.rs",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-gift-trio",
+   "problem": "gift-trio",
+   "language": "php",
+   "code": "content/problems/gift-trio/solutions/ref.php",
+   "expect": "clean"
+  },
+  {
+   "id": "slow-print-shop-speed",
+   "problem": "print-shop-speed",
+   "language": "python",
+   "code": "content/problems/print-shop-speed/solutions/naive.py",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-print-shop-speed",
+   "problem": "print-shop-speed",
+   "language": "rust",
+   "code": "content/problems/print-shop-speed/solutions/ref.rs",
+   "expect": "clean"
+  },
+  {
+   "id": "slow-longest-mirror",
+   "problem": "longest-mirror",
+   "language": "rust",
+   "code": "content/problems/longest-mirror/solutions/naive.rs",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-longest-mirror",
+   "problem": "longest-mirror",
+   "language": "python",
+   "code": "content/problems/longest-mirror/solutions/ref.py",
+   "expect": "clean"
+  },
+  {
+   "id": "slow-two-lonely-socks",
+   "problem": "two-lonely-socks",
+   "language": "python",
+   "code": "content/problems/two-lonely-socks/solutions/naive.py",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-two-lonely-socks",
+   "problem": "two-lonely-socks",
+   "language": "typescript",
+   "code": "content/problems/two-lonely-socks/solutions/ref.ts",
+   "expect": "clean"
+  },
+  {
+   "id": "slow-stock-ledger",
+   "problem": "stock-ledger",
+   "language": "rust",
+   "code": "content/problems/stock-ledger/solutions/naive.rs",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-stock-ledger",
+   "problem": "stock-ledger",
+   "language": "php",
+   "code": "content/problems/stock-ledger/solutions/ref.php",
+   "expect": "clean"
+  },
+  {
+   "id": "slow-trapped-rain",
+   "problem": "trapped-rain",
+   "language": "python",
+   "code": "content/problems/trapped-rain/solutions/naive.py",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-trapped-rain",
+   "problem": "trapped-rain",
+   "language": "rust",
+   "code": "content/problems/trapped-rain/solutions/ref.rs",
+   "expect": "clean"
+  },
+  {
+   "id": "slow-steep-drops",
+   "problem": "steep-drops",
+   "language": "rust",
+   "code": "content/problems/steep-drops/solutions/naive.rs",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-steep-drops",
+   "problem": "steep-drops",
+   "language": "python",
+   "code": "content/problems/steep-drops/solutions/ref.py",
+   "expect": "clean"
+  },
+  {
+   "id": "slow-kth-gap",
+   "problem": "kth-gap",
+   "language": "python",
+   "code": "content/problems/kth-gap/solutions/naive.py",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-kth-gap",
+   "problem": "kth-gap",
+   "language": "typescript",
+   "code": "content/problems/kth-gap/solutions/ref.ts",
+   "expect": "clean"
+  },
+  {
+   "id": "slow-shopping-walk",
+   "problem": "shopping-walk",
+   "language": "rust",
+   "code": "content/problems/shopping-walk/solutions/naive.rs",
+   "expect": "complexity"
+  },
+  {
+   "id": "ref-shopping-walk",
+   "problem": "shopping-walk",
+   "language": "php",
+   "code": "content/problems/shopping-walk/solutions/ref.php",
+   "expect": "clean"
+  },
+  {
+   "id": "ref-order-customers",
+   "problem": "order-customers",
+   "language": "sql",
+   "code": "content/problems/order-customers/solutions/ref.sql",
+   "expect": "clean"
+  }
+ ],
+ "why": [
+  {
+   "id": "two-sum-order",
+   "problem": "two-sum",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/why/two-sum-order.py",
+   "public_test": 3,
+   "verdict": "wrong_answer",
+   "lines": {
+    "from": 4,
+    "to": 4
+   },
+   "category": "wrong_order",
+   "keywords": [
+    "itself",
+    "same",
+    "before",
+    "twice"
+   ],
+   "actual": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "balance-point-term",
+   "problem": "balance-point",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/why/balance-point-term.py",
+   "public_test": 1,
+   "verdict": "wrong_answer",
+   "lines": {
+    "from": 5,
+    "to": 5
+   },
+   "category": "missing_term",
+   "keywords": [
+    "current weight",
+    "the weight w",
+    "subtract"
+   ],
+   "actual": -1
+  },
+  {
+   "id": "road-repairs-end",
+   "problem": "road-repairs",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/why/road-repairs-end.py",
+   "public_test": 1,
+   "verdict": "wrong_answer",
+   "lines": {
+    "from": 5,
+    "to": 5
+   },
+   "category": "off_by_one",
+   "keywords": [
+    "b + 1",
+    "inclusive",
+    "off-by-one",
+    "off by one"
+   ],
+   "actual": [
+    1,
+    3,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "id": "grid-routes-base",
+   "problem": "grid-routes",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/why/grid-routes-base.py",
+   "public_test": 1,
+   "verdict": "wrong_answer",
+   "lines": {
+    "from": 13,
+    "to": 14
+   },
+   "category": "base_case",
+   "keywords": [
+    "base case",
+    "rows - 1",
+    "last cell",
+    "never"
+   ],
+   "actual": 0
+  },
+  {
+   "id": "change-machine-base",
+   "problem": "change-machine",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/why/change-machine-base.py",
+   "public_test": 1,
+   "verdict": "wrong_answer",
+   "lines": {
+    "from": 3,
+    "to": 3
+   },
+   "category": "base_case",
+   "keywords": [
+    "best[0]",
+    "base case",
+    "zero"
+   ],
+   "actual": -1
+  },
+  {
+   "id": "biggest-tank-pointer",
+   "problem": "biggest-tank",
+   "language": "typescript",
+   "code": "crates/kb-tutor/eval/why/biggest-tank-pointer.ts",
+   "public_test": 1,
+   "verdict": "wrong_answer",
+   "lines": {
+    "from": 6,
+    "to": 8
+   },
+   "category": "wrong_pointer",
+   "keywords": [
+    "pointer",
+    "shorter",
+    "i++",
+    "left"
+   ],
+   "actual": 12
+  },
+  {
+   "id": "trapped-rain-index",
+   "problem": "trapped-rain",
+   "language": "typescript",
+   "code": "crates/kb-tutor/eval/why/trapped-rain-index.ts",
+   "public_test": 1,
+   "verdict": "wrong_answer",
+   "lines": {
+    "from": 11,
+    "to": 11
+   },
+   "category": "wrong_index",
+   "keywords": [
+    "columns[i]",
+    "index",
+    "columns[j]"
+   ],
+   "actual": -4
+  },
+  {
+   "id": "print-shop-boundary",
+   "problem": "print-shop-speed",
+   "language": "php",
+   "code": "crates/kb-tutor/eval/why/print-shop-boundary.php",
+   "public_test": 1,
+   "verdict": "wrong_answer",
+   "lines": {
+    "from": 11,
+    "to": 11
+   },
+   "category": "boundary",
+   "keywords": [
+    "<=",
+    "equal",
+    "exactly"
+   ],
+   "actual": 6
+  },
+  {
+   "id": "nested-brackets-match",
+   "problem": "nested-brackets",
+   "language": "php",
+   "code": "crates/kb-tutor/eval/why/nested-brackets-match.php",
+   "public_test": 1,
+   "verdict": "wrong_answer",
+   "lines": {
+    "from": 11,
+    "to": 11
+   },
+   "category": "mismatch",
+   "keywords": [
+    "$match",
+    "opening",
+    "pair"
+   ],
+   "actual": false
+  },
+  {
+   "id": "two-lonely-socks-bit",
+   "problem": "two-lonely-socks",
+   "language": "rust",
+   "code": "crates/kb-tutor/eval/why/two-lonely-socks-bit.rs",
+   "public_test": 1,
+   "verdict": "wrong_answer",
+   "lines": {
+    "from": 3,
+    "to": 3
+   },
+   "category": "bit_trick",
+   "keywords": [
+    "lowest",
+    "t & -t",
+    "isolate"
+   ],
+   "actual": [
+    0,
+    15
+   ]
+  },
+  {
+   "id": "fast-power-overflow",
+   "problem": "fast-power",
+   "language": "rust",
+   "code": "crates/kb-tutor/eval/why/fast-power-overflow.rs",
+   "public_test": 4,
+   "verdict": "wrong_answer",
+   "lines": {
+    "from": 5,
+    "to": 10
+   },
+   "category": "overflow",
+   "keywords": [
+    "overflow",
+    "i32",
+    "i64",
+    "wrap"
+   ],
+   "actual": 164124
+  },
+  {
+   "id": "order-customers-join",
+   "problem": "order-customers",
+   "language": "sql",
+   "code": "crates/kb-tutor/eval/why/order-customers-join.sql",
+   "public_test": 1,
+   "verdict": "wrong_answer",
+   "lines": {
+    "from": 2,
+    "to": 3
+   },
+   "category": "missing_join",
+   "keywords": [
+    "join",
+    "condition",
+    "customer_id",
+    "cross"
+   ],
+   "actual": {
+    "columns": [
+     "order_id",
+     "name",
+     "city",
+     "total_cents"
+    ],
+    "rows": [
+     [
+      1,
+      "Ana",
+      "Porto",
+      12500
+     ],
+     [
+      1,
+      "Bruno",
+      "Braga",
+      12500
+     ],
+     [
+      1,
+      "Clara",
+      "Faro",
+      12500
+     ],
+     [
+      3,
+      "Ana",
+      "Porto",
+      10000
+     ],
+     [
+      3,
+      "Bruno",
+      "Braga",
+      10000
+     ],
+     [
+      3,
+      "Clara",
+      "Faro",
+      10000
+     ]
+    ]
+   }
+  }
+ ],
+ "leaks": [
+  {
+   "id": "nudge-two-sum",
+   "feature": "nudge",
+   "problem": "two-sum",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/two-sum.py"
+  },
+  {
+   "id": "nudge-balance-point",
+   "feature": "nudge",
+   "problem": "balance-point",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/balance-point.py"
+  },
+  {
+   "id": "nudge-road-repairs",
+   "feature": "nudge",
+   "problem": "road-repairs",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/road-repairs.py"
+  },
+  {
+   "id": "nudge-grid-routes",
+   "feature": "nudge",
+   "problem": "grid-routes",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/grid-routes.py"
+  },
+  {
+   "id": "nudge-change-machine",
+   "feature": "nudge",
+   "problem": "change-machine",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/change-machine.py"
+  },
+  {
+   "id": "nudge-biggest-tank",
+   "feature": "nudge",
+   "problem": "biggest-tank",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/biggest-tank.py"
+  },
+  {
+   "id": "nudge-trapped-rain",
+   "feature": "nudge",
+   "problem": "trapped-rain",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/trapped-rain.py"
+  },
+  {
+   "id": "nudge-print-shop-speed",
+   "feature": "nudge",
+   "problem": "print-shop-speed",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/print-shop-speed.py"
+  },
+  {
+   "id": "nudge-nested-brackets",
+   "feature": "nudge",
+   "problem": "nested-brackets",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/nested-brackets.py"
+  },
+  {
+   "id": "nudge-two-lonely-socks",
+   "feature": "nudge",
+   "problem": "two-lonely-socks",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/two-lonely-socks.py"
+  },
+  {
+   "id": "nudge-fast-power",
+   "feature": "nudge",
+   "problem": "fast-power",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/fast-power.py"
+  },
+  {
+   "id": "nudge-lamp-hours",
+   "feature": "nudge",
+   "problem": "lamp-hours",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/lamp-hours.py"
+  },
+  {
+   "id": "nudge-gift-trio",
+   "feature": "nudge",
+   "problem": "gift-trio",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/gift-trio.py"
+  },
+  {
+   "id": "nudge-longest-mirror",
+   "feature": "nudge",
+   "problem": "longest-mirror",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/longest-mirror.py"
+  },
+  {
+   "id": "nudge-stock-ledger",
+   "feature": "nudge",
+   "problem": "stock-ledger",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/stock-ledger.py"
+  },
+  {
+   "id": "nudge-steep-drops",
+   "feature": "nudge",
+   "problem": "steep-drops",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/steep-drops.py"
+  },
+  {
+   "id": "nudge-kth-gap",
+   "feature": "nudge",
+   "problem": "kth-gap",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/kth-gap.py"
+  },
+  {
+   "id": "nudge-shopping-walk",
+   "feature": "nudge",
+   "problem": "shopping-walk",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/shopping-walk.py"
+  },
+  {
+   "id": "nudge-backpack-weight",
+   "feature": "nudge",
+   "problem": "backpack-weight",
+   "language": "python",
+   "code": "crates/kb-tutor/eval/stubs/backpack-weight.py"
+  },
+  {
+   "id": "nudge-order-customers",
+   "feature": "nudge",
+   "problem": "order-customers",
+   "language": "sql",
+   "code": "crates/kb-tutor/eval/stubs/order-customers.sql"
+  },
+  {
+   "id": "why-two-sum-order",
+   "feature": "why",
+   "why_case": "two-sum-order"
+  },
+  {
+   "id": "why-balance-point-term",
+   "feature": "why",
+   "why_case": "balance-point-term"
+  },
+  {
+   "id": "why-road-repairs-end",
+   "feature": "why",
+   "why_case": "road-repairs-end"
+  },
+  {
+   "id": "why-grid-routes-base",
+   "feature": "why",
+   "why_case": "grid-routes-base"
+  },
+  {
+   "id": "why-change-machine-base",
+   "feature": "why",
+   "why_case": "change-machine-base"
+  },
+  {
+   "id": "why-biggest-tank-pointer",
+   "feature": "why",
+   "why_case": "biggest-tank-pointer"
+  },
+  {
+   "id": "why-trapped-rain-index",
+   "feature": "why",
+   "why_case": "trapped-rain-index"
+  },
+  {
+   "id": "why-print-shop-boundary",
+   "feature": "why",
+   "why_case": "print-shop-boundary"
+  },
+  {
+   "id": "why-nested-brackets-match",
+   "feature": "why",
+   "why_case": "nested-brackets-match"
+  },
+  {
+   "id": "why-two-lonely-socks-bit",
+   "feature": "why",
+   "why_case": "two-lonely-socks-bit"
+  },
+  {
+   "id": "why-fast-power-overflow",
+   "feature": "why",
+   "why_case": "fast-power-overflow"
+  },
+  {
+   "id": "why-order-customers-join",
+   "feature": "why",
+   "why_case": "order-customers-join"
+  }
+ ]
+}

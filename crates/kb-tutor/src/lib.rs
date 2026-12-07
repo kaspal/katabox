@@ -18,6 +18,7 @@
 pub mod anthropic;
 pub mod contract;
 pub mod error;
+pub mod eval;
 #[cfg(debug_assertions)]
 pub mod fake;
 pub mod http;

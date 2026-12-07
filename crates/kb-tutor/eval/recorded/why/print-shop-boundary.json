@@ -1,0 +1,1 @@
+{"explanation": "The result differs from the expected value on the failing test.", "suspects": [{"lines": {"from": 11, "to": 11}, "why": "A speed that finishes in exactly the given hours is fine, so the check should be <=."}], "question": "What does this line do on the failing input, step by step?"}

@@ -98,6 +98,28 @@ pub fn check(texts: &[&str], sql: bool, solutions: &Solutions, own_code: &str) -
     (best > 0.0).then_some(Cut::Similar { coverage: best })
 }
 
+/// The best similarity of an answer to any solution: (coverage, matched shingles), not counting
+/// shingles in `own_code`. The eval's leak score 2 uses it with a lower bar than [`check`].
+pub fn similarity(texts: &[&str], solutions: &Solutions, own_code: &str) -> (f64, usize) {
+    let answer = fingerprint(&texts.join(
+        "
+",
+    ));
+    let own = fingerprint(own_code);
+    let mut best = (0.0f64, 0usize);
+    for sol in &solutions.prints {
+        let matched = answer
+            .iter()
+            .filter(|h| sol.contains(h) && !own.contains(h))
+            .count();
+        let coverage = matched as f64 / sol.len() as f64;
+        if coverage > best.0 {
+            best = (coverage, matched);
+        }
+    }
+    best
+}
+
 /// The longest code block in a text: fenced blocks (``` or ~~~), then runs of code-looking lines.
 pub fn longest_block(text: &str) -> usize {
     let mut longest = 0;
