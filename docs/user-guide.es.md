@@ -275,7 +275,7 @@ comprueba en tu equipo.
 - Anthropic cobra tu clave por tokens, aparte de una suscripción a Claude.
 - La vista previa muestra una estimación, y **Ajustes → Tutor con IA** muestra los tokens
   usados y el coste hasta ahora, por modelo.
-- Con Claude Sonnet, un empujón o un «¿Por qué falla?» suele costar una fracción de
+- Con Claude Sonnet, un empujón o un «¿Por qué falla?» suele costar alrededor de un
   céntimo; una revisión o un turno de entrevista, algo más.
 - Los servidores locales no cuestan nada.
 

@@ -252,7 +252,7 @@ default) or **AI interviewer**.
 - Anthropic bills your key per token, separately from a Claude subscription.
 - The preview shows an estimate, and **Settings → AI tutor** shows the tokens used and the
   cost so far, per model.
-- With Claude Sonnet, a nudge or a Why usually costs a fraction of a cent; a review or an
+- With Claude Sonnet, a nudge or a Why usually costs about a cent; a review or an
   interview turn costs a little more.
 - Local servers cost nothing.
 
