@@ -1175,9 +1175,7 @@ pub(crate) mod tests {
             parent: None,
             fix: None,
             generator: Some("def generate(seed, size):\n    return {}\n".into()),
-            brute: Some("def solve(nums):
-    return 0
-".into()),
+            brute: Some("def solve(nums):\n    return 0\n".into()),
             pack: None,
         }
     }
