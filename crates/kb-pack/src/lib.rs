@@ -6,6 +6,7 @@ mod build;
 pub mod checks;
 pub mod kbpack;
 pub mod learn;
+pub mod tutor;
 pub mod pack;
 pub mod profile;
 pub mod reading;
