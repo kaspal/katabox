@@ -2,11 +2,238 @@
 //! AI interviews with their turns, the token counter, nudge counts and "assisted" marks. No API
 //! key is ever stored. Adapted from KataBox Arch's `ka-store` AI module.
 
-use sqlx::Row;
-use sqlx::sqlite::SqliteRow;
+use std::collections::HashMap;
 
+use serde::{Deserialize, Serialize};
+use sqlx::sqlite::SqliteRow;
+use sqlx::{Row, SqliteConnection};
+
+use crate::transfer::{ExportData, MergeStats, has, row_exists};
 use crate::user::UserDb;
 use crate::{Result, now_ms};
+
+/// A cached answer as exported (`katabox-export/v3`): keyed by its cache key.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AiResponseExport {
+    pub cache_key: String,
+    pub feature: String,
+    pub provider: String,
+    pub model: String,
+    pub prompt_version: i64,
+    pub problem_id: String,
+    pub language: String,
+    pub code_hash: String,
+    pub verdict_ref: Option<String>,
+    pub lang: String,
+    pub output: String,
+    pub filtered: bool,
+    pub input_tokens: i64,
+    pub output_tokens: i64,
+    pub created_at: i64,
+}
+
+/// One turn of an exported thread.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AiThreadTurnExport {
+    pub n: i64,
+    pub role: String,
+    pub text: String,
+    pub created_at: i64,
+}
+
+/// A "What if…" thread as exported: its review's cache key and question.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AiThreadExport {
+    pub cache_key: String,
+    pub question: i64,
+    pub turns: Vec<AiThreadTurnExport>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AiNudgeExport {
+    pub problem_id: String,
+    pub tier: i64,
+    pub count: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AiAssistedExport {
+    pub problem_id: String,
+    pub feature: String,
+    pub marked_at: i64,
+}
+
+/// How many imported AI records already exist here.
+pub(crate) async fn ai_conflicts(p: &sqlx::SqlitePool, d: &ExportData) -> Result<u64> {
+    let mut n = 0u64;
+    for r in &d.ai_responses {
+        n += u64::from(
+            has(
+                p,
+                "SELECT 1 FROM ai_responses WHERE cache_key = ?",
+                &[&r.cache_key],
+            )
+            .await?,
+        );
+    }
+    for r in &d.ai_nudges {
+        let tier = r.tier.to_string();
+        n += u64::from(
+            has(
+                p,
+                "SELECT 1 FROM ai_nudges WHERE problem_id = ? AND tier = ?",
+                &[&r.problem_id, &tier],
+            )
+            .await?,
+        );
+    }
+    for r in &d.ai_assisted {
+        n += u64::from(
+            has(
+                p,
+                "SELECT 1 FROM ai_assisted WHERE problem_id = ?",
+                &[&r.problem_id],
+            )
+            .await?,
+        );
+    }
+    Ok(n)
+}
+
+/// Merges the AI sections inside the import's transaction. Answers: the newer row wins on a
+/// cache-key clash. Threads: turns this database lacks are added (a thread only grows). Nudge
+/// counts: the larger wins. Assisted marks: the earlier wins.
+pub(crate) async fn ai_merge(
+    c: &mut SqliteConnection,
+    d: &ExportData,
+    stats: &mut HashMap<&'static str, MergeStats>,
+) -> Result<()> {
+    for r in &d.ai_responses {
+        let existed = row_exists(
+            c,
+            "SELECT 1 FROM ai_responses WHERE cache_key = ?",
+            &[&r.cache_key],
+        )
+        .await?;
+        let n = sqlx::query(
+            "INSERT INTO ai_responses (cache_key, feature, provider, model, prompt_version, problem_id, language, code_hash, verdict_ref, lang, output, filtered, input_tokens, output_tokens, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT (cache_key) DO UPDATE SET output = excluded.output, filtered = excluded.filtered,
+               input_tokens = excluded.input_tokens, output_tokens = excluded.output_tokens, created_at = excluded.created_at
+             WHERE excluded.created_at > ai_responses.created_at",
+        )
+        .bind(&r.cache_key)
+        .bind(&r.feature)
+        .bind(&r.provider)
+        .bind(&r.model)
+        .bind(r.prompt_version)
+        .bind(&r.problem_id)
+        .bind(&r.language)
+        .bind(&r.code_hash)
+        .bind(&r.verdict_ref)
+        .bind(&r.lang)
+        .bind(&r.output)
+        .bind(i64::from(r.filtered))
+        .bind(r.input_tokens)
+        .bind(r.output_tokens)
+        .bind(r.created_at)
+        .execute(&mut *c)
+        .await?
+        .rows_affected();
+        stats.entry("ai_responses").or_default().count(n, existed);
+    }
+    for t in &d.ai_threads {
+        let Some(response): Option<i64> =
+            sqlx::query_scalar("SELECT id FROM ai_responses WHERE cache_key = ?")
+                .bind(&t.cache_key)
+                .fetch_optional(&mut *c)
+                .await?
+        else {
+            continue;
+        };
+        let existed = row_exists(
+            c,
+            "SELECT 1 FROM ai_threads WHERE response_id = ? AND question = ?",
+            &[&response.to_string(), &t.question.to_string()],
+        )
+        .await?;
+        sqlx::query(
+            "INSERT OR IGNORE INTO ai_threads (response_id, question, created_at) VALUES (?, ?, ?)",
+        )
+        .bind(response)
+        .bind(t.question)
+        .bind(t.turns.first().map_or(0, |x| x.created_at))
+        .execute(&mut *c)
+        .await?;
+        let thread: i64 =
+            sqlx::query_scalar("SELECT id FROM ai_threads WHERE response_id = ? AND question = ?")
+                .bind(response)
+                .bind(t.question)
+                .fetch_one(&mut *c)
+                .await?;
+        let mut added = 0u64;
+        for turn in &t.turns {
+            added += sqlx::query(
+                "INSERT OR IGNORE INTO ai_thread_turns (thread_id, n, role, text, created_at) VALUES (?, ?, ?, ?, ?)",
+            )
+            .bind(thread)
+            .bind(turn.n)
+            .bind(&turn.role)
+            .bind(&turn.text)
+            .bind(turn.created_at)
+            .execute(&mut *c)
+            .await?
+            .rows_affected();
+        }
+        stats.entry("ai_threads").or_default().count(added, existed);
+    }
+    for r in &d.ai_nudges {
+        let existed = row_exists(
+            c,
+            "SELECT 1 FROM ai_nudges WHERE problem_id = ? AND tier = ?",
+            &[&r.problem_id, &r.tier.to_string()],
+        )
+        .await?;
+        let n = sqlx::query(
+            "INSERT INTO ai_nudges (problem_id, tier, count) VALUES (?, ?, ?)
+             ON CONFLICT (problem_id, tier) DO UPDATE SET count = excluded.count
+             WHERE excluded.count > ai_nudges.count",
+        )
+        .bind(&r.problem_id)
+        .bind(r.tier)
+        .bind(r.count)
+        .execute(&mut *c)
+        .await?
+        .rows_affected();
+        stats.entry("ai_nudges").or_default().count(n, existed);
+    }
+    for r in &d.ai_assisted {
+        let existed = row_exists(
+            c,
+            "SELECT 1 FROM ai_assisted WHERE problem_id = ?",
+            &[&r.problem_id],
+        )
+        .await?;
+        let n = sqlx::query(
+            "INSERT INTO ai_assisted (problem_id, feature, marked_at) VALUES (?, ?, ?)
+             ON CONFLICT (problem_id) DO UPDATE SET feature = excluded.feature, marked_at = excluded.marked_at
+             WHERE excluded.marked_at < ai_assisted.marked_at",
+        )
+        .bind(&r.problem_id)
+        .bind(&r.feature)
+        .bind(r.marked_at)
+        .execute(&mut *c)
+        .await?
+        .rows_affected();
+        stats.entry("ai_assisted").or_default().count(n, existed);
+    }
+    Ok(())
+}
 
 /// A cached tutor answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -172,6 +399,73 @@ fn interview(r: &SqliteRow) -> Result<AiInterviewRow> {
 }
 
 impl UserDb {
+    /// Fills the export's AI sections (never the token counter).
+    pub(crate) async fn ai_export(&self, d: &mut ExportData) -> Result<()> {
+        d.ai_responses = self
+            .ai_responses()
+            .await?
+            .into_iter()
+            .map(|r| AiResponseExport {
+                cache_key: r.cache_key,
+                feature: r.feature,
+                provider: r.provider,
+                model: r.model,
+                prompt_version: r.prompt_version,
+                problem_id: r.problem_id,
+                language: r.language,
+                code_hash: r.code_hash,
+                verdict_ref: r.verdict_ref,
+                lang: r.lang,
+                output: r.output,
+                filtered: r.filtered,
+                input_tokens: r.input_tokens,
+                output_tokens: r.output_tokens,
+                created_at: r.created_at,
+            })
+            .collect();
+        let mut threads: Vec<AiThreadExport> = Vec::new();
+        for (key, question, t) in self.ai_all_thread_turns().await? {
+            let turn = AiThreadTurnExport {
+                n: t.n,
+                role: t.role,
+                text: t.text,
+                created_at: t.created_at,
+            };
+            match threads.last_mut() {
+                Some(last) if last.cache_key == key && last.question == question => {
+                    last.turns.push(turn);
+                }
+                _ => threads.push(AiThreadExport {
+                    cache_key: key,
+                    question,
+                    turns: vec![turn],
+                }),
+            }
+        }
+        d.ai_threads = threads;
+        d.ai_nudges = self
+            .ai_nudges()
+            .await?
+            .into_iter()
+            .map(|n| AiNudgeExport {
+                problem_id: n.problem_id,
+                tier: n.tier,
+                count: n.count,
+            })
+            .collect();
+        d.ai_assisted = self
+            .ai_assisted()
+            .await?
+            .into_iter()
+            .map(|a| AiAssistedExport {
+                problem_id: a.problem_id,
+                feature: a.feature,
+                marked_at: a.marked_at,
+            })
+            .collect();
+        Ok(())
+    }
+
     pub async fn ai_response_by_key(&self, cache_key: &str) -> Result<Option<AiResponseRow>> {
         let row = sqlx::query(&format!(
             "SELECT {RESPONSE_COLS} FROM ai_responses WHERE cache_key = ?"
@@ -567,14 +861,14 @@ impl UserDb {
 
     /// Nudges asked for `problem` at hint level `tier`.
     pub async fn ai_nudge_count(&self, problem: &str, tier: i64) -> Result<i64> {
-        Ok(sqlx::query_scalar(
-            "SELECT count FROM ai_nudges WHERE problem_id = ? AND tier = ?",
+        Ok(
+            sqlx::query_scalar("SELECT count FROM ai_nudges WHERE problem_id = ? AND tier = ?")
+                .bind(problem)
+                .bind(tier)
+                .fetch_optional(&self.pool)
+                .await?
+                .unwrap_or(0),
         )
-        .bind(problem)
-        .bind(tier)
-        .fetch_optional(&self.pool)
-        .await?
-        .unwrap_or(0))
     }
 
     /// Counts one more nudge (the table refuses a fourth at the same level).
@@ -591,9 +885,10 @@ impl UserDb {
     }
 
     pub async fn ai_nudges(&self) -> Result<Vec<AiNudgeRow>> {
-        let rows = sqlx::query("SELECT problem_id, tier, count FROM ai_nudges ORDER BY problem_id, tier")
-            .fetch_all(&self.pool)
-            .await?;
+        let rows =
+            sqlx::query("SELECT problem_id, tier, count FROM ai_nudges ORDER BY problem_id, tier")
+                .fetch_all(&self.pool)
+                .await?;
         rows.iter()
             .map(|r| {
                 Ok(AiNudgeRow {
@@ -648,10 +943,11 @@ impl UserDb {
     }
 
     pub async fn ai_assisted(&self) -> Result<Vec<AiAssistedRow>> {
-        let rows =
-            sqlx::query("SELECT problem_id, feature, marked_at FROM ai_assisted ORDER BY problem_id")
-                .fetch_all(&self.pool)
-                .await?;
+        let rows = sqlx::query(
+            "SELECT problem_id, feature, marked_at FROM ai_assisted ORDER BY problem_id",
+        )
+        .fetch_all(&self.pool)
+        .await?;
         rows.iter()
             .map(|r| {
                 Ok(AiAssistedRow {

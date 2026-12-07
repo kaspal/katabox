@@ -1376,7 +1376,10 @@ pub(crate) mod tests {
         assert_eq!(db.generator("missing").await.unwrap(), None);
         // The tutor's spoiler filter sees the references and the brute solution (ADR 0047).
         let sols = db.spoiler_solutions("gap-a").await.unwrap();
-        assert!(sols.iter().any(|c| c.contains("def solve(nums)")), "{sols:?}");
+        assert!(
+            sols.iter().any(|c| c.contains("def solve(nums)")),
+            "{sols:?}"
+        );
         assert!(db.spoiler_solutions("missing").await.unwrap().is_empty());
         db.close().await;
     }

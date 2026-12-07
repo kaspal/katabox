@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 
 use kb_core::{Failure, Message, MessageCode, Report, TestKind, TestOutcome, TestResult, Verdict};
 use kb_tutor::MemoryKeyStore;
-use serde_json::json;
+use serde_json::{Value, json};
 
 use super::*;
 use crate::testutil::paths;
@@ -745,4 +745,127 @@ async fn a_request_reaches_the_provider_with_the_key_only_in_its_header() {
     let e = app.ai_run(req(Feature::Nudge), 2, true).await.unwrap_err();
     assert_eq!(e.code, AppErrorCode::AiBadKey);
     assert!(!e.message.contains("KEYCANARY"));
+}
+
+#[tokio::test]
+async fn ai_history_travels_in_a_v3_export_without_usage_or_config() {
+    let a = app("ai-export-a", true).await;
+    a.set_ai_fake(Some("ok".into())).await.unwrap();
+    a.set_ai_config(anthropic_config()).await.unwrap();
+    let ac = record(&a, Verdict::Accepted, CODE, None).await;
+    let r = AiRequest {
+        submission_id: Some(ac),
+        ..req(Feature::Review)
+    };
+    let review = a.ai_run(r.clone(), 1, false).await.unwrap();
+    a.ai_followup(
+        AiFollowupRequest {
+            response_id: review.response_id,
+            question: 1,
+            text: "what if the input were sorted?".into(),
+            request: r,
+        },
+        2,
+    )
+    .await
+    .unwrap();
+    a.store.user.add_ai_nudge(PROBLEM, 0).await.unwrap();
+    a.store
+        .user
+        .mark_ai_assisted(PROBLEM, "nudge")
+        .await
+        .unwrap();
+
+    let dir = crate::testutil::temp_dir("ai-export");
+    let file = dir.join("out.kbx.json");
+    let counts = a.export_to(&file).await.unwrap();
+    assert_eq!(
+        (
+            counts.ai_responses,
+            counts.ai_threads,
+            counts.ai_nudges,
+            counts.ai_assisted
+        ),
+        (1, 1, 1, 1)
+    );
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(text.contains("\"format\": \"katabox-export/v3\""));
+    assert!(!text.contains(AI_CONFIG_KEY) && !text.contains(AI_FAKE_KEY));
+    assert!(!text.contains("ai_usage"));
+
+    let b = app("ai-export-b", true).await;
+    let p = b.import_preview_from(&file).await.unwrap();
+    assert_eq!(p.counts.ai_responses, 1);
+    b.import_apply(p.id).await.unwrap();
+    let rows = b.store.user.ai_responses().await.unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        b.store
+            .user
+            .ai_thread_turns(rows[0].id, 1)
+            .await
+            .unwrap()
+            .len(),
+        2
+    );
+    assert_eq!(b.ai_assisted().await.unwrap().len(), 1);
+    assert_eq!(b.store.user.ai_nudge_count(PROBLEM, 0).await.unwrap(), 1);
+    assert!(b.ai_usage().await.unwrap().is_empty());
+    assert_eq!(b.ai_config().await.unwrap().provider, None);
+    // Importing again changes nothing.
+    let p = b.import_preview_from(&file).await.unwrap();
+    let again = b.import_apply(p.id).await.unwrap();
+    assert_eq!((again.added, again.updated), (0, 0));
+
+    // Refused: AI records in a v2 file, and bad AI rows.
+    let base: Value = serde_json::from_str(&text).unwrap();
+    type Mutation = Box<dyn Fn(&mut Value)>;
+    let cases: Vec<(&str, Mutation)> = vec![
+        (
+            "v2 with v3 records",
+            Box::new(|v| v["format"] = json!("katabox-export/v2")),
+        ),
+        (
+            "feature",
+            Box::new(|v| v["data"]["ai_responses"][0]["feature"] = json!("interview_turn")),
+        ),
+        (
+            "provider",
+            Box::new(|v| v["data"]["ai_responses"][0]["provider"] = json!("evil")),
+        ),
+        (
+            "output",
+            Box::new(|v| v["data"]["ai_responses"][0]["output"] = json!("{\"feature\":\"nudge\"}")),
+        ),
+        (
+            "cache key",
+            Box::new(|v| v["data"]["ai_responses"][0]["cache_key"] = json!("../x")),
+        ),
+        (
+            "orphan thread",
+            Box::new(|v| v["data"]["ai_threads"][0]["cache_key"] = json!("0".repeat(64))),
+        ),
+        (
+            "turn order",
+            Box::new(|v| v["data"]["ai_threads"][0]["turns"][0]["role"] = json!("ai")),
+        ),
+        (
+            "nudge count",
+            Box::new(|v| v["data"]["ai_nudges"][0]["count"] = json!(9)),
+        ),
+        (
+            "unknown field",
+            Box::new(|v| v["data"]["ai_assisted"][0]["key"] = json!("sk-ant")),
+        ),
+    ];
+    let c = app("ai-export-c", false).await;
+    for (what, mutate) in cases {
+        let mut v = base.clone();
+        mutate(&mut v);
+        let f = dir.join("bad.kbx.json");
+        std::fs::write(&f, serde_json::to_vec(&v).unwrap()).unwrap();
+        let e = c.import_preview_from(&f).await.unwrap_err();
+        assert_eq!(e.code, AppErrorCode::ImportInvalid, "{what}");
+    }
+    assert!(c.store.user.ai_responses().await.unwrap().is_empty());
 }
