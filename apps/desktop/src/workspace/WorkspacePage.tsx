@@ -63,6 +63,8 @@ import { TutorPanel, type TutorContext } from "@/tutor/TutorPanel";
 import { EditorialAsk } from "@/tutor/EditorialAsk";
 import type { TutorDebug } from "@/tutor/ExplainAnswer";
 import { revealLines, tutorLinesExtension } from "@/tutor/lines";
+import { InterviewerPanel } from "@/tutor/InterviewerPanel";
+import { useAiInterview } from "@/lib/queries";
 import type { LineRange } from "@/bindings";
 import { ComplexityPanel } from "@/workspace/results/ComplexityPanel";
 import { ScriptModeToggle, useScriptMode } from "@/workspace/editor/ScriptMode";
@@ -110,6 +112,9 @@ export function WorkspacePage() {
   const compare = search.compare ?? null;
   const interview = useInterviewActive();
   const inInterview = interview.data?.problems.some((x) => x.id === problemId) === true;
+  // An AI interview (ADR 0048): the interviewer replaces the Tutor tab and holds the one Submit.
+  const aiInterview = useAiInterview(inInterview);
+  const aiView = inInterview && aiInterview.data?.problems.some((x) => x.problem_id === problemId) ? aiInterview.data : null;
   const solvedIn = useSolvedLanguages(problemId, !inInterview);
   const reviewState = useReviewState(problemId);
   const reviewActions = useReviewActions();
@@ -185,6 +190,14 @@ export function WorkspacePage() {
   const locked = reviewMode && !reviewPassed;
   const { focus, setFocus } = useFocusMode();
   const [tab, setTab] = useState<ResultsTab>("testcases");
+  // Open the interviewer when an AI interview's problem opens.
+  const aiOpened = useRef(false);
+  useEffect(() => {
+    if (aiView && !aiOpened.current) {
+      aiOpened.current = true;
+      setTab("tutor");
+    }
+  }, [aiView !== null]);
   const [customs, setCustoms] = useState<CustomTestDraft[]>([]);
   const [celebrate, setCelebrate] = useState(false);
   const problemPanel = useRef<PanelImperativeHandle | null>(null);
@@ -585,14 +598,17 @@ export function WorkspacePage() {
             variant="outline"
             icon={judge.busy === "run" ? <Loader2 className="animate-spin" aria-hidden /> : <Play aria-hidden />}
           />
-          <ShortcutButton
-            tour="submit"
-            label={t("workspace.submit")}
-            keys={KEYS.submit}
-            onClick={() => void submit()}
-            disabled={!ready}
-            icon={judge.busy === "submit" ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />}
-          />
+          {/* In an AI interview the session's one Submit is in the interviewer's tab. */}
+          {!aiView && (
+            <ShortcutButton
+              tour="submit"
+              label={t("workspace.submit")}
+              keys={KEYS.submit}
+              onClick={() => void submit()}
+              disabled={!ready}
+              icon={judge.busy === "submit" ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />}
+            />
+          )}
           <IconToggle
             label={t("workspace.toggleProblem")}
             onClick={() => togglePanel(problemPanel)}
@@ -800,8 +816,26 @@ export function WorkspacePage() {
                       </>
                     ) : null
                   }
+                  tutorLabel={aiView ? t("interviewer.tab") : undefined}
                   tutorPanel={
-                    language ? (
+                    aiView ? (
+                      <InterviewerPanel
+                        view={aiView}
+                        context={{
+                          problemId,
+                          language,
+                          scriptMode: scriptMode === "js",
+                          code: session.code ?? "",
+                          report: judge.report,
+                          lastKind: judge.lastKind,
+                          submissionId: judge.submissionId,
+                        }}
+                        titles={new Map((interview.data?.problems ?? []).map((x) => [x.id, x.title]))}
+                        onLines={setTutorLines}
+                        onSubmit={() => void submit()}
+                        submitDisabled={!ready}
+                      />
+                    ) : language ? (
                       <TutorPanel
                         context={tutorContext}
                         locked={inInterview ? "interview" : inKata ? "kata" : null}

@@ -23,6 +23,10 @@ export const queryKeys = {
   aiArchKey: ["ai_arch_key"] as const,
   aiNudges: (problem: string) => ["ai_nudges", problem] as const,
   aiThread: (response: number, question: number) => ["ai_thread", response, question] as const,
+  // Under "interview", so ending or starting a session refetches them.
+  aiInterview: ["interview", "ai", "current"] as const,
+  aiInterviewFor: (session: number) => ["interview", "ai", "session", session] as const,
+  aiInterviewSessions: ["interview", "ai", "sessions"] as const,
   languages: ["languages"] as const,
   problems: (filter: ProblemFilter) => ["problems", filter] as const,
   problem: (id: string, lang: string) => ["problem", id, lang] as const,
@@ -161,4 +165,14 @@ export function useLearnSearch(q: string) {
     staleTime: Infinity,
     placeholderData: (previous) => previous,
   });
+}
+
+/** The running AI interview (null without one). Rechecked every 15 s: the clock moves phases. */
+export function useAiInterview(enabled = true) {
+  return useQuery({ queryKey: queryKeys.aiInterview, queryFn: api.aiInterviewCurrent, enabled, refetchInterval: 15_000 });
+}
+
+/** The sessions that had an AI interviewer (History labels them). */
+export function useAiInterviewSessions() {
+  return useQuery({ queryKey: queryKeys.aiInterviewSessions, queryFn: api.aiInterviewSessions });
 }

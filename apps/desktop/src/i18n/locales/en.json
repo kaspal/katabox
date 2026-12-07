@@ -739,6 +739,7 @@
     "ai_url_not_allowed": "Use https for this address (http only works for this computer).",
     "ai_keychain": "The system keychain could not save or read the key.",
     "ai_nudge_limit": "No nudges left at this hint level. Unlock the next hint to get more.",
+    "ai_turn_limit": "The interviewer has asked all its questions on this problem. Keep coding, or move on.",
     "ai_needs_accepted": "A review needs an Accepted submission of this problem.",
     "ai_needs_failure": "Run or submit first: this needs a failing result.",
     "ai_locked_until_unlock": "This opens once you solve the problem or after 3 failed submissions.",
@@ -3976,6 +3977,60 @@
       "history": "You saw a held-back tutor answer for this problem.",
       "progress_one": "{{count}} problem where you saw a held-back tutor answer (a label only: nothing else changes).",
       "progress_other": "{{count}} problems where you saw a held-back tutor answer (a label only: nothing else changes)."
+    }
+  },
+  "interviewer": {
+    "tab": "Interviewer",
+    "label": "AI interviewer",
+    "history": "AI interview",
+    "classic": "Classic",
+    "choose": "Interviewer",
+    "setupNote": "An AI asks you questions while you solve, phase by phase. Each turn sends the problem, your code and your answers to the AI provider you set up. Nothing is sent until you press Begin.",
+    "where": "Open a problem: the interviewer is in its Interviewer tab.",
+    "title": "Interviewer · problem {{n}} of {{total}}",
+    "phase": "Phase: {{phase}} · {{time}} left",
+    "turns": "Questions {{used}}/{{total}}",
+    "phases": {
+      "clarify": "Clarify",
+      "approach": "Approach",
+      "code": "Code",
+      "test": "Test",
+      "complexity": "Complexity and follow-up"
+    },
+    "moveOn": "Move on",
+    "nextProblem": "Next problem",
+    "submit": "Submit",
+    "elsewhere": "The interviewer is on the other problem:",
+    "transcript": "Interview transcript",
+    "ai": "Interviewer",
+    "you": "You",
+    "held": "The interviewer's reply looked too much like a solution, so it was held back. Continue to get another question.",
+    "thinking": "The interviewer is thinking…",
+    "beginIntro": "The interviewer asks one question at a time and follows the clock. Answer in your own words; it can only point at lines of your code.",
+    "begin": "Begin",
+    "full": "The interviewer has asked all its questions on this problem. Keep coding, or move on.",
+    "doneHint": "The interviewer has wrapped up this problem. Move on when you're ready.",
+    "answer": "Your answer",
+    "placeholder": "Answer, ask a question, or think out loud… (Ctrl+Enter sends)",
+    "continue": "Continue",
+    "send": "Send",
+    "debrief": {
+      "title": "Interviewer's debrief",
+      "apart": "The AI's opinion of how the interview went. It never changes your verdicts or score above.",
+      "intro": "Ask for a debrief: notes on each phase, a rubric and what to practise next. It sends the problems, your final code and the transcript.",
+      "ask": "Get the debrief",
+      "rubric": "Rubric · AI opinion (not your verdict)",
+      "criteria": {
+        "communication": "Communication",
+        "problem_solving": "Problem solving",
+        "code_quality": "Code quality",
+        "testing": "Testing",
+        "complexity_analysis": "Complexity analysis"
+      },
+      "strengths": "Strengths",
+      "practise": "Practise next",
+      "held": "The debrief looked too close to a solution of a problem you haven't solved yet, so it was held back.",
+      "showConfirm": "Show the debrief? It may spoil a problem you haven't solved. Your verdicts and score stay the same; the unsolved problems are marked as solved with help."
     }
   }
 }

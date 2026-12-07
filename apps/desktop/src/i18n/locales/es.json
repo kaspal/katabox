@@ -739,6 +739,7 @@
     "ai_url_not_allowed": "Usa https para esta dirección (http solo funciona para este equipo).",
     "ai_keychain": "El llavero del sistema no pudo guardar ni leer la clave.",
     "ai_nudge_limit": "No quedan empujones en este nivel de pistas. Desbloquea la siguiente pista para tener más.",
+    "ai_turn_limit": "El entrevistador ya hizo todas sus preguntas sobre este problema. Sigue programando o avanza.",
     "ai_needs_accepted": "Una revisión necesita un envío Aceptado de este problema.",
     "ai_needs_failure": "Ejecuta o envía primero: esto necesita un resultado que falle.",
     "ai_locked_until_unlock": "Esto se abre cuando resuelvas el problema o tras 3 envíos fallidos.",
@@ -3976,6 +3977,60 @@
       "history": "Viste una respuesta retenida del tutor en este problema.",
       "progress_one": "{{count}} problema en el que viste una respuesta retenida del tutor (solo una etiqueta: nada más cambia).",
       "progress_other": "{{count}} problemas en los que viste una respuesta retenida del tutor (solo una etiqueta: nada más cambia)."
+    }
+  },
+  "interviewer": {
+    "tab": "Entrevistador",
+    "label": "Entrevistador con IA",
+    "history": "Entrevista con IA",
+    "classic": "Clásico",
+    "choose": "Entrevistador",
+    "setupNote": "Una IA te hace preguntas mientras resuelves, fase por fase. Cada turno envía el problema, tu código y tus respuestas al proveedor de IA que configuraste. No se envía nada hasta que pulses Empezar.",
+    "where": "Abre un problema: el entrevistador está en su pestaña Entrevistador.",
+    "title": "Entrevistador · problema {{n}} de {{total}}",
+    "phase": "Fase: {{phase}} · quedan {{time}}",
+    "turns": "Preguntas {{used}}/{{total}}",
+    "phases": {
+      "clarify": "Aclarar",
+      "approach": "Enfoque",
+      "code": "Código",
+      "test": "Pruebas",
+      "complexity": "Complejidad y seguimiento"
+    },
+    "moveOn": "Avanzar",
+    "nextProblem": "Siguiente problema",
+    "submit": "Enviar solución",
+    "elsewhere": "El entrevistador está en el otro problema:",
+    "transcript": "Transcripción de la entrevista",
+    "ai": "Entrevistador",
+    "you": "Tú",
+    "held": "La respuesta del entrevistador se parecía demasiado a una solución, así que se retuvo. Pulsa Continuar para recibir otra pregunta.",
+    "thinking": "El entrevistador está pensando…",
+    "beginIntro": "El entrevistador hace una pregunta cada vez y sigue el reloj. Responde con tus palabras; solo puede señalar líneas de tu código.",
+    "begin": "Empezar",
+    "full": "El entrevistador ya hizo todas sus preguntas sobre este problema. Sigue programando o avanza.",
+    "doneHint": "El entrevistador terminó con este problema. Avanza cuando quieras.",
+    "answer": "Tu respuesta",
+    "placeholder": "Responde, pregunta o piensa en voz alta… (Ctrl+Enter envía)",
+    "continue": "Continuar",
+    "send": "Enviar",
+    "debrief": {
+      "title": "Valoración del entrevistador",
+      "apart": "La opinión de la IA sobre la entrevista. Nunca cambia tus veredictos ni tu puntuación de arriba.",
+      "intro": "Pide una valoración: notas de cada fase, una rúbrica y qué practicar después. Envía los problemas, tu código final y la transcripción.",
+      "ask": "Pedir la valoración",
+      "rubric": "Rúbrica · opinión de la IA (no es tu veredicto)",
+      "criteria": {
+        "communication": "Comunicación",
+        "problem_solving": "Resolución de problemas",
+        "code_quality": "Calidad del código",
+        "testing": "Pruebas",
+        "complexity_analysis": "Análisis de complejidad"
+      },
+      "strengths": "Puntos fuertes",
+      "practise": "Practica después",
+      "held": "La valoración se parecía demasiado a la solución de un problema que aún no resolviste, así que se retuvo.",
+      "showConfirm": "¿Mostrar la valoración? Puede destripar un problema que no resolviste. Tus veredictos y tu puntuación no cambian; los problemas sin resolver se marcan como resueltos con ayuda."
     }
   }
 }

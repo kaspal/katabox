@@ -30,7 +30,7 @@ export function sameComplexity(read: string, estimate: ComplexityClass): boolean
   return norm(read) === norm(notation(estimate));
 }
 
-function ScoreDots({ score }: { score: number }) {
+export function ScoreDots({ score }: { score: number }) {
   return (
     <span className="inline-flex gap-0.5" aria-hidden>
       {[1, 2, 3, 4, 5].map((i) => (
@@ -40,7 +40,7 @@ function ScoreDots({ score }: { score: number }) {
   );
 }
 
-function PractiseLinkItem({ link }: { link: PractiseLink }) {
+export function PractiseLinkItem({ link }: { link: PractiseLink }) {
   const patternLabel = usePatternLabel();
   const target = link.target;
   if (target.type === "pattern") {

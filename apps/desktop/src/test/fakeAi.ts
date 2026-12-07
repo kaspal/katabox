@@ -8,6 +8,8 @@ import type {
   AiConfigInput,
   AiFeature,
   AiFollowupRequest,
+  AiInterviewTurnRequest,
+  AiInterviewView,
   AiNudges,
   AiOutcome,
   AiOutput,
@@ -16,6 +18,8 @@ import type {
   AiTurn,
   AiUsage,
   AppError,
+  DebriefOut,
+  InterviewView,
 } from "@/bindings";
 
 export const AI_OFF: AiConfig = {
@@ -148,7 +152,33 @@ function scripted(request: AiRequest): AiOutput | null {
   return out;
 }
 
-export function createFakeAi(opts: { config?: Partial<AiConfig>; archKey?: boolean; nudges?: Partial<AiNudges> } = {}) {
+export const DEBRIEF_OUT: DebriefOut = {
+  problems: [
+    { problem_id: "valid-brackets", phases: [{ phase: "approach", note: "Reached a stack idea quickly." }] },
+    { problem_id: "merge-meetings", phases: [{ phase: "test", note: "Tested only the given example." }] },
+  ],
+  rubric: {
+    communication: { score: 4, why: "Explained each step." },
+    problem_solving: { score: 3, why: "Needed a nudge on sorting." },
+    code_quality: { score: 4, why: "Clear names." },
+    testing: { score: 2, why: "Few edge cases." },
+    complexity_analysis: { score: 3, why: "Time right, space missed." },
+  },
+  strengths: ["Asked about empty input first."],
+  practise: [{ text: "Sorting intervals", target: { type: "pattern", id: "intervals" } }],
+};
+
+const INTERVIEWER_SAYS = [
+  "Before any code: what are the inputs, and what happens on an empty string?",
+  "How would you approach it?",
+  "Go ahead and code it.",
+];
+
+/** `session`: the fake's running mock interview, for the AI interviewer. */
+export function createFakeAi(
+  opts: { config?: Partial<AiConfig>; archKey?: boolean; nudges?: Partial<AiNudges> } = {},
+  session: () => InterviewView | null = () => null,
+) {
   const ai = {
     config: { ...AI_OFF, ...opts.config } as AiConfig,
     archKey: opts.archKey ?? false,
@@ -167,6 +197,12 @@ export function createFakeAi(opts: { config?: Partial<AiConfig>; archKey?: boole
     followups: [] as AiFollowupRequest[],
     cancelled: [] as number[],
     key: null as string | null,
+    /** The running AI interview, past ones by session id, and the turns asked. */
+    interview: null as AiInterviewView | null,
+    interviews: new Map<number, AiInterviewView>(),
+    interviewTurns: [] as AiInterviewTurnRequest[],
+    /** The next interviewer reply is held back by the spoiler filter. */
+    interviewHeld: false,
   };
   let nextResponse = 1;
   const isError = (x: AiOutcome | AppError): x is AppError => "code" in x;
@@ -273,6 +309,117 @@ export function createFakeAi(opts: { config?: Partial<AiConfig>; archKey?: boole
     }),
     aiAssisted: vi.fn(async () => ai.assisted),
     aiNudgesLeft: vi.fn(async () => ai.nudges),
+    // The AI interviewer (ADR 0048), mimicking Rust's rules loosely.
+    aiInterviewAttach: vi.fn(async (): Promise<AiInterviewView> => {
+      const s = session();
+      if (!s) throw { code: "not_found", message: "no mock interview is running" };
+      if (ai.config.provider === null && ai.config.fake === null) throw { code: "ai_not_configured", message: "off" };
+      const slot = (s.ends_at - s.started_at) / s.problems.length;
+      ai.interview = {
+        id: s.id,
+        session_id: s.id,
+        provider: ai.config.provider ?? "fake",
+        model: ai.config.model,
+        running: true,
+        current: 0,
+        problems: s.problems.map((p, i) => ({
+          problem_id: p.id,
+          started_at: i === 0 ? s.started_at : null,
+          ends_at: s.started_at + slot * (i + 1),
+          phase: "clarify",
+          phase_ends_at: s.started_at + slot * 0.15,
+          turns_used: 0,
+        })),
+        turns: [],
+        debrief: null,
+        debrief_held: false,
+        input_tokens: 0,
+        output_tokens: 0,
+        cost_usd: null,
+      };
+      ai.interviews.set(s.id, ai.interview);
+      return ai.interview;
+    }),
+    aiInterviewCurrent: vi.fn(async () => (session() ? ai.interview : null)),
+    aiInterviewForSession: vi.fn(async (sessionId: number) => ai.interviews.get(sessionId) ?? null),
+    aiInterviewSessions: vi.fn(async () => [...ai.interviews.keys()]),
+    aiInterviewMoveOn: vi.fn(async (): Promise<AiInterviewView> => {
+      const v = ai.interview;
+      if (!v) throw { code: "not_found", message: "no interview" };
+      const order = ["clarify", "approach", "code", "test", "complexity"] as const;
+      const p = v.problems[v.current];
+      const i = order.indexOf(p.phase);
+      ai.interview =
+        i < order.length - 1
+          ? { ...v, problems: v.problems.map((x, k) => (k === v.current ? { ...x, phase: order[i + 1] } : x)) }
+          : { ...v, current: v.current + 1, problems: v.problems.map((x, k) => (k === v.current + 1 ? { ...x, started_at: Date.now() } : x)) };
+      ai.interviews.set(v.session_id, ai.interview);
+      return ai.interview;
+    }),
+    aiInterviewPreview: vi.fn(async (request: AiInterviewTurnRequest): Promise<AiPreview> => ({
+      feature: "interview_turn",
+      provider: ai.config.provider ?? "fake",
+      model: ai.config.model,
+      endpoint: "https://api.anthropic.com/v1/messages",
+      body: JSON.stringify({ messages: [{ role: "user", content: request.code }] }, null, 2),
+      est_input_tokens: 900,
+      max_output_tokens: 600,
+      est_cost_usd: 0.008,
+      cached: false,
+      unlocked: false,
+    })),
+    aiInterviewTurn: vi.fn(async (request: AiInterviewTurnRequest) => {
+      ai.interviewTurns.push(request);
+      const v = ai.interview;
+      if (!v) throw { code: "not_found", message: "no interview" };
+      if (v.problems[v.current].problem_id !== request.problem_id) throw { code: "invalid_input", message: "the interviewer is on the other problem" };
+      const next = ai.next;
+      ai.next = null;
+      if (next && isError(next)) throw next;
+      const held = ai.interviewHeld;
+      ai.interviewHeld = false;
+      const p = v.problems[v.current];
+      const turns = [...v.turns];
+      const now = Date.now();
+      if (request.text) turns.push({ n: turns.length + 1, ai: false, problem_id: p.problem_id, phase: p.phase, text: request.text, highlight: [], done: false, created_at: now });
+      if (!held) {
+        turns.push({
+          n: turns.length + 1,
+          ai: true,
+          problem_id: p.problem_id,
+          phase: p.phase,
+          text: INTERVIEWER_SAYS[Math.min(p.turns_used, INTERVIEWER_SAYS.length - 1)],
+          highlight: p.turns_used === 1 ? [{ from: 1, to: 2 }] : [],
+          done: false,
+          created_at: now,
+        });
+      }
+      ai.interview = {
+        ...v,
+        turns,
+        input_tokens: v.input_tokens + 900,
+        output_tokens: v.output_tokens + 60,
+        problems: v.problems.map((x, k) => (k === v.current && !held ? { ...x, turns_used: x.turns_used + 1 } : x)),
+      };
+      ai.interviews.set(v.session_id, ai.interview);
+      return { view: ai.interview, held: held ? ("similar" as const) : null };
+    }),
+    aiInterviewDebrief: vi.fn(async (sessionId: number): Promise<AiInterviewView> => {
+      const v = ai.interviews.get(sessionId);
+      if (!v) throw { code: "not_found", message: "no interview" };
+      const next = ai.next;
+      ai.next = null;
+      if (next && isError(next)) throw next;
+      const done = { ...v, running: false, debrief: DEBRIEF_OUT };
+      ai.interviews.set(sessionId, done);
+      return done;
+    }),
+    aiInterviewShowDebrief: vi.fn(async (sessionId: number): Promise<AiInterviewView> => {
+      const v = ai.interviews.get(sessionId)!;
+      const shown = { ...v, debrief_held: false, debrief: DEBRIEF_OUT };
+      ai.interviews.set(sessionId, shown);
+      return shown;
+    }),
   };
   return { ai, methods };
 }

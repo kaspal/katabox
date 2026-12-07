@@ -13,6 +13,7 @@ use kb_app::ai::{
     AiAssisted, AiConfig, AiConfigInput, AiConnection, AiFeature, AiFollowupRequest, AiNudges,
     AiOutcome, AiPreview, AiRequest, AiTurn, AiUsage,
 };
+use kb_app::ai_interview::{AiInterviewOutcome, AiInterviewTurnRequest, AiInterviewView};
 use kb_app::comforts::{SearchResults, SnippetInput};
 use kb_app::debug::{DebugAction, DebugInspect, DebugReference, DebugStart, DebugView};
 use kb_app::interview::{InterviewResult, InterviewSetup, InterviewView};
@@ -1710,6 +1711,86 @@ async fn ai_nudges_left(state: State<'_, AppState>, problem_id: String) -> Res<A
     state.app()?.ai_nudges_left(problem_id).await
 }
 
+// --- The AI interviewer (ADR 0048) --------------------------------------------------------
+// Only `ai_interview_turn` and `ai_interview_debrief` make a network request, when the user
+// starts one ("Begin", "Send", "Continue", "Get the debrief").
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_interview_attach(state: State<'_, AppState>, lang: String) -> Res<AiInterviewView> {
+    state.app()?.ai_interview_attach(lang).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_interview_current(state: State<'_, AppState>) -> Res<Option<AiInterviewView>> {
+    state.app()?.ai_interview_current().await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_interview_for_session(
+    state: State<'_, AppState>,
+    session_id: i64,
+) -> Res<Option<AiInterviewView>> {
+    state.app()?.ai_interview_for_session(session_id).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_interview_sessions(state: State<'_, AppState>) -> Res<Vec<i64>> {
+    state.app()?.ai_interview_sessions().await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_interview_move_on(state: State<'_, AppState>) -> Res<AiInterviewView> {
+    state.app()?.ai_interview_move_on().await
+}
+
+/// Exactly what the next interviewer turn would send. Makes no request.
+#[tauri::command]
+#[specta::specta]
+async fn ai_interview_preview(
+    state: State<'_, AppState>,
+    request: AiInterviewTurnRequest,
+) -> Res<AiPreview> {
+    state.app()?.ai_interview_preview(request).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_interview_turn(
+    state: State<'_, AppState>,
+    request: AiInterviewTurnRequest,
+    request_id: u32,
+) -> Res<AiInterviewOutcome> {
+    state.app()?.ai_interview_turn(request, request_id).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_interview_debrief(
+    state: State<'_, AppState>,
+    session_id: i64,
+    content_lang: UiLang,
+    request_id: u32,
+) -> Res<AiInterviewView> {
+    state
+        .app()?
+        .ai_interview_debrief(session_id, content_lang, request_id)
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn ai_interview_show_debrief(
+    state: State<'_, AppState>,
+    session_id: i64,
+) -> Res<AiInterviewView> {
+    state.app()?.ai_interview_show_debrief(session_id).await
+}
+
 /// Every command, for the invoke handler and the TypeScript bindings.
 fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
@@ -1887,6 +1968,15 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         clear_ai_history,
         ai_assisted,
         ai_nudges_left,
+        ai_interview_attach,
+        ai_interview_current,
+        ai_interview_for_session,
+        ai_interview_sessions,
+        ai_interview_move_on,
+        ai_interview_preview,
+        ai_interview_turn,
+        ai_interview_debrief,
+        ai_interview_show_debrief,
     ])
 }
 

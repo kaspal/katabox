@@ -69,6 +69,7 @@ export function ResultsPane({
   stressPanel = null,
   visualizePanel = null,
   tutorPanel = null,
+  tutorLabel,
   complexity = null,
 }: {
   problem: ProblemView;
@@ -95,6 +96,8 @@ export function ResultsPane({
   visualizePanel?: ReactNode;
   /** The AI tutor (ADR 0045); no tab when null. */
   tutorPanel?: ReactNode;
+  /** The tab's name (the AI interviewer replaces the tutor during an AI interview). */
+  tutorLabel?: string;
   /** The complexity profiler under an Accepted result (ADR 0024). */
   complexity?: ReactNode;
 }) {
@@ -151,7 +154,7 @@ export function ResultsPane({
           )}
           {tutorPanel && (
             <TabsTrigger value="tutor" className="px-2 text-xs" data-testid="tutor-tab">
-              {t("tutor.tab")}
+              {tutorLabel ?? t("tutor.tab")}
             </TabsTrigger>
           )}
         </TabsList>

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Square } from "lucide-react";
+import { ArrowRight, Bot, Square } from "lucide-react";
 import type { InterviewResult, Language } from "@/bindings";
 import { Page } from "@/components/Page";
 import { ErrorNotice } from "@/components/ErrorNotice";
@@ -16,15 +16,21 @@ import { api } from "@/lib/api";
 import { formatClock, useInterviewActive, useInvalidateInterview } from "@/lib/modes";
 import { usePrefs } from "@/lib/prefs";
 import { JUDGE_LANGUAGES } from "@/lib/settings";
+import { useAiConfig, useAiInterview } from "@/lib/queries";
 import { Scorecard, useRemaining } from "@/practice/interview";
+import { InterviewDebrief } from "@/tutor/InterviewDebrief";
+import { tutorReady } from "@/tutor/useTutorRequest";
 
 const DURATIONS = [30, 45, 60] as const;
 const MIXES = ["easy+easy", "easy+medium", "medium+medium", "medium+hard", "hard+hard"] as const;
 
 export function Interview() {
   const { t } = useTranslation();
-  const { lang } = usePrefs();
+  const { lang, uiLang } = usePrefs();
   const active = useInterviewActive();
+  const aiConfig = useAiConfig();
+  const aiReady = tutorReady(aiConfig.data);
+  const aiInterview = useAiInterview(!!active.data);
   const invalidate = useInvalidateInterview();
   const patternLabel = usePatternLabel();
   const remaining = useRemaining(active.data?.ends_at ?? null);
@@ -34,6 +40,8 @@ export function Interview() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [result, setResult] = useState<InterviewResult | null>(null);
+  // Classic is the default; the AI interviewer is offered only when the tutor is set up.
+  const [interviewer, setInterviewer] = useState<"classic" | "ai">("classic");
 
   const start = async () => {
     setBusy(true);
@@ -41,6 +49,15 @@ export function Interview() {
     setResult(null);
     try {
       await api.startInterview({ duration_min: duration, mix, languages }, lang);
+      // Attaching makes no request; "Begin" in the workspace sends the first turn. If it
+      // fails, the session runs as a classic one.
+      if (interviewer === "ai" && aiReady) {
+        try {
+          await api.aiInterviewAttach(uiLang);
+        } catch (e) {
+          setError(e);
+        }
+      }
       invalidate();
     } catch (e) {
       setError(e);
@@ -70,7 +87,15 @@ export function Interview() {
         ) : active.data ? (
           <section className="space-y-3 rounded-lg border bg-card p-5" data-testid="interview-running">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-semibold">{t("practice.interview.running")}</h2>
+              <h2 className="flex items-center gap-2 font-semibold">
+                {t("practice.interview.running")}
+                {aiInterview.data && (
+                  <span className="inline-flex items-center gap-1 rounded border px-1.5 text-xs font-normal" data-testid="interview-ai-label">
+                    <Bot aria-hidden className="size-3.5" />
+                    {t("interviewer.label")}
+                  </span>
+                )}
+              </h2>
               <span className="font-mono text-2xl tabular-nums" data-testid="interview-remaining">
                 {t("practice.interview.remaining", { time: formatClock(remaining ?? active.data.remaining_s) })}
               </span>
@@ -93,6 +118,7 @@ export function Interview() {
                 </li>
               ))}
             </ul>
+            {aiInterview.data && <p className="text-sm text-muted-foreground">{t("interviewer.where")}</p>}
             <p className="text-xs text-muted-foreground">
               {t("practice.interview.languages")}: {active.data.languages.map((l) => t(`languages.${l}`)).join(", ")}
             </p>
@@ -107,6 +133,7 @@ export function Interview() {
               <section className="space-y-3 rounded-lg border bg-card p-5">
                 <h2 className="font-semibold">{t("practice.interview.scorecard")}</h2>
                 <Scorecard result={result} />
+                <InterviewDebrief sessionId={result.id} titles={new Map(result.titles)} />
               </section>
             )}
             <section className="space-y-4 rounded-lg border bg-card p-5" data-testid="interview-setup">
@@ -157,6 +184,26 @@ export function Interview() {
                   ))}
                 </div>
               </div>
+              {aiReady && (
+                <div className="grid grid-cols-[140px_1fr] items-center gap-4 text-sm">
+                  <span className="text-muted-foreground">{t("interviewer.choose")}</span>
+                  <ToggleGroup
+                    type="single"
+                    variant="outline"
+                    size="sm"
+                    aria-label={t("interviewer.choose")}
+                    value={interviewer}
+                    onValueChange={(v) => v && setInterviewer(v as "classic" | "ai")}
+                    data-testid="interviewer-choice"
+                  >
+                    <ToggleGroupItem value="classic" className="px-3">{t("interviewer.classic")}</ToggleGroupItem>
+                    <ToggleGroupItem value="ai" className="px-3">{t("interviewer.label")}</ToggleGroupItem>
+                  </ToggleGroup>
+                  {interviewer === "ai" && (
+                    <p className="col-start-2 text-xs text-muted-foreground">{t("interviewer.setupNote")}</p>
+                  )}
+                </div>
+              )}
               <Button onClick={() => void start()} disabled={busy || languages.length === 0}>
                 {t("practice.interview.start")}
               </Button>

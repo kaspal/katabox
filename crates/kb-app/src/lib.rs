@@ -12,6 +12,7 @@
 //!   Report.
 
 pub mod ai;
+pub mod ai_interview;
 pub mod authoring;
 pub mod backup;
 mod calibration;

@@ -389,7 +389,7 @@ pub fn ai_error(e: TutorError) -> AppError {
     AppError::new(code, e.to_string())
 }
 
-fn invalid(msg: impl Into<String>) -> AppError {
+pub(crate) fn invalid(msg: impl Into<String>) -> AppError {
     AppError::new(AppErrorCode::InvalidInput, msg)
 }
 
@@ -397,17 +397,17 @@ fn text_ok(s: &str, max: usize) -> bool {
     !s.is_empty() && s.chars().count() <= max && !s.chars().any(char::is_control)
 }
 
-fn question_ok(s: &str) -> bool {
+pub(crate) fn question_ok(s: &str) -> bool {
     !s.is_empty()
         && s.chars().count() <= MAX_QUESTION
         && !s.chars().any(|c| c.is_control() && c != '\n')
 }
 
-fn tokens(n: u64) -> i64 {
+pub(crate) fn tokens(n: u64) -> i64 {
     i64::try_from(n).unwrap_or(i64::MAX)
 }
 
-fn unsigned(n: i64) -> u64 {
+pub(crate) fn unsigned(n: i64) -> u64 {
     u64::try_from(n).unwrap_or(0)
 }
 
@@ -424,7 +424,7 @@ fn cap(s: &str, max: usize) -> String {
 }
 
 /// A JSON value, or its capped text when it is too large to send whole.
-fn cap_value(v: &Value) -> Value {
+pub(crate) fn cap_value(v: &Value) -> Value {
     let text = v.to_string();
     if text.len() <= MAX_VALUE {
         v.clone()
@@ -444,7 +444,7 @@ fn kind_id(k: TestKind) -> &'static str {
 
 /// The language label the model sees: the judge language, or `javascript` for the TypeScript
 /// entry's JavaScript mode.
-fn code_language(language: Language, script_mode: bool) -> String {
+pub(crate) fn code_language(language: Language, script_mode: bool) -> String {
     if script_mode && language == Language::TypeScript {
         "javascript".into()
     } else {
@@ -686,7 +686,10 @@ impl App {
 
     /// The provider for the current config. `need_key`: refuse without a stored key where the
     /// provider needs one (a preview doesn't: it never sends).
-    async fn ai_provider(&self, need_key: bool) -> Result<(Box<dyn Provider>, String, String)> {
+    pub(crate) async fn ai_provider(
+        &self,
+        need_key: bool,
+    ) -> Result<(Box<dyn Provider>, String, String)> {
         #[cfg(debug_assertions)]
         if let Some(s) = self.fake_scenario().await? {
             #[cfg(test)]
@@ -748,7 +751,7 @@ impl App {
     }
 
     /// Solved, or [`EDITORIAL_FAILURES`] failed submissions: the editorial's rule.
-    async fn problem_unlocked(&self, problem: &str) -> Result<bool> {
+    pub(crate) async fn problem_unlocked(&self, problem: &str) -> Result<bool> {
         let subs = self.store.user.list_submissions(problem).await?;
         let solved = subs.iter().any(|s| s.verdict.is_accepted());
         let failed = subs.iter().filter(|s| !s.verdict.is_accepted()).count();
@@ -801,7 +804,11 @@ impl App {
         Some(t.safe())
     }
 
-    fn verdict_view(from: &str, report: &Report, public: &[kb_store::PublicTest]) -> VerdictView {
+    pub(crate) fn verdict_view(
+        from: &str,
+        report: &Report,
+        public: &[kb_store::PublicTest],
+    ) -> VerdictView {
         let passed = report
             .tests
             .iter()
@@ -824,7 +831,7 @@ impl App {
     /// The link targets a review may use: the Learn topics of the problem's pattern, the
     /// pattern ids, and this problem's own follow-ups (titles already on its page). No other
     /// problem's text is sent (plan D-T17).
-    async fn link_catalogue(
+    pub(crate) async fn link_catalogue(
         &self,
         view: &kb_store::ProblemView,
         lang: UiLang,
@@ -1195,7 +1202,7 @@ impl App {
     }
 
     /// Registers a request so `ai_cancel` can stop it.
-    fn begin(&self, request_id: u32) -> Result<watch::Receiver<bool>> {
+    pub(crate) fn begin(&self, request_id: u32) -> Result<watch::Receiver<bool>> {
         let (tx, rx) = run::cancel_pair();
         let mut m = self.ai.inflight.lock().unwrap_or_else(|e| e.into_inner());
         if m.contains_key(&request_id) {
@@ -1205,7 +1212,7 @@ impl App {
         Ok(rx)
     }
 
-    fn end(&self, request_id: u32) {
+    pub(crate) fn end(&self, request_id: u32) {
         self.ai
             .inflight
             .lock()
