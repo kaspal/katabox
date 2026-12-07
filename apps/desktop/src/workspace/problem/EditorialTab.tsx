@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { BookOpenCheck, Lock } from "lucide-react";
@@ -10,7 +11,16 @@ import { SeeItAnimated } from "@/workspace/problem/SeeItAnimated";
 
 /** Locked until solved or after enough failed submissions (decided in kb-app). The
  * "See it animated" Learn links name the technique, so they unlock with it. */
-export function EditorialTab({ problemId, pack = false }: { problemId: string; pack?: boolean }) {
+export function EditorialTab({
+  problemId,
+  pack = false,
+  extra,
+}: {
+  problemId: string;
+  pack?: boolean;
+  /** Shown under an unlocked editorial (the AI tutor's questions, ADR 0045). */
+  extra?: (text: string) => ReactNode;
+}) {
   const { t } = useTranslation();
   const { lang } = usePrefs();
   const q = useQuery({
@@ -45,6 +55,7 @@ export function EditorialTab({ problemId, pack = false }: { problemId: string; p
       </p>
       <SeeItAnimated problemId={problemId} />
       <Markdown text={e.text ?? ""} trust={pack ? "pack" : "app"} />
+      {extra?.(e.text ?? "")}
     </div>
   );
 }

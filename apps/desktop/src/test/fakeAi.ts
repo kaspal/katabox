@@ -64,6 +64,27 @@ export const WHY_OUT: AiOutput = {
   },
 };
 
+/** Steps over the 8-line test draft; line 8 never runs in the fake debugger's trace. */
+export const EXPLAIN_OUT: AiOutput = {
+  feature: "explain",
+  output: {
+    overview: "The code looks up each number's partner in a map of the numbers seen so far.",
+    steps: [
+      { text: "The function takes the numbers and the target.", lines: { from: 1, to: 1 } },
+      { text: "`seen` maps each number to its index.", lines: { from: 2, to: 2 } },
+      { text: "The loop stores the number, then looks for its partner.", lines: { from: 6, to: 7 } },
+      { text: "No pair: an empty list.", lines: { from: 8, to: 8 } },
+    ],
+  },
+};
+
+export const EDITORIAL_OUT: AiOutput = {
+  feature: "explain_editorial",
+  output: {
+    answer: ['A map answers "have I seen the partner?" in constant time:', "", "```python", "if need in seen:", "    return [seen[need], i]", "```"].join("\n"),
+  },
+};
+
 let created = 1_700_000_000_000;
 
 export function outcome(output: AiOutput | null, extra: Partial<AiOutcome> = {}): AiOutcome {
@@ -83,7 +104,21 @@ export function outcome(output: AiOutput | null, extra: Partial<AiOutcome> = {})
   };
 }
 
-const OUTPUT: Partial<Record<AiFeature, AiOutput>> = { nudge: NUDGE_OUT, why: WHY_OUT };
+const OUTPUT: Partial<Record<AiFeature, AiOutput>> = {
+  nudge: NUDGE_OUT,
+  why: WHY_OUT,
+  explain: EXPLAIN_OUT,
+  explain_editorial: EDITORIAL_OUT,
+};
+
+/** "Explain a selection" answers with one step inside the selection, like the real contract. */
+function scripted(request: AiRequest): AiOutput | null {
+  const out = OUTPUT[request.feature] ?? null;
+  if (out?.feature === "explain" && request.selection) {
+    return { feature: "explain", output: { overview: "Just these lines.", steps: [{ text: "They store the number.", lines: request.selection }] } };
+  }
+  return out;
+}
 
 export function createFakeAi(opts: { config?: Partial<AiConfig>; archKey?: boolean; nudges?: Partial<AiNudges> } = {}) {
   const ai = {
@@ -163,7 +198,7 @@ export function createFakeAi(opts: { config?: Partial<AiConfig>; archKey?: boole
       const next = ai.next;
       ai.next = null;
       if (next && isError(next)) throw next;
-      const out = next ?? outcome(OUTPUT[request.feature] ?? null);
+      const out = next ?? outcome(scripted(request));
       const answer = { ...out, response_id: nextResponse++ };
       ai.latest.set(`${request.feature}:${request.problem_id}`, answer);
       if (request.feature === "nudge" && answer.output) {

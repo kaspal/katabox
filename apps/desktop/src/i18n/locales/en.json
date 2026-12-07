@@ -3897,6 +3897,31 @@
       "ask": "Ask why",
       "needsFailure": "Run or submit first: this needs a result that is not Accepted.",
       "suspects": "Lines to look at"
+    },
+    "explain": {
+      "title": "Explain my code",
+      "blurb": "What your code does, step by step, pinned to its lines.",
+      "ask": "Explain",
+      "selection": "Explain lines {{lines}}",
+      "selectionLine": "Explain line {{line}}",
+      "selectionNone": "Explain a selection",
+      "selectionHint": "Select lines in the editor to explain just those.",
+      "steps": "Steps",
+      "step": "Step {{n}} of {{total}}",
+      "prev": "Previous step",
+      "next": "Next step",
+      "debugger": "Show in the debugger",
+      "shown": "The debugger is paused on these lines: the Debug tab shows the variables.",
+      "notRun": "These lines don't run on the debugger's test."
+    },
+    "editorial": {
+      "title": "Ask about the editorial",
+      "blurb": "A question about any part of the editorial. The answer may include code.",
+      "part": "Which part",
+      "whole": "The whole editorial",
+      "question": "Your question",
+      "placeholder": "Why does this work?",
+      "ask": "Ask"
     }
   }
 }
