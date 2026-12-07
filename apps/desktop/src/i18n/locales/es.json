@@ -585,7 +585,8 @@
       "learn": "Aprender",
       "data": "Datos",
       "about": "Acerca de",
-      "packs": "Paquetes"
+      "packs": "Paquetes",
+      "tutor": "Tutor con IA"
     },
     "window": {
       "label": "Ventana",
@@ -607,6 +608,70 @@
       "firstRunAfterUpdate": "Tras instalar o actualizar",
       "always": "Siempre",
       "never": "Nunca"
+    },
+    "tutor": {
+      "intro": "Tutor con IA opcional: pistas, explicaciones y revisiones que nunca cambian un veredicto, la puntuación ni la racha. Desactivado hasta que elijas un proveedor.",
+      "provider": "Proveedor",
+      "providers": {
+        "off": "Desactivada",
+        "anthropic": "Anthropic",
+        "openai-compat": "Compatible con OpenAI"
+      },
+      "model": "Modelo",
+      "hint": {
+        "balanced": "equilibrado",
+        "cheapest": "el más barato",
+        "deepest": "el más profundo"
+      },
+      "customModel": "Id de modelo propio",
+      "server": "Servidor",
+      "servers": {
+        "ollama": "Ollama (este equipo)",
+        "lm-studio": "LM Studio (este equipo)",
+        "openai": "OpenAI"
+      },
+      "customUrl": "URL propia",
+      "baseUrl": "URL del servidor",
+      "urlRule": "https, o http solo para este equipo (localhost)",
+      "serverModels": "Modelos del servidor",
+      "key": "Clave de API",
+      "keyTitle": "Guarda tu clave de API",
+      "keyIntro": "La clave va directa al llavero del sistema (Administrador de credenciales de Windows). La app no vuelve a mostrarla, no la escribe en su base de datos y solo la envía al proveedor.",
+      "keyStored": "Guardada en el llavero del sistema",
+      "keyNone": "No hay clave guardada",
+      "keyOptional": "No hay clave guardada (los servidores locales no suelen necesitarla)",
+      "noKeychain": "Este sistema aún no tiene un llavero que la app pueda usar",
+      "setKey": "Guardar clave",
+      "replaceKey": "Cambiar clave",
+      "removeKey": "Quitar clave",
+      "removeConfirm": "¿Quitar la clave de API del llavero del sistema?",
+      "save": "Guardar",
+      "test": "Conexión",
+      "testButton": "Probar la conexión",
+      "testOk_one": "Conectado a {{endpoint}}: {{count}} modelo disponible.",
+      "testOk_other": "Conectado a {{endpoint}}: {{count}} modelos disponibles.",
+      "timeouts": "Tiempos de espera",
+      "connect": "Conexión (s)",
+      "total": "Respuesta (s)",
+      "usage": "Tokens usados hasta ahora",
+      "usageNone": "Aún no hay peticiones a la IA.",
+      "requests": "Peticiones",
+      "tokensIn": "Tokens de entrada",
+      "tokensOut": "Tokens de salida",
+      "cost": "Coste",
+      "resetPreviews": "Volver a mostrar la vista previa",
+      "clear": "Borrar el historial de IA",
+      "clearConfirm": "¿Borrar las respuestas del tutor, los hilos de revisión y los contadores de pistas? Tu clave y el contador de tokens se conservan.",
+      "cleared": "Historial del tutor borrado.",
+      "privacyTitle": "Qué se envía y a quién",
+      "privacy": "Solo cuando pulsas Enviar: el enunciado, tu código, tus últimos resultados (una prueba oculta solo por su número, veredicto y código de mensaje; nunca su entrada ni su salida) y las pistas que has abierto, al proveedor que elijas aquí. Ves la petición antes de que salga. No se envía nada en segundo plano. El tutor explica y pregunta; nunca cambia un veredicto, la puntuación, la racha ni los repasos.",
+      "billing": "El uso de la API de Anthropic lo factura Anthropic, aparte de cualquier suscripción a Claude.",
+      "fake": "Proveedor de IA falso",
+      "fakeHint": "Solo desarrollo: respuestas grabadas, sin red",
+      "archKey": "KataBox Arch",
+      "archKeyUse": "Usar la clave guardada en KataBox Arch",
+      "archKeyNote": "La copia dentro del llavero del sistema; la clave nunca se muestra.",
+      "archKeyCopied": "Clave copiada de KataBox Arch."
     }
   },
   "languages": {
@@ -3762,5 +3827,76 @@
     "badJson": "Aún no es JSON válido: se conserva el último valor válido.",
     "insertStarter": "Insertar el código inicial",
     "replaceStarter": "Sustituir por el código inicial"
+  },
+  "tutor": {
+    "tab": "Tutor",
+    "cancel": "Cancelar",
+    "preparing": "Preparando la petición…",
+    "thinking": "Esperando la respuesta…",
+    "retry": "Reintentar",
+    "retryIn_one": "Puedes reintentar en {{count}} segundo.",
+    "retryIn_other": "Puedes reintentar en {{count}} segundos.",
+    "strongerModel": "Un modelo más grande puede seguir mejor el formato de respuesta.",
+    "openSettings": "Abrir Ajustes",
+    "line": "Línea {{line}}",
+    "lines": "Líneas {{lines}}",
+    "showLine": "Mostrar la línea {{line}} en el editor",
+    "showLines": "Mostrar las líneas {{lines}} en el editor",
+    "usage": "{{model}} · {{input}} tokens de entrada / {{output}} de salida",
+    "cached": "respuesta guardada",
+    "stale": "tu código ha cambiado desde entonces",
+    "again": "Preguntar de nuevo",
+    "note": "El tutor es una IA: puede equivocarse. Nunca cambia un veredicto, la puntuación, la racha ni los repasos, y nunca ve las pruebas ocultas.",
+    "setup": {
+      "text": "El tutor con IA está desactivado. Elige un proveedor en Ajustes para recibir pistas y explicaciones.",
+      "open": "Configurar el tutor"
+    },
+    "locked": {
+      "interview": "El tutor está desactivado durante una entrevista simulada.",
+      "kata": "El tutor está desactivado durante una kata."
+    },
+    "preview": {
+      "title": "¿Enviar esto a la IA?",
+      "intro": "Esto es exactamente lo que llega a tu proveedor. No se envía nada hasta que pulses Enviar.",
+      "endpoint": "Destino",
+      "model": "Modelo",
+      "size": "Tamaño",
+      "tokens": "unos {{input}} tokens de entrada, hasta {{output}} de salida",
+      "cost": "Coste estimado",
+      "costValue": "unos {{cost}}",
+      "whatGoes": "El enunciado, tu código y tus últimos resultados públicos. Las pruebas ocultas nunca se envían.",
+      "unlocked": "Este problema está desbloqueado, así que la respuesta puede incluir una solución completa.",
+      "keyNote": "La app añade tu clave de API y nunca se muestra aquí.",
+      "cached": "Ya hay una respuesta guardada para esta misma petición; enviarla de nuevo gasta tokens.",
+      "body": "Cuerpo de la petición",
+      "skip": "No volver a mostrar esta vista previa",
+      "send": "Enviar"
+    },
+    "held": {
+      "codeBlock": "La respuesta contenía código que parece una solución, así que se ha retenido.",
+      "similar": "La respuesta se parecía demasiado a la solución de referencia, así que se ha retenido.",
+      "next": "Prueba la siguiente pista o pide un empujón.",
+      "show": "Mostrar de todos modos",
+      "confirmTitle": "¿Mostrar la respuesta retenida?",
+      "confirmText": "Puede destriparte el problema. Tus veredictos y tu puntuación no cambian; el problema queda marcado como resuelto con ayuda.",
+      "confirmShow": "Mostrarla"
+    },
+    "nudge": {
+      "title": "Dame un empujón",
+      "blurb": "Un pequeño empujón en la buena dirección, sin la respuesta.",
+      "ask": "Empújame",
+      "left_one": "Te queda {{count}} empujón en este nivel de pista.",
+      "left_other": "Te quedan {{count}} empujones en este nivel de pista.",
+      "noneLeftHint": "No quedan empujones en este nivel. Prueba la pista {{tier}}.",
+      "noneLeft": "No quedan empujones. Relee las pistas o el enunciado.",
+      "openHints": "Abrir las pistas"
+    },
+    "why": {
+      "title": "¿Por qué falla?",
+      "blurb": "Dónde mirar en tu código y una pregunta que te guíe.",
+      "ask": "Preguntar por qué",
+      "needsFailure": "Ejecuta o envía primero: hace falta un resultado que no sea Aceptado.",
+      "suspects": "Líneas que revisar"
+    }
   }
 }

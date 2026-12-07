@@ -160,6 +160,7 @@ describe("Settings sections", () => {
       "Practice",
       "Languages and runtimes",
       "Learn",
+      "AI tutor",
       "Data",
       "Packs",
       "About",
@@ -174,7 +175,7 @@ describe("Settings sections", () => {
     expect(history.location.search).toContain("section=editor");
     expect(fake().api.setSetting).toHaveBeenCalledWith("settings.section", "editor");
 
-    await user.click(tabs[7]);
+    await user.click(tabs[8]);
     expect(await screen.findByRole("heading", { name: "About" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Editor" })).toBeNull();
   });

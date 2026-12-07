@@ -29,7 +29,7 @@ import { RowsTable } from "@/workspace/sql/RowsTable";
 import { NamedInputTables } from "@/workspace/sql/SqlViews";
 import { asRows, parseSqlTables } from "@/workspace/sql/tables";
 
-export type ResultsTab = "testcases" | "result" | "debug" | "visualize" | "stress";
+export type ResultsTab = "testcases" | "result" | "debug" | "visualize" | "stress" | "tutor";
 
 function usePhaseText() {
   const { t } = useTranslation();
@@ -68,6 +68,7 @@ export function ResultsPane({
   debugPanel = null,
   stressPanel = null,
   visualizePanel = null,
+  tutorPanel = null,
   complexity = null,
 }: {
   problem: ProblemView;
@@ -92,6 +93,8 @@ export function ResultsPane({
   stressPanel?: ReactNode;
   /** Stage K5: the Visualize view as its own tab (the debugger's replay snapshots). */
   visualizePanel?: ReactNode;
+  /** The AI tutor (ADR 0045); no tab when null. */
+  tutorPanel?: ReactNode;
   /** The complexity profiler under an Accepted result (ADR 0024). */
   complexity?: ReactNode;
 }) {
@@ -144,6 +147,11 @@ export function ResultsPane({
           {stressPanel && (
             <TabsTrigger value="stress" className="px-2 text-xs">
               {t("stress.tab")}
+            </TabsTrigger>
+          )}
+          {tutorPanel && (
+            <TabsTrigger value="tutor" className="px-2 text-xs" data-testid="tutor-tab">
+              {t("tutor.tab")}
             </TabsTrigger>
           )}
         </TabsList>
@@ -313,6 +321,7 @@ export function ResultsPane({
         {debugPanel && <TabsContent value="debug">{debugPanel}</TabsContent>}
         {visualizePanel && <TabsContent value="visualize">{visualizePanel}</TabsContent>}
         {stressPanel && <TabsContent value="stress">{stressPanel}</TabsContent>}
+        {tutorPanel && <TabsContent value="tutor">{tutorPanel}</TabsContent>}
       </div>
     </Tabs>
   );

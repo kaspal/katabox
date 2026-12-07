@@ -43,6 +43,7 @@ import { BackupSection } from "@/practice/backups";
 import { PacksSection } from "@/practice/packs";
 import { SETTINGS_SEARCH_INDEX } from "@/lib/settingsIndex";
 import { SnippetsPanel } from "@/practice/snippets";
+import { TutorFakeRow, TutorSettings } from "@/pages/settings/TutorSection";
 import { queryKeys, useAppInfo, useCalibration } from "@/lib/queries";
 import { SPLASH_MODES, type SplashMode, usePracticePrefs, useSplashPref } from "@/lib/practice";
 import {
@@ -864,6 +865,11 @@ export function Settings() {
             <LearnSection />
           </TabsContent>
 
+          <TabsContent value="tutor">
+            <Section title={t("settings.sections.tutor")}>
+              <TutorSettings />
+            </Section>
+          </TabsContent>
           <TabsContent value="data" className="space-y-4">
             <DataSection />
             <Section title={t("backup.title")}>
@@ -893,6 +899,7 @@ export function Settings() {
                       </Badge>
                     )}
                   </Row>
+                  {info.data.dev_data && <TutorFakeRow />}
                   <Row label={t("settings.contentPack")}>
                     <span className="font-mono" data-testid="content-pack">
                       {info.data.content.pack_id} {info.data.content.pack_version}

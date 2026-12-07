@@ -51,6 +51,8 @@ export type CodeEditorProps = {
   lspExtension?: Extension | null;
   /** The debugger's breakpoint gutter and paused line (ADR 0022); none when null. */
   debugExtension?: Extension | null;
+  /** The AI tutor's highlighted line ranges (ADR 0045); none when null. */
+  tutorExtension?: Extension | null;
   /** Font ligatures (off by default). */
   ligatures?: boolean;
   /** Spaces per indent; 0 or absent keeps the language's own (`editor.tab_width`). */
@@ -79,6 +81,7 @@ export function CodeEditor(props: CodeEditorProps) {
     readOnly: new Compartment(),
     lsp: new Compartment(),
     debug: new Compartment(),
+    tutor: new Compartment(),
   });
 
   const makeState = (doc: string): EditorState => {
@@ -105,6 +108,7 @@ export function CodeEditor(props: CodeEditorProps) {
       c.theme.of(themeExtension(p.fontSize ?? 14, p.ligatures)),
       c.lsp.of(p.lspExtension ?? []),
       c.debug.of(p.debugExtension ?? []),
+      c.tutor.of(p.tutorExtension ?? []),
       c.readOnly.of([EditorState.readOnly.of(!!p.readOnly), EditorView.editable.of(!p.readOnly)]),
       EditorView.contentAttributes.of({ "aria-label": p.ariaLabel }),
       EditorView.updateListener.of((u) => {
@@ -154,6 +158,7 @@ export function CodeEditor(props: CodeEditorProps) {
         c.theme.reconfigure(themeExtension(p.fontSize ?? 14, p.ligatures)),
         c.lsp.reconfigure(p.lspExtension ?? []),
         c.debug.reconfigure(p.debugExtension ?? []),
+        c.tutor.reconfigure(p.tutorExtension ?? []),
         c.readOnly.reconfigure([
           EditorState.readOnly.of(!!p.readOnly),
           EditorView.editable.of(!p.readOnly),
@@ -171,6 +176,7 @@ export function CodeEditor(props: CodeEditorProps) {
     props.ligatures,
     props.lspExtension,
     props.debugExtension,
+    props.tutorExtension,
   ]);
 
   // Load the grammar for the current language (and after switching documents).

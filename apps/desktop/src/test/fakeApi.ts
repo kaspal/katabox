@@ -79,6 +79,8 @@ import type {
   StopInfo,
 } from "@/bindings";
 
+import { createFakeAi } from "./fakeAi";
+
 /** The lines two-sum's reference runs on public test 1 (line 7 is `seen[n] = i`). */
 export const DEBUG_LINES = [2, 3, 4, 5, 7, 3, 4, 5, 7, 3, 4, 5, 7, 3, 4, 5, 7, 3, 4, 5, 6];
 
@@ -343,6 +345,8 @@ export function createFakeApi(
     withProgram?: boolean;
     /** List the SQL problem too (ADR 0031). */
     withSql?: boolean;
+    /** The AI tutor (ADR 0045): its config (default: off), Arch's key and the nudge count. */
+    ai?: Parameters<typeof createFakeAi>[0];
   } = {},
 ) {
   const installed = new Set<Language>(opts.installed ?? ["python", "typescript", "php"]);
@@ -447,6 +451,7 @@ export function createFakeApi(
     importError: null as AppError | null,
     opened: [] as string[],
   };
+  const tutor = createFakeAi(opts.ai);
   let nextListId = state.lists.length + 1;
   const summary = (id: string, lang: UiLang): ProblemSummary | null => {
     const p = PROBLEMS.find((x) => x.id === id);
@@ -1581,6 +1586,7 @@ export function createFakeApi(
       if (state.gate) await state.gate;
       return state.nextProfile ?? linearProfile();
     }),
+    ...tutor.methods,
   };
 
   /** The visualizer's snapshot of the scripted two-sum (ADR 0027), when asked for. */
@@ -1676,5 +1682,5 @@ export function createFakeApi(
       prints: at > 0 ? [{ step: 0, text: "starting\n" }] : [],
     };
   };
-  return { api, settings, drafts, notes, snapshots, submissions, state, snap, installed, holdInstall, dbg };
+  return { api, settings, drafts, notes, snapshots, submissions, state, snap, installed, holdInstall, dbg, ai: tutor.ai };
 }
