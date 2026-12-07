@@ -318,7 +318,7 @@ describe("Settings › AI tutor", () => {
     expect(fake.api.clearAiHistory).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Clear AI history" }));
     await waitFor(() => expect(fake.api.clearAiHistory).toHaveBeenCalledTimes(1));
-    expect(ask).toHaveBeenCalledWith(expect.stringContaining("Your key and the token counter stay"));
+    expect(ask).toHaveBeenCalledWith(expect.stringContaining("Your key, the token counter, nudge counts and \"With help\" marks stay"));
     expect(await screen.findByText("Tutor history cleared.")).toBeInTheDocument();
     ask.mockRestore();
   });

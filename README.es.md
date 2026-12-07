@@ -6,7 +6,7 @@
 
 [Read in English](README.md)
 
-> **Estado:** 1.0.0-beta.4, solo para Windows. Las versiones para Linux todavía no están disponibles. [Descárgalo desde la página de Releases](https://github.com/kaspal/katabox/releases).
+> **Estado:** 1.0.0-beta.5, solo para Windows. Las versiones para Linux todavía no están disponibles. [Descárgalo desde la página de Releases](https://github.com/kaspal/katabox/releases).
 
 ## Funciones
 
@@ -17,6 +17,7 @@
 - **Depurador y visualizador** para Python y TypeScript: avanza paso a paso por un caso de prueba y mira cómo cambian tus arreglos, cuadrículas, listas enlazadas, árboles, mapas y grafos; tras una ejecución que falla, recorre tu código y la solución de referencia lado a lado.
 - **Complejidad estimada** en 95 problemas: ejecuta tu solución con entradas cada vez más grandes y estima su complejidad temporal.
 - **Ayuda cuando te atascas:** pistas en tres niveles y una explicación para cada problema.
+- **Un tutor con IA opcional:** empujones, "¿por qué falla?", explicaciones de tu código, revisiones y un entrevistador con IA para las entrevistas simuladas, con Anthropic o un modelo en tu propio equipo (Ollama, LM Studio). Está apagado hasta que lo configuras, solo envía una solicitud cuando pulsas un botón, nunca envía las pruebas ocultas y retiene las respuestas que revelarían una solución.
 - **Aprender:** 118 temas en 14 materias, con animaciones paso a paso (58 también en vista isométrica), teoría, código de ejemplo y cuestionarios, además de 3 rutas de aprendizaje y 8 series de ejercicios de "leer el código".
 - **Un Inicio que planifica tu sesión:** continúa tu borrador, el problema del día, una kata del día y el siguiente paso de tu ruta, con tiempos estimados; tu semana, tus resueltos y qué ver ahora.
 - **Modos de práctica:** entrevistas simuladas con tiempo, repasos espaciados, problema del día, racha y listas personales; katas contra el reloj, una valoración por patrón, planes de estudio, un diario de errores, sesiones de concentración y una prueba de estrés contra tu propia fuerza bruta.
@@ -95,7 +96,8 @@ No se guarda nada en ningún otro lugar, salvo los archivos que exportes a la ca
 ## Sin conexión y privado
 
 - KataBox funciona completamente sin conexión una vez instalado un lenguaje.
-- Solo usa la red cuando instalas un lenguaje, para descargar los entornos de ejecución y los servidores de lenguaje. Cada archivo está fijado por URL, tamaño y SHA-256 y se comprueba antes de descomprimirlo, y las descargas van solo a una lista fija de servidores (GitHub, nodejs.org, windows.php.net, downloads.php.net, static.rust-lang.org, registry.npmjs.org).
+- Aparte del tutor con IA opcional, solo usa la red cuando instalas un lenguaje, para descargar los entornos de ejecución y los servidores de lenguaje. Cada archivo está fijado por URL, tamaño y SHA-256 y se comprueba antes de descomprimirlo, y las descargas van solo a una lista fija de servidores (GitHub, nodejs.org, windows.php.net, downloads.php.net, static.rust-lang.org, registry.npmjs.org).
+- El tutor con IA opcional se conecta al proveedor que elijas, y solo cuando pulsas uno de sus botones. Con Ollama o LM Studio se queda en tu equipo. Consulta [PRIVACY.md](PRIVACY.md).
 - Sin telemetría, sin cuenta y sin búsqueda de actualizaciones.
 
 ## Documentación

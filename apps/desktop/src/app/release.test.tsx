@@ -33,7 +33,7 @@ describe("What's new", () => {
     const { user } = renderApp("/");
     const dialog = await screen.findByTestId("whats-new");
     expect(within(dialog).getByRole("heading", { name: "What's new in KataBox 1.0.0-beta.1" })).toBeInTheDocument();
-    expect(within(dialog).getAllByRole("listitem")).toHaveLength(6);
+    expect(within(dialog).getAllByRole("listitem")).toHaveLength(7);
     await waitFor(() => expect(fake.api.setSetting).toHaveBeenCalledWith(LAST_VERSION_KEY, "1.0.0-beta.1"));
     await user.click(within(dialog).getByRole("button", { name: "Got it" }));
     await waitFor(() => expect(screen.queryByTestId("whats-new")).toBeNull());

@@ -661,7 +661,7 @@
       "cost": "Coste",
       "resetPreviews": "Volver a mostrar la vista previa",
       "clear": "Borrar el historial de IA",
-      "clearConfirm": "¿Borrar las respuestas del tutor, los hilos de revisión y los contadores de pistas? Tu clave y el contador de tokens se conservan.",
+      "clearConfirm": "¿Borrar las respuestas del tutor, los hilos de revisión y las transcripciones de entrevistas con IA? Tu clave, el contador de tokens, los contadores de pistas y las marcas \"Con ayuda\" se conservan.",
       "cleared": "Historial del tutor borrado.",
       "privacyTitle": "Qué se envía y a quién",
       "privacy": "Solo cuando pulsas Enviar: el enunciado, tu código, tus últimos resultados (una prueba oculta solo por su número, veredicto y código de mensaje; nunca su entrada ni su salida) y las pistas que has abierto, al proveedor que elijas aquí. Ves la petición antes de que salga. No se envía nada en segundo plano. El tutor explica y pregunta; nunca cambia un veredicto, la puntuación, la racha ni los repasos.",
@@ -3274,12 +3274,13 @@
     "title": "Novedades de KataBox {{version}}",
     "intro": "KataBox se actualizó. Tu progreso, tus borradores y tus ajustes siguen aquí.",
     "items": {
+      "tutor": "Un tutor de IA opcional (apagado hasta que lo configures en Ajustes › Tutor con IA): Dame un empujón, ¿Por qué falla?, Explica mi código, Revisa mi solución y Preguntar sobre la solución, con Anthropic o un modelo en tu propio equipo.",
+      "spoilers": "Solo envía una solicitud cuando pulsas un botón, muestra cada una completa antes de enviarla, nunca envía las pruebas ocultas y retiene las respuestas que revelarían una solución («Mostrar de todos modos» marca el problema Con ayuda).",
+      "interviewer": "Las entrevistas simuladas pueden tener un entrevistador de IA: cinco fases cronometradas por problema, una pregunta cada vez y una valoración con una rúbrica de 1 a 5. La clásica sigue siendo la predeterminada.",
       "sideBySide": "Lado a lado: tras una ejecución que falla, recorre tu código y la referencia en esa prueba con un solo control (pestaña Visualizar).",
       "reference": "Mira la referencia en un ejemplo antes de ejecutar, y usa Comparar para encontrar el primer punto en que tu código y la referencia difieren.",
       "iso": "Vistas Iso en 58 temas: árboles, grafos, montículos, listas enlazadas, cuadrículas y tableros, y la recursión como una torre de marcos.",
-      "links": "Los enlaces katabox:// de KataBox Arch abren la lección o el problema, aunque KataBox ya esté abierto.",
-      "complexity": "La estimación de complejidad también muestra el trabajo medido de tu código como columnas de bloques, junto a la referencia.",
-      "learn": "Las preguntas del cuestionario muestran el paso del que tratan; Continuar abre el paso en que estabas; Progreso tiene un mapa de dominio Iso."
+      "links": "Los enlaces katabox:// de KataBox Arch abren la lección o el problema, aunque KataBox ya esté abierto."
     },
     "more": "La lista completa está en CHANGELOG.md (Ajustes → Acerca de).",
     "close": "Entendido"

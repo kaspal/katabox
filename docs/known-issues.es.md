@@ -173,3 +173,29 @@ solo después de que el instalador los registre. Se registran para el usuario qu
 en un equipo compartido, los enlaces de otros usuarios no hacen nada.
 **Solución:** instala con el programa de instalación para cada usuario que quiera enlaces, o
 reinstala.
+
+## Tutor con IA
+
+### El filtro de spoilers es aproximado
+**Qué pasa:** antes de que resuelvas un problema, las respuestas del tutor pasan por un filtro local que retiene
+bloques de código largos y código parecido a la solución de referencia. Un enfoque descrito solo con palabras, o
+código con un estilo muy distinto, puede pasar.
+**Solución:** no hace falta; si una respuesta dice más de lo que querías, deja de leer. "Mostrar de todos modos"
+siempre es decisión tuya.
+
+### Algunas preguntas de seguimiento no tienen vista previa
+**Qué pasa:** la vista previa aparece antes de cada petición al tutor, pero las preguntas ¿Y si…? de una revisión
+y los turnos del entrevistador después de Empezar se envían sin ella. Llevan el mismo tipo de contenido que la
+petición que viste antes.
+**Solución:** ninguna; si desactivaste la vista previa, Ajustes › Tutor con IA › "Volver a mostrar la vista
+previa" la vuelve a activar.
+
+### Las entrevistas con IA no se exportan
+**Qué pasa:** una exportación incluye las respuestas del tutor, los hilos de revisión, los contadores de pistas y
+las marcas "Con ayuda", pero no las transcripciones ni las valoraciones de las entrevistas con IA.
+**Solución:** ninguna; se quedan en el Historial de este equipo.
+
+### Los modelos locales pueden ser lentos o responder con otro formato
+**Qué pasa:** un modelo pequeño en Ollama o LM Studio puede tardar en un equipo lento, o devolver texto que no
+tiene el formato que espera el tutor ("No se pudo leer la respuesta del tutor de IA").
+**Solución:** sube el tiempo de espera en Ajustes › Tutor con IA, o usa un modelo más grande.

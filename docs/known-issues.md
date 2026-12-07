@@ -167,3 +167,29 @@ own trace with the debugger.
 only after the installer has registered them. They are registered for the user who installed; with
 the MSI on a shared machine, other users' links do nothing.
 **Workaround:** install with the setup program for each user who wants links, or reinstall.
+
+## AI tutor
+
+### The spoiler filter is best-effort
+**What happens:** before you solve a problem, the tutor's answers pass a local filter that holds back long code
+blocks and code that resembles the reference solution. An approach described only in words, or code in a very
+different style, can get through.
+**Workaround:** none needed; if an answer says more than you wanted, stop reading. "Show anyway" is always your
+choice.
+
+### Some follow-ups have no preview
+**What happens:** the request preview appears before every tutor request, but What if… follow-ups in a review
+thread and the interviewer's turns after Begin are sent without one. They carry the same kind of content as the
+request you saw before them.
+**Workaround:** none; if you turned the preview off, Settings › AI tutor › "Show the request preview again"
+turns it back on.
+
+### AI interviews are not exported
+**What happens:** an export includes tutor answers, review threads, nudge counts and "With help" marks, but not AI
+interview transcripts and debriefs.
+**Workaround:** none; they stay in History on this computer.
+
+### Local models can be slow or answer in the wrong shape
+**What happens:** a small model on Ollama or LM Studio may take long on a slow computer, or return text that is
+not in the format the tutor expects ("The AI tutor's answer could not be read").
+**Workaround:** raise the timeout in Settings › AI tutor, or use a larger model.

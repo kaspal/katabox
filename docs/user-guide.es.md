@@ -4,7 +4,8 @@ KataBox es una aplicación de escritorio gratuita y sin conexión para practicar
 programación. Resuelves problemas en Python, JavaScript/TypeScript, PHP o Rust (y SQL en
 los problemas SQL); tu código se ejecuta en tu propio equipo, dentro de un sandbox, y se
 evalúa con pruebas públicas y ocultas. No se envía nada a ningún sitio: lo único que se
-descarga son los entornos de ejecución de los lenguajes que elijas instalar.
+descarga son los entornos de ejecución de los lenguajes que elijas instalar, y el
+[tutor con IA](#tutor-con-ia) opcional solo se conecta cuando le preguntas algo.
 
 Qué incluye:
 - **209 problemas:** 150 de función, 35 de programa (stdin/stdout) y 24 SQL; 68 fáciles,
@@ -193,6 +194,95 @@ más tiempo. El espacio de trabajo muestra el del lenguaje elegido, p. ej. **Tie
 - Activa o desactiva las tarjetas de Inicio en **Ajustes → Práctica** (la sugerencia
   **Repasar un tema** está en **Ajustes → Aprender**).
 
+## Tutor con IA
+Un tutor opcional que te ayuda a aprender en vez de resolver por ti. **Está apagado hasta
+que lo configuras**, y después solo se conecta cuando pulsas uno de sus botones.
+
+**Configurarlo:** **Ajustes → Tutor con IA**, y elige un **Proveedor**:
+- **Anthropic (Claude):**
+  - pega una clave de API de console.anthropic.com con **Guardar clave** y pulsa
+    **Probar la conexión**;
+  - si KataBox Arch ya tiene una clave en este equipo, **Usar la clave guardada en
+    KataBox Arch** la copia;
+  - la clave va al Administrador de credenciales de Windows. KataBox no la vuelve a
+    mostrar, y nunca está en sus archivos, exportaciones ni registros.
+- **Compatible con OpenAI:**
+  - **Ollama (este equipo)**, **LM Studio (este equipo)**, OpenAI o una **URL propia**
+    (https, o http solo para este equipo);
+  - los servidores locales no suelen necesitar clave;
+  - con Ollama o LM Studio, nada sale de tu equipo.
+
+**Antes de enviar nada**, una vista previa (**¿Enviar esto a la IA?**) muestra exactamente
+lo que se enviaría:
+- el cuerpo completo de la petición, el destino y el modelo, y una estimación de tokens y
+  coste;
+- **Enviar** la envía. **No volver a mostrar esta vista previa** desactiva las vistas
+  previas;
+- **Volver a mostrar la vista previa** (Ajustes → Tutor con IA) las vuelve a activar.
+
+**Qué puede hacer**, en la pestaña **Tutor** bajo el editor:
+- **Dame un empujón:**
+  - un paso socrático más allá de las pistas que abriste;
+  - como máximo tres por nivel de pista; abre la siguiente pista para tener más.
+- **¿Por qué falla?:** tras una ejecución o un envío fallidos. Señala las líneas que
+  sospecha y te hace una pregunta.
+- **Explica mi código:**
+  - un recorrido paso a paso por tu código;
+  - selecciona antes unas líneas en el editor para explicar solo esas (**Explicar las
+    líneas 4–7**);
+  - **Ver en el depurador** salta a las líneas de un paso en una sesión del depurador
+    abierta.
+- **Revisa mi solución:**
+  - tras un envío Aceptado;
+  - problemas por gravedad, el tiempo y el espacio que lee la IA (junto a la estimación
+    medida del perfilador, si la hay), una rúbrica y alternativas;
+  - tres preguntas **¿Y si…?**, cada una con un hilo corto.
+- **Preguntar sobre la solución:** cuando la solución explicada está desbloqueada.
+
+**Qué se envía:**
+- **Siempre:** el enunciado y las pruebas públicas, tu código, las pistas que abriste y el
+  resultado que viste. Una prueba oculta solo se envía como su número y su veredicto.
+- **Solo cuando la solución se desbloquea** (resolviste el problema o fallaste tres
+  envíos): la solución explicada y la solución de referencia.
+- **Nunca:** las pruebas ocultas, tus notas, borradores u otros problemas, rutas de
+  archivos ni tu clave.
+
+**Spoilers y «Con ayuda»:** antes de que resuelvas un problema, cada respuesta se
+comprueba en tu equipo.
+- **Qué se retiene:** una respuesta con un bloque de código largo, o que se parece
+  demasiado a la solución de referencia.
+- **Mostrar de todos modos** la muestra tras una confirmación y marca el problema **Con
+  ayuda**: una pequeña etiqueta en la lista de problemas, el Historial y Progreso.
+- **Lo que el tutor nunca cambia:** un veredicto, una puntuación, una racha, un repaso ni
+  el estado de resuelto.
+
+**El entrevistador con IA:** con el tutor configurado, **Entrevista** ofrece **Clásico**
+(el predeterminado) o **Entrevistador con IA**.
+- **Dónde:** el entrevistador está en la pestaña **Entrevistador** del espacio de trabajo
+  y hace una pregunta cada vez. No se envía nada hasta que pulsas **Empezar**.
+- **Fases:** cada problema pasa por cinco fases cronometradas (Aclarar, Enfoque, Código,
+  Pruebas, y Complejidad y seguimiento). **Avanzar** se adelanta.
+- **Qué ve y qué hace:** tu código en cada turno. Puede señalar líneas, pero nunca escribe
+  código.
+- **Enviar:** **Enviar solución**, en la pestaña Entrevistador, es el único envío de la
+  sesión.
+- **Después de la entrevista:** **Pedir la valoración** da notas por fase, una rúbrica de
+  1 a 5 (comunicación, resolución del problema, calidad del código, pruebas, análisis de
+  complejidad) y qué practicar después. Aparece junto a tu resultado, marcada como la
+  opinión de la IA, y el Historial marca la sesión como **Entrevista con IA**.
+
+**Coste:**
+- Anthropic cobra tu clave por tokens, aparte de una suscripción a Claude.
+- La vista previa muestra una estimación, y **Ajustes → Tutor con IA** muestra los tokens
+  usados y el coste hasta ahora, por modelo.
+- Con Claude Sonnet, un empujón o un «¿Por qué falla?» suele costar una fracción de
+  céntimo; una revisión o un turno de entrevista, algo más.
+- Los servidores locales no cuestan nada.
+
+**Borrar el historial de IA** borra las respuestas guardadas, los hilos de revisión y las
+transcripciones de entrevistas con IA. Tu clave, el contador de tokens, los contadores de
+pistas y las marcas «Con ayuda» se conservan.
+
 ## Entrevistas simuladas
 **Entrevista → Empezar una entrevista simulada:**
 - elige la **Duración** (30, 45 o 60 min), la **Dificultad** de los dos problemas (p. ej.
@@ -206,6 +296,9 @@ más tiempo. El espacio de trabajo muestra el del lenguaje elegido, p. ej. **Tie
 - termina al acabarse el tiempo o con **Terminar la entrevista**, y muestra el
   **Resultado** (resueltos, aciertos a la primera, tiempo usado, y tiempo y envíos por
   problema). Las entrevistas anteriores están en Progreso.
+- con el tutor con IA configurado, elige **Entrevistador con IA** para tener un
+  entrevistador que te pregunta mientras trabajas (consulta
+  [Tutor con IA](#tutor-con-ia)).
 
 ## Continuaciones
 Algunos problemas tienen **continuaciones**: hermanos más difíciles que cambian una cosa
@@ -488,6 +581,9 @@ ventana es estrecha). **Buscar en los ajustes** encuentra un ajuste por su nombr
   - **Velocidad del juez:** el **Factor de velocidad** de este equipo, cuándo y con qué
     se midió, y **Volver a medir**.
 - **Aprender:** **Tarjeta «Repasar un tema»** y la **Velocidad de las animaciones**.
+- **Tutor con IA:** el proveedor, el modelo, la clave y los tiempos de espera, **Probar la
+  conexión**, los tokens usados, **Volver a mostrar la vista previa** y **Borrar el
+  historial de IA** (consulta [Tutor con IA](#tutor-con-ia)).
 - **Datos:** **Exportar…** / **Importar…** (ver arriba).
 - **Acerca de:** versiones, la **Carpeta de datos** y la **Carpeta del sandbox**,
   **Avisos de terceros** y **Copiar diagnóstico…**.
