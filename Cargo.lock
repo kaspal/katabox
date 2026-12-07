@@ -2427,6 +2427,7 @@ dependencies = [
  "kb-runner",
  "kb-store",
  "kb-toolchain",
+ "kb-tutor",
  "serde",
  "serde_json",
  "sha2 0.10.9",

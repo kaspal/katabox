@@ -14,6 +14,8 @@ kb-judge.workspace = true
 kb-runner.workspace = true
 kb-store.workspace = true
 kb-toolchain.workspace = true
+# The AI tutor (ADRs 0045-0048): off until the user configures a provider.
+kb-tutor.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
@@ -25,7 +27,7 @@ kb-pack.workspace = true
 
 [features]
 # TypeScript bindings for the desktop app (tauri-specta).
-specta = ["dep:specta", "kb-core/specta", "kb-store/specta", "kb-bridge/specta", "kb-toolchain/specta", "kb-pack/specta"]
+specta = ["dep:specta", "kb-core/specta", "kb-store/specta", "kb-bridge/specta", "kb-toolchain/specta", "kb-pack/specta", "kb-tutor/specta"]
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros"] }
