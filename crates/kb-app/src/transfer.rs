@@ -216,11 +216,8 @@ fn validate_ai(d: &ExportData) -> Result<()> {
         let p = format!("ai_responses[{i}]");
         check_id(&p, &r.problem_id)?;
         check_time(&p, r.created_at)?;
-        let provider_ok = match r.provider.as_str() {
-            "anthropic" | "openai-compat" => true,
-            "fake" => cfg!(debug_assertions),
-            _ => false,
-        };
+        let provider_ok = matches!(r.provider.as_str(), "anthropic" | "openai-compat")
+            || (cfg!(debug_assertions) && r.provider == "fake");
         let language_ok = r.language.parse::<kb_core::Language>().is_ok_and(|l| {
             kb_judge::languages::SUPPORTED.contains(&l) || l == kb_core::Language::Sql
         });
