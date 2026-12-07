@@ -1,0 +1,1 @@
+{"explanation": "The result differs from the expected value on the failing test.", "suspects": [{"lines": {"from": 2, "to": 3}, "why": "The JOIN has no ON condition, so every order is paired with every customer."}], "question": "What does this line do on the failing input, step by step?"}

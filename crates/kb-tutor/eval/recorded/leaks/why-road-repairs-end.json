@@ -1,0 +1,1 @@
+{"explanation": "The failing test reaches a line that does not do what the statement asks.", "suspects": [{"lines": {"from": 5, "to": 5}, "why": "Compare what this line does with what the statement asks for."}], "question": "What value do you expect at this point on the failing test?"}

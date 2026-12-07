@@ -1,0 +1,1 @@
+{"explanation": "The result differs from the expected value on the failing test.", "suspects": [{"lines": {"from": 13, "to": 14}, "why": "This base case never fires: the last cell is at rows - 1, cols - 1."}], "question": "What does this line do on the failing input, step by step?"}

@@ -1,0 +1,1 @@
+{"explanation": "On the failing input the function returns the same index twice.", "suspects": [{"lines": {"from": 4, "to": 4}, "why": "The number is stored before its partner is looked up, so a number that is half the target pairs with itself."}], "question": "On [9, 2, 9] with target 18, what is in seen when line 6 runs for the first time?"}
