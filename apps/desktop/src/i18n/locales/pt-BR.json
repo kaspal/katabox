@@ -3922,6 +3922,53 @@
       "question": "Sua pergunta",
       "placeholder": "Por que isto funciona?",
       "ask": "Perguntar"
+    },
+    "review": {
+      "title": "Revise minha solução",
+      "blurb": "Uma opinião sobre sua solução Aceita: o que está bom, o que observar e outras formas de resolver.",
+      "ask": "Revisar",
+      "needsAccepted": "Primeiro envie uma solução Aceita.",
+      "strengths": "Pontos fortes",
+      "issues": "Pontos a revisar",
+      "severity": {
+        "high": "Importante",
+        "medium": "Vale corrigir",
+        "low": "Menor"
+      },
+      "category": {
+        "complexity": "Complexidade",
+        "correctness_risk": "Risco de correção",
+        "readability": "Legibilidade",
+        "idiom": "Estilo da linguagem",
+        "robustness": "Robustez"
+      },
+      "complexity": "Complexidade",
+      "time": "Tempo (leitura da IA)",
+      "space": "Espaço (leitura da IA)",
+      "profiler": "Estimativa de complexidade (medida)",
+      "disagree": "A IA lê {{ai}} no código, mas a estimativa de complexidade mediu {{profiler}} ao executá-lo. Confie na medição.",
+      "rubric": "Rubrica · opinião da IA (não é seu veredito)",
+      "criteria": {
+        "complexity": "Complexidade",
+        "readability": "Legibilidade",
+        "robustness": "Robustez",
+        "idiom": "Uso idiomático"
+      },
+      "score": "{{score}}/5",
+      "alternatives": "Outras formas de resolver",
+      "links": "Para praticar",
+      "followups": "E se…"
+    },
+    "followup": {
+      "open": "Perguntar",
+      "hide": "Ocultar",
+      "ai": "Tutor:",
+      "you": "Você:",
+      "full": "Este tópico está completo (três perguntas).",
+      "stale": "Seu código mudou desde esta revisão, então as perguntas estão desligadas. Revise de novo para perguntar mais.",
+      "label": "Sua pergunta",
+      "placeholder": "E se a entrada estivesse ordenada?",
+      "ask": "Enviar"
     }
   }
 }

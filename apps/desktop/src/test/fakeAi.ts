@@ -7,6 +7,7 @@ import type {
   AiConfig,
   AiConfigInput,
   AiFeature,
+  AiFollowupRequest,
   AiNudges,
   AiOutcome,
   AiOutput,
@@ -85,6 +86,32 @@ export const EDITORIAL_OUT: AiOutput = {
   },
 };
 
+/** A review that reads O(n²) from the code (the fake profiler measures O(n)). */
+export const REVIEW_OUT: AiOutput = {
+  feature: "review",
+  output: {
+    summary: "A correct one-pass solution with a map.",
+    strengths: ["One pass over the input.", "Clear names."],
+    issues: [
+      { title: "Index stored first", detail: "Storing before the lookup is fine here, but fragile.", severity: "medium", category: "robustness", lines: [{ from: 7, to: 7 }] },
+      { title: "Type hints", detail: "Add the return type.", severity: "low", category: "idiom" },
+    ],
+    complexity: { time: "O(n^2)", space: "O(n)", note: "One map of at most n entries." },
+    rubric: {
+      complexity: { score: 4, why: "Linear time." },
+      readability: { score: 5, why: "Short and clear." },
+      robustness: { score: 3, why: "Relies on one pair existing." },
+      idiom: { score: 4, why: "Uses enumerate." },
+    },
+    alternatives: [{ title: "Sort and two pointers", detail: "O(n log n) time, O(1) extra space after sorting indices." }],
+    links: [
+      { text: "Hash maps", target: { type: "learn", subject: "foundations", topic: "hash-map" } },
+      { text: "The harder variant", target: { type: "problem", id: "longest-window" } },
+    ],
+    followups: ["What if the input were sorted?", "What if the numbers arrived as a stream?", "What if memory were tight?"],
+  },
+};
+
 let created = 1_700_000_000_000;
 
 export function outcome(output: AiOutput | null, extra: Partial<AiOutcome> = {}): AiOutcome {
@@ -109,6 +136,7 @@ const OUTPUT: Partial<Record<AiFeature, AiOutput>> = {
   why: WHY_OUT,
   explain: EXPLAIN_OUT,
   explain_editorial: EDITORIAL_OUT,
+  review: REVIEW_OUT,
 };
 
 /** "Explain a selection" answers with one step inside the selection, like the real contract. */
@@ -133,6 +161,10 @@ export function createFakeAi(opts: { config?: Partial<AiConfig>; archKey?: boole
     assisted: [] as AiAssisted[],
     latest: new Map<string, AiOutcome>(),
     calls: [] as { request: AiRequest; force: boolean }[],
+    /** "What if…" threads by `response:question`, and the code each review was about. */
+    threads: new Map<string, AiTurn[]>(),
+    reviewed: new Map<number, string>(),
+    followups: [] as AiFollowupRequest[],
     cancelled: [] as number[],
     key: null as string | null,
   };
@@ -200,6 +232,7 @@ export function createFakeAi(opts: { config?: Partial<AiConfig>; archKey?: boole
       if (next && isError(next)) throw next;
       const out = next ?? outcome(scripted(request));
       const answer = { ...out, response_id: nextResponse++ };
+      if (request.feature === "review") ai.reviewed.set(answer.response_id, request.code);
       ai.latest.set(`${request.feature}:${request.problem_id}`, answer);
       if (request.feature === "nudge" && answer.output) {
         ai.nudges = { ...ai.nudges, used: ai.nudges.used + 1, left: Math.max(0, ai.nudges.left - 1) };
@@ -220,8 +253,18 @@ export function createFakeAi(opts: { config?: Partial<AiConfig>; archKey?: boole
       ai.assisted.push({ problem_id: "two-sum", feature: "nudge", marked_at: Date.now() });
       return { ...o, filtered: null, output: o.output ?? NUDGE_OUT };
     }),
-    aiThread: vi.fn(async (): Promise<AiTurn[]> => []),
-    aiFollowup: vi.fn(async (): Promise<AiTurn> => ({ ai: true, text: "Look at line 3.", lines: [{ from: 3, to: 3 }], created_at: Date.now() })),
+    aiThread: vi.fn(async (responseId: number, question: number): Promise<AiTurn[]> => ai.threads.get(`${responseId}:${question}`) ?? []),
+    aiFollowup: vi.fn(async (f: AiFollowupRequest): Promise<AiTurn> => {
+      ai.followups.push(f);
+      // Like Rust: the request must carry the reviewed code, and a thread holds six turns.
+      if (ai.reviewed.get(f.response_id) !== f.request.code) throw { code: "invalid_input", message: "the code changed since the review" };
+      const key = `${f.response_id}:${f.question}`;
+      const turns = ai.threads.get(key) ?? [];
+      if (turns.length + 2 > 6) throw { code: "invalid_input", message: "this thread is full" };
+      const answer: AiTurn = { ai: true, text: `Then line 3 changes (answer ${turns.length / 2 + 1}).`, lines: [{ from: 3, to: 3 }], created_at: Date.now() };
+      ai.threads.set(key, [...turns, { ai: false, text: f.text, lines: [], created_at: Date.now() }, answer]);
+      return answer;
+    }),
     aiUsage: vi.fn(async () => ai.usage),
     clearAiHistory: vi.fn(async () => {
       ai.latest.clear();

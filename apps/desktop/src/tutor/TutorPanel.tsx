@@ -4,14 +4,15 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, HelpCircle, Lightbulb, Loader2, Search, TextSelect, X } from "lucide-react";
-import type { AiFeature, AiOutcome, AiRequest, Language, LineRange, Report } from "@/bindings";
+import { BookOpen, ClipboardCheck, HelpCircle, Lightbulb, Loader2, Search, TextSelect, X } from "lucide-react";
+import type { AiFeature, AiOutcome, AiRequest, ComplexityClass, Language, LineRange, Report } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { usePrefs } from "@/lib/prefs";
 import { queryKeys, useAiConfig, useAiNudges } from "@/lib/queries";
 import { ExplainAnswer, type TutorDebug } from "@/tutor/ExplainAnswer";
 import { PreviewDialog } from "@/tutor/PreviewDialog";
+import { ReviewAnswer } from "@/tutor/ReviewAnswer";
 import { HeldBack, LineChips, TutorError, TutorFooter, TutorLockedNotice, TutorMarkdown, TutorSetupNotice } from "@/tutor/parts";
 import { tutorReady, useTutorRequest, type TutorState } from "@/tutor/useTutorRequest";
 
@@ -27,7 +28,32 @@ export type TutorContext = {
   lastKind: "run" | "submit" | null;
   /** The stored submission of the last Submit. */
   submissionId: number | null;
+  /** The profiler's estimate (ADR 0024) and the code it measured, when one was measured. */
+  estimate?: { class: ComplexityClass; code: string } | null;
 };
+
+/** The Accepted submission a review is about: this session's last Submit when it was Accepted,
+ * else the newest Accepted submission in this language. Its code comes from user.db. */
+function useReviewTarget(c: TutorContext, enabled: boolean) {
+  const fresh = c.lastKind === "submit" && c.report?.verdict === "accepted" ? c.submissionId : null;
+  return useQuery({
+    queryKey: ["ai_review_target", c.problemId, c.language, fresh],
+    enabled: enabled && c.language !== null,
+    queryFn: async () => {
+      let id = fresh;
+      if (id === null) {
+        const subs = await api.listSubmissions(c.problemId);
+        const best = subs
+          .filter((s) => s.verdict === "accepted" && s.language === c.language)
+          .sort((a, b) => b.created_at - a.created_at)[0];
+        id = best?.id ?? null;
+      }
+      if (id === null) return null;
+      const sub = await api.getSubmission(id);
+      return { id, code: sub.code };
+    },
+  });
+}
 
 /** The request every tutor feature starts from; the feature adds its own fields. */
 export function baseRequest(feature: AiFeature, c: TutorContext, lang: string, contentLang: "en" | "es"): AiRequest | null {
@@ -243,6 +269,19 @@ export function TutorPanel({
       return r;
     }, [c, uiLang, lang]),
   );
+  // Review my solution: the Accepted submission's code, beside the profiler's estimate of it.
+  const target = useReviewTarget(c, enabled).data ?? null;
+  const reviewContext = useMemo(() => (target ? { ...c, code: target.code } : c), [c, target]);
+  const buildReview = useCallback(() => {
+    if (!target) return null;
+    const r = baseRequest("review", reviewContext, uiLang, lang);
+    if (!r) return null;
+    r.submission_id = target.id;
+    r.complexity = c.estimate && c.estimate.code === target.code ? c.estimate.class : null;
+    return r;
+  }, [target, reviewContext, c.estimate, uiLang, lang]);
+  const reviewReq = useTutorRequest(buildReview);
+  useLatest("review", reviewContext, enabled && target !== null, reviewReq.show, reviewReq.state.kind === "idle");
   useLatest("nudge", c, enabled, nudgeReq.show, nudgeReq.state.kind === "idle");
   useLatest("explain", c, enabled, explainReq.show, explainReq.state.kind === "idle");
   useLatest("why", c, enabled && failing(c.report), whyReq.show, whyReq.state.kind === "idle");
@@ -362,6 +401,30 @@ export function TutorPanel({
         onLines={onLines}
         render={(o, stale) =>
           o.output?.feature === "explain" && <ExplainAnswer out={o.output.output} stale={stale} onLines={onLines} debug={debug} />
+        }
+      />
+      <FeatureCard
+        id="review"
+        icon={ClipboardCheck}
+        title={t("tutor.review.title")}
+        blurb={t("tutor.review.blurb")}
+        askLabel={t("tutor.review.ask")}
+        canAsk={enabled && target !== null}
+        why={t("tutor.review.needsAccepted")}
+        req={reviewReq}
+        code={c.code}
+        onLines={onLines}
+        render={(o, stale) =>
+          o.output?.feature === "review" && (
+            <ReviewAnswer
+              out={o.output.output}
+              responseId={o.response_id}
+              stale={stale}
+              estimate={target && c.estimate && c.estimate.code === target.code ? c.estimate.class : null}
+              build={buildReview}
+              onLines={onLines}
+            />
+          )
         }
       />
       <p className="text-xs text-muted-foreground" data-testid="tutor-note">
