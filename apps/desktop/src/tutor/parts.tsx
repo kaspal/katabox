@@ -108,10 +108,10 @@ export function LineChips({ ranges, onLines }: { ranges: LineRange[]; onLines: (
           type="button"
           onClick={() => onLines([r])}
           className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-xs hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-          aria-label={t("tutor.showLines", { lines: rangeText(r) })}
+          aria-label={r.from === r.to ? t("tutor.showLine", { line: r.from }) : t("tutor.showLines", { lines: rangeText(r) })}
         >
           <Crosshair aria-hidden className="size-3" />
-          {t("tutor.lines", { lines: rangeText(r) })}
+          {r.from === r.to ? t("tutor.line", { line: r.from }) : t("tutor.lines", { lines: rangeText(r) })}
         </button>
       ))}
     </div>

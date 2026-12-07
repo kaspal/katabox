@@ -224,6 +224,7 @@ describe("Tutor tab: Why is this failing?", () => {
     const suspects = within(answer).getByRole("list", { name: "Lines to look at" });
     expect(within(suspects).getAllByRole("listitem")).toHaveLength(2);
     expect(within(suspects).getByRole("button", { name: "Show lines 5–6 in the editor" })).toBeInTheDocument();
+    expect(within(suspects).getByRole("button", { name: "Show line 3 in the editor" })).toHaveTextContent("Line 3");
     expect(answer).toHaveTextContent("Which should come first: the lookup or the store?");
     const sent = fake.ai.calls[0].request;
     expect(sent.feature).toBe("why");
