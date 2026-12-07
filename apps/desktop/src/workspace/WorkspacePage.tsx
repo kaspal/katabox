@@ -309,8 +309,12 @@ export function WorkspacePage() {
       report: judge.report,
       lastKind: judge.lastKind,
       submissionId: judge.submissionId,
+      estimate:
+        complexity.state.status === "done" && complexity.state.view.estimate && judge.judged
+          ? { class: complexity.state.view.estimate.class, code: judge.judged.code }
+          : null,
     }),
-    [problemId, language, scriptMode, session.code, judge.report, judge.lastKind, judge.submissionId],
+    [problemId, language, scriptMode, session.code, judge.report, judge.lastKind, judge.submissionId, complexity.state, judge.judged],
   );
   // "Show in the debugger" for an explanation step: a session on the editor's code (the editor is
   // read-only while it's open, so its code is the explained code unless the answer is stale).

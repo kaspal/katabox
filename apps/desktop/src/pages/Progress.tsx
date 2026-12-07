@@ -35,6 +35,7 @@ import { MistakesTab } from "@/practice/journal";
 import { RatingBadge } from "@/practice/rating";
 import { useRatings } from "@/lib/plan";
 import { FocusCard } from "@/practice/focus";
+import { AssistedLabel, useAssistedSet } from "@/components/AssistedLabel";
 
 /** By topic shows the largest topics first; "Show all" lists the rest. */
 const TOPICS_SHOWN = 24;
@@ -108,6 +109,7 @@ function LearnViewed() {
 
 export function Progress() {
   const { t, i18n } = useTranslation();
+  const assisted = useAssistedSet();
   const navigate = useNavigate({ from: "/progress" });
   const search = useSearch({ from: "/progress" });
   const toUrl = useCallback(
@@ -178,6 +180,12 @@ export function Progress() {
               value={activity.data ? totals.submissions : "–"}
             />
           </div>
+          {assisted.size > 0 && (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="stat-assisted">
+              <AssistedLabel />
+              {t("tutor.assisted.progress", { count: assisted.size })}
+            </p>
+          )}
           <Section title={t("rating.overall")} testId="overall-rating">
             {ratings.data && ratings.data.overall.events > 0 ? (
               <RatingBadge view={ratings.data.overall} />

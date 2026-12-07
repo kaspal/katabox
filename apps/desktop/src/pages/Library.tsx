@@ -9,6 +9,7 @@ import type { Difficulty, ProblemMode, ProblemSummary, StatusFilter } from "@/bi
 import { Page } from "@/components/Page";
 import { PatternLearnLinks } from "@/components/PatternLearnLinks";
 import { ErrorNotice } from "@/components/ErrorNotice";
+import { AssistedLabel, useAssistedSet } from "@/components/AssistedLabel";
 import { DifficultyLabel, FixLabel, ModeLabel, PackLabel, StatusIcon, usePatternLabel, useTagLabel } from "@/components/Semantic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -340,6 +341,7 @@ function ProblemGrid({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const patternLabel = usePatternLabel();
+  const assisted = useAssistedSet();
   const tagLabel = useTagLabel();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -478,6 +480,7 @@ function ProblemGrid({
                     </div>
                     <div role="gridcell" className="flex min-w-0 items-center gap-2 font-medium">
                       <span className="truncate">{p.title}</span>
+                      {assisted.has(p.id) && <AssistedLabel />}
                       <ModeLabel mode={p.mode} compact />
                       <FixLabel fix={p.fix} />
                       <PackLabel pack={p.pack} />

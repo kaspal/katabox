@@ -22,6 +22,7 @@ export const queryKeys = {
   aiAssisted: ["ai_assisted"] as const,
   aiArchKey: ["ai_arch_key"] as const,
   aiNudges: (problem: string) => ["ai_nudges", problem] as const,
+  aiThread: (response: number, question: number) => ["ai_thread", response, question] as const,
   languages: ["languages"] as const,
   problems: (filter: ProblemFilter) => ["problems", filter] as const,
   problem: (id: string, lang: string) => ["problem", id, lang] as const,

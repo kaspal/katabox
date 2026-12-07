@@ -3922,6 +3922,60 @@
       "question": "Your question",
       "placeholder": "Why does this work?",
       "ask": "Ask"
+    },
+    "review": {
+      "title": "Review my solution",
+      "blurb": "An opinion on your Accepted solution: what's good, what to watch, and other ways to solve it.",
+      "ask": "Review",
+      "needsAccepted": "Submit an Accepted solution first.",
+      "strengths": "Strengths",
+      "issues": "Things to look at",
+      "severity": {
+        "high": "Important",
+        "medium": "Worth fixing",
+        "low": "Minor"
+      },
+      "category": {
+        "complexity": "Complexity",
+        "correctness_risk": "Correctness risk",
+        "readability": "Readability",
+        "idiom": "Idiom",
+        "robustness": "Robustness"
+      },
+      "complexity": "Complexity",
+      "time": "Time (AI reading)",
+      "space": "Space (AI reading)",
+      "profiler": "Complexity estimate (measured)",
+      "disagree": "The AI reads {{ai}} from the code, but the complexity estimate measured {{profiler}} by running it. Trust the measurement.",
+      "rubric": "Rubric · AI opinion (not your verdict)",
+      "criteria": {
+        "complexity": "Complexity",
+        "readability": "Readability",
+        "robustness": "Robustness",
+        "idiom": "Idiomatic use"
+      },
+      "score": "{{score}}/5",
+      "alternatives": "Other ways to solve it",
+      "links": "Practise next",
+      "followups": "What if…"
+    },
+    "followup": {
+      "open": "Ask",
+      "hide": "Hide",
+      "ai": "Tutor:",
+      "you": "You:",
+      "full": "This thread is full (three questions).",
+      "stale": "Your code changed since this review, so follow-ups are off. Review it again to ask more.",
+      "label": "Your follow-up question",
+      "placeholder": "And if the input were sorted?",
+      "ask": "Send"
+    },
+    "assisted": {
+      "label": "With help",
+      "title": "You chose to see a held-back tutor answer for this problem. Solved status, verdicts and streaks don't change.",
+      "history": "You saw a held-back tutor answer for this problem.",
+      "progress_one": "{{count}} problem where you saw a held-back tutor answer (a label only: nothing else changes).",
+      "progress_other": "{{count}} problems where you saw a held-back tutor answer (a label only: nothing else changes)."
     }
   }
 }

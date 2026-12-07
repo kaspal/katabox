@@ -3922,6 +3922,60 @@
       "question": "Tu pregunta",
       "placeholder": "¿Por qué funciona esto?",
       "ask": "Preguntar"
+    },
+    "review": {
+      "title": "Revisa mi solución",
+      "blurb": "Una opinión sobre tu solución Aceptada: lo que está bien, lo que conviene vigilar y otras formas de resolverlo.",
+      "ask": "Revisar",
+      "needsAccepted": "Primero envía una solución Aceptada.",
+      "strengths": "Puntos fuertes",
+      "issues": "Cosas que revisar",
+      "severity": {
+        "high": "Importante",
+        "medium": "Vale la pena corregir",
+        "low": "Menor"
+      },
+      "category": {
+        "complexity": "Complejidad",
+        "correctness_risk": "Riesgo de corrección",
+        "readability": "Legibilidad",
+        "idiom": "Estilo del lenguaje",
+        "robustness": "Robustez"
+      },
+      "complexity": "Complejidad",
+      "time": "Tiempo (lectura de la IA)",
+      "space": "Espacio (lectura de la IA)",
+      "profiler": "Complejidad estimada (medida)",
+      "disagree": "La IA lee {{ai}} en el código, pero la complejidad estimada midió {{profiler}} al ejecutarlo. Fíate de la medición.",
+      "rubric": "Rúbrica · opinión de la IA (no es tu veredicto)",
+      "criteria": {
+        "complexity": "Complejidad",
+        "readability": "Legibilidad",
+        "robustness": "Robustez",
+        "idiom": "Uso idiomático"
+      },
+      "score": "{{score}}/5",
+      "alternatives": "Otras formas de resolverlo",
+      "links": "Para practicar",
+      "followups": "¿Y si…?"
+    },
+    "followup": {
+      "open": "Preguntar",
+      "hide": "Ocultar",
+      "ai": "Tutor:",
+      "you": "Tú:",
+      "full": "Este hilo está completo (tres preguntas).",
+      "stale": "Tu código ha cambiado desde esta revisión, así que las preguntas están desactivadas. Revísalo de nuevo para preguntar más.",
+      "label": "Tu pregunta",
+      "placeholder": "¿Y si la entrada estuviera ordenada?",
+      "ask": "Enviar"
+    },
+    "assisted": {
+      "label": "Con ayuda",
+      "title": "Elegiste ver una respuesta retenida del tutor en este problema. El estado de resuelto, los veredictos y las rachas no cambian.",
+      "history": "Viste una respuesta retenida del tutor en este problema.",
+      "progress_one": "{{count}} problema en el que viste una respuesta retenida del tutor (solo una etiqueta: nada más cambia).",
+      "progress_other": "{{count}} problemas en los que viste una respuesta retenida del tutor (solo una etiqueta: nada más cambia)."
     }
   }
 }
