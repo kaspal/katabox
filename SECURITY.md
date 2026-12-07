@@ -6,13 +6,13 @@ KataBox runs code on the user's machine: the user's own solutions, and the probl
 
 | Version | Supported |
 | --- | --- |
-| 1.0.0-beta.4 | Yes |
-| 1.0.0-beta.3 | No (upgrade to 1.0.0-beta.4) |
-| 1.0.0-beta.2 | No (upgrade to 1.0.0-beta.4) |
-| 1.0.0-beta.1 | No (upgrade to 1.0.0-beta.4) |
+| 1.0.0-beta.5 | Yes |
+| 1.0.0-beta.3 | No (upgrade to 1.0.0-beta.5) |
+| 1.0.0-beta.2 | No (upgrade to 1.0.0-beta.5) |
+| 1.0.0-beta.1 | No (upgrade to 1.0.0-beta.5) |
 | Earlier development builds | No |
 
-Fixes ship in a new release; there is no automatic update, so users install it themselves.
+1.0.0-beta.4 was not published. Fixes ship in a new release; there is no automatic update, so users install it themselves.
 
 ## How KataBox protects your machine
 
@@ -44,8 +44,35 @@ Language servers (autocomplete and diagnostics) run outside the sandbox, so they
 ### The app
 
 - The UI talks to Rust only through typed commands; it cannot read files or start processes.
-- The webview's Content Security Policy allows only the app's own resources and its IPC channel (`connect-src ipc: http://ipc.localhost`).
+- The webview's Content Security Policy allows only the app's own resources and its IPC channel (`connect-src ipc: http://ipc.localhost`). The AI tutor's requests are made by Rust, not the webview, so the CSP is unchanged.
 - Import files are size-capped and parsed strictly (exact format, no unknown fields, value checks); importing never executes anything.
+
+### The AI tutor (optional, off by default)
+
+The AI tutor ([ADRs 0045–0048](docs/adr/0045-ai-tutor.md)) is the only feature that connects to a server other
+than the language downloads.
+
+- **It connects only when you press a tutor button or Test connection**, and only to the provider you set up in Settings › AI tutor:
+  - Anthropic's API over HTTPS, or
+  - an OpenAI-compatible server; plain `http://` is allowed only for `localhost`, `127.0.0.1` and `[::1]`.
+
+  Nothing connects at startup, in the background, in tests or in CI.
+- **The client:** no redirects are followed, and loopback servers are never proxied.
+- **API keys:** keys are stored in Windows Credential Manager. The webview can set or delete a key but never read
+  one back. No error, log, database row, export or IPC answer contains it.
+- **What leaves the computer:**
+  - **Sent:** the statement, public tests, your code, the hints you opened, and the result you saw;
+  - **Never sent:** hidden test inputs or outputs;
+  - **After the unlock only:** the editorial and the reference solution.
+
+  Each request is shown in full before it is sent, unless you turned the preview off (follow-ups in a review
+  thread and interviewer turns after Begin go without one). User and problem text is
+  sent inside marked data blocks that the prompts treat as data.
+- **Answers are untrusted:** every answer is parsed against a strict schema in Rust before the UI sees it:
+  - line references must exist, and links may only point to KataBox's own Learn topics and problems;
+  - Markdown is rendered like an imported pack's: no HTML, links as plain text, images as their alt text;
+  - while a problem is locked (not solved, fewer than three failed Submits), a local filter holds back answers
+    that look like a solution.
 
 ## In scope
 
@@ -55,6 +82,12 @@ Language servers (autocomplete and diagnostics) run outside the sandbox, so they
 - **IPC and CSP:** a way for content shown in the app (problem statements, editorials, Learn topics, program output) to run script, call commands it should not, or load remote resources.
 - **Import files:** a crafted export file that crashes the app, corrupts data, writes outside `user.db` or executes anything.
 - **Installer and uninstaller:** for example cleanup that touches files outside KataBox's folders.
+- **AI tutor:**
+  - a way to make KataBox send a request you did not start, or to a host other than the provider you set up;
+  - a way to put hidden tests, a locked editorial or reference, your notes or file paths into a request (these
+    are not secret, but the tutor's rules promise they are never sent);
+  - a way for an API key to reach a file, log, export, error message or the webview;
+  - a way for a provider's answer to run script, link outside KataBox, or change a verdict, score or streak.
 
 ## Out of scope
 
@@ -62,6 +95,9 @@ Language servers (autocomplete and diagnostics) run outside the sandbox, so they
 - Attacks that need another process already running as the same user: it can change the app and its folders anyway.
 - Known, recorded limitations: on Windows the sandbox can read files Windows grants to all AppContainers (much of `C:\Windows` and `Program Files`).
 - Unsigned installers (SmartScreen warnings) during the beta.
+- What the AI provider you chose does with the data you send it: its own privacy policy applies.
+- A spoiler that the tutor's local filter misses, such as an approach described only in words: the filter is
+  best-effort.
 
 ## Reporting a vulnerability
 

@@ -2,6 +2,9 @@
 //! clock and "Move on", what a turn sends (and never sends), the turn cap, the spoiler filter,
 //! the tutor lock, and the debrief.
 
+// The fake provider exists only in debug builds; its tests and their helpers are skipped in release.
+#![cfg_attr(not(debug_assertions), allow(unused_imports, dead_code))]
+
 use std::sync::Arc;
 
 use kb_core::{Failure, Message, MessageCode, Report, TestKind, Verdict};
@@ -115,6 +118,7 @@ async fn without_ai_a_classic_interview_is_unchanged() {
     app.end_interview(UiLang::En).await.unwrap();
 }
 
+#[cfg(debug_assertions)] // needs the fake provider, which release builds don't have
 #[tokio::test]
 async fn a_fake_session_runs_turns_moves_on_and_gets_a_debrief() {
     let app = app("aiv-session").await;
@@ -258,6 +262,7 @@ async fn a_fake_session_runs_turns_moves_on_and_gets_a_debrief() {
     }
 }
 
+#[cfg(debug_assertions)] // needs the fake provider, which release builds don't have
 #[tokio::test]
 async fn hidden_failures_never_reach_a_turn() {
     let app = app("aiv-hidden").await;
@@ -330,6 +335,7 @@ async fn hidden_failures_never_reach_a_turn() {
     );
 }
 
+#[cfg(debug_assertions)] // needs the fake provider, which release builds don't have
 #[tokio::test]
 async fn a_spoiling_turn_is_held_and_not_stored() {
     let app = app("aiv-spoiler").await;
@@ -352,6 +358,7 @@ async fn a_spoiling_turn_is_held_and_not_stored() {
     assert!(app.ai_assisted().await.unwrap().is_empty());
 }
 
+#[cfg(debug_assertions)] // needs the fake provider, which release builds don't have
 #[tokio::test]
 async fn forty_interviewer_turns_per_problem() {
     let app = app("aiv-cap").await;

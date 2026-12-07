@@ -6,7 +6,7 @@
 
 [Leer en español](README.es.md)
 
-> **Status:** 1.0.0-beta.4, Windows only. Linux builds are not available yet. [Download it from the Releases page](https://github.com/kaspal/katabox/releases).
+> **Status:** 1.0.0-beta.5, Windows only. Linux builds are not available yet. [Download it from the Releases page](https://github.com/kaspal/katabox/releases).
 
 ## Features
 
@@ -17,6 +17,7 @@
 - **Debugger and visualizer** for Python and TypeScript: step through a test case and see your arrays, grids, linked lists, trees, maps and graphs change; after a failing run, step through your code and the reference solution side by side.
 - **Estimated complexity** for 95 problems: runs your solution on growing inputs and estimates its time complexity.
 - **Help when you are stuck:** three tiers of hints and an editorial for every problem.
+- **An optional AI tutor:** nudges, "why is this failing?", code explanations, reviews and an AI mock interviewer, with Anthropic or a model on your own computer (Ollama, LM Studio). It is off until you set it up, sends a request only when you press a button, never sends hidden tests, and holds back answers that would give a solution away.
 - **Learn:** 118 topics in 14 subjects, with step-by-step animations (58 also in an isometric view), theory, sample code and quizzes, plus 3 learning paths and 8 sets of "read the code" exercises.
 - **A Home that plans your session:** continue your draft, the daily problem, a daily kata and the next step on your path, with time estimates; your week, your solved count and what to watch next.
 - **Practice modes:** timed mock interviews, spaced reviews, a daily problem, a streak and personal lists; kata drills against the clock, a skill rating per pattern, study plans, a mistake journal, focus sessions and a stress test against your own brute force.
@@ -95,7 +96,8 @@ Nothing is stored anywhere else, except files you export to a folder you choose.
 ## Offline and private
 
 - KataBox works fully offline once a language is installed.
-- It uses the network only when you install a language, to download runtimes and language servers. Every file is pinned by URL, size and SHA-256 and checked before it is unpacked, and downloads go only to a fixed list of hosts (GitHub, nodejs.org, windows.php.net, downloads.php.net, static.rust-lang.org, registry.npmjs.org).
+- Apart from the optional AI tutor, it uses the network only when you install a language, to download runtimes and language servers. Every file is pinned by URL, size and SHA-256 and checked before it is unpacked, and downloads go only to a fixed list of hosts (GitHub, nodejs.org, windows.php.net, downloads.php.net, static.rust-lang.org, registry.npmjs.org).
+- The optional AI tutor connects to the provider you choose, and only when you press one of its buttons. With Ollama or LM Studio it stays on your computer. See [PRIVACY.md](PRIVACY.md).
 - No telemetry, no account, no update checks.
 
 ## Documentation

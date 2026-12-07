@@ -661,7 +661,7 @@
       "cost": "Cost",
       "resetPreviews": "Show the request preview again",
       "clear": "Clear AI history",
-      "clearConfirm": "Delete saved tutor answers, review threads and nudge counts? Your key and the token counter stay.",
+      "clearConfirm": "Delete saved tutor answers, review threads and AI interview transcripts? Your key, the token counter, nudge counts and \"With help\" marks stay.",
       "cleared": "Tutor history cleared.",
       "privacyTitle": "What is sent, and to whom",
       "privacy": "Only when you press Send: the problem statement, your code, your last results (a hidden test only by its number, verdict and message code; never its input or output) and the hints you have opened, to the provider you chose here. You see the request before it goes. Nothing is sent in the background. The tutor explains and asks questions; it never changes a verdict, score, streak or review.",
@@ -3274,12 +3274,13 @@
     "title": "What's new in KataBox {{version}}",
     "intro": "KataBox was updated. Your progress, drafts and settings are all still here.",
     "items": {
+      "tutor": "An optional AI tutor (off until you set it up in Settings › AI tutor): Give me a nudge, Why is this failing?, Explain my code, Review my solution and Ask about the editorial, with Anthropic or a model on your own computer.",
+      "spoilers": "It sends a request only when you press a button, shows each one in full before it goes, never sends hidden tests, and holds back answers that would give a solution away (“Show anyway” marks the problem With help).",
+      "interviewer": "Mock interviews can be run by an AI interviewer: five timed phases per problem, one question at a time, and a debrief with a 1–5 rubric. Classic stays the default.",
       "sideBySide": "Side by side: after a failing Run, step through your code and the reference on that test with one scrubber (Visualize tab).",
       "reference": "See the reference on an example before you run, and Compare to find the first place your code and the reference differ.",
       "iso": "Iso views for 58 topics: trees, graphs, heaps, linked lists, grids and boards, and recursion as a tower of frames.",
-      "links": "katabox:// links from KataBox Arch open the lesson or problem, even when KataBox is already open.",
-      "complexity": "The complexity estimate also shows your code's measured work as columns of blocks, beside the reference's.",
-      "learn": "Quiz questions show the step they are about; Continue opens the step you were on; Progress has an Iso mastery map."
+      "links": "katabox:// links from KataBox Arch open the lesson or problem, even when KataBox is already open."
     },
     "more": "The full list is in CHANGELOG.md (Settings → About).",
     "close": "Got it"

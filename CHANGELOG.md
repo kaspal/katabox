@@ -6,7 +6,51 @@ All notable changes to KataBox are recorded in this file. The format follows
 
 ## [Unreleased]
 
-## [1.0.0-beta.4] - 2026-11-29
+## [1.0.0-beta.5] - 2026-12-07
+
+An optional AI tutor that coaches instead of solving (ADRs 0045–0048). 1.0.0-beta.4 was never
+published, so this release also brings its changes: see its section below.
+
+### Added
+- **AI tutor (optional, off by default):**
+  - **Setup:** in Settings › AI tutor, choose Anthropic or an OpenAI-compatible server (Ollama, LM
+    Studio, OpenAI and others). Keys are kept in Windows Credential Manager. Test connection
+    checks the setup, and Usage shows tokens and cost per model.
+  - **When it connects:** only when you press a tutor button. Nothing is sent at startup or in
+    the background.
+- **The Tutor tab:**
+  - **Give me a nudge:** a Socratic step past the hints you opened, three per hint level.
+  - **Why is this failing?:** after a failing Run or Submit, with the suspect lines.
+  - **Explain my code:** the code or the lines you select, with Show in the debugger.
+  - **Review my solution:** after Accepted. Issues by severity, complexity beside the profiler's
+    estimate, a rubric, alternatives and three What if… threads.
+  - **Ask about the editorial:** once it is unlocked.
+- **What is sent:**
+  - **The preview:** every request is shown in full before it is sent, with a token and cost
+    estimate, until you choose "Don't show this preview again".
+  - **Never sent:** hidden tests.
+  - **Only once unlocked:** the editorial and the reference.
+- **Spoiler control:** before you solve a problem, answers that look like a solution are held
+  back. Show anyway reveals one and marks the problem **With help**, a small label in the
+  problem list, History and Progress. The tutor never changes a verdict, score, streak, review
+  or "solved".
+- **AI interviewer:** mock interviews can be Classic (the default) or run by an AI interviewer.
+  - **The session:** five phases per problem on the clock (clarify, approach, code, test,
+    complexity) with Move on, at most 40 turns per problem, and one Submit.
+  - **The debrief:** phase notes, a 1–5 rubric, strengths and what to practise, shown apart from
+    the judge's scorecard. History marks the session "AI interview".
+- **Tutor evaluation set** (`crates/kb-tutor/eval/`): review, Why and leak cases with a
+  `kb-tutor eval` command. CI scores recorded answers offline, which are hand-written stand-ins
+  until a live run records real ones.
+
+### Security
+- **The network exception:** the AI tutor is the one exception to "no network at runtime"
+  besides downloads. It sends only requests you start, over HTTPS, or plain HTTP to loopback
+  only, with no redirects.
+- **Untrusted answers:** answers are parsed against a strict schema, and links may only point
+  inside KataBox. See SECURITY.md.
+
+## 1.0.0-beta.4 - 2026-11-29 (not published; included in 1.0.0-beta.5)
 
 Learning from the reference solution, more Iso views, and links from KataBox Arch.
 
@@ -307,8 +351,8 @@ The first release. Everything below is new.
   third-party notices.
 - A "What's new" dialog after an upgrade.
 
-[Unreleased]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.4...HEAD
-[1.0.0-beta.4]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.3...v1.0.0-beta.4
+[Unreleased]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.5...HEAD
+[1.0.0-beta.5]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.3...v1.0.0-beta.5
 [1.0.0-beta.3]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.2...v1.0.0-beta.3
 [1.0.0-beta.2]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.1...v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/kaspal/katabox/releases/tag/v1.0.0-beta.1

@@ -2394,7 +2394,7 @@ dependencies = [
 
 [[package]]
 name = "katabox-desktop"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "dirs 6.0.0",
  "kb-app",
@@ -2418,7 +2418,7 @@ dependencies = [
 
 [[package]]
 name = "kb-app"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "kb-bridge",
  "kb-core",
@@ -2438,7 +2438,7 @@ dependencies = [
 
 [[package]]
 name = "kb-bridge"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "kb-core",
  "kb-toolchain",
@@ -2453,7 +2453,7 @@ dependencies = [
 
 [[package]]
 name = "kb-core"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "serde",
  "serde_json",
@@ -2463,7 +2463,7 @@ dependencies = [
 
 [[package]]
 name = "kb-judge"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "fs4",
  "kb-core",
@@ -2478,7 +2478,7 @@ dependencies = [
 
 [[package]]
 name = "kb-pack"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "flate2",
  "kb-core",
@@ -2497,7 +2497,7 @@ dependencies = [
 
 [[package]]
 name = "kb-runner"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "hakoniwa",
  "kb-core",
@@ -2511,7 +2511,7 @@ dependencies = [
 
 [[package]]
 name = "kb-store"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "kb-core",
  "kb-judge",
@@ -2528,7 +2528,7 @@ dependencies = [
 
 [[package]]
 name = "kb-toolchain"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "base64 0.23.1",
  "flate2",
@@ -2556,7 +2556,7 @@ dependencies = [
 
 [[package]]
 name = "kb-tutor"
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 dependencies = [
  "kb-core",
  "keyring",

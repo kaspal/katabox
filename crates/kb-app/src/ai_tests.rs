@@ -2,6 +2,9 @@
 //! sent (canaries in every forbidden source), locks, feature rules, the nudge cap, the spoiler
 //! filter and "Show anyway", follow-ups, and one end-to-end request against a loopback stub.
 
+// The fake provider exists only in debug builds; its tests and their helpers are skipped in release.
+#![cfg_attr(not(debug_assertions), allow(unused_imports, dead_code))]
+
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
@@ -102,6 +105,18 @@ async fn record(app: &App, verdict: Verdict, code: &str, f: Option<Failure>) -> 
 
 fn code(e: &AppError) -> AppErrorCode {
     e.code
+}
+
+/// The release-only proof (plan D7): a release build refuses the fake provider even with the
+/// dev data folder, and lists no fake scenarios.
+#[cfg(not(debug_assertions))]
+#[tokio::test]
+async fn a_release_build_refuses_the_fake_even_with_dev_data() {
+    let app = app("ai-release-fake", true).await;
+    let e = app.set_ai_fake(Some("ok".into())).await.unwrap_err();
+    assert_eq!(code(&e), AppErrorCode::DevOnly);
+    let c = app.ai_config().await.unwrap();
+    assert!(c.fake_scenarios.is_empty() && c.fake.is_none());
 }
 
 #[tokio::test]
@@ -385,6 +400,7 @@ fn json_escaped(s: &str) -> String {
     j[1..j.len() - 1].to_string()
 }
 
+#[cfg(debug_assertions)] // needs the fake provider, which release builds don't have
 #[tokio::test]
 async fn feature_rules_are_checked_in_rust() {
     let app = app("ai-rules", true).await;
@@ -482,6 +498,7 @@ async fn feature_rules_are_checked_in_rust() {
     assert_eq!(e2.code, AppErrorCode::NotFound);
 }
 
+#[cfg(debug_assertions)] // needs the fake provider, which release builds don't have
 #[tokio::test]
 async fn nudges_are_capped_per_hint_level() {
     let app = app("ai-nudge", true).await;
@@ -511,6 +528,7 @@ async fn nudges_are_capped_per_hint_level() {
     assert_eq!((usage[0].provider.as_str(), usage[0].requests), ("fake", 4));
 }
 
+#[cfg(debug_assertions)] // needs the fake provider, which release builds don't have
 #[tokio::test]
 async fn a_spoiler_is_held_back_until_show_anyway_marks_the_problem_assisted() {
     let app = app("ai-spoiler", true).await;
@@ -559,6 +577,7 @@ async fn a_spoiler_is_held_back_until_show_anyway_marks_the_problem_assisted() {
     assert!(out.filtered.is_none() && out.output.is_some());
 }
 
+#[cfg(debug_assertions)] // needs the fake provider, which release builds don't have
 #[tokio::test]
 async fn reviews_take_three_what_if_threads_and_go_stale_on_edit() {
     let app = app("ai-review", true).await;
@@ -624,6 +643,7 @@ async fn reviews_take_three_what_if_threads_and_go_stale_on_edit() {
     );
 }
 
+#[cfg(debug_assertions)] // needs the fake provider, which release builds don't have
 #[tokio::test]
 async fn tutor_commands_are_locked_in_a_mock_interview() {
     use crate::interview::InterviewSetup;
@@ -747,6 +767,7 @@ async fn a_request_reaches_the_provider_with_the_key_only_in_its_header() {
     assert!(!e.message.contains("KEYCANARY"));
 }
 
+#[cfg(debug_assertions)] // needs the fake provider, which release builds don't have
 #[tokio::test]
 async fn ai_history_travels_in_a_v3_export_without_usage_or_config() {
     let a = app("ai-export-a", true).await;

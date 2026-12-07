@@ -4,7 +4,7 @@ KataBox is a free, offline desktop app for coding practice. You solve problems i
 Python, JavaScript/TypeScript, PHP or Rust (and SQL for SQL problems); your code runs on
 your own computer, inside a sandbox, and is judged against public and hidden tests.
 Nothing is sent anywhere: the only downloads are the language runtimes you choose to
-install.
+install, and the optional [AI tutor](#ai-tutor) connects only when you ask it something.
 
 What is inside:
 - **209 problems:** 150 function, 35 program (stdin/stdout) and 24 SQL; 68 easy,
@@ -178,6 +178,87 @@ shows the limit for the language you picked, e.g. **Time limit (Python)**.
 - Turn the Home cards on or off in **Settings → Practice** (the **Review a topic**
   suggestion is in **Settings → Learn**).
 
+## AI tutor
+An optional tutor that helps you learn instead of solving for you. **It is off until you
+set it up**, and afterwards it connects only when you press one of its buttons.
+
+**Setting it up:** **Settings → AI tutor**, then choose a **Provider**:
+- **Anthropic (Claude):**
+  - paste an API key from console.anthropic.com with **Set key**, then press **Test
+    connection**;
+  - if KataBox Arch on this computer already has a key, **Use the key saved in KataBox
+    Arch** copies it instead;
+  - the key goes to Windows Credential Manager. KataBox never shows it again, and it is
+    never in KataBox's files, exports or logs.
+- **OpenAI-compatible:**
+  - **Ollama (this computer)**, **LM Studio (this computer)**, OpenAI, or a **Custom URL**
+    (https, or http only for this computer);
+  - local servers usually need no key;
+  - with Ollama or LM Studio, nothing leaves your computer.
+
+**Before anything is sent**, a preview (**Send this to the AI?**) shows exactly what would
+go:
+- the whole request body, the endpoint and model, and an estimate of the tokens and cost;
+- **Send** sends it. **Don't show this preview again** stops the previews;
+- **Show the request preview again** (Settings → AI tutor) turns them back on.
+
+**What it can do**, in the **Tutor** tab under the editor:
+- **Give me a nudge:**
+  - one Socratic step past the hints you have opened;
+  - at most three per hint level; open the next hint for more.
+- **Why is this failing?:** after a Run or Submit that failed. It points at the lines it
+  suspects and asks you a question.
+- **Explain my code:**
+  - a step-by-step walk through your code;
+  - select lines in the editor first to explain just those (**Explain lines 4–7**);
+  - **Show in the debugger** jumps to a step's lines in an open debugger session.
+- **Review my solution:**
+  - after an Accepted Submit;
+  - issues by severity, the time and space the AI reads (beside the profiler's measured
+    estimate, when there is one), a rubric, and alternatives;
+  - three **What if…** questions, each opening a short thread.
+- **Ask about the editorial:** once the editorial is unlocked.
+
+**What is sent:**
+- **Always:** the problem's statement and public tests, your code, the hints you have
+  opened, and the result you saw. A hidden test is sent only as its number and verdict.
+- **Only once the editorial unlocks** (you solved the problem or failed three Submits): the
+  editorial and the reference solution.
+- **Never:** hidden tests, your notes, drafts or other problems, file paths, or your key.
+
+**Spoilers and "With help":** before you solve a problem, every answer is checked on your
+computer.
+- **What is held back:** an answer with a long code block, or one that looks too much like
+  the reference solution.
+- **Show anyway** shows it after a confirmation, and marks the problem **With help**: a
+  small label in the problem list, History and Progress.
+- **What the tutor never changes:** a verdict, score, streak, review or "solved".
+
+**The AI interviewer:** when the tutor is set up, **Interview** offers **Classic** (the
+default) or **AI interviewer**.
+- **Where:** the interviewer sits in the workspace's **Interviewer** tab and asks one
+  question at a time. Nothing is sent until you press **Begin**.
+- **Phases:** each problem goes through five phases on the clock (Clarify, Approach, Code,
+  Test, then Complexity and follow-up). **Move on** skips ahead.
+- **What it sees and does:** your code on every turn. It can point at lines, but never
+  writes code.
+- **Submit:** the Interviewer tab's **Submit** is the session's only Submit.
+- **After the interview:** **Get the debrief** gives notes per phase, a 1–5 rubric
+  (communication, problem solving, code quality, testing, complexity analysis) and what to
+  practise next. It sits beside your scorecard, labelled as the AI's opinion, and History
+  marks the session **AI interview**.
+
+**Cost:**
+- Anthropic bills your key per token, separately from a Claude subscription.
+- The preview shows an estimate, and **Settings → AI tutor** shows the tokens used and the
+  cost so far, per model.
+- With Claude Sonnet, a nudge or a Why usually costs about a cent; a review or an
+  interview turn costs a little more.
+- Local servers cost nothing.
+
+**Clear AI history** deletes saved answers, review threads and AI interview transcripts.
+Your key, the token counter, nudge counts and "With help" marks stay.
+
 ## Mock interviews
 **Interview → Start a mock interview:**
 - choose the **Duration** (30, 45 or 60 min), the **Difficulty** mix of two problems
@@ -191,6 +272,8 @@ shows the limit for the language you picked, e.g. **Time limit (Python)**.
 - it ends when time is up or on **End interview**, with a **Scorecard** (solved,
   first-try passes, time used, time and submits per problem). Past interviews are on
   Progress.
+- with the AI tutor set up, choose **AI interviewer** for an interviewer that asks
+  questions as you go (see [AI tutor](#ai-tutor)).
 
 ## Follow-ups
 Some problems have **follow-ups**: harder siblings that change one thing (many queries
@@ -445,6 +528,9 @@ window). **Search settings** finds a setting by its name.
   - **Judge speed:** the **Speed factor** for this computer, when and with what it was
     measured, and **Recalibrate**.
 - **Learn:** **Review a topic card**, and the **Animation speed**.
+- **AI tutor:** the provider, model, key and timeouts, **Test connection**, the tokens
+  used, **Show the request preview again** and **Clear AI history** (see
+  [AI tutor](#ai-tutor)).
 - **Data:** **Export…** / **Import…** (above).
 - **About:** versions, the **Data folder** and **Sandbox folder**, **Third-party
   notices** and **Copy diagnostics…**.
