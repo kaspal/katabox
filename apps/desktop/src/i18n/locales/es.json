@@ -3897,6 +3897,31 @@
       "ask": "Preguntar por qué",
       "needsFailure": "Ejecuta o envía primero: hace falta un resultado que no sea Aceptado.",
       "suspects": "Líneas que revisar"
+    },
+    "explain": {
+      "title": "Explica mi código",
+      "blurb": "Qué hace tu código, paso a paso, anclado a sus líneas.",
+      "ask": "Explicar",
+      "selection": "Explicar las líneas {{lines}}",
+      "selectionLine": "Explicar la línea {{line}}",
+      "selectionNone": "Explicar una selección",
+      "selectionHint": "Selecciona líneas en el editor para explicar solo esas.",
+      "steps": "Pasos",
+      "step": "Paso {{n}} de {{total}}",
+      "prev": "Paso anterior",
+      "next": "Paso siguiente",
+      "debugger": "Ver en el depurador",
+      "shown": "El depurador está en pausa en estas líneas: la pestaña Depurar muestra las variables.",
+      "notRun": "Estas líneas no se ejecutan con la prueba del depurador."
+    },
+    "editorial": {
+      "title": "Preguntar sobre la solución",
+      "blurb": "Una pregunta sobre cualquier parte de la solución. La respuesta puede incluir código.",
+      "part": "Qué parte",
+      "whole": "Toda la solución",
+      "question": "Tu pregunta",
+      "placeholder": "¿Por qué funciona esto?",
+      "ask": "Preguntar"
     }
   }
 }

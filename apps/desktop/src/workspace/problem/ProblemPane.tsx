@@ -3,7 +3,7 @@ import { splitConstraints } from "./constraints";
 import { PatternLessonPill } from "@/components/PatternPill";
 import { Link } from "@tanstack/react-router";
 import type { ProblemView } from "@/bindings";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BookOpen, FileText, History, Lightbulb, ListChecks, Lock, NotebookPen, Table2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -82,6 +82,7 @@ export function ProblemPane({
   onRestored,
   locks = null,
   openTab = null,
+  editorialExtra,
 }: {
   problem: ProblemView;
   currentCode: string | null;
@@ -91,6 +92,8 @@ export function ProblemPane({
   locks?: PaneLocks | null;
   /** Switch to this tab (a new `n` each time it's asked, e.g. by the tutor's "Open the hints"). */
   openTab?: { tab: ProblemTab; n: number } | null;
+  /** Under an unlocked editorial (the AI tutor's "Explain the editorial"). */
+  editorialExtra?: (text: string) => ReactNode;
 }) {
   const { t } = useTranslation();
   const [current, setCurrent] = useState<string>("description");
@@ -167,7 +170,7 @@ export function ProblemPane({
           {locked("hints") ? note : <HintsTab problem={problem} />}
         </TabsContent>
         <TabsContent value="editorial">
-          {locked("editorial") ? note : <EditorialTab problemId={problem.id} pack={problem.pack !== null} />}
+          {locked("editorial") ? note : <EditorialTab problemId={problem.id} pack={problem.pack !== null} extra={editorialExtra} />}
         </TabsContent>
         <TabsContent value="submissions">
           {locked("submissions") ? note : <SubmissionsTab problemId={problem.id} />}

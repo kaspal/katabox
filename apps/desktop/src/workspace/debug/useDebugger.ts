@@ -138,6 +138,28 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
     [guard, session, view],
   );
 
+  /** "Show in the debugger" (the AI tutor's explanation steps, ADR 0045): the first stop on
+   * one of these lines, from the start. Navigation only: the lines are breakpoints for one
+   * restart, then the user's breakpoints are back. False when the trace never runs them. */
+  const showLines = useCallback(
+    (from: number, to: number) =>
+      guard(async () => {
+        if (session === null || reference) return false;
+        const range = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+        await api.debugSetBreakpoints(session, range);
+        try {
+          setFrame(0);
+          const next = await api.debugAction(session, "restart");
+          setPrevious(null);
+          setView(next);
+          return next.state.state === "paused" && next.state.line >= from && next.state.line <= to;
+        } finally {
+          await api.debugSetBreakpoints(session, lines).catch(() => null);
+        }
+      }).then((ok) => ok === true),
+    [guard, session, reference, lines],
+  );
+
   const inspect = useCallback(
     (next: { frame?: number; expanded?: VarPath[]; watches?: string[]; visualize?: string[] | null }) => {
       const f = next.frame ?? frame;
@@ -247,6 +269,7 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
     previous,
     start,
     act,
+    showLines,
     toggleBreakpoint,
     toggleExpand,
     selectFrame: (f: number) => inspect({ frame: f, expanded: [] }),

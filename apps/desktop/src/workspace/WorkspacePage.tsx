@@ -60,6 +60,8 @@ import { useLanguageServer } from "@/workspace/editor/lsp/useLanguageServer";
 import { useComplexity, useEditorSession, useJudge } from "@/workspace/hooks";
 import { ProblemPane } from "@/workspace/problem/ProblemPane";
 import { TutorPanel, type TutorContext } from "@/tutor/TutorPanel";
+import { EditorialAsk } from "@/tutor/EditorialAsk";
+import type { TutorDebug } from "@/tutor/ExplainAnswer";
 import { revealLines, tutorLinesExtension } from "@/tutor/lines";
 import type { LineRange } from "@/bindings";
 import { ComplexityPanel } from "@/workspace/results/ComplexityPanel";
@@ -309,6 +311,13 @@ export function WorkspacePage() {
       submissionId: judge.submissionId,
     }),
     [problemId, language, scriptMode, session.code, judge.report, judge.lastKind, judge.submissionId],
+  );
+  // "Show in the debugger" for an explanation step: a session on the editor's code (the editor is
+  // read-only while it's open, so its code is the explained code unless the answer is stale).
+  const showLines = dbg.showLines;
+  const tutorDebug = useMemo<TutorDebug>(
+    () => ({ canShow: dbg.active && !dbg.reference, show: (r) => showLines(r.from, r.to) }),
+    [dbg.active, dbg.reference, showLines],
   );
   const debugEditor = useMemo(
     () =>
@@ -640,6 +649,11 @@ export function WorkspacePage() {
               currentCode={session.code}
               currentLanguage={language}
               openTab={openProblemTab}
+              editorialExtra={
+                language && !inInterview && !inKata
+                  ? (text) => <EditorialAsk context={tutorContext} text={text} onLines={setTutorLines} />
+                  : undefined
+              }
               locks={
                 inInterview
                   ? { tabs: ["hints", "editorial", "submissions", "history"], reason: "interview" }
@@ -789,6 +803,8 @@ export function WorkspacePage() {
                         locked={inInterview ? "interview" : inKata ? "kata" : null}
                         onLines={setTutorLines}
                         onOpenHints={() => setOpenProblemTab((o) => ({ tab: "hints", n: (o?.n ?? 0) + 1 }))}
+                        selection={editorStatus?.selection ?? null}
+                        debug={tutorDebug}
                       />
                     ) : null
                   }

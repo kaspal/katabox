@@ -1,15 +1,16 @@
 // The results pane's Tutor tab (ADR 0045, plan D-T6): "Give me a nudge" and "Why is this
 // failing?". Every request is started by a click and previewed first (unless the user turned the
 // preview off). The tutor never changes a verdict: it only reads the last Run or Submit.
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { HelpCircle, Lightbulb, Loader2, Search, X } from "lucide-react";
+import { BookOpen, HelpCircle, Lightbulb, Loader2, Search, TextSelect, X } from "lucide-react";
 import type { AiFeature, AiOutcome, AiRequest, Language, LineRange, Report } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { usePrefs } from "@/lib/prefs";
 import { queryKeys, useAiConfig, useAiNudges } from "@/lib/queries";
+import { ExplainAnswer, type TutorDebug } from "@/tutor/ExplainAnswer";
 import { PreviewDialog } from "@/tutor/PreviewDialog";
 import { HeldBack, LineChips, TutorError, TutorFooter, TutorLockedNotice, TutorMarkdown, TutorSetupNotice } from "@/tutor/parts";
 import { tutorReady, useTutorRequest, type TutorState } from "@/tutor/useTutorRequest";
@@ -53,7 +54,7 @@ export function baseRequest(feature: AiFeature, c: TutorContext, lang: string, c
 export const failing = (r: Report | null) => r !== null && r.verdict !== "accepted";
 
 /** Loads the newest stored answer of `feature` for this code, once per code, into `show`. */
-function useLatest(feature: AiFeature, c: TutorContext, enabled: boolean, show: (o: AiOutcome, code: string) => void, idle: boolean) {
+export function useLatest(feature: AiFeature, c: TutorContext, enabled: boolean, show: (o: AiOutcome, code: string) => void, idle: boolean) {
   const latest = useQuery({
     queryKey: ["ai_latest", feature, c.problemId, c.code],
     queryFn: () => api.aiLatest(feature, c.problemId, c.code),
@@ -84,7 +85,7 @@ function Busy({ state, onCancel }: { state: TutorState; onCancel: () => void }) 
 }
 
 /** One feature's card: a heading, the ask button, then preview, loading, error or the answer. */
-function FeatureCard({
+export function FeatureCard({
   id,
   icon: Icon,
   title,
@@ -96,19 +97,30 @@ function FeatureCard({
   code,
   onLines,
   render,
+  onAsk,
+  actions,
+  children,
 }: {
   id: AiFeature;
   icon: typeof Lightbulb;
   title: string;
   blurb: string;
-  askLabel: string;
+  /** The header's ask button (none: the card asks from its own form, `children`). */
+  askLabel?: string;
   canAsk: boolean;
   /** Why the ask button is off, shown under it. */
   why?: string;
   req: ReturnType<typeof useTutorRequest>;
   code: string;
   onLines: (r: LineRange[]) => void;
-  render: (o: AiOutcome) => React.ReactNode;
+  /** The answer; `stale`: the code changed since it was asked. */
+  render: (o: AiOutcome, stale: boolean) => React.ReactNode;
+  /** What the ask button does (default: ask). */
+  onAsk?: () => void;
+  /** More buttons next to the ask button. */
+  actions?: React.ReactNode;
+  /** Shown under the header (a form that asks). */
+  children?: React.ReactNode;
 }) {
   const qc = useQueryClient();
   const s = req.state;
@@ -123,10 +135,21 @@ function FeatureCard({
           </h3>
           <p className="text-xs text-muted-foreground">{blurb}</p>
         </div>
-        <Button size="sm" onClick={() => void req.start(false)} disabled={!canAsk || busy} data-testid={`tutor-${id}-ask`}>
-          {askLabel}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {actions}
+          {askLabel && (
+            <Button
+              size="sm"
+              onClick={() => (onAsk ? onAsk() : void req.start(false))}
+              disabled={!canAsk || busy}
+              data-testid={`tutor-${id}-ask`}
+            >
+              {askLabel}
+            </Button>
+          )}
+        </div>
       </header>
+      {children}
       {why && !canAsk && <p className="text-xs text-muted-foreground">{why}</p>}
       <Busy state={s} onCancel={req.cancel} />
       {s.kind === "error" && <TutorError code={s.code} message={s.message} onRetry={() => void req.start(false)} />}
@@ -146,7 +169,7 @@ function FeatureCard({
           />
         ) : (
           <div className="space-y-3" data-testid={`tutor-${id}-answer`}>
-            {render(s.outcome)}
+            {render(s.outcome, s.code !== code)}
             <TutorFooter outcome={s.outcome} stale={s.code !== code} onAgain={() => void req.start(true)} />
           </div>
         ))}
@@ -171,6 +194,8 @@ export function TutorPanel({
   locked,
   onLines,
   onOpenHints,
+  selection = null,
+  debug,
 }: {
   context: TutorContext;
   /** A mock interview or kata runs on this problem: the tutor is off (ADR 0020). */
@@ -179,6 +204,10 @@ export function TutorPanel({
   onLines: (r: LineRange[]) => void;
   /** Open the Hints tab (the nudge limit suggests the next hint). */
   onOpenHints?: () => void;
+  /** The lines selected in the editor ("Explain this"). */
+  selection?: LineRange | null;
+  /** The debugger, for an explanation step's "Show in the debugger". */
+  debug?: TutorDebug;
 }) {
   const { t } = useTranslation();
   const { uiLang, lang } = usePrefs();
@@ -205,7 +234,17 @@ export function TutorPanel({
       [onLines],
     ),
   );
+  // Explain my code, or only the selected lines (the same contract, one step).
+  const explainSel = useRef<LineRange | null>(null);
+  const explainReq = useTutorRequest(
+    useCallback(() => {
+      const r = baseRequest("explain", c, uiLang, lang);
+      if (r) r.selection = explainSel.current;
+      return r;
+    }, [c, uiLang, lang]),
+  );
   useLatest("nudge", c, enabled, nudgeReq.show, nudgeReq.state.kind === "idle");
+  useLatest("explain", c, enabled, explainReq.show, explainReq.state.kind === "idle");
   useLatest("why", c, enabled && failing(c.report), whyReq.show, whyReq.state.kind === "idle");
 
   const n = nudges.data;
@@ -284,6 +323,45 @@ export function TutorPanel({
               </p>
             </>
           )
+        }
+      />
+      <FeatureCard
+        id="explain"
+        icon={BookOpen}
+        title={t("tutor.explain.title")}
+        blurb={t("tutor.explain.blurb")}
+        askLabel={t("tutor.explain.ask")}
+        canAsk={enabled && c.code.trim() !== ""}
+        onAsk={() => {
+          explainSel.current = null;
+          void explainReq.start(false);
+        }}
+        actions={
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-1.5"
+            disabled={!enabled || selection === null || explainReq.state.kind === "loading" || explainReq.state.kind === "preparing"}
+            title={selection === null ? t("tutor.explain.selectionHint") : undefined}
+            data-testid="tutor-explain-selection"
+            onClick={() => {
+              explainSel.current = selection;
+              void explainReq.start(false);
+            }}
+          >
+            <TextSelect aria-hidden className="size-4" />
+            {selection === null
+              ? t("tutor.explain.selectionNone")
+              : selection.from === selection.to
+                ? t("tutor.explain.selectionLine", { line: selection.from })
+                : t("tutor.explain.selection", { lines: `${selection.from}–${selection.to}` })}
+          </Button>
+        }
+        req={explainReq}
+        code={c.code}
+        onLines={onLines}
+        render={(o, stale) =>
+          o.output?.feature === "explain" && <ExplainAnswer out={o.output.output} stale={stale} onLines={onLines} debug={debug} />
         }
       />
       <p className="text-xs text-muted-foreground" data-testid="tutor-note">

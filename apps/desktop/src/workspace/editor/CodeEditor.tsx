@@ -17,7 +17,24 @@ import { baseExtensions, keymapExtension, themeExtension } from "@/workspace/edi
 import { indentExtension, loadLanguageExtension, type EditorLang } from "@/workspace/editor/languages";
 
 /** Shown in the status line under the editor. */
-export type EditorStatus = { line: number; col: number; errors: number; warnings: number };
+export type EditorStatus = {
+  line: number;
+  col: number;
+  errors: number;
+  warnings: number;
+  /** The lines the main selection covers (null: nothing selected), for "Explain this". */
+  selection?: { from: number; to: number } | null;
+};
+
+/** The selected lines; a selection that ends at the start of a line doesn't take that line. */
+export function selectedLines(state: EditorState): { from: number; to: number } | null {
+  const main = state.selection.main;
+  if (main.empty) return null;
+  const from = state.doc.lineAt(main.from).number;
+  const end = state.doc.lineAt(main.to);
+  const to = main.to === end.from && end.number > from ? end.number - 1 : end.number;
+  return { from, to };
+}
 
 function statusOf(state: EditorState): EditorStatus {
   const head = state.selection.main.head;
@@ -28,7 +45,7 @@ function statusOf(state: EditorState): EditorStatus {
     if (d.severity === "error") errors++;
     else if (d.severity === "warning") warnings++;
   });
-  return { line: line.number, col: head - line.from + 1, errors, warnings };
+  return { line: line.number, col: head - line.from + 1, errors, warnings, selection: selectedLines(state) };
 }
 
 export type CodeEditorProps = {
