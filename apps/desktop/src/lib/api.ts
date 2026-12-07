@@ -5,6 +5,18 @@ import { Channel } from "@tauri-apps/api/core";
 import { recordError } from "@/lib/diagnostics";
 import {
   commands,
+  type AiAssisted,
+  type AiConfig,
+  type AiConfigInput,
+  type AiConnection,
+  type AiFeature,
+  type AiFollowupRequest,
+  type AiNudges,
+  type AiOutcome,
+  type AiPreview,
+  type AiRequest,
+  type AiTurn,
+  type AiUsage,
   type LinkTarget,
   type CustomCheck,
   type BackupStatus,
@@ -405,6 +417,34 @@ export const api = {
   debugEvaluate: (session: number, frame: number, expr: string): Promise<EvalResult> =>
     call(commands.debugEvaluate(session, frame, expr)),
   debugEnd: (session: number): Promise<null> => call(commands.debugEnd(session)),
+
+  // AI tutor (ADRs 0045-0048): off until configured; only aiRun, aiFollowup and
+  // testAiConnection reach the network, and only when the user starts them.
+  aiConfig: (): Promise<AiConfig> => call(commands.aiConfig()),
+  setAiConfig: (input: AiConfigInput): Promise<AiConfig> => call(commands.setAiConfig(input)),
+  setAiFake: (scenario: string | null): Promise<AiConfig> => call(commands.setAiFake(scenario)),
+  /** The key goes to the keychain; nothing ever returns it. */
+  setAiKey: (key: string): Promise<AiConfig> => call(commands.setAiKey(key)),
+  removeAiKey: (): Promise<AiConfig> => call(commands.removeAiKey()),
+  aiArchKeyStatus: (): Promise<boolean> => call(commands.aiArchKeyStatus()),
+  useArchKey: (): Promise<AiConfig> => call(commands.useArchKey()),
+  resetAiPreviews: (): Promise<AiConfig> => call(commands.resetAiPreviews()),
+  testAiConnection: (): Promise<AiConnection> => call(commands.testAiConnection()),
+  aiPreview: (request: AiRequest): Promise<AiPreview> => call(commands.aiPreview(request)),
+  aiRun: (request: AiRequest, requestId: number, force: boolean): Promise<AiOutcome> =>
+    call(commands.aiRun(request, requestId, force)),
+  aiCancel: (requestId: number): Promise<null> => call(commands.aiCancel(requestId)),
+  aiLatest: (feature: AiFeature, problemId: string, code: string): Promise<AiOutcome | null> =>
+    call(commands.aiLatest(feature, problemId, code)),
+  aiShowAnyway: (responseId: number): Promise<AiOutcome> => call(commands.aiShowAnyway(responseId)),
+  aiThread: (responseId: number, question: number): Promise<AiTurn[]> =>
+    call(commands.aiThread(responseId, question)),
+  aiFollowup: (request: AiFollowupRequest, requestId: number): Promise<AiTurn> =>
+    call(commands.aiFollowup(request, requestId)),
+  aiUsage: (): Promise<AiUsage[]> => call(commands.aiUsage()),
+  clearAiHistory: (): Promise<null> => call(commands.clearAiHistory()),
+  aiAssisted: (): Promise<AiAssisted[]> => call(commands.aiAssisted()),
+  aiNudgesLeft: (problemId: string): Promise<AiNudges> => call(commands.aiNudgesLeft(problemId)),
 };
 
 export type Api = typeof api;

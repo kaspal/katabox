@@ -59,6 +59,9 @@ import { phpBasicCompletion } from "@/workspace/editor/phpCompletions";
 import { useLanguageServer } from "@/workspace/editor/lsp/useLanguageServer";
 import { useComplexity, useEditorSession, useJudge } from "@/workspace/hooks";
 import { ProblemPane } from "@/workspace/problem/ProblemPane";
+import { TutorPanel, type TutorContext } from "@/tutor/TutorPanel";
+import { revealLines, tutorLinesExtension } from "@/tutor/lines";
+import type { LineRange } from "@/bindings";
 import { ComplexityPanel } from "@/workspace/results/ComplexityPanel";
 import { ScriptModeToggle, useScriptMode } from "@/workspace/editor/ScriptMode";
 import { ResultsPane, type ResultsTab } from "@/workspace/results/ResultsPane";
@@ -288,6 +291,25 @@ export function WorkspacePage() {
       : null;
   // A reference session's lines are the reference's: never highlighted in the editor.
   const debugCurrent = dbg.view?.state.state === "paused" && !dbg.reference ? dbg.view.state.line : null;
+  // The AI tutor's highlighted lines (ADR 0045): set by a tutor answer or a line chip, cleared
+  // when the document changes.
+  const [tutorLines, setTutorLines] = useState<LineRange[]>([]);
+  const [openProblemTab, setOpenProblemTab] = useState<{ tab: "hints"; n: number } | null>(null);
+  const tutorEditor = useMemo(() => tutorLinesExtension(tutorLines), [tutorLines]);
+  useEffect(() => revealLines(editorView.current, tutorLines), [tutorLines]);
+  useEffect(() => setTutorLines([]), [session.doc?.key]);
+  const tutorContext = useMemo<TutorContext>(
+    () => ({
+      problemId,
+      language,
+      scriptMode: scriptMode === "js",
+      code: session.code ?? "",
+      report: judge.report,
+      lastKind: judge.lastKind,
+      submissionId: judge.submissionId,
+    }),
+    [problemId, language, scriptMode, session.code, judge.report, judge.lastKind, judge.submissionId],
+  );
   const debugEditor = useMemo(
     () =>
       canDebug
@@ -617,6 +639,7 @@ export function WorkspacePage() {
               problem={p}
               currentCode={session.code}
               currentLanguage={language}
+              openTab={openProblemTab}
               locks={
                 inInterview
                   ? { tabs: ["hints", "editorial", "submissions", "history"], reason: "interview" }
@@ -697,6 +720,7 @@ export function WorkspacePage() {
                       colorTheme={editorTheme}
                       lspExtension={editorExtras}
                       debugExtension={debugEditor}
+                      tutorExtension={tutorEditor}
                       readOnly={dbg.active && !dbg.reference}
                       ariaLabel={t("workspace.editorLabel", { language: t(`languages.${session.doc.lang}`) })}
                       onChange={(text) => {
@@ -756,6 +780,16 @@ export function WorkspacePage() {
                         )}
                         {judge.lastKind === "submit" && !inKata && !inInterview && <ReflectionCard problemId={problemId} />}
                       </>
+                    ) : null
+                  }
+                  tutorPanel={
+                    language ? (
+                      <TutorPanel
+                        context={tutorContext}
+                        locked={inInterview ? "interview" : inKata ? "kata" : null}
+                        onLines={setTutorLines}
+                        onOpenHints={() => setOpenProblemTab((o) => ({ tab: "hints", n: (o?.n ?? 0) + 1 }))}
+                      />
                     ) : null
                   }
                   stressPanel={

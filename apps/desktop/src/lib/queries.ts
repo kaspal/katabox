@@ -17,6 +17,11 @@ export const EMPTY_FILTER: ProblemFilter = {
 
 export const queryKeys = {
   appInfo: ["app_info"] as const,
+  aiConfig: ["ai_config"] as const,
+  aiUsage: ["ai_usage"] as const,
+  aiAssisted: ["ai_assisted"] as const,
+  aiArchKey: ["ai_arch_key"] as const,
+  aiNudges: (problem: string) => ["ai_nudges", problem] as const,
   languages: ["languages"] as const,
   problems: (filter: ProblemFilter) => ["problems", filter] as const,
   problem: (id: string, lang: string) => ["problem", id, lang] as const,
@@ -32,6 +37,29 @@ export const queryKeys = {
 
 export function useAppInfo() {
   return useQuery({ queryKey: queryKeys.appInfo, queryFn: api.appInfo });
+}
+
+/** Settings › AI tutor (never the key; ADR 0045). Reading it makes no request. */
+export function useAiConfig() {
+  return useQuery({ queryKey: queryKeys.aiConfig, queryFn: api.aiConfig });
+}
+
+export function useAiUsage() {
+  return useQuery({ queryKey: queryKeys.aiUsage, queryFn: api.aiUsage });
+}
+
+/** Problems marked assisted ("Show anyway"); shown beside the status, never changing it. */
+export function useAiAssisted() {
+  return useQuery({ queryKey: queryKeys.aiAssisted, queryFn: api.aiAssisted });
+}
+
+/** Whether KataBox Arch has a key saved on this machine (asked only on Settings › AI tutor). */
+export function useAiArchKey(enabled: boolean) {
+  return useQuery({ queryKey: queryKeys.aiArchKey, queryFn: api.aiArchKeyStatus, enabled });
+}
+
+export function useAiNudges(problem: string, enabled: boolean) {
+  return useQuery({ queryKey: queryKeys.aiNudges(problem), queryFn: () => api.aiNudgesLeft(problem), enabled });
 }
 
 /** Install state of each language, with sizes and free space (ADR 0015). */

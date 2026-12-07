@@ -585,7 +585,8 @@
       "learn": "Learn",
       "data": "Data",
       "about": "About",
-      "packs": "Packs"
+      "packs": "Packs",
+      "tutor": "AI tutor"
     },
     "window": {
       "label": "Window",
@@ -607,6 +608,70 @@
       "firstRunAfterUpdate": "After an install or update",
       "always": "Every time",
       "never": "Never"
+    },
+    "tutor": {
+      "intro": "Optional AI tutor: nudges, explanations and reviews that never change a verdict, score or streak. Off until you choose a provider.",
+      "provider": "Provider",
+      "providers": {
+        "off": "Off",
+        "anthropic": "Anthropic",
+        "openai-compat": "OpenAI-compatible"
+      },
+      "model": "Model",
+      "hint": {
+        "balanced": "balanced",
+        "cheapest": "cheapest",
+        "deepest": "deepest"
+      },
+      "customModel": "Custom model id",
+      "server": "Server",
+      "servers": {
+        "ollama": "Ollama (this computer)",
+        "lm-studio": "LM Studio (this computer)",
+        "openai": "OpenAI"
+      },
+      "customUrl": "Custom URL",
+      "baseUrl": "Server URL",
+      "urlRule": "https, or http only for this computer (localhost)",
+      "serverModels": "Models on the server",
+      "key": "API key",
+      "keyTitle": "Save your API key",
+      "keyIntro": "The key goes straight to your system keychain (Windows Credential Manager). The app never shows it again, never writes it to its database and never sends it anywhere but the provider.",
+      "keyStored": "Stored in your system keychain",
+      "keyNone": "No key stored",
+      "keyOptional": "No key stored (local servers usually need none)",
+      "noKeychain": "This system has no keychain the app can use yet",
+      "setKey": "Set key",
+      "replaceKey": "Replace key",
+      "removeKey": "Remove key",
+      "removeConfirm": "Remove the API key from your system keychain?",
+      "save": "Save",
+      "test": "Connection",
+      "testButton": "Test connection",
+      "testOk_one": "Connected to {{endpoint}}: {{count}} model available.",
+      "testOk_other": "Connected to {{endpoint}}: {{count}} models available.",
+      "timeouts": "Timeouts",
+      "connect": "Connect (s)",
+      "total": "Answer (s)",
+      "usage": "Tokens used so far",
+      "usageNone": "No AI requests yet.",
+      "requests": "Requests",
+      "tokensIn": "Input tokens",
+      "tokensOut": "Output tokens",
+      "cost": "Cost",
+      "resetPreviews": "Show the request preview again",
+      "clear": "Clear AI history",
+      "clearConfirm": "Delete saved tutor answers, review threads and nudge counts? Your key and the token counter stay.",
+      "cleared": "Tutor history cleared.",
+      "privacyTitle": "What is sent, and to whom",
+      "privacy": "Only when you press Send: the problem statement, your code, your last results (a hidden test only by its number, verdict and message code; never its input or output) and the hints you have opened, to the provider you chose here. You see the request before it goes. Nothing is sent in the background. The tutor explains and asks questions; it never changes a verdict, score, streak or review.",
+      "billing": "Anthropic API use is billed by Anthropic, separately from any Claude subscription.",
+      "fake": "Fake AI provider",
+      "fakeHint": "Development only: recorded answers, no network",
+      "archKey": "KataBox Arch",
+      "archKeyUse": "Use the key saved in KataBox Arch",
+      "archKeyNote": "Copies it inside your system keychain; the key is never shown.",
+      "archKeyCopied": "Key copied from KataBox Arch."
     }
   },
   "languages": {
@@ -3762,5 +3827,74 @@
     "badJson": "Not valid JSON yet: the last valid value is kept.",
     "insertStarter": "Insert the starter code",
     "replaceStarter": "Replace with the starter code"
+  },
+  "tutor": {
+    "tab": "Tutor",
+    "cancel": "Cancel",
+    "preparing": "Preparing the request…",
+    "thinking": "Waiting for the answer…",
+    "retry": "Try again",
+    "retryIn_one": "You can try again in {{count}} second.",
+    "retryIn_other": "You can try again in {{count}} seconds.",
+    "strongerModel": "A larger model may follow the answer format better.",
+    "openSettings": "Open Settings",
+    "lines": "Lines {{lines}}",
+    "showLines": "Show lines {{lines}} in the editor",
+    "usage": "{{model}} · {{input}} in / {{output}} out tokens",
+    "cached": "saved answer",
+    "stale": "your code changed since",
+    "again": "Ask again",
+    "note": "The tutor is an AI: it can be wrong. It never changes a verdict, score, streak or review, and it never sees hidden tests.",
+    "setup": {
+      "text": "The AI tutor is off. Choose a provider in Settings to get nudges and explanations.",
+      "open": "Set up the tutor"
+    },
+    "locked": {
+      "interview": "The tutor is off during a mock interview.",
+      "kata": "The tutor is off during a kata."
+    },
+    "preview": {
+      "title": "Send this to the AI?",
+      "intro": "This is exactly what goes to your provider. Nothing is sent until you press Send.",
+      "endpoint": "Endpoint",
+      "model": "Model",
+      "size": "Size",
+      "tokens": "about {{input}} tokens in, up to {{output}} out",
+      "cost": "Estimated cost",
+      "costValue": "about {{cost}}",
+      "whatGoes": "The problem statement, your code and your last public results. Hidden tests are never sent.",
+      "unlocked": "This problem is unlocked, so the answer may include a full solution.",
+      "keyNote": "Your API key is added by the app and is never shown here.",
+      "cached": "A saved answer exists for this exact request; sending again costs tokens.",
+      "body": "Request body",
+      "skip": "Don't show this preview again",
+      "send": "Send"
+    },
+    "held": {
+      "codeBlock": "The answer contained code that looks like a solution, so it was held back.",
+      "similar": "The answer looked too close to the reference solution, so it was held back.",
+      "next": "Try the next hint, or ask for a nudge instead.",
+      "show": "Show anyway",
+      "confirmTitle": "Show the held-back answer?",
+      "confirmText": "It may spoil the problem. Your verdicts and score stay the same; the problem is marked as solved with help.",
+      "confirmShow": "Show it"
+    },
+    "nudge": {
+      "title": "Give me a nudge",
+      "blurb": "A small push in the right direction, without the answer.",
+      "ask": "Nudge me",
+      "left_one": "{{count}} nudge left at this hint level.",
+      "left_other": "{{count}} nudges left at this hint level.",
+      "noneLeftHint": "No nudges left at this level. Try hint {{tier}}.",
+      "noneLeft": "No nudges left. Reread the hints or the statement.",
+      "openHints": "Open the hints"
+    },
+    "why": {
+      "title": "Why is this failing?",
+      "blurb": "Where to look in your code, and one question to guide you.",
+      "ask": "Ask why",
+      "needsFailure": "Run or submit first: this needs a result that is not Accepted.",
+      "suspects": "Lines to look at"
+    }
   }
 }

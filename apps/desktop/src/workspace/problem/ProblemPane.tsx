@@ -3,6 +3,7 @@ import { splitConstraints } from "./constraints";
 import { PatternLessonPill } from "@/components/PatternPill";
 import { Link } from "@tanstack/react-router";
 import type { ProblemView } from "@/bindings";
+import { useEffect, useRef, useState } from "react";
 import { BookOpen, FileText, History, Lightbulb, ListChecks, Lock, NotebookPen, Table2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -80,6 +81,7 @@ export function ProblemPane({
   currentLanguage,
   onRestored,
   locks = null,
+  openTab = null,
 }: {
   problem: ProblemView;
   currentCode: string | null;
@@ -87,8 +89,19 @@ export function ProblemPane({
   onRestored: (language: Language) => void;
   /** Tabs that show a "locked" note instead of their content. */
   locks?: PaneLocks | null;
+  /** Switch to this tab (a new `n` each time it's asked, e.g. by the tutor's "Open the hints"). */
+  openTab?: { tab: ProblemTab; n: number } | null;
 }) {
   const { t } = useTranslation();
+  const [current, setCurrent] = useState<string>("description");
+  // A request made before this problem opened is not for it.
+  const handled = useRef(openTab?.n ?? 0);
+  useEffect(() => {
+    if (openTab && openTab.n !== handled.current) {
+      handled.current = openTab.n;
+      setCurrent(openTab.tab);
+    }
+  }, [openTab]);
   const locked = (tab: ProblemTab) => locks?.tabs.includes(tab) === true;
   const note = locks ? <LockedNote reason={locks.reason} /> : null;
   const patternLabel = usePatternLabel();
@@ -96,7 +109,7 @@ export function ProblemPane({
   const tabs: readonly ProblemTab[] =
     problem.mode === "sql" ? ["description", "schema", ...PROBLEM_TABS.slice(1)] : PROBLEM_TABS;
   return (
-    <Tabs defaultValue="description" className="@container flex h-full min-h-0 flex-col gap-0">
+    <Tabs value={current} onValueChange={setCurrent} className="@container flex h-full min-h-0 flex-col gap-0">
       {/* Narrow panes show icons only (with a tooltip and an accessible name); never overflow. */}
       <TabsList
         aria-label={t("workspace.tabs.label")}
