@@ -92,6 +92,14 @@ CREATE TABLE reference_solutions (
     PRIMARY KEY (problem_id, language)
 ) WITHOUT ROWID;
 
+-- solutions/brute.py, read only by the AI tutor's local spoiler filter (ADR 0047); never sent,
+-- never run from here. Core content only: packs don't carry it (not in PACK_TABLES), and an
+-- older content.db without the table reads as "no brute solution" (plan D-T5).
+CREATE TABLE brute_solutions (
+    problem_id TEXT PRIMARY KEY NOT NULL REFERENCES problems (id),
+    code       TEXT NOT NULL
+) WITHOUT ROWID;
+
 -- The complexity profiler's inputs, one per size n (ADR 0024); JSON compressed with zstd.
 CREATE TABLE profile_inputs (
     problem_id TEXT NOT NULL REFERENCES problems (id),

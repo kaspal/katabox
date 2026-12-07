@@ -10,6 +10,7 @@ pub mod pack;
 pub mod profile;
 pub mod reading;
 pub mod scaffold;
+pub mod tutor;
 mod validate;
 
 pub use build::{BuildOptions, build};

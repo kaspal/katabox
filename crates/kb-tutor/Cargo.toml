@@ -1,0 +1,35 @@
+[package]
+name = "kb-tutor"
+description = "KataBox AI tutor: providers, keys, the output contract, payloads, prompts and spoiler control. It never changes a verdict"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+kb-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+specta = { workspace = true, optional = true }
+# HTTP to the provider the user configured, only when they start a request (ADR 0045). The same
+# TLS stack as kb-toolchain: rustls with ring and the OS certificate store (plan D-T1).
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-platform-verifier = "0.7.1"
+tokio = { workspace = true, features = ["rt", "macros", "time", "sync"] }
+
+# The OS keychain: Windows Credential Manager only (plan D-T3, as Arch D2). Elsewhere the key store
+# reports that no system keychain is available yet.
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "=4.2.0", default-features = false, features = ["v1"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time", "net"] }
+
+[features]
+specta = ["dep:specta", "kb-core/specta"]
+
+[lints]
+workspace = true

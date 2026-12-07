@@ -21,7 +21,7 @@ async fn opens_with_an_app_data_root() {
 
     let info = app.app_info().await.unwrap();
     assert_eq!(info.content.pack_id, "test");
-    assert_eq!(info.user_schema_version, 13); // migrations 0001-0013
+    assert_eq!(info.user_schema_version, 14); // migrations 0001-0014
     assert_eq!(info.sandbox_root_source, RootSource::AppData);
     assert!(!info.dev_data);
     assert_eq!(
@@ -1088,7 +1088,7 @@ async fn export_import_round_trip_reproduces_progress_and_home() {
     assert_eq!(counts.submissions, 5);
     assert_eq!(counts.interviews, 1);
     let text = std::fs::read_to_string(&file).unwrap();
-    assert!(text.contains("\"format\": \"katabox-export/v2\""));
+    assert!(text.contains("\"format\": \"katabox-export/v3\""));
     assert!(
         !text.contains("machine-a"),
         "machine-specific settings stay home"
@@ -1276,13 +1276,13 @@ async fn a_v1_export_still_imports() {
         b.get_setting("editor.keymap").await.unwrap(),
         Some(json!("vim"))
     );
-    // Re-exported, it is a v2 file that imports again.
+    // Re-exported, it is a v3 file that imports again.
     let again = dir.join("again.kbx.json");
     b.export_to(&again).await.unwrap();
     assert!(
         std::fs::read_to_string(&again)
             .unwrap()
-            .contains("katabox-export/v2")
+            .contains("katabox-export/v3")
     );
     let c = app("export-v1-again").await;
     let p = c.import_preview_from(&again).await.unwrap();
@@ -1316,7 +1316,7 @@ async fn import_rejects_bad_files_and_imports_nothing() {
     let cases: Vec<(&str, Mutation)> = vec![
         (
             "format",
-            Box::new(|v| v["format"] = json!("katabox-export/v3")),
+            Box::new(|v| v["format"] = json!("katabox-export/v4")),
         ),
         (
             "unknown field",

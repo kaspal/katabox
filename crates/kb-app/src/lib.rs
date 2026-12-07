@@ -11,6 +11,7 @@
 //! - Responses redact what hidden tests returned and printed; user.db keeps the full
 //!   Report.
 
+pub mod ai;
 pub mod authoring;
 pub mod backup;
 mod calibration;
@@ -288,6 +289,8 @@ pub struct App {
     /// The skill ratings replayed from the history (expansion M2); dropped on every
     /// Submit, kata Submit and import.
     ratings: std::sync::Mutex<Option<Arc<rating::Ratings>>>,
+    /// The AI tutor (ADR 0045): key stores and requests in flight. Off until configured.
+    ai: ai::AiState,
 }
 
 /// Solved problems per judge language (cross-language practice, ADR 0020).
@@ -352,6 +355,7 @@ impl App {
             pending_import: std::sync::Mutex::new(None),
             ratings: std::sync::Mutex::new(None),
             debug: std::sync::Mutex::new(None),
+            ai: ai::AiState::default(),
         })
     }
 

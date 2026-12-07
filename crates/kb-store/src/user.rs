@@ -84,6 +84,10 @@ pub(crate) const MIGRATIONS: &[Migration] = &[
         version: 13,
         sql: include_str!("../migrations/0013_classroom.sql"),
     },
+    Migration {
+        version: 14,
+        sql: include_str!("../migrations/0014_ai.sql"),
+    },
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

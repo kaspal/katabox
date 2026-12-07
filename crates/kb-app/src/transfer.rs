@@ -1,5 +1,5 @@
 //! Progress export and import (ADR 0020): one `.kbx.json` file, format
-//! `katabox-export/v2` (v1 files still import; expansion M0). Import is strict — size cap, exact format, no unknown fields,
+//! `katabox-export/v3` (v1 and v2 files still import; expansion M0, AI tutor ADR 0045). Import is strict — size cap, exact format, no unknown fields,
 //! every value checked — and merges by key, keeping the newer record. Nothing in a file
 //! is ever executed: code is stored as text.
 
@@ -11,9 +11,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::{App, AppError, AppErrorCode, CALIBRATION_SETTING, Result, SANDBOX_ROOT_SETTING};
 
-/// The format every export writes. v2 adds the expansion's record kinds, each an
-/// optional (`serde(default)`) section of [`ExportData`].
-pub const EXPORT_FORMAT: &str = "katabox-export/v2";
+/// The format every export writes. v2 added the expansion's record kinds and v3 the AI
+/// tutor's, each an optional (`serde(default)`) section of [`ExportData`].
+pub const EXPORT_FORMAT: &str = "katabox-export/v3";
+/// The expansion's format: still imported, as long as it holds none of v3's sections.
+pub const EXPORT_FORMAT_V2: &str = "katabox-export/v2";
 /// The previous format: still imported, as long as it holds none of v2's sections.
 pub const EXPORT_FORMAT_V1: &str = "katabox-export/v1";
 /// Largest file Import reads.
@@ -93,6 +95,10 @@ pub struct TransferCounts {
     pub reading_answers: u32,
     pub stress_brutes: u32,
     pub focus_sessions: u32,
+    pub ai_responses: u32,
+    pub ai_threads: u32,
+    pub ai_nudges: u32,
+    pub ai_assisted: u32,
 }
 
 fn counts(d: &ExportData) -> TransferCounts {
@@ -120,6 +126,10 @@ fn counts(d: &ExportData) -> TransferCounts {
         reading_answers: n(d.reading_answers.len()),
         stress_brutes: n(d.stress_brutes.len()),
         focus_sessions: n(d.focus_sessions.len()),
+        ai_responses: n(d.ai_responses.len()),
+        ai_threads: n(d.ai_threads.len()),
+        ai_nudges: n(d.ai_nudges.len()),
+        ai_assisted: n(d.ai_assisted.len()),
     }
 }
 
@@ -185,16 +195,125 @@ fn check_day(path: &str, s: &str) -> Result<()> {
         .map_err(|e| invalid(format!("{path}: {e}")))
 }
 
+const MAX_AI_OUTPUT: usize = 256 * 1024;
+const MAX_AI_TURN: usize = 64 * 1024;
+const AI_FEATURES: [&str; 5] = ["nudge", "why", "explain", "explain_editorial", "review"];
+
+fn is_hex64(s: &str) -> bool {
+    s.len() == 64
+        && s.bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// The AI sections (v3): closed lists, lengths, outputs that parse as the contract's shapes,
+/// threads that belong to a review in the same file. Fake-provider rows come only from
+/// development builds and import only there.
+fn validate_ai(d: &ExportData) -> Result<()> {
+    use kb_tutor::contract::{AiOutput, FollowupOut};
+    let mut keys = std::collections::HashSet::new();
+    let mut reviews = std::collections::HashSet::new();
+    for (i, r) in d.ai_responses.iter().enumerate() {
+        let p = format!("ai_responses[{i}]");
+        check_id(&p, &r.problem_id)?;
+        check_time(&p, r.created_at)?;
+        let provider_ok = matches!(r.provider.as_str(), "anthropic" | "openai-compat")
+            || (cfg!(debug_assertions) && r.provider == "fake");
+        let language_ok = r.language.parse::<kb_core::Language>().is_ok_and(|l| {
+            kb_judge::languages::SUPPORTED.contains(&l) || l == kb_core::Language::Sql
+        });
+        let verdict_ref_ok = r.verdict_ref.as_deref().is_none_or(|v| {
+            v.strip_prefix("submission:")
+                .is_some_and(|n| n.parse::<u64>().is_ok())
+                || v.strip_prefix("run:").is_some_and(is_hex64)
+        });
+        let parsed = serde_json::from_str::<AiOutput>(&r.output).ok();
+        if !is_hex64(&r.cache_key)
+            || !keys.insert(r.cache_key.as_str())
+            || !AI_FEATURES.contains(&r.feature.as_str())
+            || !provider_ok
+            || r.model.is_empty()
+            || r.model.len() > 200
+            || r.model.chars().any(char::is_control)
+            || !(1..=1000).contains(&r.prompt_version)
+            || !language_ok
+            || !is_hex64(&r.code_hash)
+            || !verdict_ref_ok
+            || !crate::ai::AI_LANGS.contains(&r.lang.as_str())
+            || r.output.len() > MAX_AI_OUTPUT
+            || !parsed.is_some_and(|o| o.feature().id() == r.feature)
+            || !(0..=1_000_000_000).contains(&r.input_tokens)
+            || !(0..=1_000_000_000).contains(&r.output_tokens)
+        {
+            return Err(invalid(format!("{p}: bad tutor answer")));
+        }
+        if r.feature == "review" {
+            reviews.insert(r.cache_key.as_str());
+        }
+    }
+    let mut threads = std::collections::HashSet::new();
+    for (i, t) in d.ai_threads.iter().enumerate() {
+        let p = format!("ai_threads[{i}]");
+        let shape_ok = reviews.contains(t.cache_key.as_str())
+            && (0..=2).contains(&t.question)
+            && threads.insert((t.cache_key.as_str(), t.question))
+            && !t.turns.is_empty()
+            && t.turns.len() <= kb_tutor::contract::caps::THREAD_TURNS;
+        if !shape_ok {
+            return Err(invalid(format!("{p}: bad thread")));
+        }
+        for (j, turn) in t.turns.iter().enumerate() {
+            let p = format!("{p}.turns[{j}]");
+            check_time(&p, turn.created_at)?;
+            check_len(&p, &turn.text, MAX_AI_TURN)?;
+            // Numbered from 1, the user first, then taking turns.
+            let role = if j % 2 == 0 { "user" } else { "ai" };
+            let text_ok = if role == "ai" {
+                serde_json::from_str::<FollowupOut>(kb_tutor::contract::extract_json(&turn.text))
+                    .is_ok()
+            } else {
+                !turn.text.trim().is_empty()
+            };
+            if turn.n != i64::try_from(j + 1).unwrap_or(0) || turn.role != role || !text_ok {
+                return Err(invalid(format!("{p}: bad turn")));
+            }
+        }
+    }
+    let mut nudges = std::collections::HashSet::new();
+    for (i, n) in d.ai_nudges.iter().enumerate() {
+        let p = format!("ai_nudges[{i}]");
+        check_id(&p, &n.problem_id)?;
+        if !(0..=10).contains(&n.tier)
+            || !(0..=crate::ai::NUDGES_PER_LEVEL).contains(&n.count)
+            || !nudges.insert((n.problem_id.as_str(), n.tier))
+        {
+            return Err(invalid(format!("{p}: bad nudge count")));
+        }
+    }
+    let mut assisted = std::collections::HashSet::new();
+    for (i, a) in d.ai_assisted.iter().enumerate() {
+        let p = format!("ai_assisted[{i}]");
+        check_id(&p, &a.problem_id)?;
+        check_time(&p, a.marked_at)?;
+        if !AI_FEATURES.contains(&a.feature.as_str()) || !assisted.insert(a.problem_id.as_str()) {
+            return Err(invalid(format!("{p}: bad assisted mark")));
+        }
+    }
+    Ok(())
+}
+
 /// Every value of a parsed file, checked (types were already checked by serde).
 fn validate(f: &ExportFile) -> Result<()> {
-    if f.format != EXPORT_FORMAT && f.format != EXPORT_FORMAT_V1 {
+    if ![EXPORT_FORMAT, EXPORT_FORMAT_V2, EXPORT_FORMAT_V1].contains(&f.format.as_str()) {
         return Err(invalid(format!(
-            "format must be {EXPORT_FORMAT:?} or {EXPORT_FORMAT_V1:?}, got {:?}",
+            "format must be {EXPORT_FORMAT:?}, {EXPORT_FORMAT_V2:?} or {EXPORT_FORMAT_V1:?}, got {:?}",
             f.format
         )));
     }
     if f.format == EXPORT_FORMAT_V1 && !f.data.v2_sections_empty() {
         return Err(invalid(format!("a {EXPORT_FORMAT_V1} file has v2 records")));
+    }
+    if f.format == EXPORT_FORMAT_V2 && !f.data.v3_sections_empty() {
+        return Err(invalid(format!("a {EXPORT_FORMAT_V2} file has v3 records")));
     }
     check_len("app_version", &f.app_version, 64)?;
     let d = &f.data;
@@ -221,10 +340,15 @@ fn validate(f: &ExportFile) -> Result<()> {
         d.reading_answers.len(),
         d.stress_brutes.len(),
         d.focus_sessions.len(),
+        d.ai_responses.len(),
+        d.ai_threads.len(),
+        d.ai_nudges.len(),
+        d.ai_assisted.len(),
     ];
     if sizes.iter().any(|n| *n > MAX_ROWS) {
         return Err(invalid(format!("more than {MAX_ROWS} records of one kind")));
     }
+    validate_ai(d)?;
     for (i, r) in d.statuses.iter().enumerate() {
         let p = format!("statuses[{i}]");
         check_id(&p, &r.problem_id)?;

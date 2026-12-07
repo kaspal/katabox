@@ -1,0 +1,1 @@
+{"_marker": "KB_FAKE_PROVIDER_v1", "answer": "If the prices are already sorted you can skip the sort and the two-pointer scan alone is O(n). Your nested loops would still be O(n²).", "lines": [{"from": 3, "to": 4}]}

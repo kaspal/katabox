@@ -1,6 +1,6 @@
 //! Progress export and import (ADR 0020): every user.db record a user would want on
 //! another machine, as plain data, and a merge that keeps the newer record on conflicts.
-//! The file envelope (`katabox-export/v2`, v1 still read), size cap and value checks live in kb-app;
+//! The file envelope (`katabox-export/v3`, v1 and v2 still read), size cap and value checks live in kb-app;
 //! this module reads all rows and merges rows inside one transaction.
 
 use std::collections::HashMap;
@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::{Row, SqliteConnection};
 
+use crate::ai::{AiAssistedExport, AiNudgeExport, AiResponseExport, AiThreadExport};
 use crate::focus::FocusSessionRow;
 use crate::journal::{MistakeRow, ReflectionRow};
 use crate::kata::{KATA_MAX_MS, KataAttemptRow, KataSessionRow};
@@ -185,6 +186,20 @@ pub struct ExportData {
     /// Finished focus sessions (expansion M10).
     #[serde(default)]
     pub focus_sessions: Vec<FocusSessionRow>,
+    // Sections added by `katabox-export/v3` (the AI tutor, ADR 0045), each `#[serde(default)]`.
+    // The token counter and the AI settings never travel.
+    /// Cached tutor answers.
+    #[serde(default)]
+    pub ai_responses: Vec<AiResponseExport>,
+    /// "What if…" threads, by their review's cache key.
+    #[serde(default)]
+    pub ai_threads: Vec<AiThreadExport>,
+    /// Nudges asked per problem and hint level.
+    #[serde(default)]
+    pub ai_nudges: Vec<AiNudgeExport>,
+    /// Problems marked assisted.
+    #[serde(default)]
+    pub ai_assisted: Vec<AiAssistedExport>,
 }
 
 impl ExportData {
@@ -200,6 +215,15 @@ impl ExportData {
             && self.reading_answers.is_empty()
             && self.stress_brutes.is_empty()
             && self.focus_sessions.is_empty()
+            && self.v3_sections_empty()
+    }
+
+    /// True when the data holds none of the sections that only v3 files may have.
+    pub fn v3_sections_empty(&self) -> bool {
+        self.ai_responses.is_empty()
+            && self.ai_threads.is_empty()
+            && self.ai_nudges.is_empty()
+            && self.ai_assisted.is_empty()
     }
 }
 
@@ -212,7 +236,7 @@ pub struct MergeStats {
 }
 
 impl MergeStats {
-    fn count(&mut self, changed_rows: u64, existed: bool) {
+    pub(crate) fn count(&mut self, changed_rows: u64, existed: bool) {
         match (changed_rows > 0, existed) {
             (true, false) => self.added += 1,
             (true, true) => self.updated += 1,
@@ -362,6 +386,7 @@ impl UserDb {
         d.reading_answers = self.reading_answers().await?;
         d.stress_brutes = self.stress_brutes().await?;
         d.focus_sessions = self.focus_sessions().await?.into_iter().rev().collect();
+        self.ai_export(&mut d).await?;
         for r in sqlx::query("SELECT * FROM settings ORDER BY key")
             .fetch_all(p)
             .await?
@@ -432,6 +457,7 @@ impl UserDb {
         for r in &d.settings {
             n += u64::from(has(p, "SELECT 1 FROM settings WHERE key = ?", &[&r.key]).await?);
         }
+        n += crate::ai::ai_conflicts(p, d).await?;
         for r in &d.kata_attempts {
             let session = r.session_started_at.to_string();
             n += u64::from(
@@ -995,6 +1021,8 @@ impl UserDb {
             stats.entry("focus_sessions").or_default().count(n, existed);
         }
 
+        crate::ai::ai_merge(c, d, &mut stats).await?;
+
         for r in &d.settings {
             let existed = row_exists(c, "SELECT 1 FROM settings WHERE key = ?", &[&r.key]).await?;
             let n = sqlx::query(
@@ -1016,7 +1044,11 @@ impl UserDb {
     }
 }
 
-async fn row_exists(c: &mut SqliteConnection, sql: &str, binds: &[&str]) -> Result<bool> {
+pub(crate) async fn row_exists(
+    c: &mut SqliteConnection,
+    sql: &str,
+    binds: &[&str],
+) -> Result<bool> {
     let mut q = sqlx::query(sql);
     for b in binds {
         q = q.bind(*b);
@@ -1024,7 +1056,7 @@ async fn row_exists(c: &mut SqliteConnection, sql: &str, binds: &[&str]) -> Resu
     Ok(q.fetch_optional(&mut *c).await?.is_some())
 }
 
-async fn has(p: &sqlx::SqlitePool, sql: &str, binds: &[&str]) -> Result<bool> {
+pub(crate) async fn has(p: &sqlx::SqlitePool, sql: &str, binds: &[&str]) -> Result<bool> {
     let mut q = sqlx::query(sql);
     for b in binds {
         q = q.bind(*b);

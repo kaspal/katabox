@@ -91,6 +91,8 @@ pub struct PackProblem {
     pub fix: Option<Vec<(Language, String)>>,
     /// gen.py (expansion M8): the stress lab generates inputs with it, in the sandbox.
     pub generator: Option<String>,
+    /// solutions/brute.py, for the AI tutor's spoiler filter only (ADR 0047). Core content only.
+    pub brute: Option<String>,
     /// The pack it came from (expansion M11); `None` for built-in content.
     pub pack: Option<String>,
 }
@@ -652,6 +654,27 @@ impl ContentDb {
         )
     }
 
+    /// Every solution of a problem the AI tutor's spoiler filter compares answers with: the
+    /// references in every language and brute.py (ADR 0047). Never sent anywhere. A content.db
+    /// without the brute table (plan D-T5) gives the references only.
+    pub async fn spoiler_solutions(&self, id: &str) -> Result<Vec<String>> {
+        let mut out: Vec<String> = sqlx::query_scalar(
+            "SELECT code FROM reference_solutions WHERE problem_id = ? ORDER BY language",
+        )
+        .bind(id)
+        .fetch_all(&self.pool)
+        .await?;
+        if let Ok(Some(b)) =
+            sqlx::query_scalar::<_, String>("SELECT code FROM brute_solutions WHERE problem_id = ?")
+                .bind(id)
+                .fetch_optional(&self.pool)
+                .await
+        {
+            out.push(b);
+        }
+        Ok(out)
+    }
+
     pub async fn reference_solution(&self, id: &str, language: Language) -> Result<Option<String>> {
         Ok(sqlx::query_scalar(
             "SELECT code FROM reference_solutions WHERE problem_id = ? AND language = ?",
@@ -982,6 +1005,14 @@ async fn insert_problem(conn: &mut SqliteConnection, p: &PackProblem) -> Result<
         }
     }
 
+    if let Some(brute) = &p.brute {
+        sqlx::query("INSERT INTO brute_solutions (problem_id, code) VALUES (?, ?)")
+            .bind(&p.id)
+            .bind(brute)
+            .execute(&mut *conn)
+            .await?;
+    }
+
     let mut solutions: Vec<&(Language, String)> = p.solutions.iter().collect();
     solutions.sort_by_key(|(l, _)| l.id());
     for (lang, code) in solutions {
@@ -1144,6 +1175,7 @@ pub(crate) mod tests {
             parent: None,
             fix: None,
             generator: Some("def generate(seed, size):\n    return {}\n".into()),
+            brute: Some("def solve(nums):\n    return 0\n".into()),
             pack: None,
         }
     }
@@ -1342,6 +1374,13 @@ pub(crate) mod tests {
                 .contains("def generate")
         );
         assert_eq!(db.generator("missing").await.unwrap(), None);
+        // The tutor's spoiler filter sees the references and the brute solution (ADR 0047).
+        let sols = db.spoiler_solutions("gap-a").await.unwrap();
+        assert!(
+            sols.iter().any(|c| c.contains("def solve(nums)")),
+            "{sols:?}"
+        );
+        assert!(db.spoiler_solutions("missing").await.unwrap().is_empty());
         db.close().await;
     }
 

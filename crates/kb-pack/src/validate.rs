@@ -358,6 +358,22 @@ pub fn validate_all(dir: &Path) -> ExitCode {
         println!();
         failed += crate::learn::validate_learn(&learn, dir);
     }
+    // The tutor's prompts: silent unless something is wrong.
+    let tutor = crate::tutor::tutor_dir_for(dir);
+    if tutor.is_dir() {
+        let errors = crate::tutor::check_tutor(&tutor);
+        if !errors.is_empty() {
+            failed += 1;
+            println!(
+                "
+FAIL  {}",
+                tutor.display()
+            );
+            for e in errors {
+                println!("        - {e}");
+            }
+        }
+    }
     match crate::pack::read_pack_info(dir) {
         Ok(Some(p)) => println!("\nok    pack {} {} ({})", p.id, p.version, p.date),
         Ok(None) => {}

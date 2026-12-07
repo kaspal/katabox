@@ -14,6 +14,7 @@
 //! sqlx is used with runtime queries only (no compile-time checked macros), so building
 //! needs no `DATABASE_URL`.
 
+pub mod ai;
 pub mod blob;
 pub mod classroom;
 pub mod content;
@@ -36,6 +37,10 @@ pub mod user;
 
 use std::path::Path;
 
+pub use ai::{
+    AiAssistedRow, AiInterviewRow, AiInterviewUpdate, AiNudgeRow, AiResponseRow, AiTurnRow,
+    AiUsageRow, NewAiInterviewTurn, NewAiResponse,
+};
 pub use content::{
     CONTENT_SCHEMA_VERSION, ContentDb, ContentMeta, FollowupRef, JudgeData, PackMeta, PackProblem,
     PackSql, PackText, ProblemFilter, ProblemSummary, ProblemView, ProfileData, PublicTest,

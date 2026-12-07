@@ -92,6 +92,42 @@ pub enum AppErrorCode {
     LockedInAssignment,
     /// Another assignment is already running (expansion M12).
     AssignmentActive,
+    /// The AI tutor is off: no provider is set up (ADR 0045).
+    AiNotConfigured,
+    /// The AI provider needs a key and none is stored.
+    AiNoKey,
+    /// The provider refused the key (401/403).
+    AiBadKey,
+    /// The provider is rate limiting; the message is the seconds to wait, when known.
+    AiRateLimited,
+    /// The provider failed (5xx).
+    AiServer,
+    /// The provider refused the request (another 4xx, e.g. an unknown model).
+    AiBadRequest,
+    /// The AI request timed out.
+    AiTimeout,
+    /// The user cancelled the AI request.
+    AiCancelled,
+    /// The AI server could not be reached.
+    AiUnreachable,
+    /// The AI server on this computer (Ollama, LM Studio) is not running.
+    AiUnreachableLocal,
+    /// The answer was not valid, even after one repair turn.
+    AiInvalidOutput,
+    /// The base URL breaks the rule: http only for localhost, https everywhere else.
+    AiUrlNotAllowed,
+    /// The system keychain failed or is not available.
+    AiKeychain,
+    /// No nudges left at this hint level: unlock the next hint (plan D-T10).
+    AiNudgeLimit,
+    /// A review needs an Accepted submission of this problem.
+    AiNeedsAccepted,
+    /// "Why is this failing?" needs a failing Run or Submit.
+    AiNeedsFailure,
+    /// The editorial or reference is still locked (solve it, or fail 3 submissions).
+    AiLockedUntilUnlock,
+    /// Only development builds with the dev data folder have this (the fake AI provider).
+    DevOnly,
     /// Anything else, including the app failing to start.
     Internal,
 }

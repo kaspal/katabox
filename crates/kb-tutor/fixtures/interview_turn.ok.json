@@ -1,0 +1,11 @@
+{"_marker": "KB_FAKE_PROVIDER_v1", "turns": [
+ {"say": "Hi! Let's start with the problem. Before any code: what are the inputs, and what should happen when no pair fits?", "phase": "clarify", "highlight": [], "done": false},
+ {"say": "Good. Can prices repeat, and can a pair use the same price twice?", "phase": "clarify", "highlight": [], "done": false},
+ {"say": "Now, how would you approach it? Start with the simplest idea and its cost.", "phase": "approach", "highlight": [], "done": false},
+ {"say": "Can you do better than checking every pair?", "phase": "approach", "highlight": [], "done": false},
+ {"say": "Sounds good, go ahead and code it. Talk me through the loop as you write it.", "phase": "code", "highlight": [{"from": 1, "to": 2}], "done": false},
+ {"say": "What does this line do when the sum equals the budget exactly?", "phase": "code", "highlight": [{"from": 3, "to": 4}], "done": false},
+ {"say": "Let's test it. Walk me through [1, 2, 3] with a budget of 4.", "phase": "test", "highlight": [], "done": false},
+ {"say": "Last part: what are the time and space costs, and what if the input streamed in?", "phase": "complexity", "highlight": [], "done": false},
+ {"say": "Thanks, that's all for this problem.", "phase": "complexity", "highlight": [], "done": true}
+]}
