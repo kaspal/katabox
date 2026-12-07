@@ -451,7 +451,8 @@ export function createFakeApi(
     importError: null as AppError | null,
     opened: [] as string[],
   };
-  const tutor = createFakeAi(opts.ai);
+  // The interviewer reads the running session (declared below, read only when called).
+  const tutor = createFakeAi(opts.ai, () => state.interview);
   let nextListId = state.lists.length + 1;
   const summary = (id: string, lang: UiLang): ProblemSummary | null => {
     const p = PROBLEMS.find((x) => x.id === id);

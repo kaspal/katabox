@@ -10,6 +10,9 @@ import {
   type AiConfigInput,
   type AiConnection,
   type AiFeature,
+  type AiInterviewOutcome,
+  type AiInterviewTurnRequest,
+  type AiInterviewView,
   type AiFollowupRequest,
   type AiNudges,
   type AiOutcome,
@@ -445,6 +448,22 @@ export const api = {
   clearAiHistory: (): Promise<null> => call(commands.clearAiHistory()),
   aiAssisted: (): Promise<AiAssisted[]> => call(commands.aiAssisted()),
   aiNudgesLeft: (problemId: string): Promise<AiNudges> => call(commands.aiNudgesLeft(problemId)),
+
+  // The AI interviewer (ADR 0048): only aiInterviewTurn and aiInterviewDebrief reach the network.
+  aiInterviewAttach: (lang: string): Promise<AiInterviewView> => call(commands.aiInterviewAttach(lang)),
+  aiInterviewCurrent: (): Promise<AiInterviewView | null> => call(commands.aiInterviewCurrent()),
+  aiInterviewForSession: (sessionId: number): Promise<AiInterviewView | null> =>
+    call(commands.aiInterviewForSession(sessionId)),
+  aiInterviewSessions: (): Promise<number[]> => call(commands.aiInterviewSessions()),
+  aiInterviewMoveOn: (): Promise<AiInterviewView> => call(commands.aiInterviewMoveOn()),
+  aiInterviewPreview: (request: AiInterviewTurnRequest): Promise<AiPreview> =>
+    call(commands.aiInterviewPreview(request)),
+  aiInterviewTurn: (request: AiInterviewTurnRequest, requestId: number): Promise<AiInterviewOutcome> =>
+    call(commands.aiInterviewTurn(request, requestId)),
+  aiInterviewDebrief: (sessionId: number, contentLang: UiLang, requestId: number): Promise<AiInterviewView> =>
+    call(commands.aiInterviewDebrief(sessionId, contentLang, requestId)),
+  aiInterviewShowDebrief: (sessionId: number): Promise<AiInterviewView> =>
+    call(commands.aiInterviewShowDebrief(sessionId)),
 };
 
 export type Api = typeof api;

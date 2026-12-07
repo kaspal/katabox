@@ -9,7 +9,7 @@ import { MasteryMap, Monogram } from "@/practice/MasteryMap";
 import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Bot, CheckCircle2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { PatternLearnLinks } from "@/components/PatternLearnLinks";
 import { Page } from "@/components/Page";
@@ -21,7 +21,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useViewed } from "@/learn/engine/progress";
 import { PROGRESS_TABS, useRememberedTab, type ProgressTab } from "@/lib/pageTabs";
-import { useLearnCatalog } from "@/lib/queries";
+import { useAiInterviewSessions, useLearnCatalog } from "@/lib/queries";
+import { InterviewDebrief } from "@/tutor/InterviewDebrief";
 import { usePatterns, useStreak } from "@/lib/practice";
 import { useInterviews, useSolvedByLanguage } from "@/lib/modes";
 import { bucketByDay, heatmapDays, useActivity, useReviewSummary, useSolvedBreakdown } from "@/lib/progress";
@@ -127,6 +128,8 @@ export function Progress() {
   const streak = useStreak();
   const byLanguage = useSolvedByLanguage();
   const interviews = useInterviews();
+  const aiSessions = useAiInterviewSessions();
+  const withAi = new Set(aiSessions.data ?? []);
   const activity = useActivity();
   const breakdown = useSolvedBreakdown();
   const reviews = useReviewSummary();
@@ -443,9 +446,16 @@ export function Progress() {
                         <span className="text-muted-foreground">
                           {t("practice.interview.firstTry", { count: iv.first_try })}
                         </span>
+                        {withAi.has(iv.id) && (
+                          <span className="inline-flex items-center gap-1 rounded border px-1.5 text-xs" data-testid="history-ai-interview">
+                            <Bot aria-hidden className="size-3.5" />
+                            {t("interviewer.history")}
+                          </span>
+                        )}
                       </summary>
-                      <div className="border-t p-3">
+                      <div className="space-y-3 border-t p-3">
                         <Scorecard result={iv} />
+                        {withAi.has(iv.id) && <InterviewDebrief sessionId={iv.id} titles={new Map(iv.titles)} />}
                       </div>
                     </details>
                   </li>

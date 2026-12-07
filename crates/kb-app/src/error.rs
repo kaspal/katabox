@@ -126,6 +126,8 @@ pub enum AppErrorCode {
     AiNeedsFailure,
     /// The editorial or reference is still locked (solve it, or fail 3 submissions).
     AiLockedUntilUnlock,
+    /// The AI interviewer has asked all 40 of its questions on this problem.
+    AiTurnLimit,
     /// Only development builds with the dev data folder have this (the fake AI provider).
     DevOnly,
     /// Anything else, including the app failing to start.

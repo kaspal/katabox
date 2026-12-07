@@ -1636,6 +1636,81 @@ async aiNudgesLeft(problemId: string) : Promise<Result<AiNudges, AppError>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+async aiInterviewAttach(lang: string) : Promise<Result<AiInterviewView, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_interview_attach", { lang }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiInterviewCurrent() : Promise<Result<AiInterviewView | null, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_interview_current") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiInterviewForSession(sessionId: number) : Promise<Result<AiInterviewView | null, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_interview_for_session", { sessionId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiInterviewSessions() : Promise<Result<number[], AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_interview_sessions") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiInterviewMoveOn() : Promise<Result<AiInterviewView, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_interview_move_on") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Exactly what the next interviewer turn would send. Makes no request.
+ */
+async aiInterviewPreview(request: AiInterviewTurnRequest) : Promise<Result<AiPreview, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_interview_preview", { request }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiInterviewTurn(request: AiInterviewTurnRequest, requestId: number) : Promise<Result<AiInterviewOutcome, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_interview_turn", { request, requestId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiInterviewDebrief(sessionId: number, contentLang: UiLang, requestId: number) : Promise<Result<AiInterviewView, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_interview_debrief", { sessionId, contentLang, requestId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async aiInterviewShowDebrief(sessionId: number) : Promise<Result<AiInterviewView, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ai_interview_show_debrief", { sessionId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -1778,6 +1853,75 @@ question: number; text: string;
  * The same inputs as the review (the code must still be the reviewed one).
  */
 request: AiRequest }
+/**
+ * What the last interviewer request did.
+ */
+export type AiInterviewOutcome = { view: AiInterviewView; 
+/**
+ * The interviewer's reply was held back by the spoiler filter.
+ */
+held: AiCut | null }
+/**
+ * One problem of an AI interview.
+ */
+export type AiInterviewProblem = { problem_id: string; 
+/**
+ * UTC ms; None until the interviewer reaches it.
+ */
+started_at: number | null; ends_at: number; phase: Phase; phase_ends_at: number; 
+/**
+ * Interviewer turns used (at most 40).
+ */
+turns_used: number }
+/**
+ * One line of the transcript.
+ */
+export type AiInterviewTurn = { n: number; ai: boolean; problem_id: string; phase: Phase; 
+/**
+ * The candidate's words, or what the interviewer said.
+ */
+text: string; 
+/**
+ * Lines the interviewer pointed at (in the code it saw then).
+ */
+highlight: LineRange[]; 
+/**
+ * The interviewer thinks this problem's interview is over.
+ */
+done: boolean; created_at: number }
+/**
+ * One interviewer turn: the candidate's words (none for "Begin" or "Continue"), the editor's
+ * code and the verdict the candidate saw last.
+ */
+export type AiInterviewTurnRequest = { problem_id: string; language: Language; script_mode: boolean; code: string; 
+/**
+ * The answer language: en, es or pt-BR.
+ */
+lang: string; content_lang: UiLang; text: string | null; 
+/**
+ * A Submit of this session (read from user.db).
+ */
+submission_id: number | null; 
+/**
+ * A Run's report, as the Results pane has it. Hidden details are dropped in Rust.
+ */
+run: Report | null }
+/**
+ * An AI interview: the clock, the transcript and, after the session, the debrief.
+ */
+export type AiInterviewView = { id: number; session_id: number; provider: string; model: string; 
+/**
+ * The session is still running.
+ */
+running: boolean; 
+/**
+ * Index of the current problem.
+ */
+current: number; problems: AiInterviewProblem[]; turns: AiInterviewTurn[]; debrief: DebriefOut | null; 
+/**
+ * The debrief was held back by the spoiler filter ("Show anyway" reveals it).
+ */
+debrief_held: boolean; input_tokens: number; output_tokens: number; cost_usd: number | null }
 /**
  * Where a link goes: a Learn topic, a pattern (a tag), or a problem.
  */
@@ -2145,6 +2289,10 @@ export type AppErrorCode =
  * The editorial or reference is still locked (solve it, or fail 3 submissions).
  */
 "ai_locked_until_unlock" | 
+/**
+ * The AI interviewer has asked all 40 of its questions on this problem.
+ */
+"ai_turn_limit" | 
 /**
  * Only development builds with the dev data folder have this (the fake AI provider).
  */

@@ -20,7 +20,7 @@ export type TutorState =
 let nextId = 1;
 export const newRequestId = () => nextId++;
 
-export function errorState(e: unknown): TutorState {
+export function errorState(e: unknown): Extract<TutorState, { kind: "error" }> {
   return isAppError(e)
     ? { kind: "error", code: e.code, message: e.message }
     : { kind: "error", code: "internal", message: String(e) };
