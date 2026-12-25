@@ -24,6 +24,21 @@ function template(lang: keyof typeof LOCALES, key: string): string {
 }
 const placeholders = (text: string) => [...text.matchAll(/\{\{\s*(\w+)/g)].map((m) => m[1]!);
 
+/** "1 values": a 1 before the plural of a unit in `learn.count`, in one language. */
+const ONE_PLURAL = Object.fromEntries(
+  (["en", "es", "pt-BR"] as const).map((lang) => {
+    const nouns = Object.entries(LOCALES[lang].learn.count as Record<string, string>)
+      // "es {{count}} pop", "ES {{count}} dequeue": the same word for one and for many.
+      .filter(([k, v]) => k.endsWith("_other") && v !== (LOCALES[lang].learn.count as Record<string, string>)[k.replace(/_other$/, "_one")])
+      .map(([, v]) => v.slice(v.indexOf("{{count}}") + "{{count}}".length).trim())
+      .filter((v) => v !== "" && !v.startsWith(")"));
+    // Not the 1 of 21, 0.1, k − 1 or /1.
+    return [lang, new RegExp(`(?<![\\d.,/]|[−-] ?)1 (?:${[...new Set(nouns)].join("|")})(?![\\p{L}])`, "u")];
+  }),
+) as Record<keyof typeof LOCALES, RegExp>;
+/** "3 day(s)", "vez/veces". */
+const LAZY_PLURAL = /\p{L}\((?:s|es|m|ns|is|ões|as|os)\)|vez\/veces|vez\/vezes/u;
+
 /** Every problem found rendering one topic's narration, as readable lines. */
 function problems(def: TracerDef): string[] {
   const out: string[] = [];
@@ -43,6 +58,8 @@ function problems(def: TracerDef): string[] {
         if (!tpl) fail("no template");
         for (const name of RESERVED_NARRATION_PARAMS) if (Object.hasOwn(params, name)) fail(`reserved param ${name}`);
         if (text.includes("{{")) fail("leftover {{");
+        if (text.includes("$t(")) fail("leftover $t(");
+        if (ONE_PLURAL[lang].test(text)) fail("a plural after 1");
         for (const p of placeholders(tpl)) {
           const v = (params as Record<string, unknown>)[p];
           if (v === undefined || v === null || String(v) === "") fail(`empty {{${p}}}`);
@@ -57,6 +74,27 @@ function problems(def: TracerDef): string[] {
 describe("narration renders in every UI language", () => {
   it.each(Object.values(TRACERS))("$id", (def) => {
     expect(problems(def)).toEqual([]);
+  });
+
+  it.each(["en", "es", "pt-BR"] as const)("no text of Learn hides its plural in brackets (%s)", (lang) => {
+    const found: string[] = [];
+    const walk = (at: unknown, path: string) => {
+      if (typeof at === "string") {
+        if (LAZY_PLURAL.test(at)) found.push(`${path}: ${at}`);
+      } else for (const [k, v] of Object.entries(at as object)) walk(v, `${path}.${k}`);
+    };
+    walk(LOCALES[lang].learn, "learn");
+    expect(found).toEqual([]);
+  });
+
+  it("picks one or many from the number, in every language", () => {
+    const say = (lang: string, need: number) =>
+      i18n.getFixedT(lang)("learn.narration.binary-search-answer.fits", { mid: 9, need, days: 5 });
+    expect(say("en", 1)).toContain("takes 1 day ≤ 5");
+    expect(say("en", 3)).toContain("takes 3 days ≤ 5");
+    expect(say("es", 1)).toContain("tarda 1 día ≤ 5");
+    expect(say("pt-BR", 0)).toContain("leva 0 dia ≤ 5");
+    expect(say("pt-BR", 2)).toContain("leva 2 dias ≤ 5");
   });
 
   it("refuses i18next option names as params, in the type and at run time", () => {

@@ -1927,7 +1927,8 @@
           "one_number": "{{field}}: digite um único número inteiro.",
           "no_ops": "Digite pelo menos uma operação, como \"push 3, pop\".",
           "unknown_op": "\"{{op}}\" não é uma operação aqui. Use: {{ops}}.",
-          "op_args": "{{op}} recebe {{count}} número(s).",
+          "op_args_one": "{{op}} recebe {{count}} número.",
+          "op_args_other": "{{op}} recebe {{count}} números.",
           "letters_only": "{{field}}: use apenas as letras de a a z.",
           "word_length": "{{field}}: de {{min}} a {{max}} letras.",
           "capacity": "Use uma capacidade de {{min}} a {{max}}.",
@@ -2127,6 +2128,234 @@
       "convex-hull": "Envoltória convexa",
       "sql": "SQL"
     },
+    "count": {
+      "value_one": "{{count}} valor",
+      "value_other": "{{count}} valores",
+      "sorted_value_one": "{{count}} valor ordenado",
+      "sorted_value_other": "{{count}} valores ordenados",
+      "positive_value_one": "{{count}} valor positivo",
+      "positive_value_other": "{{count}} valores positivos",
+      "values_left_one": "resta {{count}} valor",
+      "values_left_other": "restam {{count}} valores",
+      "day_one": "{{count}} dia",
+      "day_other": "{{count}} dias",
+      "parcel_one": "{{count}} pacote",
+      "parcel_other": "{{count}} pacotes",
+      "try_one": "{{count}} tentativa",
+      "try_other": "{{count}} tentativas",
+      "time_one": "{{count}} vez",
+      "time_other": "{{count}} vezes",
+      "key_one": "{{count}} chave",
+      "key_other": "{{count}} chaves",
+      "keys_stored_one": "{{count}} chave guardada",
+      "keys_stored_other": "{{count}} chaves guardadas",
+      "bucket_one": "{{count}} balde",
+      "bucket_other": "{{count}} baldes",
+      "probe_one": "{{count}} sondagem",
+      "probe_other": "{{count}} sondagens",
+      "find_one": "{{count}} busca",
+      "find_other": "{{count}} buscas",
+      "check_one": "{{count}} verificação",
+      "check_other": "{{count}} verificações",
+      "pop_one": "{{count}} pop",
+      "pop_other": "{{count}} pops",
+      "dequeue_one": "{{count}} dequeue",
+      "dequeue_other": "{{count}} dequeues",
+      "removal_one": "{{count}} retirada",
+      "removal_other": "{{count}} retiradas",
+      "word_one": "{{count}} palavra",
+      "word_other": "{{count}} palavras",
+      "words_pass_one": "agora passa {{count}} palavra",
+      "words_pass_other": "agora passam {{count}} palavras",
+      "words_start_one": "{{count}} palavra começa",
+      "words_start_other": "{{count}} palavras começam",
+      "sets_left_one": "Resta {{count}} conjunto",
+      "sets_left_other": "Restam {{count}} conjuntos",
+      "edge_one": "{{count}} aresta",
+      "edge_other": "{{count}} arestas",
+      "edges_in_one": "agora recebe {{count}} aresta",
+      "edges_in_other": "agora recebe {{count}} arestas",
+      "edges_taken_one": "{{count}} aresta escolhida",
+      "edges_taken_other": "{{count}} arestas escolhidas",
+      "edges_missed_one": "{{count}} aresta não foi alcançada",
+      "edges_missed_other": "{{count}} arestas não foram alcançadas",
+      "rotation_one": "{{count}} rotação",
+      "rotation_other": "{{count}} rotações",
+      "black_node_one": "{{count}} nó preto",
+      "black_node_other": "{{count}} nós pretos",
+      "split_one": "{{count}} divisão",
+      "split_other": "{{count}} divisões",
+      "answer_one": "{{count}} resposta",
+      "answer_other": "{{count}} respostas",
+      "slot_read_one": "{{count}} leitura de posição",
+      "slot_read_other": "{{count}} leituras de posições",
+      "slot_write_one": "{{count}} escrita de posição",
+      "slot_write_other": "{{count}} escritas de posições",
+      "visited_node_one": "{{count}} nó",
+      "visited_node_other": "{{count}} nós",
+      "level_one": "{{count}} nível",
+      "level_other": "{{count}} níveis",
+      "pairs_answered_one": "{{count}} par respondido",
+      "pairs_answered_other": "{{count}} pares respondidos",
+      "jump_one": "{{count}} salto",
+      "jump_other": "{{count}} saltos",
+      "node_one": "{{count}} nó",
+      "node_other": "{{count}} nós",
+      "nodes_free_one": "{{count}} nó não tem nenhuma e espera",
+      "nodes_free_other": "{{count}} nós não têm nenhuma e esperam",
+      "nodes_remain_one": "resta {{count}} nó",
+      "nodes_remain_other": "restam {{count}} nós",
+      "odd_nodes_one": "{{count}} nó tem",
+      "odd_nodes_other": "{{count}} nós têm",
+      "component_one": "{{count}} componente",
+      "component_other": "{{count}} componentes",
+      "round_one": "{{count}} rodada",
+      "round_other": "{{count}} rodadas",
+      "update_one": "{{count}} atualização",
+      "update_other": "{{count}} atualizações",
+      "edge_check_one": "{{count}} verificação de arestas",
+      "edge_check_other": "{{count}} verificações de arestas",
+      "bridge_one": "{{count}} ponte",
+      "bridge_other": "{{count}} pontes",
+      "cut_vertex_one": "{{count}} vértice de corte",
+      "cut_vertex_other": "{{count}} vértices de corte",
+      "path_one": "{{count}} caminho",
+      "path_other": "{{count}} caminhos",
+      "paths_reach_one": "{{count}} caminho chega",
+      "paths_reach_other": "{{count}} caminhos chegam",
+      "step_one": "{{count}} passo",
+      "step_other": "{{count}} passos",
+      "cell_one": "{{count}} célula",
+      "cell_other": "{{count}} células",
+      "cells_explored_one": "{{count}} célula foi explorada",
+      "cells_explored_other": "{{count}} células foram exploradas",
+      "cells_blocked_one": "{{count}} célula está bloqueada",
+      "cells_blocked_other": "{{count}} células estão bloqueadas",
+      "empty_cell_one": "{{count}} célula vazia",
+      "empty_cell_other": "{{count}} células vazias",
+      "unvisited_one": "{{count}} vizinho não visitado",
+      "unvisited_other": "{{count}} vizinhos não visitados",
+      "call_one": "{{count}} chamada",
+      "call_other": "{{count}} chamadas",
+      "addition_one": "{{count}} soma",
+      "addition_other": "{{count}} somas",
+      "way_one": "{{count}} forma",
+      "way_other": "{{count}} formas",
+      "stair_one": "{{count}} degrau",
+      "stair_other": "{{count}} degraus",
+      "house_one": "{{count}} casa",
+      "house_other": "{{count}} casas",
+      "coin_value_one": "{{count}} valor de moeda",
+      "coin_value_other": "{{count}} valores de moeda",
+      "coin_one": "{{count}} moeda",
+      "coin_other": "{{count}} moedas",
+      "items_packed_one": "{{count}} item na mochila",
+      "items_packed_other": "{{count}} itens na mochila",
+      "piece_one": "{{count}} pedaço",
+      "piece_other": "{{count}} pedaços",
+      "letter_one": "{{count}} letra",
+      "letter_other": "{{count}} letras",
+      "first_letters_one": "a primeira letra",
+      "first_letters_other": "as primeiras {{count}} letras",
+      "border_letters_one": "{{count}} letra também termina",
+      "border_letters_other": "{{count}} letras também terminam",
+      "matched_letter_one": "{{count}} letra coincidente",
+      "matched_letter_other": "{{count}} letras coincidentes",
+      "letters_read_one": "{{count}} letra lida",
+      "letters_read_other": "{{count}} letras lidas",
+      "links_followed_one": "{{count}} ligação de falha seguida",
+      "links_followed_other": "{{count}} ligações de falha seguidas",
+      "match_one": "{{count}} ocorrência",
+      "match_other": "{{count}} ocorrências",
+      "collision_one": "{{count}} colisão",
+      "collision_other": "{{count}} colisões",
+      "comparison_one": "{{count}} comparação",
+      "comparison_other": "{{count}} comparações",
+      "edit_one": "{{count}} edição",
+      "edit_other": "{{count}} edições",
+      "solution_one": "{{count}} solução",
+      "solution_other": "{{count}} soluções",
+      "guess_one": "{{count}} tentativa",
+      "guess_other": "{{count}} tentativas",
+      "undo_one": "{{count}} volta atrás",
+      "undo_other": "{{count}} voltas atrás",
+      "cell_check_one": "{{count}} célula verificada",
+      "cell_check_other": "{{count}} células verificadas",
+      "rank_one": "{{count}} posto diferente",
+      "rank_other": "{{count}} postos diferentes",
+      "division_one": "{{count}} divisão",
+      "division_other": "{{count}} divisões",
+      "multiplication_one": "{{count}} multiplicação",
+      "multiplication_other": "{{count}} multiplicações",
+      "corner_one": "{{count}} vértice",
+      "corner_other": "{{count}} vértices",
+      "rows_match_one": "{{count}} linha de R correspondente",
+      "rows_match_other": "{{count}} linhas de R correspondentes",
+      "rows_joined_one": "{{count}} linha juntada",
+      "rows_joined_other": "{{count}} linhas juntadas",
+      "pair_one": "{{count}} par",
+      "pair_other": "{{count}} pares",
+      "row_one": "{{count}} linha",
+      "row_other": "{{count}} linhas",
+      "group_row_one": "{{count}} linha de grupo",
+      "group_row_other": "{{count}} linhas de grupo",
+      "rows_became_one": "{{count}} linha virou",
+      "rows_became_other": "{{count}} linhas viraram",
+      "partition_one": "{{count}} partição",
+      "partition_other": "{{count}} partições",
+      "employee_one": "{{count}} funcionário",
+      "employee_other": "{{count}} funcionários",
+      "doubling_one": "{{count}} duplicação",
+      "doubling_other": "{{count}} duplicações",
+      "bits_set_one": "{{count}} bit igual a 1",
+      "bits_set_other": "{{count}} bits iguais a 1",
+      "swap_one": "{{count}} troca",
+      "swap_other": "{{count}} trocas",
+      "shift_one": "{{count}} deslocamento",
+      "shift_other": "{{count}} deslocamentos",
+      "write_one": "{{count}} escrita",
+      "write_other": "{{count}} escritas",
+      "candidate_one": "{{count}} candidato",
+      "candidate_other": "{{count}} candidatos",
+      "window_max_one": "{{count}} máximo de janela",
+      "window_max_other": "{{count}} máximos de janela",
+      "copy_one": "{{count}} cópia",
+      "copy_other": "{{count}} cópias",
+      "appends_cost_one": "{{count}} inserção custou",
+      "appends_cost_other": "{{count}} inserções custaram",
+      "move_one": "{{count}} movimento",
+      "move_other": "{{count}} movimentos",
+      "improvement_one": "{{count}} melhoria",
+      "improvement_other": "{{count}} melhorias",
+      "values_checked_one": "{{count}} valor verificado",
+      "values_checked_other": "{{count}} valores verificados",
+      "values_answered_one": "{{count}} valor recebeu",
+      "values_answered_other": "{{count}} valores receberam",
+      "values_unanswered_one": "o que resta na pilha ({{count}}) não tem",
+      "values_unanswered_other": "os que restam na pilha ({{count}}) não têm",
+      "order_one": "{{count}} ordem",
+      "order_other": "{{count}} ordens",
+      "additions_built_one": "{{count}} adição construiu",
+      "additions_built_other": "{{count}} adições construíram",
+      "links_flipped_one": "{{count}} ligação invertida",
+      "links_flipped_other": "{{count}} ligações invertidas",
+      "window_hash_one": "{{count}} hash de janela",
+      "window_hash_other": "{{count}} hashes de janela",
+      "place_one": "{{count}} posição",
+      "place_other": "{{count}} posições",
+      "prime_one": "{{count}} primo",
+      "prime_other": "{{count}} primos",
+      "crossing_one": "{{count}} risco",
+      "crossing_other": "{{count}} riscos",
+      "subset_one": "{{count}} subconjunto",
+      "subset_other": "{{count}} subconjuntos",
+      "disk_one": "{{count}} disco",
+      "disk_other": "{{count}} discos",
+      "smaller_disks_one": "o disco menor",
+      "smaller_disks_other": "os {{count}} discos menores",
+      "sum_one": "{{count}} soma",
+      "sum_other": "{{count}} somas"
+    },
     "narration": {
       "bubble-sort": {
         "ready": "Pronto. Cada passada leva o maior valor não ordenado até o fim. Pressione Reproduzir ou avance um movimento por vez.",
@@ -2136,7 +2365,7 @@
         "swap": "Troque {{a}} e {{b}}: {{a}} avança uma posição para a direita.",
         "settled": "Fim da passada: {{value}} está na sua posição final, {{end}}.",
         "no_swaps": "Nenhuma troca nesta passada, então o vetor está ordenado: pare antes.",
-        "done": "Ordenado: {{comparisons}} comparações e {{moves}} trocas para {{n}} valores."
+        "done": "Ordenado: $t(learn.count.comparison, {\"count\": {{comparisons}} }) e $t(learn.count.swap, {\"count\": {{moves}} }) para $t(learn.count.value, {\"count\": {{n}} })."
       },
       "insertion-sort": {
         "ready": "Pronto. A parte esquerda cresce ordenada, um valor por vez. Pressione Reproduzir ou avance um movimento por vez.",
@@ -2145,7 +2374,7 @@
         "compare_stop": "{{value}} é maior que a chave {{key}}? Não, então a chave vai logo depois dele.",
         "shift": "Desloque {{value}} para a direita, para a posição {{to}}; o espaço vazio vai para a esquerda.",
         "insert": "Coloque a chave {{key}} no espaço vazio, na posição {{at}}.",
-        "done": "Ordenado: {{comparisons}} comparações e {{moves}} deslocamentos para {{n}} valores."
+        "done": "Ordenado: $t(learn.count.comparison, {\"count\": {{comparisons}} }) e $t(learn.count.shift, {\"count\": {{moves}} }) para $t(learn.count.value, {\"count\": {{n}} })."
       },
       "quick-sort": {
         "ready": "Pronto. Pressione Reproduzir ou avance um movimento por vez.",
@@ -2156,36 +2385,36 @@
         "swap": "Troque {{value}} para a posição {{i}}. A parte esquerda agora termina no índice {{i}}.",
         "swap_self": "{{value}} já está na borda da parte esquerda, então i simplesmente avança.",
         "place": "Coloque o pivô {{pivot}} no índice {{i}}. Tudo à sua esquerda é menor; agora ele está na sua posição final.",
-        "done": "Ordenado: {{comparisons}} comparações e {{moves}} trocas para {{n}} valores."
+        "done": "Ordenado: $t(learn.count.comparison, {\"count\": {{comparisons}} }) e $t(learn.count.swap, {\"count\": {{moves}} }) para $t(learn.count.value, {\"count\": {{n}} })."
       },
       "big-o-growth": {
         "ready": "Seis laços, uma entrada: n = {{n}}. Cada laço conta os próprios passos; observe como as contagens terminam distantes umas das outras.",
         "constant": "O(1): um passo, não importa o tamanho de n.",
         "log": "i = {{i}} ≤ {{n}}, então conte um passo ({{steps}} até agora) e dobre i para {{next}}.",
-        "log_done": "i passou de n após {{steps}} duplicações: O(log n). Dobrando, chega-se a n em pouquíssimos passos.",
-        "linear": "O(n): um passo por valor, {{steps}} passos para n = {{n}}.",
-        "nlogn": "O(n log n): um laço que dobra dentro de um laço sobre n: {{n}} × {{log}} = {{steps}} passos.",
-        "quadratic": "O(n²): um passo para cada par (i, j): {{n}} × {{n}} = {{steps}} passos.",
+        "log_done": "i passou de n após $t(learn.count.doubling, {\"count\": {{steps}} }): O(log n). Dobrando, chega-se a n em pouquíssimos passos.",
+        "linear": "O(n): um passo por valor, $t(learn.count.step, {\"count\": {{steps}} }) para n = {{n}}.",
+        "nlogn": "O(n log n): um laço que dobra dentro de um laço sobre n: {{n}} × {{log}} = $t(learn.count.step, {\"count\": {{steps}} }).",
+        "quadratic": "O(n²): um passo para cada par (i, j): {{n}} × {{n}} = $t(learn.count.step, {\"count\": {{steps}} }).",
         "exponential": "O(2ⁿ): um passo por subconjunto de n itens: {{steps}} passos. Cada item extra dobra o trabalho.",
         "done": "Com n = {{n}}, as contagens vão de {{fastest}} a {{slowest}}. Experimente outro n para comparar as formas.",
         "double": "Dobre n para {{n}} (de {{prev}}): O(1) continua com um bloco, O(log n) ganha uma dobra, O(n) dobra sua linha, O(n log n) um pouco mais que dobra, O(n²) quadruplica seu quadrado.",
         "at_scale": "Com um milhão de itens e um passo por nanossegundo: O(1) leva 1 ns, O(log n) 20 ns, O(n) 1 ms, O(n log n) 20 ms, O(n²) cerca de 17 minutos e O(2ⁿ) mais que a idade do universo."
       },
       "recursion-call-stack": {
-        "ready": "Some {{n}} valores com recursão: a chamada para um intervalo soma os resultados das suas duas metades.",
+        "ready": "Some $t(learn.count.value, {\"count\": {{n}} }) com recursão: a chamada para um intervalo soma os resultados das suas duas metades.",
         "call": "Chamada total({{lo}}, {{hi}}): um novo quadro entra na pilha (profundidade {{depth}}). Há mais de um valor, então é preciso dividir.",
         "check_leaf": "Chamada total({{lo}}, {{hi}}): um novo quadro entra na pilha (profundidade {{depth}}). Um só valor: este é o caso base.",
         "leaf": "Caso base: retorne a[{{at}}] = {{value}}. O quadro sai da pilha e quem chamou continua.",
         "split": "mid = {{mid}}: primeiro total({{lo}}, {{mid}}), depois total({{next}}, {{hi}}). Enquanto isso, este quadro espera na pilha.",
         "combine": "As duas metades voltaram: {{left}} + {{right}} = {{result}}. total({{lo}}, {{hi}}) retorna esse valor e seu quadro sai da pilha.",
-        "done": "A soma é {{sum}}, após {{calls}} chamadas. A pilha nunca teve mais quadros do que a profundidade da árvore."
+        "done": "A soma é {{sum}}, após $t(learn.count.call, {\"count\": {{calls}} }). A pilha nunca teve mais quadros do que a profundidade da árvore."
       },
       "towers-of-hanoi": {
-        "ready": "Mova {{n}} discos do pino 1 para o pino 3, um por vez, nunca colocando um disco maior sobre um menor. São necessários {{minimum}} movimentos.",
-        "call": "hanoi({{n}}): para mover {{n}} discos de {{source}} para {{target}}, primeiro tire do caminho os {{smaller}} menores, levando-os ao pino {{spare}}.",
+        "ready": "Mova $t(learn.count.disk, {\"count\": {{n}} }) do pino 1 para o pino 3, um por vez, nunca colocando um disco maior sobre um menor. Leva $t(learn.count.move, {\"count\": {{minimum}} }).",
+        "call": "hanoi({{n}}): para mover $t(learn.count.disk, {\"count\": {{n}} }) de {{source}} para {{target}}, primeiro tire do caminho $t(learn.count.smaller_disks, {\"count\": {{smaller}} }), para o pino {{spare}}.",
         "empty": "hanoi(0): não há discos para mover, então retorna na hora.",
         "move": "Movimento {{num}}: o disco {{disk}} vai do pino {{source}} para o pino {{target}}.",
-        "done": "Pronto: {{moves}} movimentos (2ⁿ − 1 para n = {{n}}) e {{calls}} chamadas.",
+        "done": "Pronto: $t(learn.count.move, {\"count\": {{moves}} }) (2ⁿ − 1 para n = {{n}}) e $t(learn.count.call, {\"count\": {{calls}} }).",
         "call_one": "hanoi(1): um só disco, então mova-o direto do pino {{source}} para o pino {{target}} (as chamadas com 0 discos ao redor apenas retornam)."
       },
       "bit-manipulation": {
@@ -2196,22 +2425,22 @@
         "left": "x << 1 = {{result}}: cada bit vai uma posição para a esquerda, o que dobra x.",
         "right": "x >> 1 = {{result}}: cada bit vai uma posição para a direita e o último se perde: x pela metade, arredondado para baixo.",
         "clear": "{{before}} − 1 = {{minus}} inverte o bit 1 mais baixo e os 0s abaixo dele, então {{before}} & {{minus}} = {{after}} apaga só esse bit. Contagem: {{num}}.",
-        "count": "x chegou a 0: {{x}} tem {{num}} bits iguais a 1. O laço rodou uma vez por bit 1, não uma vez por bit.",
+        "count": "x chegou a 0: {{x}} tem $t(learn.count.bits_set, {\"count\": {{num}} }). O laço rodou uma vez por bit 1, não uma vez por bit.",
         "done": "Pronto: {{ops}} operações de bits, cada uma um único passo da máquina."
       },
       "prefix-sums": {
-        "ready": "Construa as somas de prefixo de {{n}} valores: p[i] é a soma de tudo à esquerda da posição i, então p[0] = 0.",
+        "ready": "Construa as somas de prefixo de $t(learn.count.value, {\"count\": {{n}} }): p[i] é a soma de tudo à esquerda da posição i, então p[0] = 0.",
         "add": "p[{{next}}] = p[{{i}}] + a[{{i}}] = {{before}} + {{value}} = {{sum}}.",
         "query": "Soma das posições {{lo}} a {{hi}}: p[{{upper}}] − p[{{lo}}] = {{top}} − {{bottom}} = {{answer}}. Duas leituras, seja qual for o tamanho do intervalo.",
-        "done": "{{additions}} adições construíram a linha uma única vez; a partir de agora, cada soma de intervalo custa uma subtração. Esta dá {{answer}}."
+        "done": "$t(learn.count.additions_built, {\"count\": {{additions}} }) a linha uma única vez; a partir de agora, cada soma de intervalo custa uma subtração. Esta dá {{answer}}."
       },
       "dynamic-array": {
-        "ready": "Adicione {{n}} valores a um vetor que começa com espaço para um.",
+        "ready": "Adicione $t(learn.count.value, {\"count\": {{n}} }) a um vetor que começa com espaço para um.",
         "room": "size {{size}} < capacidade {{capacity}}: há espaço para {{v}}.",
         "full": "size {{size}} = capacidade {{capacity}}: cheio. Aloque um novo armazenamento para {{bigger}} e copie tudo antes de adicionar {{v}}.",
-        "copy": "Copie a[{{i}}] = {{value}} para o novo armazenamento ({{copies}} cópias até agora).",
+        "copy": "Copie a[{{i}}] = {{value}} para o novo armazenamento ($t(learn.count.copy, {\"count\": {{copies}} }) até agora).",
         "write": "Escreva {{v}} na posição {{at}}: size {{size}}, capacidade {{capacity}}.",
-        "done": "{{n}} inserções custaram {{copies}} cópias no total: cerca de {{cost}} escritas por inserção. Dobrar a capacidade mantém isso abaixo de 3, não importa quantos valores cheguem."
+        "done": "$t(learn.count.appends_cost, {\"count\": {{n}} }) $t(learn.count.copy, {\"count\": {{copies}} }) no total: cerca de $t(learn.count.write, {\"count\": {{cost}} }) por inserção. Dobrar a capacidade mantém isso abaixo de 3, não importa quantos valores cheguem."
       },
       "selection-sort": {
         "ready": "Cada passada encontra o menor valor restante e o troca para o início da parte não ordenada.",
@@ -2221,17 +2450,17 @@
         "new_min": "O menor até agora é {{value}}, na posição {{at}}.",
         "swap": "Troque o menor valor, {{value}}, para a posição {{i}}: ele está na sua posição final.",
         "stay": "{{value}} já está na posição {{i}}: a troca não muda nada.",
-        "done": "Ordenado: {{comparisons}} comparações e {{moves}} trocas para {{n}} valores. As comparações nunca dependem da ordem."
+        "done": "Ordenado: $t(learn.count.comparison, {\"count\": {{comparisons}} }) e $t(learn.count.swap, {\"count\": {{moves}} }) para $t(learn.count.value, {\"count\": {{n}} }). As comparações nunca dependem da ordem."
       },
       "shell-sort": {
         "ready": "Ordenação por inserção entre valores separados por um salto, que cai pela metade a cada passada: primeiro movimentos longos, por último os ajustes finos ({{n}} valores).",
         "gap": "Salto {{gap}}: ordene cada cadeia de valores separados por {{gap}}.",
         "take": "Retire {{key}} da posição {{i}} como chave.",
-        "compare_bigger": "{{value}}, {{gap}} posições à esquerda, é maior que {{key}}? Sim: ele salta para a direita.",
-        "compare_stop": "{{value}}, {{gap}} posições à esquerda, é maior que {{key}}? Não: a chave para aqui.",
+        "compare_bigger": "{{value}}, $t(learn.count.place, {\"count\": {{gap}} }) à esquerda, é maior que {{key}}? Sim: ele salta para a direita.",
+        "compare_stop": "{{value}}, $t(learn.count.place, {\"count\": {{gap}} }) à esquerda, é maior que {{key}}? Não: a chave para aqui.",
         "shift": "Mova {{value}} da posição {{from}} para a {{to}}; o espaço vazio vai para a esquerda.",
         "insert": "Coloque a chave {{key}} na posição {{at}}.",
-        "done": "Ordenado: {{comparisons}} comparações e {{moves}} deslocamentos para {{n}} valores."
+        "done": "Ordenado: $t(learn.count.comparison, {\"count\": {{comparisons}} }) e $t(learn.count.shift, {\"count\": {{moves}} }) para $t(learn.count.value, {\"count\": {{n}} })."
       },
       "merge-sort": {
         "ready": "Divida os {{n}} valores em metades até cada parte ter um só valor e depois intercale as metades ordenadas.",
@@ -2243,7 +2472,7 @@
         "left_only": "A metade direita acabou: a cabeça esquerda {{left}} vai em seguida.",
         "right_only": "A metade esquerda acabou: a cabeça direita {{right}} vai em seguida.",
         "take": "Escreva {{value}} na posição {{k}}.",
-        "done": "Ordenado: {{comparisons}} comparações e {{writes}} escritas para {{n}} valores."
+        "done": "Ordenado: $t(learn.count.comparison, {\"count\": {{comparisons}} }) e $t(learn.count.write, {\"count\": {{writes}} }) para $t(learn.count.value, {\"count\": {{n}} })."
       },
       "quick-sort-3way": {
         "ready": "Quick sort com três partes: menores que o pivô, iguais a ele e maiores. Os valores iguais ficam prontos em uma só passada.",
@@ -2267,7 +2496,7 @@
         "swap": "{{up}} sobe e {{down}} desce; continue afundando a partir da nova posição.",
         "heap_ready": "O heap está construído: o maior valor, {{max}}, está na raiz.",
         "extract": "Troque a raiz {{max}} para a posição {{end}}, sua posição final; o heap diminui em um.",
-        "done": "Ordenado: {{comparisons}} comparações e {{moves}} trocas para {{n}} valores."
+        "done": "Ordenado: $t(learn.count.comparison, {\"count\": {{comparisons}} }) e $t(learn.count.swap, {\"count\": {{moves}} }) para $t(learn.count.value, {\"count\": {{n}} })."
       },
       "counting-sort": {
         "ready": "{{n}} números inteiros de 0 a {{max}}: um balde por valor, então nenhum valor é comparado com outro.",
@@ -2285,7 +2514,7 @@
       "bucket-sort": {
         "ready": "Distribua {{n}} valores em {{num}} baldes por faixa, ordene cada balde e leia os baldes em ordem.",
         "scatter": "{{v}} cai na faixa {{range}}: vai para esse balde.",
-        "sort": "Ordene o balde {{range}}: {{size}} valor(es).",
+        "sort": "Ordene o balde {{range}}: $t(learn.count.value, {\"count\": {{size}} }).",
         "sort_empty": "O balde {{range}} está vazio: nada para ordenar.",
         "gather": "Escreva {{v}} na posição {{k}}.",
         "done": "Ordenado: {{n}} valores passando por {{num}} baldes."
@@ -2305,10 +2534,10 @@
         "left_only": "O bloco direito acabou: {{left}} vai em seguida.",
         "right_only": "O bloco esquerdo acabou: {{right}} vai em seguida.",
         "take_value": "Escreva {{value}} na posição {{k}}.",
-        "done": "Ordenado: {{comparisons}} comparações e {{writes}} escritas para {{n}} valores."
+        "done": "Ordenado: $t(learn.count.comparison, {\"count\": {{comparisons}} }) e $t(learn.count.write, {\"count\": {{writes}} }) para $t(learn.count.value, {\"count\": {{n}} })."
       },
       "quickselect": {
-        "ready": "Encontre o {{k}}º menor de {{n}} valores: é o valor que cairia na posição k − 1 se o vetor estivesse ordenado.",
+        "ready": "Encontre o valor de número {{k}} a partir do menor entre $t(learn.count.value, {\"count\": {{n}} }): ele cairia na posição k − 1 se o vetor estivesse ordenado.",
         "pivot": "Particione {{lo}}–{{hi}} em torno do último valor, {{pivot}}.",
         "compare_smaller": "{{value}} é menor que o pivô {{pivot}}? Sim: ele entra na parte dos menores.",
         "compare_not": "{{value}} é menor que o pivô {{pivot}}? Não: ele fica.",
@@ -2318,42 +2547,42 @@
         "found": "O pivô caiu na posição {{p}} = k − 1: ele é a resposta, {{value}}.",
         "go_right": "O pivô está em {{p}}, à esquerda de {{want}}: busque só no lado direito.",
         "go_left": "O pivô está em {{p}}, à direita de {{want}}: busque só no lado esquerdo.",
-        "done": "O {{k}}º menor valor é {{value}}, encontrado com {{comparisons}} comparações e apenas parte do vetor ordenada."
+        "done": "Em ordem, a posição {{k}} contando a partir de 1 é de {{value}}: encontrado com $t(learn.count.comparison, {\"count\": {{comparisons}} }) e apenas parte do vetor ordenada."
       },
       "linear-search": {
-        "ready": "Procure {{target}} entre {{n}} valores, uma posição por vez.",
+        "ready": "Procure {{target}} entre $t(learn.count.value, {\"count\": {{n}} }), uma posição por vez.",
         "check_no": "a[{{i}}] = {{value}}: não é {{target}}, siga em frente.",
         "check_yes": "a[{{i}}] = {{value}}: este é o alvo.",
-        "found": "{{target}} encontrado na posição {{i}} após {{checks}} verificações.",
-        "missing": "{{target}} não está aqui: todos os {{checks}} valores foram verificados."
+        "found": "{{target}} encontrado na posição {{i}} após $t(learn.count.check, {\"count\": {{checks}} }).",
+        "missing": "{{target}} não está aqui: $t(learn.count.values_checked, {\"count\": {{checks}} }), não resta nenhum."
       },
       "binary-search": {
-        "ready": "Procure {{target}} em {{n}} valores ordenados, dividindo o intervalo ao meio a cada vez.",
+        "ready": "Procure {{target}} em $t(learn.count.sorted_value, {\"count\": {{n}} }), dividindo o intervalo ao meio a cada vez.",
         "mid": "Intervalo {{lo}}–{{hi}}: o meio é a posição {{mid}}, com {{value}}.",
-        "found": "{{target}} está na posição {{mid}}: encontrado após {{checks}} verificações.",
+        "found": "{{target}} está na posição {{mid}}: encontrado após $t(learn.count.check, {\"count\": {{checks}} }).",
         "go_right": "{{value}} < {{target}}: o alvo só pode estar à direita. Agora lo = {{lo}}.",
         "go_left": "{{value}} > {{target}}: o alvo só pode estar à esquerda. Agora hi = {{hi}}.",
-        "missing": "O intervalo ficou vazio: {{target}} não está aqui ({{checks}} verificações)."
+        "missing": "O intervalo ficou vazio: {{target}} não está aqui ($t(learn.count.check, {\"count\": {{checks}} }))."
       },
       "lower-upper-bound": {
-        "ready": "Descubra onde {{target}} começa e termina entre {{n}} valores ordenados, com duas buscas binárias.",
+        "ready": "Descubra onde {{target}} começa e termina entre $t(learn.count.sorted_value, {\"count\": {{n}} }), com duas buscas binárias.",
         "lower_right": "a[{{mid}}] = {{value}} < {{target}}: o primeiro valor ≥ {{target}} está mais à direita.",
         "lower_left": "a[{{mid}}] = {{value}} ≥ {{target}}: a posição {{mid}} pode ser a resposta; fique com a metade esquerda, incluindo-a.",
         "lower_done": "Limite inferior = {{lower}}: a primeira posição cujo valor é ≥ {{target}} ({{n}} se não houver).",
         "upper_right": "a[{{mid}}] = {{value}} ≤ {{target}}: o primeiro valor > {{target}} está mais à direita.",
         "upper_left": "a[{{mid}}] = {{value}} > {{target}}: a posição {{mid}} pode ser a resposta; fique com a metade esquerda, incluindo-a.",
         "upper_done": "Limite superior = {{upper}}: a primeira posição cujo valor é > {{target}} ({{n}} se não houver).",
-        "done": "{{target}} aparece {{num}} vez(es): da posição {{lower}} até {{upper}}, sem incluí-la."
+        "done": "{{target}} aparece $t(learn.count.time, {\"count\": {{num}} }): da posição {{lower}} até {{upper}}, sem incluí-la."
       },
       "binary-search-answer": {
-        "ready": "Envie {{n}} pacotes em ordem em até {{days}} dias. A menor capacidade diária fica entre {{lo}} (o pacote mais pesado) e {{hi}} (todos juntos).",
+        "ready": "Envie $t(learn.count.parcel, {\"count\": {{n}} }) em ordem em até $t(learn.count.day, {\"count\": {{days}} }). A menor capacidade diária fica entre {{lo}} (o pacote mais pesado) e {{hi}} (todos juntos).",
         "try": "Teste a capacidade do meio, ({{lo}} + {{hi}}) / 2 = {{mid}}.",
-        "fits": "Com capacidade {{mid}} são necessários {{need}} dia(s) ≤ {{days}}: cabe, então a resposta é {{mid}} ou menos.",
+        "fits": "Com capacidade {{mid}} leva $t(learn.count.day, {\"count\": {{need}} }) ≤ {{days}}: cabe, então a resposta é {{mid}} ou menos.",
         "too_small": "Com capacidade {{mid}} são necessários {{need}} dias > {{days}}: pequena demais, então a resposta é maior que {{mid}}.",
-        "answer": "A menor capacidade é {{capacity}}: {{need}} dia(s), após {{tries}} tentativas."
+        "answer": "A menor capacidade é {{capacity}}: $t(learn.count.day, {\"count\": {{need}} }), após $t(learn.count.try, {\"count\": {{tries}} })."
       },
       "exponential-search": {
-        "ready": "Procure {{target}} em {{n}} valores ordenados: primeiro encontre um intervalo dobrando, depois faça uma busca binária dentro dele.",
+        "ready": "Procure {{target}} em $t(learn.count.sorted_value, {\"count\": {{n}} }): primeiro encontre um intervalo dobrando, depois faça uma busca binária dentro dele.",
         "first_yes": "a[0] é {{target}}: encontrado de primeira.",
         "first_no": "a[0] = {{value}} não é {{target}}: comece a dobrar a partir de 1.",
         "double": "a[{{bound}}] = {{value}} < {{target}}: o alvo está mais adiante; dobre para {{next}}.",
@@ -2371,23 +2600,23 @@
         "found": "As posições {{i}} e {{j}} somam {{total}}: encontrado.",
         "move_i": "{{total}} < {{target}}: pequeno demais. {{value}} não pode estar em nenhum par válido, então i vai para a direita.",
         "move_j": "{{total}} > {{target}}: grande demais. {{value}} não pode estar em nenhum par válido, então j vai para a esquerda.",
-        "missing": "Os ponteiros se encontraram: nenhum par soma {{target}} ({{checks}} somas)."
+        "missing": "Os ponteiros se encontraram: nenhum par soma {{target}} ($t(learn.count.sum, {\"count\": {{checks}} }))."
       },
       "sliding-window": {
-        "ready": "Encontre o maior trecho de valores com soma de no máximo {{limit}}, entre {{n}} valores positivos.",
+        "ready": "Encontre o maior trecho de valores com soma de no máximo {{limit}}, entre $t(learn.count.positive_value, {\"count\": {{n}} }).",
         "grow": "Inclua {{value}}: a soma da janela é {{total}} (limite {{limit}}).",
         "shrink": "Acima do limite: retire {{value}} pela esquerda; a soma é {{total}}.",
-        "best": "A janela {{lo}}–{{hi}} tem {{length}} valores: a melhor até agora.",
-        "not_best": "A janela tem {{length}} valores; a melhor continua sendo {{best}}.",
-        "done": "O maior trecho tem {{best}} valores, começando na posição {{start}}. As bordas se moveram {{moves}} vezes para {{n}} valores."
+        "best": "A janela {{lo}}–{{hi}} tem $t(learn.count.value, {\"count\": {{length}} }): a melhor até agora.",
+        "not_best": "A janela tem $t(learn.count.value, {\"count\": {{length}} }); a melhor continua sendo {{best}}.",
+        "done": "O maior trecho tem $t(learn.count.value, {\"count\": {{best}} }), começando na posição {{start}}. As bordas se moveram $t(learn.count.time, {\"count\": {{moves}} }) para $t(learn.count.value, {\"count\": {{n}} })."
       },
       "monotonic-stack": {
-        "ready": "Para cada um dos {{n}} valores, encontre o próximo valor maior à sua direita (−1 se não houver).",
+        "ready": "$t(learn.count.value, {\"count\": {{n}} }): para cada um, encontre o próximo valor maior à sua direita (−1 se não houver).",
         "compare_pop": "O topo da pilha, {{top}} na posição {{at}}, é menor que {{value}}: {{value}} é a resposta dele.",
         "compare_stop": "O topo da pilha, {{top}}, não é menor que {{value}}: pare de desempilhar.",
         "pop": "Desempilhe a posição {{at}}: o próximo valor maior depois de {{value}} é {{answer}}.",
         "push": "Empilhe a posição {{at}} ({{value}}): ela espera por um valor maior. A pilha tem {{size}}.",
-        "done": "Pronto: {{pops}} valores receberam resposta; os {{left}} que restam na pilha não têm (−1)."
+        "done": "Pronto: $t(learn.count.values_answered, {\"count\": {{pops}} }) resposta; $t(learn.count.values_unanswered, {\"count\": {{left}} }) (−1)."
       },
       "stack": {
         "ready": "Execute {{n}} operações em uma pilha vazia. Só o topo é mexido.",
@@ -2404,15 +2633,15 @@
         "enqueue": "enqueue {{value}}: escreva-o no fim (tail), na posição {{at}}.",
         "empty": "dequeue com a fila vazia: −1.",
         "dequeue": "dequeue: tire {{value}} da posição {{at}}; head avança para {{head}} (voltando ao início ao chegar no fim).",
-        "done": "Pronto: {{num}} dequeues. Nada foi deslocado: só head e tail se moveram."
+        "done": "Pronto: $t(learn.count.dequeue, {\"count\": {{num}} }). Nada foi deslocado: só head e tail se moveram."
       },
       "deque-monotonic-queue": {
-        "ready": "Encontre o máximo de cada janela de {{k}} valores entre {{n}}. O deque guarda posições cujos valores diminuem da frente para o fundo.",
+        "ready": "Encontre o máximo de cada janela de $t(learn.count.value, {\"count\": {{k}} }) entre {{n}}. O deque guarda posições cujos valores diminuem da frente para o fundo.",
         "pop_back": "{{value}} (posição {{at}}) ≤ {{by}}: nunca mais será o máximo de uma janela, então retire-o pelo fundo.",
         "push_back": "Coloque a posição {{at}} ({{value}}) no fundo.",
         "pop_front": "A posição {{at}} ({{value}}) saiu da janela: retire-a pela frente.",
         "emit": "Janela {{lo}}–{{hi}}: seu máximo é a frente, {{max}}.",
-        "done": "{{windows}} máximos de janela com apenas {{pops}} retiradas no total: cada posição entra e sai do deque uma vez."
+        "done": "$t(learn.count.window_max, {\"count\": {{windows}} }) com apenas $t(learn.count.removal, {\"count\": {{pops}} }) no total: cada posição entra e sai do deque uma vez."
       },
       "singly-linked-list": {
         "ready": "Execute {{n}} operações em uma lista simplesmente ligada vazia. Cada nó conhece apenas o próximo.",
@@ -2434,20 +2663,20 @@
         "empty": "pop com a lista vazia: −1.",
         "unlink_front": "pop-front: {{value}} sai; o próximo nó, se houver, vira o head e esquece sua ligação para trás.",
         "unlink_back": "pop-back: {{value}} sai; o nó anterior, se houver, vira o tail. Nenhum percurso é necessário.",
-        "done": "Pronto: {{pops}} pops; a lista tem {{size}} valores. A saída a lê para frente e depois para trás."
+        "done": "Pronto: $t(learn.count.pop, {\"count\": {{pops}} }); a lista tem $t(learn.count.value, {\"count\": {{size}} }). A saída a lê para frente e depois para trás."
       },
       "reverse-list": {
-        "ready": "Inverta uma lista de {{n}} nós no lugar: percorra-a uma vez, virando cada seta ao contrário.",
+        "ready": "Inverta uma lista de $t(learn.count.node, {\"count\": {{n}} }) no lugar: percorra-a uma vez, virando cada seta ao contrário.",
         "save": "Guarde o próximo de cur ({{next}}) em nxt antes que a ligação seja sobrescrita.",
         "flip": "Faça {{cur}} apontar de volta para prev ({{prev}}).",
         "advance": "Avance: prev = {{prev}}, cur = nxt.",
-        "new_head": "cur passou do fim: prev, {{head}}, é o novo head. {{n}} ligações invertidas, sem memória extra."
+        "new_head": "cur passou do fim: prev, {{head}}, é o novo head. $t(learn.count.links_flipped, {\"count\": {{n}} }), sem memória extra."
       },
       "floyd-cycle": {
-        "ready": "{{n}} nós; o último liga à posição {{pos}} (−1 significa sem ligação). A lista dá voltas?",
+        "ready": "$t(learn.count.node, {\"count\": {{n}} }); o último liga à posição {{pos}} (−1 significa sem ligação). A lista dá voltas?",
         "move": "slow avança 1 nó (para {{slow}}), fast avança 2 (para {{fast}}).",
         "meet": "slow e fast se encontram no nó {{at}}: há um ciclo.",
-        "no_cycle": "fast chegou ao fim após {{steps}} movimentos: não há ciclo.",
+        "no_cycle": "fast chegou ao fim após $t(learn.count.move, {\"count\": {{steps}} }): não há ciclo.",
         "reset": "Mande slow de volta ao head; fast fica onde está. Agora os dois avançam 1 nó por vez.",
         "walk": "slow em {{slow}}, fast em {{fast}}.",
         "found": "Eles se encontram no nó {{at}} ({{value}}): é ali que o ciclo começa."
@@ -2459,7 +2688,7 @@
         "refresh": "put {{key}}: já está no cache, então primeiro mova-a para a ponta mais recente.",
         "put": "put {{key}} = {{value}} na ponta mais recente.",
         "evict": "Acima da capacidade ({{capacity}}): remova a chave usada há mais tempo, {{key}}.",
-        "done": "Pronto: a saída tem as {{gets}} respostas de get."
+        "done": "Pronto: get deu $t(learn.count.answer, {\"count\": {{gets}} }), e a saída as guarda."
       },
       "dynamic-array-ops": {
         "ready": "Execute {{n}} operações em um vetor dinâmico. Inserir ou remover no meio move todos os valores depois dele.",
@@ -2467,30 +2696,30 @@
         "shift_right": "Desloque {{value}} da posição {{from}} para a {{to}} para abrir um espaço.",
         "write": "Escreva {{value}} no espaço da posição {{at}}.",
         "shift_left": "{{removed}} saiu: desloque {{value}} da posição {{from}} para a {{to}}.",
-        "shrink": "A última posição agora está livre: restam {{size}} valores.",
+        "shrink": "A última posição agora está livre: $t(learn.count.values_left, {\"count\": {{size}} }).",
         "empty": "remove com o vetor vazio: nada a fazer.",
-        "done": "Pronto: {{size}} valores, após {{shifts}} deslocamentos no total. Trabalhar no fim é barato; no meio custa um deslocamento por valor depois dele."
+        "done": "Pronto: $t(learn.count.value, {\"count\": {{size}} }), após $t(learn.count.shift, {\"count\": {{shifts}} }) no total. Trabalhar no fim é barato; no meio custa um deslocamento por valor depois dele."
       },
       "separate-chaining": {
-        "ready": "Insira {{n}} chaves em uma tabela de {{m}} baldes. Cada balde é uma lista.",
+        "ready": "Insira $t(learn.count.key, {\"count\": {{n}} }) em uma tabela de $t(learn.count.bucket, {\"count\": {{m}} }). Cada balde é uma lista.",
         "hash": "A chave {{key}} vai para o balde {{key}} mod 7 = {{b}}.",
         "scan_empty": "O balde {{b}} está vazio: nada a comparar.",
-        "scan": "Percorra o balde {{b}} ({{len}} chave(s)) procurando {{key}}: não está lá.",
+        "scan": "Percorra o balde {{b}} ($t(learn.count.key, {\"count\": {{len}} })) procurando {{key}}: não está lá.",
         "duplicate": "{{key}} já está no balde {{b}}: ignore-a.",
         "insert": "Adicione {{key}} ao fim do balde {{b}}, que agora tem {{len}}.",
-        "done": "{{n}} chaves guardadas; a cadeia mais longa tem {{longest}}. Cadeias curtas mantêm as buscas rápidas."
+        "done": "$t(learn.count.keys_stored, {\"count\": {{n}} }); a cadeia mais longa tem {{longest}}. Cadeias curtas mantêm as buscas rápidas."
       },
       "open-addressing": {
         "ready": "Uma tabela de {{m}} posições, uma chave em cada. Colisões passam para a posição seguinte (sondagem linear).",
         "hash": "Chave {{key}}: sua posição de origem é {{key}} mod 8 = {{home}}.",
         "probe": "A posição tem {{was}}, não {{key}}: tente a seguinte, a posição {{slot}}.",
         "probe_tombstone": "Esta posição tem uma lápide ✕, então {{key}} ainda pode estar mais adiante: tente a posição {{slot}}.",
-        "place": "Coloque {{key}} na posição {{slot}} após {{probes}} sondagem(ns).",
+        "place": "Coloque {{key}} na posição {{slot}} após $t(learn.count.probe, {\"count\": {{probes}} }).",
         "found": "A posição {{slot}} tem {{key}}: encontrada (1).",
         "not_found": "A posição {{slot}} está vazia: {{key}} não está na tabela (0).",
         "tombstone": "Remova {{key}}: deixe uma lápide ✕ na posição {{slot}}, para que as próximas buscas continuem sondando além dela.",
         "delete_missing": "{{key}} não está na tabela: nada a remover.",
-        "done": "Pronto: {{finds}} busca(s), {{probes}} sondagem(ns) além de posições ocupadas."
+        "done": "Pronto: $t(learn.count.find, {\"count\": {{finds}} }), $t(learn.count.probe, {\"count\": {{probes}} }) além de posições ocupadas."
       },
       "bloom-filter": {
         "ready": "Um filtro de Bloom: {{m}} bits e três funções hash. Ele responde \"talvez\" ou \"com certeza não\".",
@@ -2499,27 +2728,27 @@
         "check_clear": "check {{key}}: o bit {{p}} está desligado, então {{key}} nunca foi adicionada.",
         "maybe": "Todos os bits de {{key}} ({{positions}}) estão ligados: talvez (1). Outras chaves podem tê-los ligado.",
         "no": "check {{key}}: com certeza não (0).",
-        "done": "Pronto: {{checks}} verificação(ões). Um \"não\" está sempre certo; um \"talvez\" pode ser um falso positivo."
+        "done": "Pronto: $t(learn.count.check, {\"count\": {{checks}} }). Um \"não\" está sempre certo; um \"talvez\" pode ser um falso positivo."
       },
       "rolling-hash": {
         "ready": "Calcule o hash de cada janela de {{length}} letras em um texto de {{n}} letras: base {{base}}, módulo {{mod}}.",
         "add": "Adicione {{letter}} ({{code}}): h = h × 26 + {{code}} (mod 101) = {{h}}.",
         "remove": "Tire {{letter}}: subtraia {{code}} × {{power}} (seu peso), h = {{h}}.",
         "shift_in": "Desloque e adicione {{letter}} ({{code}}): h = {{h}}, o hash da próxima janela.",
-        "done": "{{windows}} hashes de janela, cada um em O(1) depois da primeira janela, seja qual for o tamanho da janela ({{length}})."
+        "done": "$t(learn.count.window_hash, {\"count\": {{windows}} }), cada um em O(1) depois da primeira janela, seja qual for o tamanho da janela ({{length}})."
       },
       "tree-traversals": {
-        "ready": "Os {{n}} valores formam uma árvore binária de busca. Percorra-a em três ordens.",
+        "ready": "Uma árvore binária de busca de $t(learn.count.value, {\"count\": {{n}} }). Percorra-a em três ordens.",
         "pre": "Pré-ordem: escreva {{value}} antes dos filhos (nº {{k}}).",
         "in": "Em ordem: escreva {{value}} entre os filhos (nº {{k}}). Uma ABB sai ordenada.",
         "post": "Pós-ordem: escreva {{value}} depois dos filhos (nº {{k}}).",
-        "done": "Cada ordem visitou os {{n}} nós uma vez: O(n)."
+        "done": "Cada ordem visitou cada nó uma vez ($t(learn.count.node, {\"count\": {{n}} })): O(n)."
       },
       "level-order": {
-        "ready": "Visite a árvore de {{n}} valores nível por nível, começando pela raiz, {{root}}.",
+        "ready": "Visite a árvore de $t(learn.count.value, {\"count\": {{n}} }) nível por nível, começando pela raiz, {{root}}.",
         "visit": "Tire {{value}} da frente da fila e escreva-o.",
         "enqueue": "Coloque o filho {{value}} de {{parent}} no fim da fila.",
-        "done": "Todos os {{n}} nós saíram em ordem de nível."
+        "done": "Pronto: $t(learn.count.node, {\"count\": {{n}} }), em ordem de nível."
       },
       "bst-operations": {
         "ready": "Execute {{n}} operações em uma árvore binária de busca vazia: chaves menores vão para a esquerda, o resto para a direita.",
@@ -2551,17 +2780,17 @@
         "compare_down_stop": "{{value}} não é maior que o menor filho {{child}}: o heap está em ordem.",
         "compare_down_swap": "{{value}} é maior que o menor filho {{child}}: desça-o.",
         "swap_down": "{{value}} desce para a posição {{at}}.",
-        "done": "Pronto: {{pops}} pop(s), restam {{size}} valor(es). Cada push e pop tocou um único caminho: O(log n)."
+        "done": "Pronto: $t(learn.count.pop, {\"count\": {{pops}} }), $t(learn.count.values_left, {\"count\": {{size}} }). Cada push e pop tocou um único caminho: O(log n)."
       },
       "trie": {
         "ready": "Insira {{n}} palavras em uma trie e depois conte as palavras que começam com \"{{prefix}}\".",
         "new_node": "Ainda não há aresta para {{letter}}: adicione um nó para \"{{path}}\".",
-        "follow": "Siga {{letter}}; {{num}} palavra(s) passam agora por este nó.",
+        "follow": "Siga {{letter}}; $t(learn.count.words_pass, {\"count\": {{num}} }) por este nó.",
         "mark_end": "\"{{word}}\" termina aqui: marque o nó.",
         "walk": "Siga {{letter}}: \"{{path}}\".",
         "missing": "Não há aresta para {{letter}}: nenhuma palavra começa com \"{{prefix}}\".",
-        "count_word": "{{num}} palavra(s) começam com \"{{prefix}}\", e \"{{prefix}}\" também é uma palavra.",
-        "count_only": "{{num}} palavra(s) começam com \"{{prefix}}\"; não é uma palavra completa."
+        "count_word": "$t(learn.count.words_start, {\"count\": {{num}} }) com \"{{prefix}}\", e \"{{prefix}}\" também é uma palavra.",
+        "count_only": "$t(learn.count.words_start, {\"count\": {{num}} }) com \"{{prefix}}\"; não é uma palavra completa."
       },
       "union-find": {
         "ready": "{{n}} elementos, cada um em seu próprio conjunto: cada elemento é a própria raiz.",
@@ -2570,7 +2799,7 @@
         "root": "find {{x}}: a raiz é {{root}}.",
         "same": "union {{a}} {{b}}: os dois já estão sob a raiz {{root}}.",
         "link": "Ligue a raiz {{child}} sob a raiz {{root}}, que nunca é a do conjunto menor; agora ela tem {{size}}.",
-        "done": "Resta(m) {{sets}} conjunto(s)."
+        "done": "$t(learn.count.sets_left, {\"count\": {{sets}} })."
       },
       "tree-diameter": {
         "ready": "Uma árvore de {{n}} nós. Encontre seu caminho mais longo, contando arestas.",
@@ -2578,35 +2807,35 @@
         "visit": "Visite o nó {{node}} à distância {{d}}; o mais distante até agora é {{best}}.",
         "reach": "Alcance o nó {{node}} à distância {{d}}.",
         "second_bfs": "O nó {{end}} era o mais distante (distância {{d}}). Segunda BFS a partir dele.",
-        "done": "O nó mais distante de {{a}} é {{b}}: o diâmetro é de {{length}} aresta(s)."
+        "done": "O nó mais distante de {{a}} é {{b}}: o diâmetro é de $t(learn.count.edge, {\"count\": {{length}} })."
       },
       "avl-rotations": {
-        "ready": "Insira {{n}} valores em uma árvore AVL. Sob cada nó: sua altura h e seu balanceamento (altura esquerda − altura direita).",
+        "ready": "Insira $t(learn.count.value, {\"count\": {{n}} }) em uma árvore AVL. Sob cada nó: sua altura h e seu balanceamento (altura esquerda − altura direita).",
         "place": "Coloque {{value}} como uma nova folha, como em qualquer árvore binária de busca.",
         "balanced": "De volta a {{value}}: balanceamento {{balance}}, entre −1 e +1. Nada a corrigir.",
         "left_heavy": "De volta a {{value}}: balanceamento {{balance}}. O lado esquerdo está dois níveis mais alto: rotacione.",
         "right_heavy": "De volta a {{value}}: balanceamento {{balance}}. O lado direito está dois níveis mais alto: rotacione.",
         "rotate_right": "Rotação à direita: {{top}} sobe e {{down}} vira seu filho direito.",
         "rotate_left": "Rotação à esquerda: {{top}} sobe e {{down}} vira seu filho esquerdo.",
-        "done": "{{n}} valores, altura {{height}}, após {{rotations}} rotação(ões). A saída é a pré-ordem."
+        "done": "$t(learn.count.value, {\"count\": {{n}} }), altura {{height}}, após $t(learn.count.rotation, {\"count\": {{rotations}} }). A saída é a pré-ordem."
       },
       "red-black-insert": {
-        "ready": "Insira {{n}} valores em uma árvore rubro-negra inclinada à esquerda. Um nó vermelho fica colado ao pai; ligações vermelhas só se inclinam à esquerda.",
+        "ready": "Insira $t(learn.count.value, {\"count\": {{n}} }) em uma árvore rubro-negra inclinada à esquerda. Um nó vermelho fica colado ao pai; ligações vermelhas só se inclinam à esquerda.",
         "place": "Coloque {{value}} como uma nova folha vermelha.",
         "rotate_left": "Uma ligação vermelha se inclina à direita: rotacione à esquerda, {{top}} sobe por cima de {{down}}.",
         "rotate_right": "Duas ligações vermelhas seguidas à esquerda: rotacione à direita, {{top}} sobe por cima de {{down}}.",
         "flip": "{{value}} tem dois filhos vermelhos: inverta as cores, assim {{value}} fica vermelho e passa o vermelho para cima.",
         "root_black": "Pinte a raiz {{value}} de preto.",
-        "done": "{{n}} valores após {{rotations}} rotação(ões). Todo caminho da raiz para baixo passa por {{black}} nó(s) preto(s)."
+        "done": "$t(learn.count.value, {\"count\": {{n}} }) após $t(learn.count.rotation, {\"count\": {{rotations}} }). Todo caminho da raiz para baixo passa por $t(learn.count.black_node, {\"count\": {{black}} })."
       },
       "b-tree-insert": {
-        "ready": "Insira {{n}} valores em uma árvore B em que cada nó guarda no máximo {{max}} chaves.",
+        "ready": "Insira $t(learn.count.value, {\"count\": {{n}} }) em uma árvore B em que cada nó guarda no máximo $t(learn.count.key, {\"count\": {{max}} }).",
         "descend": "{{key}} vai abaixo deste nó, no filho {{child}}.",
         "add_key": "Adicione {{key}} à folha, mantendo suas chaves em ordem.",
         "split": "Chaves demais: divida em torno da chave do meio {{middle}}, que sobe.",
         "absorb": "O pai recebe {{middle}} e agora aponta para as duas metades.",
         "new_root": "A raiz se dividiu: {{middle}} vira uma nova raiz, e a árvore cresce um nível.",
-        "done": "{{n}} valores, altura {{height}}, após {{splits}} divisão(ões). Todas as folhas estão na mesma profundidade."
+        "done": "$t(learn.count.value, {\"count\": {{n}} }), altura {{height}}, após $t(learn.count.split, {\"count\": {{splits}} }). Todas as folhas estão na mesma profundidade."
       },
       "segment-tree": {
         "ready": "{{n}} valores em uma árvore de segmentos de {{nodes}} nós. Cada nó guarda a soma do intervalo abaixo dele.",
@@ -2619,7 +2848,7 @@
         "update": "update {{i}} {{value}}: desça até a folha.",
         "set": "Defina a posição {{i}} como {{value}}.",
         "recompute": "Intervalo {{lo}}-{{hi}}: recalcule sua soma, {{sum}}.",
-        "done": "{{answers}} resposta(s); as consultas visitaram {{visited}} nós."
+        "done": "$t(learn.count.answer, {\"count\": {{answers}} }). No total, as consultas visitaram $t(learn.count.visited_node, {\"count\": {{visited}} })."
       },
       "lazy-propagation": {
         "ready": "{{n}} zeros em uma árvore de segmentos com marcas preguiçosas. Sob cada nó: seu intervalo e sua marca pendente.",
@@ -2630,7 +2859,7 @@
         "query": "sum {{left}} {{right}}: comece pela raiz.",
         "inside": "O intervalo {{lo}}-{{hi}} está totalmente dentro: use seu {{sum}}. Total até agora {{acc}}.",
         "answer": "sum {{left}} {{right}} = {{sum}}.",
-        "done": "{{answers}} resposta(s); as marcas desceram {{pushes}} vez(es)."
+        "done": "$t(learn.count.answer, {\"count\": {{answers}} }); as marcas desceram $t(learn.count.time, {\"count\": {{pushes}} })."
       },
       "fenwick-tree": {
         "ready": "{{n}} zeros em uma árvore de Fenwick. A posição i cobre as posições do vetor mostradas abaixo dela, contadas a partir de 0.",
@@ -2639,17 +2868,17 @@
         "start_sum": "sum {{i}}: some as posições que juntas cobrem as posições de 0 a {{i}}.",
         "read": "Leia a posição {{slot}} ({{value}}): total {{acc}}. Depois remova seu bit mais baixo.",
         "answer": "sum {{i}} = {{sum}}.",
-        "done": "{{answers}} resposta(s): {{reads}} leituras e {{writes}} escritas de posições no total."
+        "done": "$t(learn.count.answer, {\"count\": {{answers}} }): $t(learn.count.slot_read, {\"count\": {{reads}} }) e $t(learn.count.slot_write, {\"count\": {{writes}} }) no total."
       },
       "lca-binary-lifting": {
-        "ready": "Uma árvore de {{n}} nós. Monte uma tabela de saltos: o ancestral de cada nó 1, 2, 4… níveis acima ({{levels}} nível(is)).",
-        "table": "{{jump}} nível(is) acima de {{v}}: dois saltos da metade disso, passando por {{mid}}, chegam a {{to}}.",
+        "ready": "Uma árvore de $t(learn.count.node, {\"count\": {{n}} }). Monte uma tabela de saltos: o ancestral de cada nó 1, 2, 4… níveis acima ($t(learn.count.level, {\"count\": {{levels}} })).",
+        "table": "$t(learn.count.level, {\"count\": {{jump}} }) acima de {{v}}: dois saltos da metade disso, passando por {{mid}}, chegam a {{to}}.",
         "pair": "Menor ancestral comum de {{a}} e {{b}}.",
-        "lift": "Suba o nó mais profundo {{from}} em {{jump}}, até {{to}}.",
+        "lift": "Suba o nó mais profundo, o {{from}}: $t(learn.count.level, {\"count\": {{jump}} }) acima está {{to}}.",
         "same": "Mesma profundidade e o mesmo nó: {{lca}} é a resposta para {{a}} e {{b}}.",
         "jump": "Salte {{jump}} para cima a partir de {{from_a}} e {{from_b}}: eles caem em nós diferentes, {{a}} e {{b}}, então mantenha o salto.",
         "answer": "Nenhum salto os mantém separados: o pai deles, {{lca}}, é a resposta para {{a}} e {{b}}.",
-        "done": "{{pairs}} par(es) respondido(s) com {{jumps}} salto(s)."
+        "done": "$t(learn.count.pairs_answered, {\"count\": {{pairs}} }) com $t(learn.count.jump, {\"count\": {{jumps}} })."
       },
       "graph-representations": {
         "ready": "{{n}} nós e {{m}} arestas. Monte uma lista de adjacência e uma matriz de adjacência em uma passada.",
@@ -2663,7 +2892,7 @@
         "visit": "Tire {{u}} da frente da fila (distância {{d}}).",
         "discover": "{{v}} é novo: distância {{d}}, uma a mais que {{u}}. Ele entra no fim da fila.",
         "seen": "{{v}} já tem uma distância ({{d}}): pule-o.",
-        "done": "{{reached}} de {{n}} nós alcançados; o mais distante está a {{far}} aresta(s)."
+        "done": "Alcance: {{reached}} de $t(learn.count.node, {\"count\": {{n}} }); o mais distante está a $t(learn.count.edge, {\"count\": {{far}} })."
       },
       "dfs": {
         "ready": "Busca em profundidade a partir do nó 0 sobre {{n}} nós. O número sob um nó é a ordem em que se entrou nele.",
@@ -2683,19 +2912,19 @@
         "no_cycle": "Todos os {{n}} nós estão pretos e nenhuma aresta voltou para cima em um caminho: não há ciclo, a resposta é 0."
       },
       "topological-sort": {
-        "ready": "{{n}} nós; sob cada um, seu grau de entrada (arestas que chegam). {{free}} nó(s) não têm nenhuma e esperam na fila.",
+        "ready": "$t(learn.count.node, {\"count\": {{n}} }); sob cada um, seu grau de entrada (arestas que chegam). $t(learn.count.nodes_free, {\"count\": {{free}} }) na fila.",
         "take": "Tire {{u}}: nada mais aponta para ele, então ele pode ser o próximo.",
-        "lower": "Remova {{u}} → {{v}}: agora chegam {{d}} aresta(s) em {{v}}.",
+        "lower": "Remova {{u}} → {{v}}: {{v}} $t(learn.count.edges_in, {\"count\": {{d}} }).",
         "ready_node": "Nenhuma aresta chega em {{v}}: ele entra na fila.",
         "done": "Todos os {{n}} nós estão em ordem: toda aresta aponta para frente.",
-        "stuck": "A fila está vazia, mas resta(m) {{left}} nó(s): eles estão em um ciclo ou atrás de um, então não existe ordem para eles."
+        "stuck": "A fila está vazia, mas $t(learn.count.nodes_remain, {\"count\": {{left}} }), em um ciclo ou atrás de um: ali não existe ordem."
       },
       "connected-components": {
         "ready": "Encontre as partes conexas entre {{n}} nós. O rótulo sob um nó é sua componente.",
         "new": "{{s}} ainda não tem rótulo: comece ali a componente #{{c}}.",
         "pop": "Desempilhe {{u}} e veja seus vizinhos.",
         "fill": "{{v}} também recebe o rótulo #{{c}}, a partir de {{u}}, e vai para a pilha.",
-        "done": "{{num}} componente(s) entre {{n}} nós."
+        "done": "$t(learn.count.component, {\"count\": {{num}} }) entre $t(learn.count.node, {\"count\": {{n}} })."
       },
       "bipartite-check": {
         "ready": "Tente dividir {{n}} nós em dois lados, A e B, de modo que toda aresta atravesse de um lado para o outro.",
@@ -2703,7 +2932,7 @@
         "colour": "{{v}}, vizinho de {{u}}, vai para o outro lado.",
         "fine": "{{u}} e {{v}} estão em lados diferentes: tudo certo.",
         "clash": "{{u}} e {{v}} estão no mesmo lado, mas compartilham uma aresta: há um ciclo ímpar, a divisão não existe.",
-        "done": "Toda aresta atravessa: {{a}} nó(s) no lado A e {{b}} no lado B."
+        "done": "Toda aresta atravessa: $t(learn.count.node, {\"count\": {{a}} }) no lado A e {{b}} no lado B."
       },
       "dijkstra": {
         "ready": "Distâncias mínimas a partir do nó 0 sobre {{n}} nós; o número sob um nó é sua melhor distância até agora.",
@@ -2714,20 +2943,20 @@
         "done": "A fila está vazia: {{reached}} de {{n}} nós alcançados, cada um com sua distância mínima."
       },
       "bellman-ford": {
-        "ready": "Distâncias mínimas a partir do nó 0 com {{m}} arestas direcionadas, algumas negativas: no máximo {{rounds}} rodada(s).",
+        "ready": "Distâncias mínimas a partir do nó 0 pelas arestas direcionadas ({{m}}), algumas talvez negativas: no máximo $t(learn.count.round, {\"count\": {{rounds}} }).",
         "round": "Rodada {{round}} de {{of}}: tente cada aresta em ordem.",
         "relax": "{{u}} → {{v}} (peso {{w}}) reduz {{v}} para {{d}}.",
         "settled": "A rodada {{round}} não mudou nada: as distâncias são definitivas.",
         "check": "Mais uma passada: se alguma aresta ainda reduzir uma distância, há um ciclo negativo.",
         "negative_cycle": "{{u}} → {{v}} (peso {{w}}) ainda reduz uma distância: um ciclo negativo é alcançável, então a resposta é 1.",
-        "done": "Nenhuma aresta reduz nada: as distâncias são definitivas após {{relaxed}} atualização(ões) e {{checked}} verificações de arestas."
+        "done": "Nenhuma aresta reduz nada: as distâncias são definitivas após $t(learn.count.update, {\"count\": {{relaxed}} }) e $t(learn.count.edge_check, {\"count\": {{checked}} })."
       },
       "floyd-warshall": {
         "ready": "{{n}} nós, {{m}} arestas direcionadas. A matriz começa com as arestas diretas; ∞ significa que ainda não há caminho.",
         "pivot": "Agora permita caminhos que passam pelo nó {{k}}: a linha {{k}} e a coluna {{k}} são as entradas e saídas.",
         "improve": "{{i}} → {{k}} → {{j}} custa {{d}}, melhor que {{old}}.",
         "improve_new": "{{i}} → {{k}} → {{j}} custa {{d}}: o primeiro caminho de {{i}} até {{j}}.",
-        "done": "Todo nó já foi parada intermediária: a matriz tem todas as distâncias mínimas ({{checks}} verificações, {{improved}} melhorias)."
+        "done": "Todo nó já foi parada intermediária: a matriz tem todas as distâncias mínimas ($t(learn.count.check, {\"count\": {{checks}} }), $t(learn.count.improvement, {\"count\": {{improved}} }))."
       },
       "zero-one-bfs": {
         "ready": "Distâncias a partir do nó 0 sobre {{n}} nós; toda aresta pesa 0 ou 1. Um deque substitui a fila de prioridade.",
@@ -2735,7 +2964,7 @@
         "front": "{{u}} → {{v}} é grátis: {{v}} recebe {{d}} e vai para a frente.",
         "back": "{{u}} → {{v}} custa 1: {{v}} recebe {{d}} e vai para o fundo.",
         "no_better": "{{u}} → {{v}} daria {{via}}: não é melhor que {{best}}.",
-        "done": "{{reached}} de {{n}} nós alcançados após {{pops}} retirada(s)."
+        "done": "Alcance: {{reached}} de $t(learn.count.node, {\"count\": {{n}} }), após $t(learn.count.removal, {\"count\": {{pops}} })."
       },
       "prim": {
         "ready": "Faça crescer uma árvore geradora mínima a partir do nó 0 sobre {{n}} nós. A fila guarda (peso·nó) das arestas que saem da árvore.",
@@ -2750,7 +2979,7 @@
         "consider": "Próxima mais barata: {{u}} – {{v}} ({{w}}). Encontre a raiz de cada ponta.",
         "skip": "{{u}} e {{v}} já estão na mesma árvore (raiz {{root}}): esta aresta fecharia um ciclo.",
         "join": "Árvores diferentes: pegue {{u}} – {{v}} e una-as. Total {{total}}.",
-        "done": "{{taken}} aresta(s) escolhida(s), peso total {{total}}, entre {{n}} nós."
+        "done": "$t(learn.count.edges_taken, {\"count\": {{taken}} }), peso total {{total}}, entre $t(learn.count.node, {\"count\": {{n}} })."
       },
       "scc": {
         "ready": "Encontre as componentes fortemente conexas de {{n}} nós: grupos em que todo nó alcança todos os outros.",
@@ -2759,7 +2988,7 @@
         "reverse": "Passada 2: inverta todas as arestas e comece pelo último nó a terminar.",
         "start": "{{u}} ainda não tem componente: comece ali a componente #{{c}}.",
         "assign": "{{u}} entra na componente #{{c}}.",
-        "done": "{{num}} componente(s) entre {{n}} nós."
+        "done": "$t(learn.count.component, {\"count\": {{num}} }) entre $t(learn.count.node, {\"count\": {{n}} })."
       },
       "bridges-articulation": {
         "ready": "Encontre as pontes e os vértices de corte de {{n}} nós. Sob cada nó: seu número de entrada / seu valor low.",
@@ -2769,61 +2998,61 @@
         "bridge": "A subárvore de {{v}} não sobe além de {{low}}, abaixo de {{u}} ({{t}}): {{u}} – {{v}} é uma ponte.",
         "cut": "A subárvore de {{v}} não consegue subir acima de {{u}} (low {{low}} ≥ {{t}}): {{u}} é um vértice de corte.",
         "root_cut": "A raiz {{u}} tem {{children}} subárvores separadas: é um vértice de corte.",
-        "done": "{{bridges}} ponte(s) e {{cuts}} vértice(s) de corte."
+        "done": "$t(learn.count.bridge, {\"count\": {{bridges}} }) e $t(learn.count.cut_vertex, {\"count\": {{cuts}} })."
       },
       "max-flow": {
         "ready": "Envie o máximo possível do nó {{source}} ao nó {{sink}}. Cada aresta mostra fluxo / capacidade.",
         "search": "Procure um caminho com capacidade livre (fluxo atual {{flow}}).",
         "reach": "{{u}} → {{v}} tem {{spare}} livre: {{v}} é alcançado.",
-        "path": "Há um caminho de {{len}} aresta(s); seu gargalo é {{push}}.",
+        "path": "Há um caminho de $t(learn.count.edge, {\"count\": {{len}} }); seu gargalo é {{push}}.",
         "augment": "Envie {{push}} por {{u}} → {{v}} e permita devolver {{push}} no sentido contrário.",
-        "done": "Não resta caminho com capacidade livre: o fluxo máximo é {{flow}} ({{paths}} caminho(s))."
+        "done": "Não resta caminho com capacidade livre: o fluxo máximo é {{flow}} ($t(learn.count.path, {\"count\": {{paths}} }))."
       },
       "eulerian-path": {
-        "ready": "Dá para desenhar as {{m}} arestas de um só traço? {{odd}} nó(s) têm grau ímpar.",
+        "ready": "Dá para desenhar todas as arestas ($t(learn.count.edge, {\"count\": {{m}} })) de um só traço? $t(learn.count.odd_nodes, {\"count\": {{odd}} }) grau ímpar.",
         "odd": "{{odd}} nós de grau ímpar: um caminho precisa de 0 ou 2, então não existe.",
         "walk": "Percorra a aresta não usada {{u}} – {{v}}.",
         "back": "{{u}} não tem arestas não usadas: mova-o para o caminho.",
         "done": "Todas as {{m}} arestas usadas uma vez, de {{start}} a {{end}}.",
-        "missed": "{{left}} aresta(s) nunca foram alcançadas: o grafo está em pedaços, então não há caminho."
+        "missed": "$t(learn.count.edges_missed, {\"count\": {{left}} }) nunca: o grafo está em pedaços, então não há caminho."
       },
       "grid-bfs": {
         "ready": "Encontre o menor número de passos de S a G em uma grade de {{rows}} × {{cols}}. Cada passo custa 1.",
-        "visit": "Retire ({{r}}, {{c}}) da fila: a {{d}} passo(s) de S.",
-        "discover": "({{r}}, {{c}}) é nova: a {{d}} passo(s) de S. Ela entra no fim da fila.",
-        "goal": "G alcançada em {{d}} passo(s), depois de explorar {{explored}} célula(s).",
-        "done": "O caminho mínimo leva {{d}} passo(s); {{explored}} célula(s) foram exploradas.",
-        "no_path": "A fila está vazia depois de {{explored}} célula(s): as paredes isolam G."
+        "visit": "Retire ({{r}}, {{c}}) da fila: a $t(learn.count.step, {\"count\": {{d}} }) de S.",
+        "discover": "({{r}}, {{c}}) é nova: a $t(learn.count.step, {\"count\": {{d}} }) de S. Ela entra no fim da fila.",
+        "goal": "G alcançada em $t(learn.count.step, {\"count\": {{d}} }), depois de explorar $t(learn.count.cell, {\"count\": {{explored}} }).",
+        "done": "O caminho mínimo leva $t(learn.count.step, {\"count\": {{d}} }); $t(learn.count.cells_explored, {\"count\": {{explored}} }).",
+        "no_path": "A fila está vazia depois de $t(learn.count.cell, {\"count\": {{explored}} }): as paredes isolam G."
       },
       "grid-dijkstra": {
         "ready": "Encontre o caminho mais barato de S a G em uma grade de {{rows}} × {{cols}}. Entrar em uma célula custa o seu peso (1 quando livre).",
         "pop": "Retire a entrada mais barata: ({{r}}, {{c}}) com {{d}}.",
         "stale": "({{r}}, {{c}}) já tem {{best}}: esta entrada ({{d}}) está desatualizada, pule-a.",
         "relax": "Por aqui, ({{r}}, {{c}}) custa {{d}}: é melhor, então atualize-a e coloque-a na fila.",
-        "goal": "G é fixada com custo {{d}}, depois de explorar {{explored}} célula(s).",
-        "done": "O caminho mais barato custa {{d}}; {{explored}} célula(s) foram exploradas.",
-        "no_path": "A fila está vazia depois de {{explored}} célula(s): as paredes isolam G."
+        "goal": "G é fixada com custo {{d}}, depois de explorar $t(learn.count.cell, {\"count\": {{explored}} }).",
+        "done": "O caminho mais barato custa {{d}}; $t(learn.count.cells_explored, {\"count\": {{explored}} }).",
+        "no_path": "A fila está vazia depois de $t(learn.count.cell, {\"count\": {{explored}} }): as paredes isolam G."
       },
       "a-star": {
         "ready": "A* de S a G em uma grade de {{rows}} × {{cols}}: a fila ordena as células por f = g (custo até agora) + h (distância Manhattan até G).",
         "pop": "Retire o menor f: ({{r}}, {{c}}) com g = {{d}}.",
         "stale": "({{r}}, {{c}}) já tem g = {{best}}: esta entrada está desatualizada, pule-a.",
         "relax": "({{r}}, {{c}}): g = {{d}}, h = {{h}}, então f = {{f}}. Coloque-a na fila.",
-        "goal": "G sai da fila com custo {{d}}, depois de explorar {{explored}} célula(s).",
-        "done": "O caminho mais barato custa {{d}}; só {{explored}} célula(s) foram exploradas.",
-        "no_path": "A fila está vazia depois de {{explored}} célula(s): as paredes isolam G."
+        "goal": "G sai da fila com custo {{d}}, depois de explorar $t(learn.count.cell, {\"count\": {{explored}} }).",
+        "done": "O caminho mais barato custa {{d}}; só $t(learn.count.cells_explored, {\"count\": {{explored}} }).",
+        "no_path": "A fila está vazia depois de $t(learn.count.cell, {\"count\": {{explored}} }): as paredes isolam G."
       },
       "greedy-best-first": {
         "ready": "Busca gulosa pela melhor escolha de S a G em uma grade de {{rows}} × {{cols}}: expanda sempre a célula que parece mais próxima de G.",
         "pop": "Retire o menor h: ({{r}}, {{c}}), a {{h}} de G.",
         "discover": "({{r}}, {{c}}) é nova: h = {{h}}, com {{d}} pago até agora. Coloque-a na fila.",
-        "goal": "G alcançada com custo {{d}}, depois de explorar {{explored}} célula(s). Rápido, mas nem sempre o caminho mais barato.",
-        "done": "O caminho encontrado custa {{d}}; {{explored}} célula(s) foram exploradas.",
-        "no_path": "A fila está vazia depois de {{explored}} célula(s): as paredes isolam G."
+        "goal": "G alcançada com custo {{d}}, depois de explorar $t(learn.count.cell, {\"count\": {{explored}} }). Rápido, mas nem sempre o caminho mais barato.",
+        "done": "O caminho encontrado custa {{d}}; $t(learn.count.cells_explored, {\"count\": {{explored}} }).",
+        "no_path": "A fila está vazia depois de $t(learn.count.cell, {\"count\": {{explored}} }): as paredes isolam G."
       },
       "maze-generation": {
         "ready": "Escave um labirinto de {{size}} × {{size}} com {{cells}} salas usando busca em profundidade aleatória (semente {{seed}}).",
-        "carve": "{{options}} vizinho(s) não visitado(s); o gerador escolhe o número {{pick}}. Derrube a parede e vá para ({{r}}, {{c}}).",
+        "carve": "$t(learn.count.unvisited, {\"count\": {{options}} }); o gerador escolhe o número {{pick}}. Derrube a parede e vá para ({{r}}, {{c}}).",
         "back": "({{r}}, {{c}}) é um beco sem saída: volte uma sala.",
         "done": "Todas as {{cells}} salas estão conectadas, com exatamente um caminho entre quaisquer duas."
       },
@@ -2832,23 +3061,23 @@
         "call": "Chame fib({{k}}).",
         "hit": "fib({{k}}) já está no memo: {{value}}. Nenhuma chamada a mais abaixo dele.",
         "store": "fib({{k}}) = {{value}}: guarde-o no memo.",
-        "table": "O memo precisou de {{calls}} chamada(s). Agora de baixo para cima: a tabela começa com 0 e 1.",
+        "table": "O memo precisou de $t(learn.count.call, {\"count\": {{calls}} }). Agora de baixo para cima: a tabela começa com 0 e 1.",
         "fill": "tabela[{{i}}] = tabela[{{i}} − 1] + tabela[{{i}} − 2] = {{value}}.",
-        "done": "fib({{n}}) = {{value}}: {{calls}} chamada(s) de cima para baixo, {{fills}} soma(s) de baixo para cima e nenhum trabalho repetido em nenhum dos dois."
+        "done": "fib({{n}}) = {{value}}: $t(learn.count.call, {\"count\": {{calls}} }) de cima para baixo, $t(learn.count.addition, {\"count\": {{fills}} }) de baixo para cima e nenhum trabalho repetido em nenhum dos dois."
       },
       "climbing-stairs": {
-        "ready": "Formas de subir {{n}} degraus, 1 ou 2 por vez. ways[0] = 1: ficar parado.",
-        "one": "Chegue ao degrau {{i}} com um passo simples a partir de {{from}}: {{ways}} forma(s) até agora.",
-        "two": "Ou com um passo duplo a partir de {{from}}: some {{add}}, {{ways}} forma(s).",
-        "done": "{{ways}} forma(s) de subir {{n}} degraus."
+        "ready": "Formas de subir $t(learn.count.stair, {\"count\": {{n}} }), 1 ou 2 por vez. ways[0] = 1: ficar parado.",
+        "one": "Chegue ao degrau {{i}} com um passo simples a partir de {{from}}: $t(learn.count.way, {\"count\": {{ways}} }) até agora.",
+        "two": "Ou com um passo duplo a partir de {{from}}: some {{add}}, $t(learn.count.way, {\"count\": {{ways}} }).",
+        "done": "$t(learn.count.way, {\"count\": {{ways}} }) de subir $t(learn.count.stair, {\"count\": {{n}} })."
       },
       "house-robber": {
-        "ready": "{{n}} casas em fila; não dá para roubar duas vizinhas.",
+        "ready": "$t(learn.count.house, {\"count\": {{n}} }) em fila; não dá para roubar duas vizinhas.",
         "first": "Com uma casa, fique com ela: {{value}}.",
         "take": "Casa {{house}}: pegá-la dá {{take}}, pulá-la dá {{skip}}. Pegue-a.",
         "skip": "Casa {{house}}: pegá-la dá {{take}}, pulá-la dá {{skip}}. Pule-a.",
         "trace": "Voltando do fim: a casa {{house}} ({{value}}) foi pega.",
-        "done": "Melhor saque {{best}}, de {{num}} casa(s)."
+        "done": "Melhor saque {{best}}, de $t(learn.count.house, {\"count\": {{num}} })."
       },
       "maximum-subarray": {
         "ready": "Encontre o trecho dos {{n}} valores com a maior soma.",
@@ -2858,10 +3087,10 @@
         "done": "O melhor trecho soma {{best}}, do índice {{from}} ao {{to}}."
       },
       "coin-change": {
-        "ready": "Menor número de moedas para {{amount}} com {{kinds}} valor(es) de moeda, cada um quantas vezes for preciso. ∞ significa que não dá para formar.",
+        "ready": "Menor número de moedas para {{amount}} com $t(learn.count.coin_value, {\"count\": {{kinds}} }), cada um quantas vezes for preciso. ∞ significa que não dá para formar.",
         "total": "Total {{total}}: tente terminar com cada moeda.",
-        "improve": "Terminar com uma de {{coin}}: fewest[{{from}}] + 1 = {{num}} moeda(s), o melhor até agora para {{total}}.",
-        "done": "{{amount}} precisa de {{num}} moeda(s).",
+        "improve": "Terminar com uma de {{coin}}: fewest[{{from}}] + 1 = $t(learn.count.coin, {\"count\": {{num}} }), o melhor até agora para {{total}}.",
+        "done": "{{amount}} precisa de $t(learn.count.coin, {\"count\": {{num}} }).",
         "impossible": "{{amount}} não pode ser formado com estas moedas: a resposta é -1."
       },
       "knapsack-01": {
@@ -2869,47 +3098,47 @@
         "skip": "Item {{item}} com capacidade {{c}}: comece sem ele, pela célula de cima: {{value}}.",
         "take": "Item {{item}} com capacidade {{c}}: colocá-lo dá {{value}}, mais que {{without}} sem ele.",
         "trace": "Voltando do canto: o item {{item}} foi colocado (peso {{weight}}); resta {{left}} de capacidade.",
-        "done": "Melhor valor {{best}}, com {{num}} item(ns) na mochila."
+        "done": "Melhor valor {{best}}, com $t(learn.count.items_packed, {\"count\": {{num}} })."
       },
       "rod-cutting": {
         "ready": "Uma barra de comprimento {{n}} e um preço para cada comprimento de pedaço. Os pedaços podem se repetir.",
         "length": "Comprimento {{length}}: tente cada comprimento para o primeiro pedaço.",
         "improve": "Primeiro pedaço {{cut}} e depois o melhor para {{rest}}: {{value}}, o melhor até agora.",
         "trace": "Corte um pedaço de {{piece}}; restam {{left}}.",
-        "done": "Uma barra de {{n}} rende no máximo {{best}}, em {{num}} pedaço(s)."
+        "done": "Uma barra de {{n}} rende no máximo {{best}}, em $t(learn.count.piece, {\"count\": {{num}} })."
       },
       "lis": {
-        "ready": "Encontre a subsequência estritamente crescente mais longa de {{n}} valores (não precisam estar lado a lado).",
+        "ready": "Encontre a subsequência estritamente crescente mais longa de $t(learn.count.value, {\"count\": {{n}} }) (não precisam estar lado a lado).",
         "start": "O valor {{value}} em {{i}}: sozinho, uma sequência de 1.",
         "extend": "{{a}} (em {{j}}) é menor que {{b}}: estenda a sequência dele até o comprimento {{length}}.",
         "trace": "Leia a sequência de trás para frente: {{value}} (em {{k}}).",
-        "done": "A subsequência crescente mais longa tem {{length}} valor(es)."
+        "done": "A subsequência crescente mais longa tem $t(learn.count.value, {\"count\": {{length}} })."
       },
       "lcs": {
         "ready": "Subsequência comum mais longa de \"{{a}}\" e \"{{b}}\": letras na mesma ordem, não necessariamente lado a lado.",
         "match": "As duas letras são \"{{letter}}\": uma a mais que a diagonal, {{value}}.",
         "carry": "\"{{x}}\" ≠ \"{{y}}\": fique com o melhor entre cima e esquerda, {{value}}.",
         "trace": "Voltando do canto: \"{{letter}}\" está na subsequência comum.",
-        "done": "A subsequência comum mais longa é \"{{word}}\" ({{length}} letra(s))."
+        "done": "A subsequência comum mais longa é \"{{word}}\" ($t(learn.count.letter, {\"count\": {{length}} }))."
       },
       "edit-distance": {
         "ready": "Menor número de edições de uma letra (inserir, apagar, substituir) para transformar \"{{a}}\" em \"{{b}}\". Linha 0 e coluna 0: construir a partir do nada ou até o nada.",
         "same": "As duas letras são \"{{letter}}\": nenhuma edição necessária, {{value}} como na diagonal.",
         "change": "\"{{x}}\" ≠ \"{{y}}\": 1 + o mais barato entre substituir ({{replaced}}), apagar ({{remove}}) e inserir ({{insert}}) = {{value}}.",
-        "done": "\"{{a}}\" vira \"{{b}}\" em {{value}} edição(ões)."
+        "done": "\"{{a}}\" vira \"{{b}}\" em $t(learn.count.edit, {\"count\": {{value}} })."
       },
       "grid-paths": {
-        "ready": "Conte os caminhos por uma grade de {{rows}} × {{cols}} movendo-se só para a direita ou para baixo; {{blocked}} célula(s) estão bloqueadas.",
+        "ready": "Conte os caminhos por uma grade de {{rows}} × {{cols}} movendo-se só para a direita ou para baixo; $t(learn.count.cells_blocked, {\"count\": {{blocked}} }).",
         "blocked": "({{r}}, {{c}}) está bloqueada: nenhum caminho passa por ela.",
         "start": "A célula do canto superior esquerdo: um caminho, ficar parado.",
         "add": "({{r}}, {{c}}): {{up}} de cima + {{left}} da esquerda = {{ways}}.",
-        "done": "{{ways}} caminho(s) chegam à célula do canto inferior direito."
+        "done": "$t(learn.count.paths_reach, {\"count\": {{ways}} }) à célula do canto inferior direito."
       },
       "word-break": {
-        "ready": "Dá para cortar \"{{text}}\" nas {{num}} palavra(s) do dicionário?",
-        "end": "Dá para cortar as primeiras {{end}} letras, \"{{prefix}}\"?",
+        "ready": "Dá para cortar \"{{text}}\" em palavras do dicionário? O dicionário tem $t(learn.count.word, {\"count\": {{num}} }).",
+        "end": "Dá para cortar \"{{prefix}}\", $t(learn.count.first_letters, {\"count\": {{end}} })?",
         "fits": "\"{{word}}\" termina aqui e as letras antes de {{start}} podem ser cortadas: sim até {{end}}.",
-        "none": "Nenhuma palavra termina em {{end}} depois de um bom corte: não.",
+        "none": "Nenhuma palavra termina na posição {{end}} depois de um bom corte: não.",
         "done": "Sim: \"{{text}}\" se divide em palavras do dicionário.",
         "fail": "Não: \"{{text}}\" não pode ser cortada em palavras do dicionário."
       },
@@ -2961,25 +3190,25 @@
         "done": "{{bits}} bits no total, contra {{fixed}} com um código de comprimento fixo."
       },
       "subsets": {
-        "ready": "Liste todos os {{total}} subconjuntos de {{n}} valores: em cada chamada, guarde o que foi escolhido e depois tente adicionar cada valor seguinte.",
+        "ready": "Liste todos os subconjuntos de $t(learn.count.value, {\"count\": {{n}} }), {{total}} no total: em cada chamada, guarde o que foi escolhido e depois tente adicionar cada valor seguinte.",
         "record": "Anote {{set}} (subconjunto {{num}}).",
         "choose": "Adicione {{value}} (posição {{k}}) e desça um nível.",
         "undo": "Retire {{value}} de novo e tente o próximo valor.",
-        "done": "{{num}} subconjuntos de {{n}} valores: cada valor está dentro ou fora."
+        "done": "$t(learn.count.subset, {\"count\": {{num}} }) de $t(learn.count.value, {\"count\": {{n}} }): cada valor está dentro ou fora."
       },
       "permutations": {
-        "ready": "Liste todas as ordens de {{n}} valores: preencha as posições uma a uma com qualquer valor ainda não usado.",
+        "ready": "Liste todas as ordens de $t(learn.count.value, {\"count\": {{n}} }): preencha as posições uma a uma com qualquer valor ainda não usado.",
         "choose": "Coloque {{value}} na posição {{at}}.",
         "record": "Uma linha completa: {{perm}} (ordem {{num}}).",
         "undo": "Retire {{value}} e tente o próximo valor não usado.",
-        "done": "{{num}} ordens de {{n}} valores."
+        "done": "$t(learn.count.order, {\"count\": {{num}} }) de $t(learn.count.value, {\"count\": {{n}} })."
       },
       "combination-sum": {
-        "ready": "Todas as formas de somar {{target}} com {{n}} candidatos, cada um usável várias vezes, em ordem não decrescente.",
+        "ready": "Todas as formas de somar {{target}} com $t(learn.count.candidate, {\"count\": {{n}} }), cada um usável várias vezes, em ordem não decrescente.",
         "choose": "Adicione {{value}}: faltam {{left}}.",
         "found": "Exatamente o alvo: {{combo}} (forma {{num}}).",
         "prune": "{{value}} é maior que os {{left}} que faltam, e todos os candidatos seguintes também: corte este ramo.",
-        "done": "{{num}} forma(s) de somar {{target}}."
+        "done": "$t(learn.count.way, {\"count\": {{num}} }) de somar {{target}}."
       },
       "n-queens": {
         "ready": "Coloque {{n}} rainhas em um tabuleiro de {{n}} × {{n}} sem que nenhuma ataque outra: uma por linha, de cima para baixo.",
@@ -2987,78 +3216,78 @@
         "solution": "Todas as linhas preenchidas: solução {{num}}.",
         "dead_end": "Linha {{row}}: todas as colunas estão sob ataque. Beco sem saída: volte para cima.",
         "remove": "Remova a rainha da linha {{row}}, coluna {{col}}, e tente a próxima coluna.",
-        "done": "Um tabuleiro de {{n}} × {{n}} tem {{num}} solução(ões)."
+        "done": "Um tabuleiro de {{n}} × {{n}} tem $t(learn.count.solution, {\"count\": {{num}} })."
       },
       "sudoku": {
-        "ready": "Preencha o Sudoku de {{size}} × {{size}}: {{empty}} célula(s) vazia(s); a primeira vazia primeiro, dígitos em ordem.",
+        "ready": "Preencha o Sudoku de {{size}} × {{size}}: $t(learn.count.empty_cell, {\"count\": {{empty}} }); a primeira vazia primeiro, dígitos em ordem.",
         "place": "Linha {{row}}, coluna {{col}}: {{digit}} ainda não está na sua linha, coluna nem bloco. Tente-o.",
         "undo": "Nada cabe mais adiante: retire {{digit}} da linha {{row}}, coluna {{col}}.",
-        "done": "Resolvido, com {{guesses}} tentativa(s) e {{undos}} volta(s) atrás.",
+        "done": "Resolvido, com $t(learn.count.guess, {\"count\": {{guesses}} }) e $t(learn.count.undo, {\"count\": {{undos}} }).",
         "impossible": "Em alguma célula nenhum dígito cabe, seja o que for que veio antes: este Sudoku não tem solução."
       },
       "word-search": {
         "ready": "Encontre \"{{word}}\" na grade de {{rows}} × {{cols}}, movendo-se para cima, para baixo, para a esquerda ou para a direita, sem reutilizar uma célula.",
         "step": "\"{{letter}}\" em ({{row}}, {{col}}): a letra {{k}} coincide, avance para ela.",
         "back": "Não há saída a partir de \"{{letter}}\" em ({{row}}, {{col}}): volte um passo.",
-        "found": "\"{{word}}\" encontrada depois de {{tries}} verificação(ões) de célula.",
+        "found": "\"{{word}}\" encontrada, com $t(learn.count.cell_check, {\"count\": {{tries}} }).",
         "missing": "\"{{word}}\" não está na grade."
       },
       "kmp": {
         "ready": "Encontre \"{{pattern}}\" em \"{{text}}\". Primeiro a tabela de falhas: a borda mais longa de cada prefixo.",
         "fall": "Não coincide em {{i}}: recue para a borda mais curta, {{k}}.",
-        "border": "fail[{{i}}] = {{k}}: as primeiras {{k}} letra(s) também terminam aqui.",
+        "border": "fail[{{i}}] = {{k}}: desde o começo, $t(learn.count.border_letters, {\"count\": {{k}} }) aqui.",
         "scan": "Agora percorra o texto; ao não coincidir, deslize o padrão até a sua borda em vez de recomeçar.",
-        "skip": "\"{{letter}}\" em {{i}} não coincide: mantenha {{k}} letra(s) coincidentes da borda.",
+        "skip": "\"{{letter}}\" em {{i}} não coincide: mantenha $t(learn.count.matched_letter, {\"count\": {{k}} }) da borda.",
         "match": "Ocorrência em {{at}}.",
-        "done": "{{num}} ocorrência(s) com {{reads}} comparações; a varredura nunca volta no texto."
+        "done": "$t(learn.count.match, {\"count\": {{num}} }) com $t(learn.count.comparison, {\"count\": {{reads}} }); a varredura nunca volta no texto."
       },
       "z-function": {
         "ready": "Procure \"{{pattern}}\" em \"{{text}}\" com a função Z de padrão | texto.",
         "reuse": "{{i}} está dentro da caixa Z: comece de z[{{from}}], {{value}}.",
         "extend": "Mais uma letra coincide com o início: z[{{i}}] = {{value}}.",
         "box": "A caixa Z agora vai até [{{left}}, {{right}}).",
-        "done": "{{num}} ocorrência(s): onde z é igual ao comprimento do padrão."
+        "done": "$t(learn.count.match, {\"count\": {{num}} }): onde z é igual ao comprimento do padrão."
       },
       "rabin-karp": {
-        "ready": "O hash do padrão é {{target}}; a primeira janela de {{m}} letra(s) tem hash {{window}}.",
+        "ready": "O hash do padrão é {{target}}; o da primeira janela ($t(learn.count.letter, {\"count\": {{m}} })) é {{window}}.",
         "window": "Janela em {{at}}: hash {{hash}} ≠ {{target}}, então não é preciso comparar letras.",
         "match": "Janela em {{at}}: mesmo hash {{hash}} e mesmas letras. Ocorrência.",
         "collision": "Janela em {{at}}: mesmo hash {{hash}}, mas letras diferentes, uma colisão.",
         "roll": "Deslize: sai \"{{out}}\", entra \"{{into}}\". Novo hash {{hash}}.",
-        "done": "{{num}} ocorrência(s) e {{collisions}} colisão(ões)."
+        "done": "$t(learn.count.match, {\"count\": {{num}} }) e $t(learn.count.collision, {\"count\": {{collisions}} })."
       },
       "manacher": {
         "ready": "Palíndromo mais longo em \"{{text}}\": barras entre as letras permitem que uma única regra trate comprimentos pares e ímpares.",
         "mirror": "{{i}} está dentro do palíndromo mais à direita: seu espelho {{mirror}} garante pelo menos {{value}}.",
         "grow": "As letras dos dois lados coincidem: raio {{value}} em {{i}}.",
         "reach": "O palíndromo centrado em {{center}} agora vai até {{right}}.",
-        "done": "Palíndromo mais longo: \"{{word}}\", {{length}} letra(s) a partir da posição {{start}}."
+        "done": "Palíndromo mais longo: \"{{word}}\", $t(learn.count.letter, {\"count\": {{length}} }) a partir da posição {{start}}."
       },
       "aho-corasick": {
         "ready": "Conte {{num}} padrões em uma única passada pelo texto. Primeiro, uma trie com os padrões.",
-        "built": "A trie tem {{nodes}} nó(s). Agora os links de falha, nível por nível.",
+        "built": "A trie tem $t(learn.count.node, {\"count\": {{nodes}} }). Agora as ligações de falha, nível por nível.",
         "link": "O nó \"{{letter}}\" falha para \"{{to}}\": o sufixo mais longo que também está na trie.",
         "read": "Leia \"{{letter}}\": siga a sua aresta ou, se não houver, fique na raiz.",
         "follow": "Não há aresta \"{{letter}}\" aqui: siga o link de falha.",
         "hit": "\"{{word}}\" termina em {{end}}.",
-        "done": "{{reads}} letra(s) lida(s), {{follows}} link(s) de falha seguido(s)."
+        "done": "$t(learn.count.letters_read, {\"count\": {{reads}} }), $t(learn.count.links_followed, {\"count\": {{follows}} })."
       },
       "suffix-array": {
         "ready": "Ordene os {{n}} sufixos de \"{{text}}\". Comece classificando cada um pela primeira letra.",
-        "sort": "Ordene pelas primeiras {{two}} letras (classe das primeiras {{k}} e depois das {{k}} seguintes): {{distinct}} classe(s) diferente(s).",
+        "sort": "Ordene pelas primeiras {{two}} letras (posto das primeiras {{k}} e depois das {{k}} seguintes): $t(learn.count.rank, {\"count\": {{distinct}} }).",
         "double": "Ainda há empates: dobre o comprimento para {{k}}.",
-        "done": "Todos os {{n}} sufixos ficam ordenados após {{rounds}} rodada(s)."
+        "done": "Todos os sufixos ficam ordenados após $t(learn.count.round, {\"count\": {{rounds}} }) ({{n}} no total)."
       },
       "euclid-gcd": {
         "ready": "Máximo divisor comum de {{a}} e {{b}}: troque (a, b) por (b, a mod b) até que b seja 0.",
         "divide": "{{a}} mod {{b}} = {{rest}}: todo divisor de ambos também divide o resto.",
-        "done": "b é 0: o MDC é {{gcd}}, encontrado em {{steps}} divisão(ões)."
+        "done": "b é 0: o MDC é {{gcd}}, encontrado em $t(learn.count.division, {\"count\": {{steps}} })."
       },
       "fast-power": {
         "ready": "{{base}}^{{exp}} mod {{mod}}: eleve a base ao quadrado uma vez por bit do expoente e multiplique-a onde o bit é 1.",
         "multiply": "Este bit é 1: resultado × {{base}} = {{result}}.",
         "square": "Eleve a base ao quadrado para o próximo bit: {{base}}.",
-        "done": "{{base}}^{{exp}} mod {{mod}} = {{result}}, com {{multiplications}} multiplicação(ões) em vez de {{exp}}."
+        "done": "{{base}}^{{exp}} mod {{mod}} = {{result}}, com $t(learn.count.multiplication, {\"count\": {{multiplications}} }) em vez de {{exp}}."
       },
       "modular-inverse": {
         "ready": "Encontre x com {{a}} · x ≡ 1 (mod {{m}}) pelo algoritmo de Euclides estendido.",
@@ -3077,7 +3306,7 @@
         "prime": "{{p}} ainda não foi riscado, então é primo: risque seus múltiplos a partir de {{start}} (os menores já foram riscados).",
         "cross": "Risque {{m}} (um múltiplo de {{p}}).",
         "again": "{{m}} já foi riscado por um primo menor.",
-        "done": "{{num}} primos até {{n}}, depois de {{crossed}} riscos."
+        "done": "$t(learn.count.prime, {\"count\": {{num}} }) até {{n}}, depois de $t(learn.count.crossing, {\"count\": {{crossed}} })."
       },
       "convex-hull": {
         "ready": "Envolva os {{n}} pontos com a menor cerca convexa.",
@@ -3085,7 +3314,7 @@
         "drop": "Uma curva à direita (ou uma linha reta) em ({{x}}, {{y}}): descarte-o desta cadeia.",
         "keep": "Adicione ({{x}}, {{y}}) à cadeia.",
         "upper": "Cadeia inferior pronta. Agora a cadeia superior, da direita para a esquerda.",
-        "done": "A envoltória tem {{n}} vértice(s)."
+        "done": "A envoltória tem $t(learn.count.corner, {\"count\": {{n}} })."
       },
       "segment-intersection": {
         "ready": "Os segmentos P1P2 e P3P4 se encontram? Verifique de que lado de cada segmento ficam as pontas do outro.",
@@ -3099,29 +3328,29 @@
       "join-algorithms": {
         "ready": "Junte L ({{left}} linhas) com R ({{right}} linhas) pela key. Primeiro construa um índice hash sobre R.key e depois consulte-o com cada linha de L.",
         "build": "Construção: a linha #{{row}} de R entra no índice com a chave {{key}}.",
-        "probe": "Consulta: a linha #{{row}} de L procura a chave {{key}} no índice: {{matches}} linha(s) de R correspondente(s).",
+        "probe": "Consulta: a linha #{{row}} de L procura a chave {{key}} no índice: $t(learn.count.rows_match, {\"count\": {{matches}} }).",
         "match": "Correspondência na chave {{key}}: gera ({{key}}, {{a}}, {{b}}).",
-        "done": "{{rows}} linha(s) juntada(s): cada linha de R entrou no hash uma vez e cada linha de L consultou uma vez. Um join com laços aninhados teria comparado todos os {{pairs}} pares."
+        "done": "$t(learn.count.rows_joined, {\"count\": {{rows}} }): cada linha de R entrou no hash uma vez e cada linha de L consultou uma vez. Um join com laços aninhados teria comparado todos os pares ($t(learn.count.pair, {\"count\": {{pairs}} }))."
       },
       "group-by": {
         "ready": "Agrupe {{n}} linhas por g, mantendo COUNT(*) e SUM(v) de cada grupo em uma tabela hash.",
         "new_group": "O grupo {{g}} é novo: contagem 1, soma {{v}}.",
         "add": "Uma linha do grupo {{g}} soma {{v}}: contagem {{num}}, soma {{sum}}.",
-        "emit": "Gera o grupo {{g}}: {{num}} linha(s), soma {{sum}} (os grupos saem ordenados por g).",
-        "done": "{{n}} linhas viraram {{groups}} linha(s) de grupo, em uma única passada pela tabela."
+        "emit": "Gera o grupo {{g}}: $t(learn.count.row, {\"count\": {{num}} }), soma {{sum}} (os grupos saem ordenados por g).",
+        "done": "$t(learn.count.rows_became, {\"count\": {{n}} }) $t(learn.count.group_row, {\"count\": {{groups}} }), em uma única passada pela tabela."
       },
       "window-functions": {
         "ready": "SUM(v) OVER (PARTITION BY p ORDER BY id): todas as linhas permanecem, cada uma com o total da sua partição até ela.",
         "start": "Primeira linha da partição {{p}}: seu total acumulado começa em {{v}}.",
         "add": "A partição {{p}} continua: {{before}} + {{v}} = {{total}}.",
-        "done": "{{n}} linhas mantidas, cada uma com seu total acumulado, em {{partitions}} partição(ões)."
+        "done": "Tudo é mantido: $t(learn.count.row, {\"count\": {{n}} }), com o total acumulado em cada uma, em $t(learn.count.partition, {\"count\": {{partitions}} })."
       },
       "recursive-cte": {
         "ready": "Encontre a profundidade de cada funcionário abaixo do topo, como faz o WITH RECURSIVE: uma âncora e depois rodadas.",
         "anchor": "Âncora: o funcionário {{id}} não tem chefe, então profundidade 0.",
-        "round": "Rodada {{round}}: junte as {{rows}} linha(s) encontradas na rodada anterior com os funcionários subordinados a elas.",
+        "round": "Rodada {{round}}: junte o que a rodada anterior encontrou ($t(learn.count.row, {\"count\": {{rows}} })) com os funcionários subordinados.",
         "join": "O funcionário {{id}} é subordinado a {{boss}}: profundidade {{depth}}.",
-        "done": "Todos os {{n}} funcionários posicionados em {{rounds}} rodada(s); a última rodada não encontrou nada novo."
+        "done": "Pronto: $t(learn.count.employee, {\"count\": {{n}} }) em $t(learn.count.round, {\"count\": {{rounds}} }); a última não encontrou nada novo."
       }
     },
     "compare": {
