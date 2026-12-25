@@ -1,0 +1,33 @@
+// Shared by the pose and layout tests: a topic's runs (its own input and one of every
+// preset) and its scene in a UI language.
+import i18n, { initI18n } from "@/i18n";
+import { topicFile } from "@/test/fakeLearn";
+import { checkInput, presetIds, presetInput } from "../engine/inputs";
+import type { Step, TracerDef } from "../engine/types";
+import { TRACERS } from "../tracers";
+import { wordsOf } from "../canvas/words";
+import { hasPoses, sceneOf, type Scene } from ".";
+
+initI18n("en");
+export const LANGS = ["en", "es", "pt-BR"] as const;
+export type Lang = (typeof LANGS)[number];
+/** The 23 topics of the proof. */
+export const POSED: readonly TracerDef[] = Object.values(TRACERS).filter(hasPoses);
+
+export function defaultInput(def: TracerDef): number[] {
+  const line = /^default\s*=\s*(\[[\s\S]*?\])/m.exec(topicFile(def.subject, def.id, "topic.toml"))![1]!;
+  return JSON.parse(line.replace(/,\s*\]/, "]")) as number[];
+}
+export function runsOf(def: TracerDef): { name: string; steps: Step[] }[] {
+  const own = defaultInput(def);
+  const out = [{ name: "default", steps: def.trace(own) }];
+  for (const id of presetIds(def))
+    for (let seed = 1; seed < 40; seed++) {
+      const input = presetInput(def, id, seed, own.length);
+      if (checkInput(def, input)) continue;
+      out.push({ name: id, steps: def.trace(input) });
+      break;
+    }
+  return out;
+}
+export const sceneIn = (lang: Lang, def: TracerDef, steps: readonly Step[]): Scene => sceneOf(def, steps, wordsOf(i18n.getFixedT(lang), def));

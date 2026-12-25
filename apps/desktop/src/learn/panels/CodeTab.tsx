@@ -104,7 +104,7 @@ export function CodeTab({
                 {k + 1}
               </span>
               {/* Long lines wrap instead of scrolling sideways. */}
-              <span className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">
+              <span className="relative min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">
                 {on && <span className="sr-only">{t("learn.code.current")}: </span>}
                 {highlighted?.[k]
                   ? highlighted[k]!.map((r, i) =>

@@ -1348,7 +1348,8 @@
       "in_place": "No próprio lugar",
       "not_in_place": "Usa espaço extra",
       "resize": "Redimensionar painéis",
-      "cost": "Custo: {{cost}}"
+      "cost": "Custo: {{cost}}",
+      "new_graphics": "Gráficos novos"
     },
     "stage": {
       "label": "Animação",
@@ -1596,6 +1597,12 @@
         "steps_one": "{{count}} passo",
         "atScale": "com um milhão de itens",
         "double": "n dobrado"
+      },
+      "colours": "Cores",
+      "callout": {
+        "here": "Aqui agora",
+        "halfway": "No meio do caminho",
+        "word": "Palavra"
       }
     },
     "roles": {
@@ -2027,7 +2034,8 @@
         "right_rows": "Linhas de R (chave b)",
         "rows": "Linhas",
         "bosses": "Chefes (-1: nenhum)"
-      }
+      },
+      "own": "Sua entrada"
     },
     "tabs": {
       "label": "Detalhes do tópico",
