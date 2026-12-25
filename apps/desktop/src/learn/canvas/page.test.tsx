@@ -2,36 +2,26 @@
 // its controls, popovers and focus, what the canvas is asked to do, and the way back to
 // today's stage. jsdom has no canvas, so the context only records; poses and layout have
 // their own tests in `poses/`.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { THEMES, type Stage } from "@katabox/stage/canvas";
 import { renderApp } from "@/test/renderApp";
-import { setFakeApi, useFakeApi } from "@/test/mockApi";
+import { useFakeCanvas } from "@/test/fakeCanvas";
+import { apiModule, setFakeApi, useFakeApi } from "@/test/mockApi";
 import { NEW_GRAPHICS_KEY } from "./useNewGraphics";
 
 vi.mock("@/lib/api", async () => (await import("@/test/mockApi")).apiModule);
 
-const context = () => {
-  const gradient = { addColorStop: () => {} };
-  const store: Record<string | symbol, unknown> = { createLinearGradient: () => gradient, createRadialGradient: () => gradient, globalAlpha: 1 };
-  return new Proxy(store, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });
-};
-const realContext = HTMLCanvasElement.prototype.getContext;
-beforeEach(() => {
-  localStorage.setItem(NEW_GRAPHICS_KEY, "on");
-  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement) {
-    return ((this as unknown as { ctx?: unknown }).ctx ??= context());
-  } as unknown as typeof realContext;
-});
-afterEach(() => {
-  HTMLCanvasElement.prototype.getContext = realContext;
-});
+useFakeCanvas();
+beforeEach(() => localStorage.setItem(NEW_GRAPHICS_KEY, "on"));
 
 const stage = () => (window as unknown as { kbStage: Stage }).kbStage;
 const stepLabel = () => screen.getByTestId("step-label").textContent;
 const narration = () => screen.getByTestId("narration");
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
+/** The full run: the lesson is read, so the page opens on Code. */
 async function open(id = "quick-sort") {
+  await apiModule.api.setSetting("learn.lessons", { [id]: { step: 6, done: true } });
   const app = renderApp(`/learn/sorting/${id}`);
   await screen.findByTestId("canvas-stage");
   return app;
@@ -211,6 +201,39 @@ describe("the new stage area", () => {
   });
 });
 
+describe("the Lesson tab on the new stage", () => {
+  useFakeApi();
+  it("fills the pane, plays the stretch once and leaves the full run as it was", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const { user } = await open();
+      await user.click(button("Step forward"));
+      await user.click(screen.getByRole("tab", { name: "Lesson" }));
+      const lesson = await screen.findByTestId("canvas-lesson");
+      expect(screen.queryByTestId("canvas-stage")).toBeNull();
+      expect(screen.queryByTestId("narration")).toBeNull();
+      expect(screen.queryByRole("slider", { name: "Timeline" })).toBeNull();
+      expect(screen.getByRole("radio", { name: "2D" })).toBeInTheDocument();
+      expect(button("Colours")).toBeInTheDocument();
+      await user.click(screen.getByTestId("lesson-next"));
+      const picture = () => screen.getByTestId("lesson-picture").textContent!;
+      const count = Number(/of (\d+)/.exec(picture())![1]);
+      const from = Number(lesson.dataset.frame);
+      for (let k = 1; k < count; k++) act(() => void vi.advanceTimersByTime(1500));
+      expect(picture()).toBe(`Picture ${count} of ${count}`);
+      expect(Number(lesson.dataset.frame)).toBeGreaterThan(from);
+      expect(screen.getByTestId("lesson-play")).toHaveTextContent("Play again");
+      await user.click(button("Step back"));
+      expect(picture()).toBe(`Picture ${count - 1} of ${count}`);
+      await user.click(screen.getByRole("tab", { name: "Code" }));
+      await screen.findByTestId("canvas-stage");
+      expect(stepLabel()).toMatch(/^2 \//);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("the New graphics switch", () => {
   const fake = useFakeApi();
   const toggle = () => screen.queryByRole("switch", { name: "New graphics" });
@@ -232,12 +255,14 @@ describe("the New graphics switch", () => {
   });
 
   it("is offered for the ported scenes only, and not in Blueprint or high contrast", async () => {
+    await fake().api.setSetting("learn.lessons", { "insertion-sort": { step: 6, done: true } });
     renderApp("/learn/sorting/insertion-sort");
     await screen.findByTestId("stage");
     expect(toggle()).toBeNull();
   });
   it.each([["theme", "blueprint"], ["ui.contrast", "high"]])("%s = %s keeps today's stage", async (key, value) => {
     await fake().api.setSetting(key, value);
+    await fake().api.setSetting("learn.lessons", { "quick-sort": { step: 6, done: true } });
     renderApp("/learn/sorting/quick-sort");
     await waitFor(() => expect(screen.getByTestId("stage")).toBeInTheDocument());
     expect(toggle()).toBeNull();
