@@ -1596,7 +1596,8 @@
         "steps": "{{count}} pasos",
         "steps_one": "{{count}} paso",
         "atScale": "con un millón de elementos",
-        "double": "n duplicado"
+        "double": "n duplicado",
+        "years": "> 13.8 × 10⁹ años"
       },
       "colours": "Colores",
       "callout": {
@@ -1770,7 +1771,10 @@
       "apart": "Separados",
       "smaller_than_pivot": "Menor que el pivote",
       "wall": "Muro",
-      "just_changed": "Recién cambiado"
+      "just_changed": "Recién cambiado",
+      "in_bucket": "En una cubeta",
+      "the_key": "La propia clave",
+      "set_bit": "Bit a 1"
     },
     "controls": {
       "label": "Reproducción",

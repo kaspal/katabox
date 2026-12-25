@@ -1596,7 +1596,8 @@
         "steps": "{{count}} steps",
         "steps_one": "{{count}} step",
         "atScale": "at a million items",
-        "double": "n doubled"
+        "double": "n doubled",
+        "years": "> 13.8 × 10⁹ years"
       },
       "colours": "Colours",
       "callout": {
@@ -1770,7 +1771,10 @@
       "apart": "Apart",
       "smaller_than_pivot": "Smaller than the pivot",
       "wall": "Wall",
-      "just_changed": "Just changed"
+      "just_changed": "Just changed",
+      "in_bucket": "In a bucket",
+      "the_key": "The key itself",
+      "set_bit": "Set bit"
     },
     "controls": {
       "label": "Playback",

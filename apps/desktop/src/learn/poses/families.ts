@@ -6,6 +6,7 @@ import type { Piece } from "@katabox/stage/canvas";
 import { ROLE_FAMILY } from "./common";
 
 const BY_TOPIC: Record<string, Partial<Record<Role, Family>>> = {
+  "towers-of-hanoi": { swap: "orange" },
   "red-black-insert": { idle: "slate", pivot: "red", sorted: "slate" },
 };
 /** A filled table is quiet blue, so the current cell and the ones it reads stand out. */

@@ -6,7 +6,7 @@ import type { ThemeName } from "@katabox/stage/canvas";
 import type { SceneKind, TracerDef } from "../engine/types";
 
 export const NEW_GRAPHICS_KEY = "katabox.dev.new_graphics";
-const KINDS: readonly SceneKind[] = ["bars", "tree", "grid"];
+const KINDS: readonly SceneKind[] = ["bars", "tree", "grid", "array", "merge", "buckets", "monostack", "slots", "list", "hash", "bits-array", "bits", "growth", "hanoi"];
 
 /** The canvas stage's theme for the app's theme and contrast. */
 export function useCanvasTheme(): ThemeName {

@@ -254,9 +254,9 @@ describe("the New graphics switch", () => {
     expect(stepLabel()).toMatch(/^3 \//);
   });
 
-  it("is offered for the ported scenes only, and not in Blueprint or high contrast", async () => {
-    await fake().api.setSetting("learn.lessons", { "insertion-sort": { step: 6, done: true } });
-    renderApp("/learn/sorting/insertion-sort");
+  it("is offered for the ported scenes only", async () => {
+    await fake().api.setSetting("learn.lessons", { "heap-sort": { step: 6, done: true } });
+    renderApp("/learn/sorting/heap-sort");
     await screen.findByTestId("stage");
     expect(toggle()).toBeNull();
   });
