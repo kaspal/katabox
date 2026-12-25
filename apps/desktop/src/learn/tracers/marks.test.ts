@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import i18n, { initI18n } from "@/i18n";
 import { caseInputs } from "../engine/cases";
+import { noteText } from "../engine/notes";
 import type { Step } from "../engine/types";
 import { TRACERS } from ".";
 
@@ -110,6 +111,16 @@ describe("marks", () => {
       const shown = s.dp!.cells[0]![end];
       expect(shown).toBe(s.narration.key === "word-break.end" ? null : s.narration.key === "word-break.fits" ? 1 : 0);
     }
+  });
+});
+
+describe("notes with a word are translated", () => {
+  it.each([
+    ["topological-sort", { en: "in 0", es: "ent. 0", "pt-BR": "ent. 0" }],
+    ["eulerian-path", { en: "deg ", es: "grado ", "pt-BR": "grau " }],
+  ] as const)("%s", (id, want) => {
+    const notes = everyRun(id)[0]![0]!.graph!.nodes.map((v) => v.note!);
+    for (const lang of ["en", "es", "pt-BR"] as const) expect(notes.map((n) => noteText(i18n.getFixedT(lang), n)).join(" ")).toContain(want[lang]);
   });
 });
 

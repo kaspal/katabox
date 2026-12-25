@@ -118,7 +118,7 @@ export const stack: TracerDef = {
     { slot: "comparisons", label: "peeks" },
   ],
   legend: ["swap", "compare"],
-  roleLabels: { swap: "pushed", compare: "peeked" },
+  roleLabels: { swap: "just_pushed", compare: "peeked" },
   vars: ["size", "top"],
   trace,
 };

@@ -1384,7 +1384,9 @@
         "sums": "sumas revisadas",
         "edge_moves": "movimientos de los bordes",
         "pushes": "apilados",
+        "tags_passed": "etiquetas bajadas",
         "pops": "desapilados",
+        "taken_out": "sacados",
         "peeks": "consultas",
         "inserts": "inserciones",
         "deletes": "borrados",
@@ -1465,11 +1467,13 @@
         "map": "Mapa: clave → valor",
         "list": "Lista",
         "order": "Orden de visita",
+        "finish_order": "Orden de finalización",
         "bits": "Bits",
         "found": "Respuestas",
         "hashes": "Hash de cada ventana",
         "array": "Arreglo",
         "pq": "Cola de prioridad (distancia·nodo)",
+        "pq_weight": "Cola de prioridad (peso·nodo)",
         "matrix": "Matriz",
         "adjacency": "Lista de adyacencia",
         "sorted_edges": "Aristas por peso (etiqueta: u-v)",
@@ -1559,7 +1563,9 @@
         "red": "rojo",
         "black": "negro",
         "white": "blanco",
-        "grey": "gris"
+        "grey": "gris",
+        "in_degree": "ent. {{num}}",
+        "degree": "grado {{num}}"
       },
       "summary_graph": "Grafo de {{n}} nodos: {{nodes}}. Aristas: {{edges}}.",
       "summary_grid": "Una cuadrícula de {{rows}} por {{cols}}: {{map}}.",
@@ -1625,6 +1631,7 @@
       "stack_top": "Cima de la pila",
       "answered": "Respondido",
       "pushed": "Añadido a la cola",
+      "just_pushed": "Recién apilado",
       "peeked": "Leído por peek",
       "linking": "Enlazando",
       "visiting": "Visitando",
@@ -1673,8 +1680,8 @@
       "inside": "Dentro por completo",
       "outside": "Fuera por completo",
       "recomputed": "Recalculado",
-      "tagged": "Con marca",
-      "pushing": "Pasando su marca abajo",
+      "tagged": "Con etiqueta",
+      "pushing": "Pasando su etiqueta abajo",
       "read": "Leído",
       "neighbour": "Vecino",
       "discovered": "Recién descubierto",
@@ -1800,7 +1807,7 @@
         "caterpillar": "Una oruga",
         "whole-range": "Todo el rango",
         "small-ranges": "Rangos pequeños",
-        "tag-then-split": "Marcar y luego dividir",
+        "tag-then-split": "Etiquetar y luego dividir",
         "overlapping-adds": "Sumas solapadas",
         "power-of-two": "Una potencia de dos",
         "odd-positions": "Posiciones impares",
@@ -2160,7 +2167,7 @@
         "nlogn": "O(n log n): un bucle que dobla dentro de un bucle sobre n: {{n}} × {{log}} = {{steps}} pasos.",
         "quadratic": "O(n²): un paso por cada par (i, j): {{n}} × {{n}} = {{steps}} pasos.",
         "exponential": "O(2ⁿ): un paso por cada subconjunto de n elementos: {{steps}} pasos. Cada elemento más duplica el trabajo.",
-        "done": "Con n = {{n}} los recuentos van de {{fastest}} a {{slowest}}. Escribe otro n bajo la animación y pulsa Aplicar para comparar las formas con cualquier n.",
+        "done": "Con n = {{n}} los recuentos van de {{fastest}} a {{slowest}}. Prueba otro n para comparar las formas.",
         "double": "Duplica n a {{n}} (desde {{prev}}): O(1) sigue en una baldosa, O(log n) gana un pliegue, O(n) duplica su línea, O(n log n) algo más que duplica, O(n²) cuadruplica su cuadrado.",
         "at_scale": "Con un millón de elementos y un paso por nanosegundo: O(1) tarda 1 ns, O(log n) 20 ns, O(n) 1 ms, O(n log n) 20 ms, O(n²) unos 17 minutos y O(2ⁿ) más que la edad del universo."
       },
@@ -2271,7 +2278,7 @@
       "radix-sort": {
         "ready": "Ordena {{n}} valores de hasta {{max}} cifra a cifra, empezando por las unidades, con diez cubetas por pasada.",
         "pass": "Nueva pasada: ordena por la cifra que vale {{place}}.",
-        "distribute": "{{v}} tiene un {{digit}} en la posición de las {{place}}: va a la cubeta {{digit}}.",
+        "distribute": "{{v}}: su cifra que vale {{place}} es {{digit}}, así que va a la cubeta {{digit}}.",
         "collect": "Saca {{v}} de la cubeta {{digit}} y escríbelo en la posición {{k}}. Las cubetas respetan el orden de llegada.",
         "done": "Ordenado tras {{passes}} pasadas sobre {{n}} valores, sin comparar nunca dos valores."
       },
@@ -2615,15 +2622,15 @@
         "done": "{{answers}} respuesta(s); las consultas visitaron {{visited}} nodos."
       },
       "lazy-propagation": {
-        "ready": "{{n}} ceros en un árbol de segmentos con marcas perezosas. Bajo cada nodo: su rango y su marca pendiente.",
+        "ready": "{{n}} ceros en un árbol de segmentos con etiquetas perezosas. Bajo cada nodo: su rango y su etiqueta pendiente.",
         "add": "add {{left}} {{right}} {{value}}: empieza en la raíz.",
-        "tag": "El rango {{lo}}-{{hi}} está dentro por completo: suma {{value}} por cada posición (suma {{sum}}) y deja una marca para los hijos.",
-        "push_down": "Hay que bajar por el rango {{lo}}-{{hi}}: primero pasa su marca +{{tag}} a los dos hijos.",
+        "tag": "El rango {{lo}}-{{hi}} está dentro por completo: suma {{value}} por cada posición (suma {{sum}}) y deja una etiqueta para los hijos.",
+        "push_down": "Hay que bajar por el rango {{lo}}-{{hi}}: primero pasa su etiqueta +{{tag}} a los dos hijos.",
         "recompute": "Rango {{lo}}-{{hi}}: recalcula su suma con sus hijos, {{sum}}.",
         "query": "sum {{left}} {{right}}: empieza en la raíz.",
         "inside": "El rango {{lo}}-{{hi}} está dentro por completo: toma su {{sum}}. Total por ahora {{acc}}.",
         "answer": "sum {{left}} {{right}} = {{sum}}.",
-        "done": "{{answers}} respuesta(s); las marcas bajaron {{pushes}} vez/veces."
+        "done": "{{answers}} respuesta(s); las etiquetas bajaron {{pushes}} vez/veces."
       },
       "fenwick-tree": {
         "ready": "{{n}} ceros en un árbol de Fenwick. La casilla i cubre las posiciones que aparecen debajo, contadas desde 0.",
@@ -2685,7 +2692,7 @@
       },
       "connected-components": {
         "ready": "Encuentra las piezas conexas entre {{n}} nodos. La etiqueta bajo un nodo es su componente.",
-        "new": "{{s}} aún no tiene etiqueta: empieza ahí el componente #{{c}}.",
+        "new": "{{s}} aún no tiene etiqueta: empieza ahí la componente #{{c}}.",
         "pop": "Saca {{u}} de la pila y mira sus vecinos.",
         "fill": "{{v}} recibe también la etiqueta #{{c}}, desde {{u}}, y va a la pila.",
         "done": "{{num}} componente(s) entre {{n}} nodos."

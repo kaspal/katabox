@@ -137,7 +137,7 @@ export const doublyLinkedList: TracerDef = {
   narrationKeys: KEYS,
   counters: [
     { slot: "writes", label: "inserts" },
-    { slot: "moves", label: "pops" },
+    { slot: "moves", label: "taken_out" },
   ],
   legend: ["swap", "out"],
   roleLabels: { swap: "linking", out: "unlinked" },

@@ -5,8 +5,9 @@
 // (settled, a root). Underneath, optionally: a frontier row (`slots`: queue, stack,
 // priority queue) and an output row (`aux`).
 import { useTranslation } from "react-i18next";
+import { noteText } from "../engine/notes";
 import { layoutGraph } from "../engine/graphLayout";
-import type { NoteKey, Role } from "../engine/types";
+import type { Role } from "../engine/types";
 import { Cell } from "./ArrayScene";
 import { SceneFallback, outline, roleColor, sceneSummary, useTransitions, useWidth, type SceneProps } from "./common";
 import { roleFam } from "../stage/tiles";
@@ -40,7 +41,6 @@ export function GraphScene({ step, instant, def }: SceneProps) {
   const adjH = adj ? adj.length * 18 + 24 : 0;
   const panelH = Math.max(matH, adjH);
   const height = below + panelH + rows.length * rowH + 6;
-  const noteText = (note: string) => (note.startsWith("@") ? t(`learn.stage.notes.${note.slice(1) as NoteKey}`) : note);
   const pairs = new Set((g?.edges ?? []).map((e) => `${e.u}>${e.v}`));
   const halo = { paintOrder: "stroke", stroke: "var(--card)", strokeWidth: 4, strokeLinejoin: "round" } as const;
 
@@ -107,7 +107,7 @@ export function GraphScene({ step, instant, def }: SceneProps) {
               </text>
               {v.note && (
                 <text y={R + 14} textAnchor="middle" className="fill-muted-foreground font-mono text-[11px]" style={halo}>
-                  {noteText(v.note)}
+                  {noteText(t, v.note)}
                 </text>
               )}
             </g>

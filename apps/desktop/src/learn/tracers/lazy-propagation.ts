@@ -172,7 +172,7 @@ export const lazyPropagation: TracerDef = {
   counters: [
     { slot: "comparisons", label: "visits" },
     { slot: "writes", label: "writes" },
-    { slot: "moves", label: "pushes" },
+    { slot: "moves", label: "tags_passed" },
   ],
   legend: ["key", "compare", "swap", "sorted"],
   roleLabels: { key: "tagged", compare: "pushing", swap: "recomputed", sorted: "inside" },
