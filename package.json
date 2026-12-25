@@ -15,6 +15,7 @@
     "installer-art": "node scripts/gen-installer-art.mjs",
     "icon-small": "node scripts/gen-icon-small.mjs",
     "tauri": "pnpm --filter @katabox/desktop tauri",
+    "preview:build": "node scripts/preview-build.mjs",
     "release:build": "pnpm notices && pnpm --filter @katabox/desktop tauri build"
   }
 }

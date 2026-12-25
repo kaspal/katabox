@@ -1,5 +1,7 @@
 use std::path::PathBuf;
 
+mod build_identifier;
+
 fn main() {
     // content.db is a bundled resource: build it from content/problems (and the Learn
     // topics in content/learn, ADR 0029) first, so that `pnpm dev`, `tauri build` and a
@@ -28,20 +30,18 @@ fn main() {
     tauri_build::build()
 }
 
-/// `KATABOX_IDENTIFIER` = tauri.conf.json's `identifier`, for `--uninstall-cleanup`,
-/// which finds the data folders before Tauri starts (one source of truth).
+/// `KATABOX_IDENTIFIER`: this build's `identifier`, for `--uninstall-cleanup`, which finds
+/// the data folders before Tauri starts. An overlay (`tauri build --config`) counts, or a
+/// build with its own identifier would clean up the real app's folders.
 fn identifier(manifest: &std::path::Path) {
     let conf = manifest.join("tauri.conf.json");
     println!("cargo:rerun-if-changed={}", conf.display());
+    println!("cargo:rerun-if-changed=build_identifier.rs");
+    println!("cargo:rerun-if-env-changed=TAURI_CONFIG");
     let text = std::fs::read_to_string(&conf).expect("read tauri.conf.json");
-    let key = "\"identifier\"";
-    let at = text.find(key).expect("identifier in tauri.conf.json");
-    let value = text[at + key.len()..]
-        .split('"')
-        .nth(1)
-        .filter(|v| !v.is_empty())
-        .expect("identifier value");
-    println!("cargo:rustc-env=KATABOX_IDENTIFIER={value}");
+    let overlay = std::env::var("TAURI_CONFIG").ok();
+    let id = build_identifier::identifier(&text, overlay.as_deref()).expect("identifier");
+    println!("cargo:rustc-env=KATABOX_IDENTIFIER={id}");
 }
 
 /// The first line of the placeholder notices file (kb-app shows "included in release

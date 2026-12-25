@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="32" height="32">
+  <!-- KataBox Preview: ../katabox-small.svg in amber, so the test build is never taken for the real app. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#66300f"/>
+      <stop offset="1" stop-color="#2a1206"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="256" height="256" rx="52" fill="url(#bg)"/>
+  <path d="M128 26 L218 77 L128 128 L38 77 Z" fill="#ffe6c2"/>
+  <path d="M38 77 L128 128 L128 232 L38 181 Z" fill="#f5a03a"/>
+  <path d="M218 77 L128 128 L128 232 L218 181 Z" fill="#c86a14"/>
+  <path d="M162 138 L186 155 L162 172" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

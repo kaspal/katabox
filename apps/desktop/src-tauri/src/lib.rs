@@ -2020,6 +2020,11 @@ fn data_folder(dir: PathBuf) -> PathBuf {
 /// revoke the sandbox's folder grants and delete the AppContainer profile through
 /// kb-runner's cleanup. Never deletes files; exits 0 when there is nothing to clean.
 pub fn uninstall_cleanup() -> std::process::ExitCode {
+    // KataBox Preview shares the AppContainer profile with the real app, so it must not
+    // delete it. Its installer never asks for this either.
+    if cfg!(feature = "preview") {
+        return std::process::ExitCode::SUCCESS;
+    }
     // Tauri's app_data_dir and app_local_data_dir: `<data dir>/<identifier>`.
     let id = env!("KATABOX_IDENTIFIER");
     let (Some(roaming), Some(local)) = (dirs::data_dir(), dirs::data_local_dir()) else {
@@ -2138,4 +2143,40 @@ pub fn run_app() {
                 tauri::async_runtime::block_on(app.backup_on_exit());
             }
         });
+}
+
+#[cfg(test)]
+#[path = "../build_identifier.rs"]
+mod build_identifier;
+
+#[cfg(test)]
+mod tests {
+    use super::build_identifier::identifier;
+
+    const CONF: &str = include_str!("../tauri.conf.json");
+    const PREVIEW: &str = include_str!("../tauri.preview.conf.json");
+    const UPDATER: &str = include_str!("../tauri.updater.conf.json");
+
+    #[test]
+    fn the_overlay_decides_the_identifier() {
+        assert_eq!(identifier(CONF, None).unwrap(), "dev.katabox.app");
+        assert_eq!(
+            identifier(CONF, Some(PREVIEW)).unwrap(),
+            "dev.katabox.preview"
+        );
+        // An overlay without an identifier keeps the real one.
+        assert_eq!(identifier(CONF, Some(UPDATER)).unwrap(), "dev.katabox.app");
+        assert!(identifier(CONF, Some("not json")).is_err());
+        assert!(identifier(CONF, Some(r#"{"identifier": ""}"#)).is_err());
+        assert!(identifier("{}", None).is_err());
+    }
+
+    #[test]
+    fn this_build_knows_its_own_identifier() {
+        let overlay = option_env!("TAURI_CONFIG");
+        assert_eq!(
+            env!("KATABOX_IDENTIFIER"),
+            identifier(CONF, overlay).unwrap()
+        );
+    }
 }
