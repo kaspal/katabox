@@ -3,6 +3,9 @@
 import i18n, { initI18n } from "@/i18n";
 import { topicFile } from "@/test/fakeLearn";
 import { checkInput, presetIds, presetInput } from "../engine/inputs";
+import { localize } from "../lesson/check";
+import { lessonFile } from "../lesson/files";
+import { runsOf as lessonRuns } from "../lesson/play";
 import type { Step, TracerDef } from "../engine/types";
 import { TRACERS } from "../tracers";
 import { wordsOf } from "../canvas/words";
@@ -29,5 +32,10 @@ export function runsOf(def: TracerDef): { name: string; steps: Step[] }[] {
       break;
     }
   return out;
+}
+/** Every input its guided lesson shows. */
+export function lessonRunsOf(def: TracerDef): { name: string; steps: readonly Step[] }[] {
+  const lesson = localize(lessonFile(def.subject, def.id), "en");
+  return [...new Set(lessonRuns(lesson, def))].map((r, k) => ({ name: `lesson run ${k + 1}`, steps: r.steps }));
 }
 export const sceneIn = (lang: Lang, def: TracerDef, steps: readonly Step[]): Scene => sceneOf(def, steps, wordsOf(i18n.getFixedT(lang), def));

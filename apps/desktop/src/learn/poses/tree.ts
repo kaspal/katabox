@@ -49,7 +49,20 @@ const drawTree: SceneBuilder = (ctx) => {
   const slotY = beside ? Math.max(-0.65, (own - 0.65 - rows) / 2) : treeEnd, auxY = slotY + (slots?.height ?? 0);
   const end = beside ? Math.max(own, slotY + rows) : slotY + rows, rowX = beside ? half + 0.7 : -half + 0.12;
   const right = beside ? rowX + maxOf([slots, aux].map((p) => (p ? p.per * p.cell : 0))) + 0.2 : half;
-  const box: Box = [-half, right, -0.65, end, 0, 0.7];
+  const placeIn = (index: number, id: number): [number, number] => {
+    const plan = plans[index]!, p = plan.at.get(id)!;
+    return [(p.x - (plan.width - 1) / 2) * col, p.depth * level];
+  };
+  /** The value on its way down and where it is carried: above the node it is compared with,
+   * on the side away from the parent, so it never covers the parent's value. */
+  const carried = steps.map((step, index): { value: number; x: number; y: number } | null => {
+    const p = step.narration.params ?? {}, near = forests[index]!.find((n) => n.role === "compare");
+    if (!near || typeof p["value"] !== "number" || typeof p["at"] !== "number" || p["value"] === p["at"] || String(p["at"]) !== near.text) return null;
+    const [x, y] = placeIn(index, near.id), parent = near.parent !== null && plans[index]!.at.has(near.parent) ? placeIn(index, near.parent) : null;
+    return { value: p["value"], x: x + (parent && parent[0] > x ? -0.74 : 0.74), y: y - 0.36 };
+  });
+  const xs = carried.flatMap((c) => (c ? [c.x] : []));
+  const box: Box = [Math.min(-half, ...xs.map((x) => x - 0.5)), Math.max(right, ...xs.map((x) => x + 0.5)), -0.65, end, 0, xs.length ? 1.05 : 0.7];
 
   /** The node a value will become, a few steps from now: it travels as that node. */
   const future = (index: number, value: number): number | null => {
@@ -62,14 +75,11 @@ const drawTree: SceneBuilder = (ctx) => {
   };
 
   const pose = (index: number): Pose => {
-    const step = steps[index]!, nodes = forests[index]!, plan = plans[index]!;
+    const step = steps[index]!, nodes = forests[index]!;
     const pieces: Record<string, Piece> = {}, tags: Tag[] = [], edges: Edge[] = [];
     const active: [number, number][] = [];
     const has = new Set(nodes.map((n) => n.id));
-    const place = (id: number): [number, number] => {
-      const p = plan.at.get(id)!;
-      return [(p.x - (plan.width - 1) / 2) * col, p.depth * level];
-    };
+    const place = (id: number) => placeIn(index, id);
     if (nodes.length === 0) pieces["empty"] = { x: 0, y: 0, w: 1, d: 1, r: 0.5, h: 0.01, ghost: true, in: 0 };
     for (const n of nodes) {
       const [x, y] = place(n.id), w = nodeW(n);
@@ -88,12 +98,10 @@ const drawTree: SceneBuilder = (ctx) => {
       if (has.has(l.from) && has.has(l.to)) edges.push({ id: `l${l.from}`, a: `n${l.from}`, b: `n${l.to}`, f: "orange", dash: true, bend: 0.32, arrow: true });
     });
     // The value on its way down, next to the node it is compared with.
-    const p = step.narration.params ?? {}, near = nodes.find((n) => n.role === "compare");
-    if (near && typeof p["value"] === "number" && typeof p["at"] === "number" && p["value"] !== p["at"] && String(p["at"]) === near.text) {
-      const [x, y] = place(near.id), to = future(index, p["value"]);
-      // On the side away from the parent, so it never covers the parent's value.
-      const side = near.parent !== null && has.has(near.parent) && place(near.parent)[0] > x ? -1 : 1;
-      pieces[to === null ? "token" : `n${to}`] = { x: x + side * 0.74, y: y - 0.36, z: 0.62, fl: 0, w: 0.88, d: 0.88, r: 0.44, h: 0.4, t: String(p["value"]), lt: "top", fs, f: "yellow", hop: 0.4, in: 0.8 };
+    const token = carried[index];
+    if (token) {
+      const to = future(index, token.value);
+      pieces[to === null ? "token" : `n${to}`] = { x: token.x, y: token.y, z: 0.62, fl: 0, w: 0.88, d: 0.88, r: 0.44, h: 0.4, t: String(token.value), lt: "top", fs, f: "yellow", hop: 0.4, in: 0.8 };
     }
     const s1 = drawStrip(ctx, step.slots, slots, "s", rowX, slotY), s2 = drawStrip(ctx, step.aux, aux, "x", rowX, auxY);
     // Active nodes too far apart for one screen: the one with the callout wins.

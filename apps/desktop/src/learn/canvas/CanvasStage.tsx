@@ -274,7 +274,7 @@ function TopicScene({ def, steps, index, theme, view, onView, pace, quick, class
           )
         }
         topRight={<ViewSwitch view={view} onView={onView} />}
-        bottomLeft={<Colours def={def} theme={theme} />}
+        bottomLeft={def.legend.length > 0 && <Colours def={def} theme={theme} />}
         bottomRight={bottomRight}
       />
       <SceneFallback t={t} step={step} def={def} />
