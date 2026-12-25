@@ -26,10 +26,10 @@ function trace(input: readonly number[]): Step[] {
   let at = 0;
   let target = 0;
   let window = 0;
-  const snap = (narration: ReturnType<typeof say>, marker: string | null, role: Role = "pivot") => {
+  const snap = (narration: ReturnType<typeof say>, marker: string | null, role: Role | null = "pivot") => {
     const roles: Record<number, Role> = {};
     for (const h of hits) for (let j = 0; j < m; j++) roles[h + j] = "sorted";
-    if (m <= n) for (let j = 0; j < m; j++) roles[at + j] = role;
+    if (m <= n && role) for (let j = 0; j < m; j++) roles[at + j] = role;
     r.snap({
       narration,
       marker,
@@ -76,7 +76,7 @@ function trace(input: readonly number[]): Step[] {
       snap(say("rabin-karp.roll", { out, into, hash: window }), "roll", "pivot");
     }
   }
-  snap(say("rabin-karp.done", { num: hits.length, collisions }), null);
+  snap(say("rabin-karp.done", { num: hits.length, collisions }), null, null);
   r.steps[r.steps.length - 1]!.result = [hits.length, collisions, ...hits];
   return r.steps;
 }

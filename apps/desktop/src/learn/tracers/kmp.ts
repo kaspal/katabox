@@ -22,7 +22,7 @@ function trace(input: readonly number[]): Step[] {
   const hits: number[] = [];
   let phase: "table" | "scan" = "table";
   let shift = 0;
-  const snap = (narration: ReturnType<typeof say>, marker: string | null, o: { i?: number; k?: number; matched?: number } = {}) => {
+  const snap = (narration: ReturnType<typeof say>, marker: string | null, o: { i?: number; k?: number; matched?: number; /** The failure box this step reads: the border of what was matched before. */ from?: number } = {}) => {
     const textRoles: Record<number, Role> = {};
     const patRoles: Record<number, Role> = {};
     const failRoles: Record<number, Role> = {};
@@ -36,10 +36,10 @@ function trace(input: readonly number[]): Step[] {
     }
     if (phase === "table" && o.i !== undefined) {
       patRoles[o.i] = "key";
-      if (o.k !== undefined) patRoles[o.k] = "compare";
-      failRoles[o.i] = "key";
+      for (let j = 0; j < (o.k ?? 0); j++) patRoles[j] = "compare";
+      if (o.from === undefined) failRoles[o.i] = "key";
     }
-    if (o.k !== undefined && o.k > 0) failRoles[o.k - 1] = "compare";
+    if (o.from !== undefined) failRoles[o.from] = "compare";
     r.snap({
       narration,
       marker,
@@ -59,8 +59,9 @@ function trace(input: readonly number[]): Step[] {
   for (let i = 1; i < m; i++) {
     while (k > 0 && pattern[i] !== pattern[k]) {
       r.comparisons++;
-      k = fail[k - 1]!;
-      snap(say("kmp.fall", { i, k }), "fall", { i, k });
+      const from = k - 1;
+      k = fail[from]!;
+      snap(say("kmp.fall", { i, k }), "fall", { i, k, from });
     }
     r.comparisons++;
     if (pattern[i] === pattern[k]) k++;
@@ -74,16 +75,17 @@ function trace(input: readonly number[]): Step[] {
   for (let i = 0; i < text.length; i++) {
     while (k > 0 && text[i] !== pattern[k]) {
       r.comparisons++;
-      k = fail[k - 1]!;
+      const from = k - 1;
+      k = fail[from]!;
       shift = i - k;
-      snap(say("kmp.skip", { i, k, letter: text[i]! }), "skip", { i, k, matched: k });
+      snap(say("kmp.skip", { i, k, letter: text[i]! }), "skip", { i, k, matched: k, from });
     }
     shift = i - k;
     r.comparisons++;
     if (text[i] === pattern[k]) k++;
     if (k === m) {
       hits.push(i - m + 1);
-      snap(say("kmp.match", { at: i - m + 1 }), "match", { i, k, matched: m - 1 });
+      snap(say("kmp.match", { at: i - m + 1 }), "match", { i, k, matched: m - 1, from: k - 1 });
       k = fail[k - 1]!;
     }
   }

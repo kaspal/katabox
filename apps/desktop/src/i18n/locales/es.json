@@ -2626,7 +2626,7 @@
         "done": "{{answers}} respuesta(s); las marcas bajaron {{pushes}} vez/veces."
       },
       "fenwick-tree": {
-        "ready": "{{n}} ceros en un árbol de Fenwick. La casilla i cubre las posiciones que aparecen debajo.",
+        "ready": "{{n}} ceros en un árbol de Fenwick. La casilla i cubre las posiciones que aparecen debajo, contadas desde 0.",
         "start_add": "add {{i}} {{value}}: cada casilla que cubre la posición {{i}} necesita {{value}} más.",
         "add": "La casilla {{slot}} guarda ahora {{total}}. Siguiente casilla: suma su bit más bajo, {{low}}.",
         "start_sum": "sum {{i}}: suma las casillas que juntas cubren las posiciones de 0 a {{i}}.",
@@ -2943,8 +2943,8 @@
       "fractional-knapsack": {
         "ready": "{{n}} objetos que se pueden partir y una bolsa de {{capacity}}: lleva el mayor valor posible.",
         "sorted": "Ordénalos por valor por unidad de peso, el mejor primero.",
-        "take": "El objeto {{k}} (peso {{w}}, valor {{v}}) cabe entero: {{total}} por ahora, quedan {{room}} de sitio.",
-        "part": "El objeto {{k}} pesa {{w}} pero solo quedan {{room}}: toma {{room}}/{{w}} de él, que vale {{num}}/{{den}}.",
+        "take": "El objeto de valor {{v}} y peso {{w}} cabe entero: {{total}} por ahora, quedan {{room}} de sitio.",
+        "part": "El objeto de valor {{v}} pesa {{w}} pero solo quedan {{room}}: toma {{room}}/{{w}} de él, que vale {{num}}/{{den}}.",
         "done": "La bolsa está llena: {{whole}} + {{num}}/{{den}} de valor.",
         "all": "Todo cabe: {{total}} de valor."
       },

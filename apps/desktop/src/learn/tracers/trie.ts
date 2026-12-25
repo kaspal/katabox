@@ -82,7 +82,7 @@ function trace(input: readonly number[]): Step[] {
   }
   const n = nodes.get(node)!;
   const count = n.words;
-  snap(say(n.end ? "trie.count_word" : "trie.count_only", { prefix, num: count }), "count", { [node]: "sorted" }, path);
+  snap(say(n.end ? "trie.count_word" : "trie.count_only", { prefix, num: count }), "count", { [node]: n.end ? "sorted" : "key" }, path);
   r.steps[r.steps.length - 1]!.result = [count, n.end ? 1 : 0];
   return r.steps;
 }

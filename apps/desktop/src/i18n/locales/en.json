@@ -2626,7 +2626,7 @@
         "done": "{{answers}} answer(s); tags were passed down {{pushes}} time(s)."
       },
       "fenwick-tree": {
-        "ready": "{{n}} zeros in a Fenwick tree. Slot i covers the positions shown under it.",
+        "ready": "{{n}} zeros in a Fenwick tree. Slot i covers the positions shown under it, counted from 0.",
         "start_add": "add {{i}} {{value}}: every slot that covers position {{i}} needs {{value}} more.",
         "add": "Slot {{slot}} now holds {{total}}. Next slot: add its lowest bit, {{low}}.",
         "start_sum": "sum {{i}}: add the slots that together cover positions 0 to {{i}}.",
@@ -2943,8 +2943,8 @@
       "fractional-knapsack": {
         "ready": "{{n}} items that can be cut, a bag of {{capacity}}: carry the most value.",
         "sorted": "Sort them by value per unit of weight, best first.",
-        "take": "Item {{k}} (weight {{w}}, value {{v}}) fits whole: {{total}} so far, {{room}} room left.",
-        "part": "Item {{k}} weighs {{w}} but only {{room}} is left: take {{room}}/{{w}} of it, worth {{num}}/{{den}}.",
+        "take": "The item worth {{v}} with weight {{w}} fits whole: {{total}} so far, {{room}} room left.",
+        "part": "The item worth {{v}} weighs {{w}} but only {{room}} is left: take {{room}}/{{w}} of it, worth {{num}}/{{den}}.",
         "done": "The bag is full: {{whole}} + {{num}}/{{den}} in value.",
         "all": "Everything fits: {{total}} in value."
       },

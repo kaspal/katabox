@@ -2,7 +2,7 @@
 
 Un **árbol de Fenwick** (o árbol binario indexado) responde **sumas prefijas** e **incrementos puntuales** en `O(log n)`, con un solo arreglo de `n + 1` números y unas pocas líneas de código.
 
-Dentro del árbol, las posiciones cuentan desde 1: la casilla `i + 1` es la de la posición `i`, y la casilla 0 no se usa. Sea `lowbit(i)` el bit activo más bajo de `i`, que calcula `i & -i`: lowbit(6) = 2, lowbit(8) = 8, lowbit(5) = 1. La casilla `i` guarda la suma de las `lowbit(i)` casillas que terminan en `i`. Así, la casilla 6 cubre las casillas 5 y 6, la casilla 8 cubre de la 1 a la 8, y la casilla 5 solo a sí misma.
+Dentro del árbol, las posiciones cuentan desde 1: la casilla `i + 1` es la de la posición `i`, y la casilla 0 no se usa. Sea `lowbit(i)` el bit activo más bajo de `i`, que calcula `i & -i`: lowbit(6) = 2, lowbit(8) = 8, lowbit(5) = 1. La casilla `i` guarda la suma de las `lowbit(i)` casillas que terminan en `i`. Así, la casilla 6 cubre las casillas 5 y 6, la casilla 8 cubre de la 1 a la 8, y la casilla 5 solo a sí misma. La nota bajo cada casilla del dibujo muestra ese bloque como posiciones, desde 0: bajo la casilla 6 pone `[4-5]`.
 
 - **sum i** (posiciones 0 a `i`) empieza en la casilla `i + 1`, la suma y salta a `i − lowbit(i)`, la casilla justo anterior al bloque que acaba de sumar. Cada salto apaga un bit activo, así que hay como mucho `log n`.
 - **add i v** empieza en la casilla `i + 1` y le suma `v`, y luego salta a `i + lowbit(i)`, la siguiente casilla cuyo bloque también contiene esta. Cada salto sube el bit activo más bajo, así que de nuevo cambian como mucho `log n` casillas.

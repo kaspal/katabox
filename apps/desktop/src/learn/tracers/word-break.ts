@@ -43,19 +43,23 @@ function trace(input: readonly number[]): Step[] {
 
   snap(say("word-break.ready", { text, num: words.length }), null);
   for (let end = 1; end <= n; end++) {
-    ok[end] = 0;
+    let cut = false;
     snap(say("word-break.end", { end, prefix: text.slice(0, end) }), null, end);
     for (const [k, word] of words.entries()) {
       const start = end - word.length;
       r.comparisons++;
       if (start >= 0 && ok[start] === 1 && text.slice(start, end) === word) {
+        cut = true;
         ok[end] = 1;
         r.writes++;
         snap(say("word-break.fits", { word, start, end }), "fits", end, [start], k, [start, end]);
         break;
       }
     }
-    if (ok[end] === 0) snap(say("word-break.none", { end }), null, end);
+    if (!cut) {
+      ok[end] = 0;
+      snap(say("word-break.none", { end }), null, end);
+    }
   }
   snap(ok[n] === 1 ? say("word-break.done", { text }) : say("word-break.fail", { text }), null);
   r.steps[r.steps.length - 1]!.result = [ok[n] === 1 ? 1 : 0];

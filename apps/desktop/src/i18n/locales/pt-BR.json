@@ -2626,7 +2626,7 @@
         "done": "{{answers}} resposta(s); as marcas desceram {{pushes}} vez(es)."
       },
       "fenwick-tree": {
-        "ready": "{{n}} zeros em uma árvore de Fenwick. A posição i cobre as posições mostradas abaixo dela.",
+        "ready": "{{n}} zeros em uma árvore de Fenwick. A posição i cobre as posições do vetor mostradas abaixo dela, contadas a partir de 0.",
         "start_add": "add {{i}} {{value}}: cada posição que cobre a posição {{i}} precisa de mais {{value}}.",
         "add": "A posição {{slot}} agora guarda {{total}}. Próxima posição: some seu bit mais baixo, {{low}}.",
         "start_sum": "sum {{i}}: some as posições que juntas cobrem as posições de 0 a {{i}}.",
@@ -2943,8 +2943,8 @@
       "fractional-knapsack": {
         "ready": "{{n}} itens que podem ser partidos e uma mochila de {{capacity}}: leve o maior valor possível.",
         "sorted": "Ordene-os por valor por unidade de peso, o melhor primeiro.",
-        "take": "O item {{k}} (peso {{w}}, valor {{v}}) cabe inteiro: {{total}} até agora, resta {{room}} de espaço.",
-        "part": "O item {{k}} pesa {{w}}, mas só resta {{room}}: pegue {{room}}/{{w}} dele, que vale {{num}}/{{den}}.",
+        "take": "O item de valor {{v}} e peso {{w}} cabe inteiro: {{total}} até agora, resta {{room}} de espaço.",
+        "part": "O item de valor {{v}} pesa {{w}}, mas só resta {{room}}: pegue {{room}}/{{w}} dele, que vale {{num}}/{{den}}.",
         "done": "A mochila está cheia: {{whole}} + {{num}}/{{den}} de valor.",
         "all": "Tudo cabe: {{total}} de valor."
       },
