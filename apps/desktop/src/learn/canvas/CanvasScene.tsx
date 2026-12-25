@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { Stage, type Pose, type Rect, type ThemeName, type View } from "@katabox/stage/canvas";
 import type { Scene } from "../poses";
 import { travel } from "../poses/travel";
+import { scaleFor } from "./resolution";
 
 export type CanvasSceneProps = {
   scene: Scene;
@@ -29,15 +30,32 @@ export function CanvasScene({ scene, index, theme, view, still, label, pace = 1,
 
   useLayoutEffect(() => {
     if (!cv.current?.getContext("2d")) return;
-    const s = new Stage(cv.current, { theme, view, still, pad, keepOut });
+    const el = cv.current;
+    const wanted = () => scaleFor(el.clientWidth, el.clientHeight, window.devicePixelRatio || 1);
+    let scale = wanted();
+    const s = new Stage(el, { theme, view, still, pad, keepOut, scale });
     stage.current = s;
     // For measuring frames and for screenshots from outside (`kbStage.costs`, `kbStage.busy`).
-    if (import.meta.env.DEV) Object.assign(window, { kbStage: s });
+    // The whole chunk is only in development builds and KataBox Preview.
+    Object.assign(window, { kbStage: s });
+    // Another pane size or another screen may ask for another resolution.
+    const rescale = () => {
+      const next = wanted();
+      if (next === scale) return;
+      scale = next;
+      s.configure({ scale } as Parameters<Stage["configure"]>[0]);
+      s.resize();
+    };
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(rescale);
+    ro?.observe(el);
+    window.addEventListener("resize", rescale);
     const seen = () => s.setShown(document.visibilityState !== "hidden");
     seen();
     document.addEventListener("visibilitychange", seen);
     return () => {
       document.removeEventListener("visibilitychange", seen);
+      window.removeEventListener("resize", rescale);
+      ro?.disconnect();
       s.destroy();
       stage.current = null;
       was.current = null;
