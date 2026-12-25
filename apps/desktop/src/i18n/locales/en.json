@@ -2278,7 +2278,7 @@
       "bucket-sort": {
         "ready": "Scatter {{n}} values into {{num}} buckets by range, sort each bucket, and read the buckets in order.",
         "scatter": "{{v}} falls in the range {{range}}: into that bucket.",
-        "sort": "Sort bucket {{range}}: {{size}} value(s), a quick job.",
+        "sort": "Sort bucket {{range}}: {{size}} value(s).",
         "sort_empty": "Bucket {{range}} is empty: nothing to sort.",
         "gather": "Write {{v}} at position {{k}}.",
         "done": "Sorted: {{n}} values through {{num}} buckets."
@@ -2425,8 +2425,8 @@
         "link_front": "front {{value}}: link it before the head, both ways. It is the new head.",
         "link_back": "back {{value}}: link it after the tail, both ways. It is the new tail.",
         "empty": "pop on an empty list: −1.",
-        "unlink_front": "pop-front: {{value}} leaves; the next node becomes the head and forgets its back link.",
-        "unlink_back": "pop-back: {{value}} leaves; the previous node becomes the tail. No walk needed.",
+        "unlink_front": "pop-front: {{value}} leaves; the next node, if there is one, becomes the head and forgets its back link.",
+        "unlink_back": "pop-back: {{value}} leaves; the previous node, if there is one, becomes the tail. No walk needed.",
         "done": "Done: {{pops}} pops; the list holds {{size}} values. The output reads it forwards and then backwards."
       },
       "reverse-list": {
@@ -2477,6 +2477,7 @@
         "ready": "A table of {{m}} slots, one key each. Collisions move on to the next slot (linear probing).",
         "hash": "Key {{key}}: its home slot is {{key}} mod 8 = {{home}}.",
         "probe": "The slot holds {{was}}, not {{key}}: try the next one, slot {{slot}}.",
+        "probe_tombstone": "This slot has a tombstone ✕, so {{key}} may still be further on: try slot {{slot}}.",
         "place": "Put {{key}} in slot {{slot}} after {{probes}} probe(s).",
         "found": "Slot {{slot}} holds {{key}}: found (1).",
         "not_found": "Slot {{slot}} is empty: {{key}} is not in the table (0).",
@@ -2561,7 +2562,7 @@
         "compress": "Point {{node}} straight at the root {{root}}, so the next find is shorter.",
         "root": "find {{x}}: the root is {{root}}.",
         "same": "union {{a}} {{b}}: both are already under root {{root}}.",
-        "link": "Link root {{child}} under root {{root}} (the bigger set); it now holds {{size}}.",
+        "link": "Link root {{child}} under root {{root}}, which is never the smaller set; it now holds {{size}}.",
         "done": "{{sets}} set(s) left."
       },
       "tree-diameter": {
@@ -2680,7 +2681,7 @@
         "lower": "Remove {{u}} → {{v}}: {{v}} now has {{d}} edge(s) coming in.",
         "ready_node": "{{v}} has no edges coming in: it joins the queue.",
         "done": "All {{n}} nodes are in order: every edge points forward.",
-        "stuck": "The queue is empty but {{left}} node(s) remain: they are on a cycle, so no order exists for them."
+        "stuck": "The queue is empty but {{left}} node(s) remain: they are on a cycle or behind one, so no order exists for them."
       },
       "connected-components": {
         "ready": "Find the connected pieces among {{n}} nodes. The label under a node is its component.",
@@ -3030,7 +3031,7 @@
         "ready": "Count {{num}} patterns in one pass over the text. First, a trie of the patterns.",
         "built": "The trie has {{nodes}} node(s). Now the failure links, level by level.",
         "link": "Node \"{{letter}}\" fails to \"{{to}}\": the longest suffix that is also in the trie.",
-        "read": "Read \"{{letter}}\" and follow its edge.",
+        "read": "Read \"{{letter}}\": follow its edge, or stay at the root if there is none.",
         "follow": "No \"{{letter}}\" edge here: follow the failure link.",
         "hit": "\"{{word}}\" ends at {{end}}.",
         "done": "{{reads}} letter(s) read, {{follows}} failure link(s) followed."
@@ -3074,7 +3075,7 @@
       "convex-hull": {
         "ready": "Wrap the {{n}} points in the smallest convex fence.",
         "sorted": "Sort the {{n}} distinct points left to right; build the lower chain first.",
-        "drop": "A right turn (or a straight line) at ({{x}}, {{y}}): it is inside, drop it.",
+        "drop": "A right turn (or a straight line) at ({{x}}, {{y}}): drop it from this chain.",
         "keep": "Add ({{x}}, {{y}}) to the chain.",
         "upper": "Lower chain done. Now the upper chain, right to left.",
         "done": "The hull has {{n}} corner(s)."

@@ -94,7 +94,7 @@ export const maxFlow: TracerDef = {
   limits: { min_len: 5, max_len: 44, min: 0, max: 9 },
   input: { kind: "codec", codec },
   presets: {
-    "take-it-back": () => encodeGraph(4, true, [[0, 1, 1], [0, 2, 1], [1, 2, 1], [1, 3, 1], [2, 3, 1]]),
+    "take-it-back": () => encodeGraph(6, true, [[0, 1, 1], [0, 3, 1], [1, 2, 1], [1, 4, 1], [2, 5, 1], [3, 2, 1], [4, 5, 1]]),
     random: (next) => randomGraph(next, { nMin: 4, nMax: MAX_FLOW_NODES, directed: true, weighted: true, density: 1.5, connected: true, dag: true }),
     "two-lanes": () => encodeGraph(6, true, [[0, 1, 5], [0, 2, 4], [1, 3, 3], [2, 4, 6], [1, 4, 2], [3, 5, 4], [4, 5, 7]]),
   },

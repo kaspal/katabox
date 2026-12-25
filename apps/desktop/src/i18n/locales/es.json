@@ -2278,7 +2278,7 @@
       "bucket-sort": {
         "ready": "Reparte {{n}} valores en {{num}} cubetas por tramos, ordena cada cubeta y lee las cubetas en orden.",
         "scatter": "{{v}} cae en el tramo {{range}}: a esa cubeta.",
-        "sort": "Ordena la cubeta {{range}}: {{size}} valor(es), poco trabajo.",
+        "sort": "Ordena la cubeta {{range}}: {{size}} valor(es).",
         "sort_empty": "La cubeta {{range}} está vacía: nada que ordenar.",
         "gather": "Escribe {{v}} en la posición {{k}}.",
         "done": "Ordenado: {{n}} valores a través de {{num}} cubetas."
@@ -2364,7 +2364,7 @@
         "found": "Las posiciones {{i}} y {{j}} suman {{total}}: encontrado.",
         "move_i": "{{total}} < {{target}}: se queda corto. {{value}} no puede formar ninguna pareja válida, así que i avanza.",
         "move_j": "{{total}} > {{target}}: se pasa. {{value}} no puede formar ninguna pareja válida, así que j retrocede.",
-        "missing": "Los punteros se cruzaron: ninguna pareja suma {{target}} ({{checks}} sumas)."
+        "missing": "Los punteros se encontraron: ninguna pareja suma {{target}} ({{checks}} sumas)."
       },
       "sliding-window": {
         "ready": "Encuentra el tramo más largo con una suma de {{limit}} como mucho, entre {{n}} valores positivos.",
@@ -2425,8 +2425,8 @@
         "link_front": "front {{value}}: enlázalo antes de la cabeza, en los dos sentidos. Es la nueva cabeza.",
         "link_back": "back {{value}}: enlázalo después de la cola, en los dos sentidos. Es la nueva cola.",
         "empty": "pop con la lista vacía: −1.",
-        "unlink_front": "pop-front: sale {{value}}; el siguiente nodo pasa a ser la cabeza y olvida su enlace hacia atrás.",
-        "unlink_back": "pop-back: sale {{value}}; el nodo anterior pasa a ser la cola. No hace falta recorrer nada.",
+        "unlink_front": "pop-front: sale {{value}}; el siguiente nodo, si lo hay, pasa a ser la cabeza y olvida su enlace hacia atrás.",
+        "unlink_back": "pop-back: sale {{value}}; el nodo anterior, si lo hay, pasa a ser la cola. No hace falta recorrer nada.",
         "done": "Hecho: {{pops}} pop; la lista tiene {{size}} valores. La salida la lee hacia delante y luego hacia atrás."
       },
       "reverse-list": {
@@ -2477,6 +2477,7 @@
         "ready": "Una tabla de {{m}} huecos, una clave en cada uno. Las colisiones pasan al hueco siguiente (sondeo lineal).",
         "hash": "Clave {{key}}: su hueco de origen es {{key}} mod 8 = {{home}}.",
         "probe": "El hueco tiene {{was}}, no {{key}}: prueba el siguiente, el hueco {{slot}}.",
+        "probe_tombstone": "Este hueco tiene una lápida ✕, así que {{key}} aún puede estar más adelante: prueba el hueco {{slot}}.",
         "place": "Pon {{key}} en el hueco {{slot}} tras {{probes}} sondeo(s).",
         "found": "El hueco {{slot}} tiene {{key}}: encontrado (1).",
         "not_found": "El hueco {{slot}} está vacío: {{key}} no está en la tabla (0).",
@@ -2561,7 +2562,7 @@
         "compress": "Haz que {{node}} apunte directamente a la raíz {{root}}, para que la próxima búsqueda sea más corta.",
         "root": "find {{x}}: la raíz es {{root}}.",
         "same": "union {{a}} {{b}}: los dos ya están bajo la raíz {{root}}.",
-        "link": "Enlaza la raíz {{child}} bajo la raíz {{root}} (el conjunto mayor); ahora tiene {{size}}.",
+        "link": "Enlaza la raíz {{child}} bajo la raíz {{root}}, que nunca es la del conjunto menor; ahora tiene {{size}}.",
         "done": "Quedan {{sets}} conjunto(s)."
       },
       "tree-diameter": {
@@ -2680,7 +2681,7 @@
         "lower": "Quita {{u}} → {{v}}: a {{v}} le llegan ahora {{d}} arista(s).",
         "ready_node": "A {{v}} no le llega ninguna arista: entra en la cola.",
         "done": "Los {{n}} nodos están en orden: toda arista apunta hacia delante.",
-        "stuck": "La cola está vacía pero quedan {{left}} nodo(s): están en un ciclo, así que para ellos no existe orden."
+        "stuck": "La cola está vacía pero quedan {{left}} nodo(s): están en un ciclo o detrás de uno, así que para ellos no existe orden."
       },
       "connected-components": {
         "ready": "Encuentra las piezas conexas entre {{n}} nodos. La etiqueta bajo un nodo es su componente.",
@@ -3030,7 +3031,7 @@
         "ready": "Cuenta {{num}} patrones en una sola pasada por el texto. Primero, un trie con los patrones.",
         "built": "El trie tiene {{nodes}} nodo(s). Ahora los enlaces de fallo, nivel a nivel.",
         "link": "El nodo \"{{letter}}\" falla hacia \"{{to}}\": el sufijo más largo que también está en el trie.",
-        "read": "Lee \"{{letter}}\" y sigue su arista.",
+        "read": "Lee \"{{letter}}\": sigue su arista, o quédate en la raíz si no la hay.",
         "follow": "Aquí no hay arista \"{{letter}}\": sigue el enlace de fallo.",
         "hit": "\"{{word}}\" acaba en {{end}}.",
         "done": "{{reads}} letra(s) leída(s), {{follows}} enlace(s) de fallo seguido(s)."
@@ -3074,7 +3075,7 @@
       "convex-hull": {
         "ready": "Rodea los {{n}} puntos con la valla convexa más pequeña.",
         "sorted": "Ordena los {{n}} puntos distintos de izquierda a derecha; primero la cadena inferior.",
-        "drop": "Un giro a la derecha (o una recta) en ({{x}}, {{y}}): queda dentro, descártalo.",
+        "drop": "Un giro a la derecha (o una recta) en ({{x}}, {{y}}): descártalo de esta cadena.",
         "keep": "Añade ({{x}}, {{y}}) a la cadena.",
         "upper": "Cadena inferior terminada. Ahora la superior, de derecha a izquierda.",
         "done": "La envolvente tiene {{n}} esquina(s)."

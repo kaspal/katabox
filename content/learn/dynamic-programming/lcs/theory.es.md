@@ -13,7 +13,7 @@ La respuesta está en la celda inferior derecha. Una **reconstrucción** desde a
 
 Palabras `planet` y `anklet`. La fila de la `p` es toda ceros: no hay coincidencias. La fila de la `l` llega a 1 en la `l` de `anklet`. La fila de la `a` vale 1 desde su primera columna. La fila de la `n` coincide en la columna 2 con `1 + 1 = 2`. La fila de la `e` coincide en la columna 5 con `2 + 1 = 3`. La fila de la `t` coincide en la esquina con `3 + 1 = 4`.
 
-La reconstrucción toma la `t` y la `e` en diagonal, avanza dos veces a la izquierda dejando atrás la `l` y la `k` (la celda de la izquierda vale 2 y la de arriba 1), y después toma la `n` y la `a`. La salida es `[4, 0, 13, 4, 19]`: las letras `ante`.
+La reconstrucción toma la `t` y la `e` en diagonal, avanza dos veces a la izquierda dejando atrás la `l` y la `k` (la celda de la izquierda vale 2 y la de arriba 1), y después toma la `n` y la `a`. La salida es `[4, 0, 13, 4, 19]`: las letras `anet`.
 
 ## Pasos
 

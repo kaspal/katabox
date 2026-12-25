@@ -12,6 +12,7 @@ const KEYS = [
   "open-addressing.ready",
   "open-addressing.hash",
   "open-addressing.probe",
+  "open-addressing.probe_tombstone",
   "open-addressing.place",
   "open-addressing.found",
   "open-addressing.not_found",
@@ -63,7 +64,8 @@ function trace(input: readonly number[]): Step[] {
       i = (i + 1) % M;
       probe.push(i);
       r.comparisons++;
-      snap(say("open-addressing.probe", { key, was, slot: i }), "probe", key, probe);
+      const text = was === DELETED ? say("open-addressing.probe_tombstone", { key, slot: i }) : say("open-addressing.probe", { key, was, slot: i });
+      snap(text, "probe", key, probe);
     }
     return i;
   };
