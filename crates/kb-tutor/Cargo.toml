@@ -29,6 +29,8 @@ keyring = { version = "=4.2.0", default-features = false, features = ["v1"] }
 tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time", "net"] }
 
 [features]
+# KataBox Preview (a private test build beside the real app): its own keychain service.
+preview = []
 specta = ["dep:specta", "kb-core/specta"]
 
 [lints]

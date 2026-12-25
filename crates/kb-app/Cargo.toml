@@ -26,6 +26,8 @@ tokio = { workspace = true, features = ["sync", "time"] }
 kb-pack.workspace = true
 
 [features]
+# KataBox Preview: its own keychain entries (kb-tutor).
+preview = ["kb-tutor/preview"]
 # TypeScript bindings for the desktop app (tauri-specta).
 specta = ["dep:specta", "kb-core/specta", "kb-store/specta", "kb-bridge/specta", "kb-toolchain/specta", "kb-pack/specta", "kb-tutor/specta"]
 

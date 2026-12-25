@@ -14,8 +14,10 @@ import path from "node:path";
 import { bmp, parseSvg, render } from "./lib/svg-raster.mjs";
 
 const ROOT = process.cwd();
-const SVG = path.join(ROOT, "apps/desktop/src-tauri/icons/katabox.svg");
-const OUT = path.join(ROOT, "apps/desktop/src-tauri/windows");
+// `--preview`: KataBox Preview's icon and art, all in icons/preview/.
+const PREVIEW = process.argv.includes("--preview");
+const SVG = path.join(ROOT, "apps/desktop/src-tauri/icons", PREVIEW ? "preview" : "", "katabox.svg");
+const OUT = path.join(ROOT, "apps/desktop/src-tauri", PREVIEW ? "icons/preview" : "windows");
 
 const icon = parseSvg(fs.readFileSync(SVG, "utf8"));
 // The first shape is the rounded tile; the rest is the cube and its marks.

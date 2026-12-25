@@ -8,12 +8,16 @@ use std::fmt;
 use std::sync::Mutex;
 
 /// The keychain service name. Debug builds use their own, so a dev run never reads or replaces
-/// the installed app's key (plan D-T3, as Arch D4).
-pub const KEYRING_SERVICE: &str = if cfg!(debug_assertions) {
-    "dev.katabox.app-dev"
-} else {
-    "dev.katabox.app"
-};
+/// the installed app's key (plan D-T3, as Arch D4). So does KataBox Preview.
+pub const KEYRING_SERVICE: &str = service(cfg!(feature = "preview"), cfg!(debug_assertions));
+
+const fn service(preview: bool, debug: bool) -> &'static str {
+    match (preview, debug) {
+        (true, _) => "dev.katabox.preview",
+        (false, true) => "dev.katabox.app-dev",
+        (false, false) => "dev.katabox.app",
+    }
+}
 
 /// KataBox Arch's keychain service, read only for "Use the key saved in KataBox Arch" (plan
 /// D-T13): a debug build reads Arch's development entry, a release build the installed app's.
@@ -259,13 +263,13 @@ mod tests {
 
     #[test]
     fn dev_builds_use_their_own_service() {
+        assert_eq!(service(false, false), "dev.katabox.app");
+        assert_eq!(service(false, true), "dev.katabox.app-dev");
+        assert_eq!(service(true, false), "dev.katabox.preview");
+        assert_eq!(service(true, true), "dev.katabox.preview");
         assert_eq!(
             KEYRING_SERVICE,
-            if cfg!(debug_assertions) {
-                "dev.katabox.app-dev"
-            } else {
-                "dev.katabox.app"
-            }
+            service(cfg!(feature = "preview"), cfg!(debug_assertions))
         );
         assert_eq!(
             ARCH_KEYRING_SERVICE,

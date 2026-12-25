@@ -8,12 +8,14 @@
 // Usage (from the repo root, after `pnpm tauri icon icons/katabox.svg`):
 //   node scripts/gen-icon-small.mjs            (pnpm icon-small)
 //   node scripts/gen-icon-small.mjs --preview DIR   also writes the 16/24/32 PNGs to DIR
+//   node scripts/gen-icon-small.mjs --dir preview   icons/preview/ (KataBox Preview) instead
 import fs from "node:fs";
 import path from "node:path";
 import { parseSvg, png, readIco, render, writeIco } from "./lib/svg-raster.mjs";
 
 const ROOT = process.cwd();
-const ICONS = path.join(ROOT, "apps/desktop/src-tauri/icons");
+const dirArg = process.argv.indexOf("--dir");
+const ICONS = path.join(ROOT, "apps/desktop/src-tauri/icons", dirArg === -1 ? "" : process.argv[dirArg + 1]);
 const SMALL = [16, 24, 32];
 
 const small = parseSvg(fs.readFileSync(path.join(ICONS, "katabox-small.svg"), "utf8"));

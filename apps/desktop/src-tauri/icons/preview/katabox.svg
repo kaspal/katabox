@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024">
+  <!-- KataBox Preview: ../katabox.svg in amber, so the test build is never taken for the real app. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a2a0c"/>
+      <stop offset="1" stop-color="#2a1206"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="256" height="256" rx="58" fill="url(#bg)"/>
+  <!-- top, left and right faces -->
+  <path d="M128 40 L206 84 L128 128 L50 84 Z" fill="#ffe6c2"/>
+  <path d="M50 84 L128 128 L128 218 L50 174 Z" fill="#f5a03a"/>
+  <path d="M206 84 L128 128 L128 218 L206 174 Z" fill="#c86a14"/>
+  <path d="M128 40 L206 84 L128 128 L50 84 Z" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- { } on the left face, sheared onto it; the right brace mirrors the left about x = 89 -->
+  <g transform="matrix(1 0.564 0 1 0 0)" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M73 80 C66 80 64 83 64 89 L64 95 C64 98.5 62 100 55 101 C62 102 64 103.5 64 107 L64 113 C64 119 66 122 73 122"/>
+    <path d="M105 80 C112 80 114 83 114 89 L114 95 C114 98.5 116 100 123 101 C116 102 114 103.5 114 107 L114 113 C114 119 112 122 105 122"/>
+  </g>
+  <!-- the prompt chevron, centred on the right face and screen-aligned (a sheared one
+       reads as a "7") -->
+  <path d="M158 136 L178 151 L158 166" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- a lid seam on the top face -->
+  <path d="M110 76 L146 76" fill="none" stroke="#c86a14" stroke-width="8" stroke-linecap="round" stroke-opacity="0.55"/>
+</svg>
