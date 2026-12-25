@@ -6,6 +6,15 @@ All notable changes to KataBox are recorded in this file. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **Learn, wrong statements:** corrected in LCS, 3-way quick sort, Dijkstra on a grid, topological
+  sort, convex hull, union-find, two pointers, doubly linked list, open addressing, bucket sort,
+  Aho-Corasick and maximum flow. Its "Take flow back" example now does take flow back.
+- **Learn, marks and counters:** the picture, the counters and the variables now agree with the
+  text in KMP, Rabin-Karp, trie, lower and upper bound, Bloom filter, B-tree, bipartite check,
+  Manacher, fractional knapsack, Fenwick tree, word break and recursive queries.
+- **Learn, wording:** clearer labels and terms, most of them in Spanish and Portuguese.
+
 ## [1.0.0-beta.5] - 2026-12-07
 
 An optional AI tutor that coaches instead of solving (ADRs 0045–0048). 1.0.0-beta.4 was never
