@@ -1346,7 +1346,8 @@
       "in_place": "In place",
       "not_in_place": "Uses extra space",
       "resize": "Resize panels",
-      "cost": "Cost: {{cost}}"
+      "cost": "Cost: {{cost}}",
+      "new_graphics": "New graphics"
     },
     "stage": {
       "label": "Animation",
@@ -1588,6 +1589,12 @@
         "steps_one": "{{count}} step",
         "atScale": "at a million items",
         "double": "n doubled"
+      },
+      "colours": "Colours",
+      "callout": {
+        "here": "Here now",
+        "halfway": "Halfway",
+        "word": "Word"
       }
     },
     "roles": {
@@ -2017,7 +2024,8 @@
         "right_rows": "Rows of R (key b)",
         "rows": "Rows",
         "bosses": "Bosses (-1: none)"
-      }
+      },
+      "own": "Your input"
     },
     "tabs": {
       "label": "Topic details",

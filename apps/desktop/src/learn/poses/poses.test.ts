@@ -1,0 +1,123 @@
+// The pose builders (ADR 0049): what a step holds is in its pose, ids are stable, and the
+// way there never goes through a neighbour.
+import { describe, expect, it } from "vitest";
+import { MOVE_MS, Motion, THEMES, boxesOf, contrast, labelColour, FAMILIES, solidOf, type Pose } from "@katabox/stage/canvas";
+import { DELAY_MS, SPEEDS } from "../engine/usePlayer";
+import type { Step, TracerDef } from "../engine/types";
+import { PACE } from "../canvas/pace";
+import { LANGS, POSED, defaultInput, runsOf, sceneIn } from "./testing";
+import { travel } from "./travel";
+
+/** The texts a step must show, by the id of the piece that shows them. */
+function expected(def: TracerDef, step: Step): [id: string, text: string][] {
+  if (def.scene === "bars") return step.items.map((it) => [`c${it.id}`, String(it.value)]);
+  if (def.scene === "tree") return (step.forest ?? []).map((n) => [`n${n.id}`, n.text]);
+  const g = step.grid!;
+  return g.cells.flatMap((v, k): [string, string][] => {
+    const at = (p: readonly [number, number] | null | undefined) => !!p && p[0] * g.cols + p[1] === k;
+    return v === 1 ? [] : [[`t${k}`, at(g.start) ? "S" : at(g.goal) ? "G" : (g.text[k] ?? (v >= 2 ? String(v) : ""))]];
+  });
+}
+
+it("covers the 23 topics of the three scene kinds", () => {
+  expect(POSED).toHaveLength(23);
+});
+
+describe.each(POSED.map((d) => [d.id, d] as const))("%s", (_, def) => {
+  const runs = runsOf(def);
+  it("every step's items, labels and strips are in its pose", () => {
+    for (const { name, steps } of runs) {
+      const scene = sceneIn("en", def, steps);
+      steps.forEach((step, k) => {
+        const pose = scene.pose(k), where = `${name} step ${k}`;
+        for (const [id, text] of expected(def, step)) expect(pose.pieces[id]?.t ?? "", `${where} ${id}`).toBe(text);
+        const shown = Object.values(pose.pieces).map((p) => p.t);
+        for (const row of [step.aux, step.slots]) for (const c of row?.cells ?? []) if (c) expect(shown, `${where} strip`).toContain(c.text ?? String(c.value));
+        for (const n of step.forest ?? []) if (n.note) expect(pose.tags!.some((g) => g.id === `n${n.id}`), `${where} note of ${n.id}`).toBe(true);
+        if (def.id !== "quick-sort") for (const p of step.pointers) expect(pose.pins!.map((q) => q.t), where).toContain(p.label);
+        // Whatever a label or an edge is tied to exists.
+        if (pose.call) expect(pose.pieces[pose.call.at], `${where} callout`).toBeDefined();
+        for (const e of pose.edges ?? []) expect(pose.pieces[e.a] && pose.pieces[e.b], `${where} ${e.id}`).toBeDefined();
+      });
+    }
+  });
+  it("a pose depends on its step only, not on the way there", () => {
+    const steps = def.trace(defaultInput(def)), forth = sceneIn("en", def, steps), back = sceneIn("en", def, steps);
+    const n = steps.length;
+    const there = steps.map((_, k) => forth.pose(k));
+    for (let k = n - 1; k >= 0; k--) expect(back.pose(k)).toEqual(there[k]);
+  });
+  it("prints no leftover key or placeholder in any language", () => {
+    for (const lang of LANGS) {
+      const steps = runs[0]!.steps, scene = sceneIn(lang, def, steps);
+      const texts = steps.flatMap((_, k) => [scene.pose(k).call?.t, ...(scene.pose(k).tags ?? []).map((g) => g.t)]).filter((t) => t !== undefined);
+      for (const t of texts) expect(t).not.toMatch(/learn\.|\{\{|^$/);
+    }
+  });
+  it("every move ends before the next step at every speed", () => {
+    for (const { steps } of runs) {
+      const scene = sceneIn("en", def, steps);
+      for (let k = 1; k < steps.length; k++) {
+        const ms = duration(travel(scene.pose(k - 1), scene.pose(k)));
+        for (const s of SPEEDS) expect(ms / PACE[s], `step ${k} at ${s}×`).toBeLessThan(DELAY_MS[s]);
+      }
+    }
+  });
+});
+
+const duration = (p: Pose) => Math.max(p.mv ?? MOVE_MS, ...Object.values(p.pieces).map((q) => (q.dl ?? 0) + (q.du ?? p.mv ?? MOVE_MS)));
+
+it("the longest possible swap takes 1022, 736, 383 and 184 ms", () => {
+  const row = (order: number[]): Pose => ({ pieces: Object.fromEntries(order.map((id, k) => [`c${id}`, { x: k * 1.1, y: 0 }])) });
+  const ids = Array.from({ length: 16 }, (_, k) => k), swapped = [15, ...ids.slice(1, 15), 0];
+  const ms = duration(travel(row(ids), row(swapped)));
+  expect(ms).toBe(920);
+  expect(SPEEDS.map((s) => Math.round(ms / PACE[s]))).toEqual([1022, 736, 383, 184]);
+  for (const s of SPEEDS) expect(ms / PACE[s]).toBeLessThan(DELAY_MS[s]);
+});
+
+describe("moves", () => {
+  const def = POSED.find((d) => d.id === "quick-sort")!, steps = def.trace(defaultInput(def)), scene = sceneIn("en", def, steps);
+  const boxes = boxesOf(scene.shot), theme = THEMES.paper;
+  const swap = steps.findIndex((s, j) => j > 0 && s.items.filter((it, p) => steps[j - 1]!.items[p]!.id !== it.id).length === 2);
+  const at = (m: Motion) => new Map([...m.solids].map(([id, s]) => [id, [s.x, s.y, s.z]]));
+
+  it("in a swap one block goes over and the other in front, never through", () => {
+    const ways = Object.values(travel(scene.pose(swap - 1), scene.pose(swap)).pieces).filter((p) => p.hop || p.lane);
+    expect(ways.map((p) => (p.hop ? "over" : "front")).sort()).toEqual(["front", "over"]);
+  });
+  it("interrupting, stepping back and jumping go on from what is on screen", () => {
+    for (const next of [swap + 1, swap - 1, steps.length - 1]) {
+      const m = new Motion();
+      m.to(scene.pose(swap - 1), boxes, theme, 0);
+      m.to(travel(scene.pose(swap - 1), scene.pose(swap)), boxes, theme);
+      m.step(250);
+      const seen = at(m);
+      m.to(travel(scene.pose(swap), scene.pose(next)), boxes, theme);
+      for (const [id, xyz] of seen) at(m).get(id)?.forEach((v, k) => expect(v, `${id} to step ${next}`).toBeCloseTo(xyz[k]!, 6));
+      m.step(5000);
+      expect(m.busy).toBe(false);
+      for (const [id, p] of Object.entries(scene.pose(next).pieces)) expect(m.solids.get(id)!.x).toBeCloseTo(p.x, 6);
+    }
+  });
+});
+
+describe("colours", () => {
+  // 4.5:1 for normal text; what stands on a solid is chosen by the renderer (labelColour).
+  it.each(["paper", "ink"] as const)("%s: text on every family, faded or not, and in every pointer label", (name) => {
+    const theme = THEMES[name];
+    for (const f of FAMILIES)
+      for (const dim of [0, 1])
+        for (const quiet of [false, true]) {
+          const s = solidOf("a", { x: 0, y: 0, f, dim, quiet }, theme);
+          for (const face of [0, 1] as const) {
+            const under = dim ? s.c[face].map((c, k) => c + (theme.bg[k]! - c) * 0.62) : s.c[face];
+            expect(contrast(labelColour(s, theme, face), under as typeof theme.bg), `${f} face ${face} dim ${dim} quiet ${quiet}`).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+    for (const [tone, c] of Object.entries(theme.tone)) {
+      expect(contrast(theme.onTone, c), `pointer label ${tone}`).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const bg of [theme.bg, theme.bg2]) for (const [what, c] of [["ink", theme.ink], ["muted", theme.muted]] as const) expect(contrast(c, bg), `${what} on the floor`).toBeGreaterThanOrEqual(4.5);
+  });
+});
