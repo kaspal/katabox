@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { afterEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 import { cleanup, configure } from "@testing-library/react";
 import { initI18n } from "@/i18n";
 
@@ -51,6 +51,10 @@ initI18n("en");
 configure({ asyncUtilTimeout: 10_000 });
 
 vi.mock("@/components/ui/resizable", () => import("@/test/resizableStub"));
+
+// Pages are tested as they ship: the development-only new graphics (ADR 0049) are off here and
+// on in `learn/canvas/page.test.tsx`.
+beforeEach(() => localStorage.setItem("katabox.dev.new_graphics", "off"));
 
 afterEach(() => {
   cleanup();

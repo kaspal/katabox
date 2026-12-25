@@ -1,7 +1,7 @@
 // A Learn topic (ADR 0029, mockup "Main"): the picker, the stage and the Theory / Code /
 // Practice tabs, in resizable panels (stacked in narrow windows). Lazy-loaded with the
 // engine, the scenes, the tracers and motion.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { GitCompare, PanelLeftClose, PanelLeftOpen } from "lucide-react";
@@ -34,11 +34,16 @@ import { PracticeTab } from "./panels/PracticeTab";
 import { TheoryTab } from "./panels/TheoryTab";
 import { CompareView } from "./CompareView";
 import { Stage } from "./Stage";
+import { useCanvasTheme, useNewGraphics } from "./canvas/useNewGraphics";
+import { useTopicView } from "./iso/useTopicView";
 import { TopicPicker } from "./TopicPicker";
 import { TRACERS } from "./tracers";
 
 const route = getRouteApi("/learn/$subject/$topic");
 const NARROW = "(max-width: 999px)";
+/** The new graphics (ADR 0049): a proof, in development builds only. The constant condition
+ * keeps the import, and so the whole chunk, out of production builds. */
+const CanvasStage = import.meta.env.DEV ? lazy(() => import("./canvas/CanvasStage")) : null;
 
 type Layouts = { main?: Record<string, number> };
 const parseLayouts = (v: JsonValue | null): Layouts | undefined =>
@@ -114,6 +119,9 @@ function TopicView({
   compareRef.current = compare;
   const partners = comparePartners(def, Object.values(TRACERS), trace.values);
   const maxValue = topic.input.max;
+  const graphics = useNewGraphics(def);
+  const canvasTheme = useCanvasTheme();
+  const topicView = useTopicView(topic.id, true);
 
   // Resume where Continue left off, only for the default input.
   const initialStep = last?.topic === topic.id ? last.step : 0;
@@ -166,13 +174,21 @@ function TopicView({
   const header = (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex flex-col gap-2">
-        <nav aria-label="breadcrumb" className="text-sm text-muted-foreground">
-          <Link to="/learn" className="hover:text-foreground">
-            {t("learn.title")}
-          </Link>
-          <span aria-hidden> / </span>
-          <span>{topic.subject_name}</span>
-        </nav>
+        <div className="flex flex-wrap items-center gap-x-4">
+          <nav aria-label="breadcrumb" className="text-sm text-muted-foreground">
+            <Link to="/learn" className="hover:text-foreground">
+              {t("learn.title")}
+            </Link>
+            <span aria-hidden> / </span>
+            <span>{topic.subject_name}</span>
+          </nav>
+          {import.meta.env.DEV && graphics.offered && !compare && (
+            <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <input type="checkbox" role="switch" checked={graphics.on} onChange={(e) => graphics.setOn(e.target.checked)} className="accent-primary" />
+              {t("learn.topic.new_graphics")}
+            </label>
+          )}
+        </div>
         <h1 className="text-2xl font-bold tracking-tight">{topic.title}</h1>
         <ul className="flex flex-wrap gap-1.5 text-xs" aria-label={t("learn.tabs.label")}>
           {topic.tags.map((tag) => (
@@ -244,6 +260,20 @@ function TopicView({
     </div>
   );
 
+  const inputProps = {
+    input: topic.input,
+    presets: topic.presets,
+    values,
+    error: trace.error,
+    onPreset: trace.applyPreset,
+    onCustom: trace.applyCustom,
+    onClearError: trace.clearError,
+  };
+  const canvas = CanvasStage && canvasTheme && graphics.on && !compare && (
+    <Suspense fallback={null}>
+      <CanvasStage def={def} steps={trace.steps} player={player} theme={canvasTheme} view={topicView[0]} onView={topicView[1]} narrow={narrow} {...inputProps} />
+    </Suspense>
+  );
   const stage = compare ? (
     <CompareView
       key={compare.id}
@@ -264,13 +294,8 @@ function TopicView({
       total={trace.steps.length}
       player={player}
       maxValue={maxValue}
-      input={topic.input}
-      presets={topic.presets}
-      values={values}
-      error={trace.error}
-      onPreset={trace.applyPreset}
-      onCustom={trace.applyCustom}
-      onClearError={trace.clearError}
+      shared={graphics.offered ? topicView : undefined}
+      {...inputProps}
     />
   );
 
@@ -311,7 +336,7 @@ function TopicView({
           {pickerOpen && <div className="max-h-80 border-t">{picker}</div>}
         </div>
         {header}
-        {stage}
+        {canvas || stage}
         <div className="rounded-xl border bg-card">{tabs}</div>
       </div>
     );
@@ -333,10 +358,18 @@ function TopicView({
       </ResizablePanel>
       <ResizableHandle withHandle aria-label={t("learn.topic.resize")} />
       <ResizablePanel id="stage" defaultSize="52" minSize="35">
-        <div className="flex h-full min-h-0 flex-col gap-4 overflow-auto p-5">
-          {header}
-          {stage}
-        </div>
+        {canvas ? (
+          // The scene fills the pane down to the narration; a low pane scrolls.
+          <div className="flex h-full min-h-0 flex-col overflow-auto">
+            <div className="flex-none px-6 pt-3.5 pb-3">{header}</div>
+            {canvas}
+          </div>
+        ) : (
+          <div className="flex h-full min-h-0 flex-col gap-4 overflow-auto p-5">
+            {header}
+            {stage}
+          </div>
+        )}
       </ResizablePanel>
       <ResizableHandle withHandle aria-label={t("learn.topic.resize")} />
       <ResizablePanel id="details" defaultSize="30" minSize="20">
