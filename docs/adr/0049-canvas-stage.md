@@ -39,7 +39,12 @@ topics. Before every scene is ported, a proof on the real topic page has to be a
    largest pane; `KB_LAYOUT_FULL=1` runs the whole matrix, which takes minutes.
 8. **The proof ships to nobody.** It covers the scene kinds `bars`, `tree` and `grid` (23 topics),
    behind a "New graphics" switch that exists only in development builds (`import.meta.env.DEV`);
-   production builds do not contain the code.
+   production builds do not contain the code. The one exception is KataBox Preview, a private
+   test build (`docs/packaging.md`).
+9. **Resolution.** The stage draws two canvas pixels per CSS pixel and lowers its quality when the
+   computer is slow. Where that would be more than 4.5 million pixels, as on a maximised 3440 × 1440
+   window, the app passes a fixed scale instead (`learn/canvas/resolution.ts`): a whole number of
+   canvas pixels per screen pixel, so text stays sharp. The automatic quality is then off.
 
 ## What it replaces in ADR 0042
 Where the new graphics are used, and once this is accepted:
