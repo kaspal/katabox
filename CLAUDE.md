@@ -65,6 +65,7 @@ pnpm notices                     # third-party notices into src-tauri/resources 
 pnpm tauri icon src-tauri/icons/katabox.svg  # every icon size from the master (run in apps/desktop; delete the android/ and ios/ folders it adds), then:
 pnpm icon-small                  # icon.ico's 16/24/32 layers and 32x32.png from icons/katabox-small.svg (scripts/lib/svg-raster.mjs; reads the ICO back)
 pnpm installer-art               # NSIS sidebar/header BMPs from icons/katabox.svg (committed; re-run after changing the icon)
+pnpm preview:build               # KataBox Preview: a private NSIS build that sits beside the real app and shares nothing with it (tauri.preview.conf.json, feature `preview`; docs/packaging.md). Never publish, tag or sign it
 pnpm release:build -- --bundles nsis,msi  # Windows installers into target/release/bundle (notices first; docs/release-checklist.md)
 ```
 
