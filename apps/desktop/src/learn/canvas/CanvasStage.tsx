@@ -1,6 +1,6 @@
 // The stage area of a topic page with the new graphics (ADR 0049, mockup 1): the scene
 // fills the pane with its controls on it, then the narration and one player row. Same
-// player, input and texts as `../Stage.tsx`. Loaded lazily, in development builds only.
+// player, input and texts as `../Stage.tsx`. Loaded lazily, never in production builds.
 import { useMemo, useState, type ReactNode } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
