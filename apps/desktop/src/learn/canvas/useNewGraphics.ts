@@ -1,6 +1,6 @@
-// The "New graphics" switch of the proof (ADR 0049): development builds only, for topics
-// that have poses, in Paper and Ink. `import.meta.env.DEV` is a constant, so a production
-// build drops everything behind it.
+// The "New graphics" switch of the proof (ADR 0049): development builds and KataBox Preview
+// only, for topics that have poses, in Paper and Ink. `__NEW_GRAPHICS__` is a constant
+// (vite.config.ts), so a production build drops everything behind it.
 import { useState, useSyncExternalStore } from "react";
 import type { ThemeName } from "@katabox/stage/canvas";
 import type { SceneKind, TracerDef } from "../engine/types";
@@ -37,7 +37,7 @@ const readOn = () => {
 export function useNewGraphics(def: Pick<TracerDef, "scene">): { offered: boolean; on: boolean; setOn: (on: boolean) => void } {
   const theme = useCanvasTheme();
   const [on, set] = useState(readOn);
-  const offered = import.meta.env.DEV && theme !== null && KINDS.includes(def.scene);
+  const offered = __NEW_GRAPHICS__ && theme !== null && KINDS.includes(def.scene);
   return {
     offered,
     on: offered && on,

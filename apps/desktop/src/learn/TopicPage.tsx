@@ -41,9 +41,9 @@ import { TRACERS } from "./tracers";
 
 const route = getRouteApi("/learn/$subject/$topic");
 const NARROW = "(max-width: 999px)";
-/** The new graphics (ADR 0049): a proof, in development builds only. The constant condition
- * keeps the import, and so the whole chunk, out of production builds. */
-const CanvasStage = import.meta.env.DEV ? lazy(() => import("./canvas/CanvasStage")) : null;
+/** The new graphics (ADR 0049): a proof, in development builds and KataBox Preview only. The
+ * constant condition keeps the import, and so the whole chunk, out of production builds. */
+const CanvasStage = __NEW_GRAPHICS__ ? lazy(() => import("./canvas/CanvasStage")) : null;
 
 type Layouts = { main?: Record<string, number> };
 const parseLayouts = (v: JsonValue | null): Layouts | undefined =>
@@ -182,7 +182,7 @@ function TopicView({
             <span aria-hidden> / </span>
             <span>{topic.subject_name}</span>
           </nav>
-          {import.meta.env.DEV && graphics.offered && !compare && (
+          {__NEW_GRAPHICS__ && graphics.offered && !compare && (
             <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <input type="checkbox" role="switch" checked={graphics.on} onChange={(e) => graphics.setOn(e.target.checked)} className="accent-primary" />
               {t("learn.topic.new_graphics")}

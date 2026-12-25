@@ -3,6 +3,8 @@
     "name": "KataBox",
     "devData": "DADOS DE DESENVOLVIMENTO",
     "devDataHint": "Versão de desenvolvimento: o progresso é salvo em uma pasta separada, não nos seus dados reais.",
+    "preview": "PREVIEW",
+    "previewHint": "Versão de teste: guarda seu próprio progresso e ajustes, separados do seu KataBox real.",
     "skipToContent": "Pular para o conteúdo principal"
   },
   "nav": {
