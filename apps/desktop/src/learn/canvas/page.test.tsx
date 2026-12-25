@@ -48,7 +48,7 @@ describe("the new stage area", () => {
     expect(within(screen.getByTestId("scene-fallback")).getAllByRole("listitem")).toHaveLength(10);
     expect(within(screen.getByTestId("counters")).getByText("comparisons")).toBeInTheDocument();
     // As wide as the run's longest number from the start, so the scene never moves for them.
-    for (const n of screen.getByTestId("counters").querySelectorAll("dd")) expect(n).toHaveStyle({ minWidth: "2ch" });
+    for (const n of screen.getByTestId("counters").querySelectorAll<HTMLElement>("dd")) expect(n.style.minWidth).toBe("2ch");
     expect(narration()).toHaveTextContent("Ready. Press Play, or step through one move at a time.");
     expect(narration()).toHaveAttribute("aria-live", "polite");
     // Room for the longest sentence: hidden copies, not read out.
