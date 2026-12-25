@@ -322,7 +322,7 @@ function TopicView({
     onClearError: trace.clearError,
   };
   const look = { view: topicView[0], onView: topicView[1], narrow };
-  const canvas = CanvasStage && CanvasLesson && canvasTheme && graphics.on && !compare && (
+  const canvas = CanvasStage && CanvasLesson && graphics.on && !compare && (
     <Suspense fallback={null}>
       {learning && stretches ? (
         <CanvasLesson def={def} run={stretches[teacher.step]!.run} player={teacher} theme={canvasTheme} still={still} {...look} />

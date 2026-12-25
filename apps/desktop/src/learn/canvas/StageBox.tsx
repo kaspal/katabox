@@ -1,9 +1,13 @@
 // The scene with the controls that lie on it. Their real places are measured, so the scene
-// and its labels keep clear of them. Used by the topic page; the Lesson tab will use it too.
+// and its labels keep clear of them. Used by the topic page and its Lesson tab.
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { Rect } from "@katabox/stage/canvas";
+import { Maximize2, Minimize2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import type { Rect, Stage } from "@katabox/stage/canvas";
 import { cn } from "@/lib/utils";
-import { CanvasScene, type CanvasSceneProps, type Space } from "./CanvasScene";
+import { CanvasScene, type CanvasSceneProps, type Reach, type Space } from "./CanvasScene";
+import { SOFT } from "./look";
+import { wholeScene } from "./zoom";
 
 const PAD: Space["pad"] = [24, 24, 24, 24];
 
@@ -22,7 +26,11 @@ export function measureKeepOut(box: HTMLElement): Rect[] {
 type Props = CanvasSceneProps & { topLeft?: ReactNode; topRight?: ReactNode; bottomLeft?: ReactNode; bottomRight?: ReactNode; className?: string };
 
 export function StageBox({ topLeft, topRight, bottomLeft, bottomRight, className, ...scene }: Props) {
+  const { t } = useTranslation();
   const box = useRef<HTMLDivElement>(null);
+  const stage = useRef<Stage | null>(null);
+  const [reach, setReach] = useState<Reach>({ whole: true, moved: false, fits: true });
+  const onReach = (r: Reach) => setReach((was) => (was.whole === r.whole && was.moved === r.moved && was.fits === r.fits ? was : r));
   const [keepOut, setKeepOut] = useState<Rect[]>([]);
   useLayoutEffect(() => {
     const el = box.current!;
@@ -36,20 +44,26 @@ export function StageBox({ topLeft, topRight, bottomLeft, bottomRight, className
     ro.observe(el);
     el.querySelectorAll("[data-keep]").forEach((k) => ro.observe(k));
     return () => ro.disconnect();
-  }, [!!topLeft, !!topRight, !!bottomLeft, !!bottomRight]);
+  }, [!!topLeft, !!topRight, !!bottomLeft, !!bottomRight, reach.whole, reach.moved, reach.fits]);
   return (
     <div ref={box} className={cn("relative overflow-hidden", className)} data-testid="stage-box">
-      <CanvasScene {...scene} pad={PAD} keepOut={keepOut} />
+      <CanvasScene {...scene} stage={stage} onReach={onReach} pad={PAD} keepOut={keepOut} />
       {topLeft && (
         <div data-keep className="pointer-events-none absolute top-4 left-6">
           {topLeft}
         </div>
       )}
-      {topRight && (
-        <div data-keep className="absolute top-3.5 right-5">
-          {topRight}
-        </div>
-      )}
+      <div className="absolute top-3.5 right-5 flex items-center gap-2">
+        {/* Only the scene that never fits has to keep clear of it: for the others it comes and
+            goes with the zoom, and the scene must not move for it. */}
+        {(!reach.whole || reach.moved) && (
+          <button type="button" aria-keyshortcuts="0" onClick={() => stage.current && wholeScene(stage.current)} {...(reach.fits ? {} : { "data-keep": true })} className={cn("flex h-11 items-center gap-2 rounded-2xl bg-popover px-3.5 text-sm font-semibold hover:bg-accent", SOFT)} data-testid="whole-scene">
+            {reach.whole ? <Minimize2 aria-hidden className="size-4" /> : <Maximize2 aria-hidden className="size-4" />}
+            {reach.whole ? t("learn.stage.follow") : t("learn.stage.whole")}
+          </button>
+        )}
+        {topRight && <div data-keep>{topRight}</div>}
+      </div>
       {bottomRight && (
         <div data-keep className="absolute right-5 bottom-4">
           {bottomRight}

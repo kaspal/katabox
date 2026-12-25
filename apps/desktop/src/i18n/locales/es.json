@@ -1603,7 +1603,9 @@
         "here": "Aquí ahora",
         "halfway": "A medio camino",
         "word": "Palabra"
-      }
+      },
+      "whole": "Escena entera",
+      "follow": "Tamaño legible"
     },
     "roles": {
       "idle": "Aún sin colocar",
@@ -1765,7 +1767,10 @@
       "clockwise_turn": "Un giro a la derecha (descartado)",
       "tested_against": "Comprobado contra",
       "they_meet": "Se tocan",
-      "apart": "Separados"
+      "apart": "Separados",
+      "smaller_than_pivot": "Menor que el pivote",
+      "wall": "Muro",
+      "just_changed": "Recién cambiado"
     },
     "controls": {
       "label": "Reproducción",
@@ -3495,7 +3500,8 @@
       "Enter": "Intro",
       "PageUp": "Re Pág",
       "PageDown": "Av Pág",
-      "Esc": "Esc"
+      "Esc": "Esc",
+      "scroll": "rueda"
     },
     "group": {
       "general": "En cualquier lugar",
@@ -3543,7 +3549,10 @@
       "step": "Paso atrás / adelante",
       "restart": "Volver a empezar",
       "lessonNext": "Lección: paso siguiente",
-      "lessonPick": "Lección: elegir una respuesta"
+      "lessonPick": "Lección: elegir una respuesta",
+      "zoom": "Acercar / alejar la escena",
+      "whole": "Ver la escena entera",
+      "pan": "Mover la escena ampliada"
     }
   },
   "whatsNew": {

@@ -7,7 +7,6 @@ import { ROLE_FAMILY } from "./common";
 
 const BY_TOPIC: Record<string, Partial<Record<Role, Family>>> = {
   "red-black-insert": { idle: "slate", pivot: "red", sorted: "slate" },
-  "quick-sort": { swap: "orange" },
 };
 /** A filled table is quiet blue, so the current cell and the ones it reads stand out. */
 const TABLE: Partial<Record<Role, Family>> = { sorted: "blue", swap: "green" };

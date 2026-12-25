@@ -12,7 +12,7 @@ export function onOpenShortcuts(handler: () => void): () => void {
 }
 
 /** A key name that is a word is translated (`shortcuts.key.<name>`); others show as is. */
-export const NAMED_KEYS = ["Space", "Home", "End", "Enter", "PageUp", "PageDown", "Esc"] as const;
+export const NAMED_KEYS = ["Space", "Home", "End", "Enter", "PageUp", "PageDown", "Esc", "scroll"] as const;
 
 type Combo = readonly string[];
 export type ShortcutRow = { id: string; combos: readonly Combo[] };
@@ -77,6 +77,9 @@ export const SHORTCUTS: readonly ShortcutGroup[] = [
       { id: "restart", combos: [["Home"]] },
       { id: "lessonNext", combos: [["Enter"]] },
       { id: "lessonPick", combos: [["1"], ["2"], ["3"]] },
+      { id: "zoom", combos: [["+"], ["-"], ["Ctrl", "scroll"]] },
+      { id: "whole", combos: [["0"]] },
+      { id: "pan", combos: [["Shift", "←"], ["Shift", "→"], ["Shift", "↑"], ["Shift", "↓"]] },
     ],
   },
 ];

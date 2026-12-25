@@ -6,6 +6,7 @@
 import { expect, test } from "vitest";
 import { problemsOf, ZOOMED, type Rect, type Viewport } from "@katabox/stage/canvas";
 import spaces from "./spaces.json";
+import { sceneFor } from ".";
 import { LANGS, POSED, runsOf, sceneIn, type Lang } from "./testing";
 
 type Space = { w: number; h: number; keepOut: Rect[] };
@@ -28,20 +29,21 @@ export function layoutProblems(id: string): { checked: number; found: Found[]; z
     const seen = new Set<string>();
     for (const lang of LANGS) {
       const scene = sceneIn(lang, def, steps);
-      steps.forEach((_, k) => {
-        const pose = scene.pose(k), text = JSON.stringify(pose);
-        for (const [size, s] of Object.entries(SPACES[id]![lang])) {
-          if (!FULL && !QUICK.includes(size)) continue;
+      for (const [size, s] of Object.entries(SPACES[id]![lang])) {
+        if (!FULL && !QUICK.includes(size)) continue;
+        const shown = sceneFor(scene, { w: s.w, h: s.h, pad: PAD }, s.keepOut);
+        steps.forEach((_, k) => {
+          const pose = shown.pose(k), text = JSON.stringify(pose);
           const key = `${text}${s.w},${s.h},${JSON.stringify(s.keepOut)}`;
-          if (seen.has(key)) continue;
+          if (seen.has(key)) return;
           seen.add(key);
           for (const v of ["iso", "2d"] as const) {
             checked++;
-            for (const what of problemsOf(pose, scene.shot, { w: s.w, h: s.h, pad: PAD }, v, s.keepOut))
+            for (const what of problemsOf(pose, shown.shot, { w: s.w, h: s.h, pad: PAD }, v, s.keepOut))
               (what.endsWith(ZOOMED) ? zoomed : found).push({ what, where: `${name} ${lang} ${size} ${v} step ${k}` });
           }
-        }
-      });
+        });
+      }
     }
   }
   return { checked, found, zoomed };

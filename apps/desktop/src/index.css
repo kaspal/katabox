@@ -6,6 +6,7 @@
 @import "./styles/syntax.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant hc (&:is(.hc *));
 
 /* Tailwind utilities read the tokens (ADR 0012). */
 @theme inline {

@@ -49,7 +49,9 @@ export function rowCall(ctx: SceneContext, step: Step, index: number): Callout |
   }
   if (step.lifted !== null) return { at: id(step.lifted), t: `${ctx.words.role("key").toLowerCase()} ${v(step.lifted)}`, c: "n" };
   // The root of a heap has the pivot's colour, but it is no pivot.
-  const pivot = ctx.def.id === "heap-sort" ? [] : at("pivot");
+  const pivot = ctx.def.id === "heap-sort" ? [] : at("pivot"), goal = targetOf(step);
+  // Doubling stops at a value that is compared, not at a middle.
+  if (step.narration.key === "exponential-search.stop" && pivot.length === 1 && goal !== null) return { at: id(pivot[0]!), t: relation(v(pivot[0]!), goal) };
   if (pivot.length === 1 && index > 0 && at("swap").length === 0 && !step.pointers.some((p) => p.tone === "pivot")) return roleCall(ctx.words, "pivot", id(pivot[0]!));
   const done = at("sorted");
   if (done.length === 1 && ctx.def.compareGroup === "find") return roleCall(ctx.words, "sorted", id(done[0]!));
@@ -72,16 +74,18 @@ export function rowScene(ctx: SceneContext, o: RowOptions = {}): Scene & { width
   const want = right - left > 11 ? 0.62 : right - left > 8 ? 0.56 : 0.5;
   const fs = fitText(chars, chars > 2 ? 0.78 : 0.86, want), fsAux = fitText(auxChars, auxChars > 2 ? 0.78 : 0.86, want);
   const lifts = !!def.lifts, rolls = def.id === "rolling-hash";
-  const auxY = o.bars ? 1.6 : rolls ? 2.05 : steps.some((s) => s.pointers.length) ? 3.15 : 2.4;
+  const auxY = o.bars ? 1.6 : rolls ? 2.05 : steps.some((s) => s.pointers.length) ? 3.4 : 2.7;
   const tall = o.bars ? 2.7 : lifts ? 1.75 : 1.2;
   const height = (v: number) => (o.bars ? 0.62 + (1.9 * Math.max(0, v)) / maxV : 0.8);
-  const rowsEnd = aux ? auxY + 1.2 : pointedAt(steps) ? 1.5 : 0.7;
+  const rowsEnd = aux ? auxY + (o.strip ? 1.9 : 1.2) : pointedAt(steps) ? 1.5 : 0.7;
   const plan = o.strip ? planStrip(steps.map(o.strip), (right - left) * S + 1.2, false, true) : null;
   const front = plan ? rowsEnd + 0.35 + plan.height : aux ? auxY + 0.7 : 0.7;
   const x0 = left * S - 0.75, x1 = right * S + 0.75;
   const box: Box = [x0, x1, -0.7, front, -0.34, tall];
   const lie = stripAt(plan, x0, x1, rowsEnd + 0.35);
   const parts: Box[] = [[-0.75, (n - 1) * S + 0.75, -0.7, 0.7, -0.34, tall], ...(aux ? [[auxStart * S - 0.75, (auxEnd - 1) * S + 0.75, auxY - 0.7, auxY + 0.7, -0.34, 0.9] as Box] : []), ...lie.box];
+  /** The second row is named in front of it: behind it there is no room. */
+  const named = !o.bars && (rolls || !!plan || def.scene === "merge" || def.id === "prefix-sums");
   const pointed = maxOf(steps.map((s) => s.pointers.length)) > 0;
 
   const pose = (index: number): Pose => {
@@ -138,10 +142,10 @@ export function rowScene(ctx: SceneContext, o: RowOptions = {}): Scene & { width
         };
         if (role !== "idle" && role !== "out" && role !== "sorted") points.push([x, auxY]);
       });
-      // Seen from a corner, a name behind the hashes would lie beside the letters and seem theirs.
-      if (rolls) {
+      // Seen from a corner, a name behind this row would lie among the values of the one before.
+      if (named) {
         if (m) tags.push(rowName("aux", words.row(step.aux.label), off * S, auxY + 0.85, { z: -0.34, side: "below", gap: 9 }));
-      } else if (!o.bars) tags.push(rowName("aux", def.scene === "merge" ? words.row(step.aux.label).replace(" ", "\n") : words.row(step.aux.label), off * S - 0.55, auxY - 0.43));
+      } else if (!o.bars) tags.push(rowName("aux", words.row(step.aux.label), off * S - 0.55, auxY - 0.43));
       if (m && !o.bars) for (let k = 0; k < m; k++) tags.push({ id: `ai${k}`, x: (off + k) * S, y: auxY + 0.68, z: -0.17, t: String(k), side: "edge", weak: true, size: 11 });
     }
     if (!ctx.compare) for (let p = 0; p < slots; p++) tags.push({ id: `i${p}`, x: p * S, y: 0.68, z: -0.17, t: String(p), side: "edge", weak: true, size: 11 });
@@ -160,7 +164,7 @@ export function rowScene(ctx: SceneContext, o: RowOptions = {}): Scene & { width
     pose, width: right - left, y2: front, fs,
     shot: {
       box, parts, flat: o.bars ? "front" : "top", yaw: 45,
-      room: ctx.compare ? [8, 0, 8, 0] : [36, 0, pointed ? (aux || plan ? 16 : def.id === "selection-sort" ? 68 : 44) : 18, rolls ? 30 : 0],
+      room: ctx.compare ? [8, 0, 8, 0] : [36, 0, pointed ? (plan ? 16 : named ? 30 : aux ? 16 : def.id === "selection-sort" ? 68 : 44) : 18, rolls ? 30 : 0],
       text: ctx.compare ? null : { fs: text, at: "front" }, floor: -0.34, kmax: ctx.compare ? 60 : KMAX,
     },
   };

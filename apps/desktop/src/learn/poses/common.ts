@@ -20,12 +20,19 @@ export type SceneContext = {
   words: Words;
   /** Side by side with another topic: values are bars, so progress shows from afar. */
   compare?: boolean;
+  /** Rows stand to the right of the drawing instead of below it. */
+  beside?: boolean;
 };
 /** The largest scale, in pixels per unit: a desktop stage is wider than the phone's these
  * builders were drawn for, so the cap is higher here (52 and 50 there). */
 export const KMAX = 78;
 
-export type Scene = { shot: Shot; pose: (index: number) => Pose };
+export type Scene = {
+  shot: Shot;
+  pose: (index: number) => Pose;
+  /** The same run arranged for a wide pane; `sceneFor` picks the one that shows larger. */
+  wide?: () => Scene;
+};
 export type SceneBuilder = (ctx: SceneContext) => Scene;
 
 /** Distance between neighbours in a row. */
@@ -47,6 +54,13 @@ export const looks = (role: Role | undefined): Pick<Piece, "f" | "dim"> => ({ f:
 export const len = (t: string) => [...t].length;
 /** The largest font (world units) up to `want` that keeps `chars` inside `w`. */
 export const fitText = (chars: number, w: number, want: number) => Math.min(want, (w * 0.92) / (MONO * Math.max(1, chars)));
+
+/** Half the side a square top needs, per unit of font size, when it is seen from a corner
+ * and becomes a diamond with upright text on it. */
+const inDiamond = (chars: number) => (chars * 0.3 - 0.04 + 0.365 / Math.sin((35.264 * Math.PI) / 180)) * Math.SQRT1_2;
+/** The largest font up to `want` on a top of side `w` seen from a corner, and the side that a font needs. */
+export const fitTop = (chars: number, w: number, want: number) => Math.min(want, w / 2 / inDiamond(chars));
+export const topFor = (chars: number, fs: number) => 2 * fs * inDiamond(chars);
 
 export const maxOf = (xs: Iterable<number>, from = 0) => {
   let m = from;

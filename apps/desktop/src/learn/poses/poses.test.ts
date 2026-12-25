@@ -1,7 +1,7 @@
 // The pose builders (ADR 0049): what a step holds is in its pose, ids are stable, and the
 // way there never goes through a neighbour.
 import { describe, expect, it } from "vitest";
-import { MOVE_MS, Motion, THEMES, boxesOf, contrast, labelColour, FAMILIES, solidOf, type Pose } from "@katabox/stage/canvas";
+import { MOVE_MS, Motion, THEME_NAMES, THEMES, boxesOf, contrast, labelColour, FAMILIES, solidOf, type Pose } from "@katabox/stage/canvas";
 import { DELAY_MS, SPEEDS } from "../engine/usePlayer";
 import type { Step, TracerDef } from "../engine/types";
 import { PACE } from "../canvas/pace";
@@ -104,7 +104,7 @@ describe("moves", () => {
 
 describe("colours", () => {
   // 4.5:1 for normal text; what stands on a solid is chosen by the renderer (labelColour).
-  it.each(["paper", "ink"] as const)("%s: text on every family, faded or not, and in every pointer label", (name) => {
+  it.each(THEME_NAMES)("%s: text on every family, faded or not, and in every pointer label", (name) => {
     const theme = THEMES[name];
     for (const f of FAMILIES)
       for (const dim of [0, 1])

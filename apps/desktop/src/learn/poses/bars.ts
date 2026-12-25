@@ -1,11 +1,15 @@
-// Bubble, selection and quick sort. Quick Sort is the approved lesson: low blocks, the
-// part smaller than the pivot in blue, the pivot in violet.
-import type { SceneBuilder } from "./common";
+// Bubble, selection and quick sort. Quick Sort shows the part smaller than the pivot in blue
+// and the pivot in violet; blocks that swap are lifted.
+import { LIFT, type SceneBuilder } from "./common";
 import { rowScene } from "./row";
+
+/** Topics whose blocks are all the same height, as approved with the proof; the others are as
+ * tall as their value. The one place to change it. */
+const EQUAL_BLOCKS: readonly string[] = ["quick-sort"];
 
 export const bars: SceneBuilder = (ctx) => {
   const quick = ctx.def.id === "quick-sort";
-  const scene = rowScene(ctx, { bars: !!ctx.compare || !quick });
+  const scene = rowScene(ctx, { bars: !!ctx.compare || !EQUAL_BLOCKS.includes(ctx.def.id) });
   if (!quick) return scene;
   return {
     ...scene,
@@ -21,7 +25,7 @@ export const bars: SceneBuilder = (ctx) => {
       step.items.forEach((it, p) => {
         const c = pose.pieces[`c${it.id}`]!;
         if (placed && p === i) Object.assign(c, { f: "green", glow: 1, dim: 0 });
-        else if (step.roles[p] === "swap") c.f = placed ? "sand" : p === i ? "blue" : "orange";
+        else if (step.roles[p] === "swap") Object.assign(c, placed ? { f: "sand" } : { f: "red", z: LIFT });
         else if (step.roles[p] === "pivot" && step.narration.key.endsWith(".pivot")) c.glow = 1;
       });
       if (ctx.compare) return pose;
