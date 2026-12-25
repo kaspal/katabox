@@ -12,6 +12,8 @@ import { fieldsOf, presetIds, valueLimits, type PresetId } from "./engine/inputs
 import type { TraceError } from "./engine/useTrace";
 import { SPEEDS, isSpeed, type Player } from "./engine/usePlayer";
 import type { Role, Step, TracerDef } from "./engine/types";
+import type { Run } from "./lesson/play";
+import type { LessonPlayer } from "./lesson/useLesson";
 import { roleName } from "./scenes/common";
 import { RoleSwatch } from "./stage/tiles";
 import { stepTag } from "./stage/stepTag";
@@ -56,6 +58,7 @@ export function StagePane({
   live = true,
   index,
   total,
+  quiet = false,
 }: {
   def: TracerDef;
   step: Step;
@@ -66,6 +69,8 @@ export function StagePane({
   /** The step's place in the trace, for the step card's tag (Start, Done…). */
   index?: number;
   total?: number;
+  /** Leave the narration out: a guided lesson has its own text (ADR 0050). */
+  quiet?: boolean;
 }) {
   const { t } = useTranslation();
   const Scene = SCENES[def.scene];
@@ -122,6 +127,7 @@ export function StagePane({
         )}
       </div>
 
+      {!quiet && (
       <div className="flex min-h-12 items-start gap-2.5 rounded-xl border-[1.5px] border-border bg-panel2 px-3.5 py-2.5" data-testid="step-card">
         <span
           className="mt-0.5 flex-none rounded-md border-[1.5px] border-ol px-2 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider"
@@ -134,6 +140,7 @@ export function StagePane({
           {narration}
         </p>
       </div>
+      )}
     </>
   );
 }
@@ -376,6 +383,63 @@ export function Stage({
       <StagePane def={def} step={step} instant={player.dragging} maxValue={maxValue} index={player.step} total={total} />
       <PlayerControls player={player} total={total} />
       <InputRow def={def} {...input} />
+    </section>
+  );
+}
+
+/** The stage while the Lesson tab is open (ADR 0050): the scene plays the step's stretch once.
+ * No timeline, no input row and no narration, so the lesson's text is the only one. */
+export function LessonStage({
+  def,
+  run,
+  player,
+  still,
+  maxValue,
+}: {
+  def: TracerDef;
+  run: Run;
+  player: LessonPlayer;
+  /** Reduced motion or motion off: step by hand. */
+  still: boolean;
+  maxValue: number;
+}) {
+  const { t } = useTranslation();
+  const step = run.steps[player.frame];
+  if (!step) return null;
+  const again = player.ended && !still;
+  const many = player.count > 1;
+  return (
+    <section
+      aria-label={t("learn.stage.label")}
+      className="flex flex-col gap-3.5 rounded-2xl border bg-card p-5"
+      data-testid="lesson-stage"
+      data-frame={player.frame}
+    >
+      {/* Another input is another scene: its blocks must not glide over from the last one. */}
+      <StagePane key={run.input.join()} def={def} step={step} instant={false} maxValue={maxValue} quiet />
+      <div role="group" aria-label={t("learn.lesson.controls")} className="flex min-h-10 flex-wrap items-center gap-2">
+        {(still || !player.playing) && many && (
+          <Button type="button" variant="outline" size="icon" className="size-10" aria-label={t("learn.controls.back")} aria-keyshortcuts="ArrowLeft" disabled={player.asking || player.at === 0} onClick={() => player.act("back")}>
+            <SkipBack aria-hidden className="size-4" />
+          </Button>
+        )}
+        {!still && (
+          <Button type="button" variant="outline" className="h-10" aria-keyshortcuts="Space" disabled={player.asking} onClick={() => player.act("toggle")} data-testid="lesson-play">
+            {again ? <RotateCcw aria-hidden className="size-4" /> : player.playing ? <Pause aria-hidden className="size-4" /> : <Play aria-hidden className="size-4" />}
+            {again ? t("learn.lesson.again") : player.playing ? t("learn.controls.pause") : t("learn.controls.play")}
+          </Button>
+        )}
+        {(still || !player.playing) && many && (
+          <Button type="button" variant="outline" size="icon" className="size-10" aria-label={t("learn.controls.forward")} aria-keyshortcuts="ArrowRight" disabled={player.asking || player.at >= player.count - 1} onClick={() => player.act("forward")}>
+            <SkipForward aria-hidden className="size-4" />
+          </Button>
+        )}
+        {many && !player.asking && (
+          <span className="font-mono text-xs text-muted-foreground" data-testid="lesson-picture">
+            {t("learn.lesson.picture", { at: player.at + 1, total: player.count })}
+          </span>
+        )}
+      </div>
     </section>
   );
 }

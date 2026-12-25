@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMedia, useReducedMotion } from "@/learn/engine/media";
+import { useLessons } from "@/learn/engine/progress";
+import { LessonDone } from "@/learn/lesson/LessonDone";
 import { cn } from "@/lib/utils";
 import type { PathProgress, PathStep } from "@/practice/home/path";
 import type { useHomePath } from "@/practice/home/path";
@@ -177,6 +179,7 @@ const RING = 2 * Math.PI * 19;
 function StepNode({ step, index, pulse }: { step: PathStep; index: number; pulse: boolean }) {
   const { t } = useTranslation();
   const { topic, state } = step;
+  const lesson = useLessons().lessons[topic.id]?.done ?? false;
   const label =
     state === "done"
       ? t("home.path.node.done", { topic: topic.title })
@@ -192,7 +195,7 @@ function StepNode({ step, index, pulse }: { step: PathStep; index: number; pulse
     <Link
       to="/learn/$subject/$topic"
       params={{ subject: topic.subject, topic: topic.id }}
-      aria-label={label}
+      aria-label={lesson ? `${label}, ${t("learn.lesson.done")}` : label}
       aria-current={state === "current" ? "step" : undefined}
       className="group flex flex-col items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
       data-testid={`path-node-${topic.id}`}
@@ -235,7 +238,10 @@ function StepNode({ step, index, pulse }: { step: PathStep; index: number; pulse
       >
         {topic.title}
       </span>
-      <span className="text-[11px] text-muted-foreground">{sub}</span>
+      <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+        {sub}
+        {lesson && <LessonDone className="size-3" />}
+      </span>
     </Link>
   );
 }

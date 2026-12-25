@@ -75,6 +75,8 @@ export const SHORTCUTS: readonly ShortcutGroup[] = [
       { id: "playPause", combos: [["Space"]] },
       { id: "step", combos: [["←"], ["→"]] },
       { id: "restart", combos: [["Home"]] },
+      { id: "lessonNext", combos: [["Enter"]] },
+      { id: "lessonPick", combos: [["1"], ["2"], ["3"]] },
     ],
   },
 ];

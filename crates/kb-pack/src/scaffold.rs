@@ -510,6 +510,35 @@ def solve(tables):
     ]
 }
 
+/// A lesson with the smallest number of steps, the question third (docs/lesson-format.md).
+fn lesson_template(id: &str) -> String {
+    let t = format!("{{ \"en\": \"{TODO_MARKER}\", \"es\": \"{TODO_MARKER}\" }}");
+    let play = "\"play\": { \"from\": { \"key\": \"ready\" }, \"to\": { \"key\": \"done\" } }";
+    let steps: Vec<String> = [
+        ("the-idea", "idea"),
+        ("how-it-moves", "how"),
+        ("the-key-moment", "key"),
+        ("the-trap", "trap"),
+        ("the-cost", "cost"),
+    ]
+    .iter()
+    .map(|(step, tag)| {
+        let question = if *tag == "key" {
+            format!(",\n      \"predict\": {{ \"options\": [{t}, {t}], \"answer\": 0, \"after\": {t} }}")
+        } else {
+            String::new()
+        };
+        format!(
+            "    {{ \"id\": \"{step}\", \"tag\": \"{tag}\",\n      \"title\": {t},\n      \"body\": {t},\n      \"short\": {t},\n      {play}{question} }}"
+        )
+    })
+    .collect();
+    format!(
+        "{{\n  \"topic\": \"{id}\", \"version\": 1, \"minutes\": 4,\n  \"input\": [3, 1, 2],\n  \"steps\": [\n{}\n  ]\n}}\n",
+        steps.join(",\n")
+    )
+}
+
 /// Scaffold `content/learn/<subject>/<id>`. The tracer (TypeScript, in the app) and its
 /// narration keys come next, then `pnpm learn:cases`.
 pub fn new_topic(learn: &Path, subject: &str, id: &str) -> Result<Vec<PathBuf>, String> {
@@ -595,6 +624,7 @@ typescript = \"a = {camel}(a)\"
             "quiz.json".into(),
             "[\n  {\n    \"prompt_en\": \"TODO(kb-pack)\",\n    \"prompt_es\": \"TODO(kb-pack)\",\n    \"options\": [\n      { \"en\": \"TODO(kb-pack)\", \"es\": \"TODO(kb-pack)\" },\n      { \"en\": \"TODO(kb-pack)\", \"es\": \"TODO(kb-pack)\" }\n    ],\n    \"answer\": 0,\n    \"explain_en\": \"TODO(kb-pack)\",\n    \"explain_es\": \"TODO(kb-pack)\"\n  },\n  {\n    \"prompt_en\": \"TODO(kb-pack)\",\n    \"prompt_es\": \"TODO(kb-pack)\",\n    \"options\": [\n      { \"en\": \"TODO(kb-pack)\", \"es\": \"TODO(kb-pack)\" },\n      { \"en\": \"TODO(kb-pack)\", \"es\": \"TODO(kb-pack)\" }\n    ],\n    \"answer\": 1,\n    \"explain_en\": \"TODO(kb-pack)\",\n    \"explain_es\": \"TODO(kb-pack)\"\n  }\n]\n".into(),
         ),
+        ("lesson.json".into(), lesson_template(id)),
     ];
     write_all(&dir, &files)
 }
@@ -898,6 +928,10 @@ mod tests {
             todo.contains(&"topic.toml".to_string()) && todo.contains(&"sample.py".to_string()),
             "{todo:?}"
         );
+        let lesson = std::fs::read_to_string(learn.join("sorting/gnome-sort/lesson.json")).unwrap();
+        let read = crate::lesson::read_lesson(&lesson, "gnome-sort");
+        assert!(read.is_ok(), "the template has a lesson's shape: {read:?}");
+        assert!(todo.contains(&"lesson.json".to_string()));
         let ts = std::fs::read_to_string(learn.join("sorting/gnome-sort/sample.ts")).unwrap();
         assert!(ts.contains("function gnomeSort(") && ts.contains("// @step copy"));
         assert!(

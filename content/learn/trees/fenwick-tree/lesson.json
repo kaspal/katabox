@@ -1,0 +1,43 @@
+{
+  "topic": "fenwick-tree", "version": 1, "minutes": 4, "input": [8, 1, 2, 5, 1, 4, 3, 1, 6, 2, 2, 6, 0, 2, 7, 0],
+  "steps": [
+    { "id": "blocks", "tag": "idea",
+      "title": { "en": "Some slots cover more than others", "es": "Hay casillas que abarcan más" },
+      "body": { "en": "Add 5 to position 2. Slot 3 covers only that value, but slots 4 and 8 include it too, so all three grow by 5.", "es": "Suma 5 a la posición 2. La casilla 3 solo cubre ese valor, pero la 4 y la 8 también lo incluyen: las tres crecen 5." },
+      "tip": { "en": "Slots count from 1 and positions from 0. The label says what a slot covers: slot 4 has [0-3].", "es": "Las casillas se cuentan desde 1 y las posiciones desde 0. La etiqueta dice qué cubre: la casilla 4, [0-3]." },
+      "short": { "en": "add to one value", "es": "sumar a un valor" },
+      "play": { "from": { "key": "start_add" }, "to": { "key": "add", "nth": 3 } } },
+    { "id": "jump", "tag": "try",
+      "title": { "en": "Where does slot 6 send you?", "es": "¿Adónde te manda la casilla 6?" },
+      "body": { "en": "Position 4 gets 3, starting at slot 5. In binary, 5 is 101. Its lowest 1 is worth 1, so slot 5 sends you to 6. And 6 is 110. Which slot is next?", "es": "La posición 4 recibe 3, desde la casilla 5. En binario, 5 es 101. Su 1 más bajo vale 1: la casilla 5 te manda a la 6. Y 6 es 110. ¿Cuál sigue?" },
+      "short": { "en": "read the jump", "es": "leer el salto" },
+      "play": { "from": { "key": "add", "nth": 6 }, "to": { "key": "add", "nth": 6 } },
+      "predict": { "options": [ { "en": "Slot 7", "es": "La 7" }, { "en": "Slot 8", "es": "La 8" }, { "en": "None, it ends", "es": "Ninguna" } ], "answer": 1,
+        "after": { "en": "The lowest 1 in 110 is worth 2, and 6 + 2 = 8. Slot 7 is passed over because it does not cover position 4.", "es": "El 1 más bajo de 110 vale 2, y 6 + 2 = 8. La casilla 7 se salta porque no cubre la posición 4." } } },
+    { "id": "value", "tag": "trap",
+      "title": { "en": "A slot is not a value", "es": "Una casilla no es un valor" },
+      "body": { "en": "Position 6 gets 2, so slots 7 and 8 grow. But slot 6 says 3 while the value at position 5 is 0: a slot holds a block, not one value.", "es": "La posición 6 recibe 2, y crecen las casillas 7 y 8. Pero la 6 dice 3 y el valor de la posición 5 es 0: una casilla guarda un bloque, no un valor." },
+      "tip": { "en": "To get one value back, subtract two totals: the first 6 minus the first 5.", "es": "Para sacar un solo valor, resta dos totales: los 6 primeros menos los 5 primeros." },
+      "short": { "en": "a wrong reading", "es": "una lectura errónea" },
+      "play": { "from": { "key": "start_add", "nth": 3 }, "to": { "key": "add", "nth": 8 } } },
+    { "id": "sum", "tag": "key",
+      "title": { "en": "To add up, walk backwards", "es": "Para sumar, hacia atrás" },
+      "body": { "en": "The sum of the first 7 values starts at slot 7, which is 111. Remove the lowest 1 each time: 110 is 6, 100 is 4, then 0. So 2 + 3 + 5 = 10.", "es": "La suma de los 7 primeros empieza en la casilla 7, que es 111. Quita el 1 más bajo cada vez: 110 es 6, 100 es 4 y luego 0. Así, 2 + 3 + 5 = 10." },
+      "tip": { "en": "The blocks [6], [4-5] and [0-3] touch but never overlap, so nothing is counted twice.", "es": "Los bloques [6], [4-5] y [0-3] se tocan sin pisarse, así que nada se cuenta dos veces." },
+      "short": { "en": "a running total", "es": "un total acumulado" },
+      "play": { "from": { "key": "start_sum" }, "to": { "key": "answer" } } },
+    { "id": "cost", "tag": "cost",
+      "title": { "en": "At most one step per bit", "es": "Como mucho, un paso por bit" },
+      "body": { "en": "The sum of all 8 values reads slot 8 and is done, because 8 is 1000, with a single 1. Every sum or addition is O(log n).", "es": "La suma de los 8 valores lee la casilla 8 y termina, porque 8 es 1000, con un solo 1. Cada suma o cambio cuesta O(log n)." },
+      "tip": { "en": "Pick it for totals that keep changing. For a minimum or a maximum, use a segment tree.", "es": "Elígelo para totales que cambian sin parar. Para un mínimo o un máximo, usa un árbol de segmentos." },
+      "short": { "en": "the shortest walk", "es": "el paseo más corto" },
+      "play": { "from": { "key": "start_sum", "nth": 2 }, "to": { "key": "done" } } }
+  ],
+  "facts": [
+    { "number": 101, "why": "5 in binary" },
+    { "number": 110, "why": "6 in binary" },
+    { "number": 111, "why": "7 in binary" },
+    { "number": 100, "why": "4 in binary" },
+    { "number": 1000, "why": "8 in binary" }
+  ]
+}

@@ -5,10 +5,10 @@
 export type KeyAction = "toggle" | "back" | "forward" | "restart";
 
 /** Controls that use these keys themselves (text entry, sliders, tabs, menus, lists). */
-const OWNS_KEYS =
+export const OWNS_KEYS =
   'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="slider"], [role="tab"], [role="menuitem"], [role="option"], [role="listbox"], [role="combobox"], [role="radio"], [role="dialog"]';
 /** Space and Enter already activate these. */
-const ACTIVATES = 'button, a[href], [role="button"], summary';
+export const ACTIVATES = 'button, a[href], [role="button"], summary';
 
 export function playerKeyAction(e: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey" | "defaultPrevented" | "target">): KeyAction | null {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return null;

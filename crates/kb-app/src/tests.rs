@@ -1256,6 +1256,50 @@ async fn import_keeps_the_newer_record_and_never_downgrades() {
     b.close().await;
 }
 
+/// Lesson progress (`learn.lessons`): each topic keeps the farther side, also when the file
+/// is older; a value of another shape is refused.
+#[tokio::test]
+async fn import_merges_lesson_progress() {
+    let a = app("lessons-a").await;
+    a.set_setting(
+        "learn.lessons",
+        &json!({"lcs": {"step": 5, "done": false}, "trie": {"step": 6, "done": true}}),
+    )
+    .await
+    .unwrap();
+    let dir = crate::testutil::temp_dir("lessons-file");
+    let file = dir.join("a.kbx.json");
+    a.export_to(&file).await.unwrap();
+    let b = app("lessons-b").await;
+    tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+    b.set_setting(
+        "learn.lessons",
+        &json!({"lcs": {"step": 2, "done": true}, "trie": {"step": 1, "done": false}}),
+    )
+    .await
+    .unwrap();
+    let p = b.import_preview_from(&file).await.unwrap();
+    let r = b.import_apply(p.id).await.unwrap();
+    assert_eq!(r.updated, 1, "{r:?}");
+    assert_eq!(
+        b.get_setting("learn.lessons").await.unwrap(),
+        Some(json!({"lcs": {"step": 2, "done": true}, "trie": {"step": 6, "done": true}}))
+    );
+    let p = b.import_preview_from(&file).await.unwrap();
+    assert_eq!(b.import_apply(p.id).await.unwrap().updated, 0);
+
+    let bad = std::fs::read_to_string(&file)
+        .unwrap()
+        .replace("\"step\": 5", "\"step\": 50");
+    std::fs::write(&file, bad).unwrap();
+    assert_eq!(
+        b.import_preview_from(&file).await.unwrap_err().code,
+        AppErrorCode::ImportInvalid
+    );
+    a.close().await;
+    b.close().await;
+}
+
 /// A file written by 1.0.0-beta.1 (`katabox-export/v1`) still imports after v2.
 #[tokio::test]
 async fn a_v1_export_still_imports() {

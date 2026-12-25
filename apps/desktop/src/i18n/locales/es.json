@@ -1316,6 +1316,8 @@
       "topics_one": "{{count}} tema",
       "topics_other": "{{count}} temas",
       "viewed": "{{count}} vistos",
+      "lessons_one": "{{count}} lección terminada",
+      "lessons_other": "{{count}} lecciones terminadas",
       "coming_soon": "Próximamente",
       "progress": "{{viewed}} de {{total}} temas vistos",
       "loading": "Cargando temas…",
@@ -2029,9 +2031,36 @@
     },
     "tabs": {
       "label": "Detalles del tema",
+      "lesson": "Lección",
       "theory": "Teoría",
       "code": "Código",
       "practice": "Práctica"
+    },
+    "lesson": {
+      "label": "Lección guiada",
+      "step": "Paso {{step}} de {{total}}",
+      "next": "Siguiente: {{what}}",
+      "back": "Paso anterior",
+      "again": "Repetir",
+      "controls": "Controles de la animación de la lección",
+      "picture": "Imagen {{at}} de {{total}}",
+      "question": "Tu respuesta",
+      "pick": "Elige una respuesta para seguir",
+      "right": "Correcto.",
+      "wrong": "No exactamente.",
+      "right_answer": "Respuesta correcta",
+      "your_answer": "Tu respuesta, incorrecta",
+      "full_run": "Ver la ejecución completa",
+      "quiz": "Ir a las preguntas",
+      "done": "Lección terminada",
+      "tag": {
+        "idea": "Idea",
+        "how": "Cómo funciona",
+        "key": "Momento clave",
+        "trap": "Trampa",
+        "cost": "Coste",
+        "try": "Tu turno"
+      }
     },
     "code": {
       "language": "Lenguaje del ejemplo",
@@ -3504,7 +3533,9 @@
     "learn": {
       "playPause": "Reproducir o pausar",
       "step": "Paso atrás / adelante",
-      "restart": "Volver a empezar"
+      "restart": "Volver a empezar",
+      "lessonNext": "Lección: paso siguiente",
+      "lessonPick": "Lección: elegir una respuesta"
     }
   },
   "whatsNew": {

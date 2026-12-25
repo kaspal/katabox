@@ -1,7 +1,7 @@
 // A Learn topic (ADR 0029, mockup "Main"): the picker, the stage and the Theory / Code /
-// Practice tabs, in resizable panels (stacked in narrow windows). Lazy-loaded with the
+// Practice tabs (and Lesson first, ADR 0050), in resizable panels (stacked in narrow windows). Lazy-loaded with the
 // engine, the scenes, the tracers and motion.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { GitCompare, PanelLeftClose, PanelLeftOpen } from "lucide-react";
@@ -24,16 +24,20 @@ import { useReadingLinks } from "@/lib/reading";
 import { useSetting } from "@/lib/settings";
 import { canCompare, comparePartners } from "./engine/compare";
 import { playerKeyAction } from "./engine/keys";
-import { useMedia } from "./engine/media";
-import { useLastTopic, useLearnSpeed, useViewed } from "./engine/progress";
+import { useMedia, useReducedMotion } from "./engine/media";
+import { useLastTopic, useLearnSpeed, useLessons, useViewed, type LessonProgress } from "./engine/progress";
 import type { TracerDef } from "./engine/types";
 import { usePlayer } from "./engine/usePlayer";
 import { useTrace } from "./engine/useTrace";
+import { lessonKey } from "./lesson/keys";
+import { LessonTab } from "./lesson/LessonTab";
+import { stretchesOf } from "./lesson/play";
+import { NO_LESSON, NO_STRETCHES, useLesson } from "./lesson/useLesson";
 import { CodeTab, type SampleLang } from "./panels/CodeTab";
 import { PracticeTab } from "./panels/PracticeTab";
 import { TheoryTab } from "./panels/TheoryTab";
 import { CompareView } from "./CompareView";
-import { Stage } from "./Stage";
+import { LessonStage, Stage } from "./Stage";
 import { TopicPicker } from "./TopicPicker";
 import { TRACERS } from "./tracers";
 
@@ -51,6 +55,7 @@ export function TopicPage() {
   const view = useLearnTopic(topic);
   const def = TRACERS[topic];
   const { viewed, markViewed } = useViewed();
+  const { lessons, ready, reached } = useLessons();
 
   const missing =
     (view.isError && isAppError(view.error) && view.error.code === "not_found") ||
@@ -67,7 +72,7 @@ export function TopicPage() {
     );
   }
   if (view.isError) return <ErrorNotice error={view.error} onRetry={() => void view.refetch()} />;
-  if (!view.data || !def) return null;
+  if (!view.data || !def || !ready) return null;
 
   return (
     <TopicView
@@ -76,8 +81,10 @@ export function TopicPage() {
       def={def}
       titles={Object.fromEntries((catalog.data ?? []).flatMap((s) => s.topics.map((x) => [x.id, x.title])))}
       picker={
-        <TopicPicker subjects={catalog.data ?? []} current={{ subject, topic }} viewed={viewed} />
+        <TopicPicker subjects={catalog.data ?? []} current={{ subject, topic }} viewed={viewed} lessons={lessons} />
       }
+      lessonProgress={lessons[topic]}
+      onLesson={(step, done) => reached(topic, step, done)}
       onViewed={() => markViewed(topic)}
     />
   );
@@ -88,6 +95,8 @@ function TopicView({
   def,
   titles,
   picker,
+  lessonProgress,
+  onLesson,
   onViewed,
 }: {
   data: LearnTopicView;
@@ -95,6 +104,9 @@ function TopicView({
   /** Topic titles by id (compare mode names both topics). */
   titles: Record<string, string>;
   picker: React.ReactNode;
+  /** How far this topic's guided lesson was read. */
+  lessonProgress: LessonProgress | undefined;
+  onLesson: (step: number, done?: boolean) => void;
   onViewed: () => void;
 }) {
   const { t } = useTranslation();
@@ -102,7 +114,10 @@ function TopicView({
   const readingLinks = useReadingLinks(topic.id);
   const narrow = useMedia(NARROW);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [tab, setTab] = useState("code");
+  // The guided lesson, unless it is finished or the topic has none; then Code.
+  const stretches = useMemo(() => (topic.lesson ? stretchesOf(topic.lesson, def) : null), [topic.lesson, def]);
+  const lesson = stretches ? topic.lesson : null;
+  const [tab, openTab] = useState(lesson && !lessonProgress?.done ? "lesson" : "code");
   const [lang, setLang] = useState<SampleLang>("python");
   const [layouts, setLayouts] = useSetting<Layouts>("learn.layout", {}, parseLayouts, { mirror: true });
   const layoutTimer = useRef<number | undefined>(undefined);
@@ -145,6 +160,27 @@ function TopicView({
   stepRef.current = player.step;
   useEffect(() => () => saveRef.current(stepRef.current), []);
 
+  // The Lesson tab drives the stage; the full run waits, with its step, input and speed.
+  const still = useReducedMotion();
+  const learning = lesson !== null && tab === "lesson" && !compare;
+  const teacher = useLesson(lesson ?? NO_LESSON, stretches ?? NO_STRETCHES, {
+    active: learning,
+    start: lessonProgress?.done ? 0 : (lessonProgress?.step ?? 0),
+    still,
+    speed,
+    onStep: onLesson,
+    onEnd: () => onLesson((lesson?.steps.length ?? 1) - 1, true),
+  });
+  const setTab = (next: string) => {
+    if (next === "lesson") {
+      player.pause();
+      setCompare(null);
+    }
+    openTab(next);
+  };
+  const lessonRef = useRef({ learning, teacher });
+  lessonRef.current = { learning, teacher };
+
   // Shortcuts while the page is open; focused controls keep their own keys.
   const playerRef = useRef(player);
   playerRef.current = player;
@@ -152,6 +188,17 @@ function TopicView({
     const onKey = (e: KeyboardEvent) => {
       if (compareRef.current) return; // compare mode drives its own player
       const action = playerKeyAction(e);
+      const { learning, teacher } = lessonRef.current;
+      if (learning) {
+        const key = action ? null : lessonKey(e);
+        if (!action && !key) return;
+        if (key?.kind === "pick" && !teacher.canPick(key.option)) return;
+        e.preventDefault();
+        if (action) teacher.act(action);
+        else if (key?.kind === "pick") teacher.pick(key.option);
+        else if (!teacher.asking) teacher.go(teacher.step + 1);
+        return;
+      }
       if (!action) return;
       e.preventDefault();
       playerRef.current[action]();
@@ -216,7 +263,11 @@ function TopicView({
                 <DropdownMenuItem disabled>{t("learn.compare.none_fit")}</DropdownMenuItem>
               )}
               {partners.map((p) => (
-                <DropdownMenuItem key={p.id} onSelect={() => setCompare(p)} data-partner={p.id}>
+                <DropdownMenuItem key={p.id} onSelect={() => {
+                    // Comparing closes the lesson player; its progress stays.
+                    if (tab === "lesson") openTab("code");
+                    setCompare(p);
+                  }} data-partner={p.id}>
                   {titles[p.id] ?? p.id}
                 </DropdownMenuItem>
               ))}
@@ -257,6 +308,8 @@ function TopicView({
       onSpeed={(s) => setSpeed(s)}
       onExit={() => setCompare(null)}
     />
+  ) : learning && stretches ? (
+    <LessonStage def={def} run={stretches[teacher.step]!.run} player={teacher} still={still} maxValue={maxValue} />
   ) : (
     <Stage
       def={def}
@@ -277,11 +330,17 @@ function TopicView({
   const tabs = (
     <Tabs value={tab} onValueChange={setTab} className="flex h-full min-h-0 flex-col gap-0">
       <TabsList variant="line" aria-label={t("learn.tabs.label")} className="w-full justify-start border-b px-3">
+        {lesson && <TabsTrigger value="lesson">{t("learn.tabs.lesson")}</TabsTrigger>}
         <TabsTrigger value="theory">{t("learn.tabs.theory")}</TabsTrigger>
         <TabsTrigger value="code">{t("learn.tabs.code")}</TabsTrigger>
         <TabsTrigger value="practice">{t("learn.tabs.practice")}</TabsTrigger>
       </TabsList>
       <div className="min-h-0 flex-1 overflow-auto">
+        {lesson && (
+          <TabsContent value="lesson" className="min-h-full">
+            <LessonTab lesson={lesson} player={teacher} onFullRun={() => setTab("code")} onQuiz={() => setTab("practice")} />
+          </TabsContent>
+        )}
         <TabsContent value="theory">
           <TheoryTab theory={topic.theory} />
         </TabsContent>

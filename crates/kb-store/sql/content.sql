@@ -176,6 +176,12 @@ CREATE TABLE learn_quiz (
     json     TEXT NOT NULL
 ) WITHOUT ROWID;
 
+-- lesson.json as written (schema 14, ADR 0050), localized at read time.
+CREATE TABLE learn_lessons (
+    topic_id TEXT PRIMARY KEY REFERENCES learn_topics (id),
+    json     TEXT NOT NULL
+) WITHOUT ROWID;
+
 -- Learning paths (schema 7): ordered topic lists shown on Learn home.
 CREATE TABLE learn_paths (
     id       TEXT PRIMARY KEY,

@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Search } from "lucide-react";
+import { BookCheck, Search } from "lucide-react";
 import type { LearnPath, LearnSubject } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { useLearnCatalog, useLearnPaths, useLearnSearch } from "@/lib/queries";
 import { cn } from "@/lib/utils";
-import { useLastTopic, useViewed } from "./engine/progress";
+import { useLastTopic, useLessons, useViewed, type Lessons } from "./engine/progress";
 import { subjectIcon } from "./icons";
 import { ReadingSection } from "./reading/ReadingSection";
 import TopicThumb from "./thumb/TopicThumb";
@@ -52,7 +52,20 @@ function SegmentStrip({ done, next }: { done: boolean[]; next: number }) {
   );
 }
 
-function SubjectCard({ s, viewed }: { s: LearnSubject; viewed: string[] }) {
+/** "✓ 3 lessons done" on a subject or path card; nothing before the first one. */
+function LessonsDone({ topics, lessons }: { topics: string[]; lessons: Lessons }) {
+  const { t } = useTranslation();
+  const count = topics.filter((id) => lessons[id]?.done).length;
+  if (count === 0) return null;
+  return (
+    <span className="inline-flex items-center gap-1" data-testid="lessons-done">
+      <BookCheck aria-hidden className="size-3.5 flex-none text-verdict-accepted" />
+      {t("learn.home.lessons", { count })}
+    </span>
+  );
+}
+
+function SubjectCard({ s, viewed, lessons }: { s: LearnSubject; viewed: string[]; lessons: Lessons }) {
   const { t } = useTranslation();
   const { icon: Icon, tint } = subjectIcon(s.icon);
   const first = s.topics[0];
@@ -69,6 +82,9 @@ function SubjectCard({ s, viewed }: { s: LearnSubject; viewed: string[] }) {
             {first
               ? `${t("learn.home.topics", { count: s.topics.length })} · ${t("learn.home.viewed", { count: seen })}`
               : t("learn.home.coming_soon")}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            <LessonsDone topics={s.topics.map((tp) => tp.id)} lessons={lessons} />
           </p>
         </div>
       </div>
@@ -107,7 +123,7 @@ function SubjectCard({ s, viewed }: { s: LearnSubject; viewed: string[] }) {
 }
 
 /** A learning path: its progress and a link to the first topic not viewed yet. */
-function PathCard({ path, subjects, viewed }: { path: LearnPath; subjects: LearnSubject[]; viewed: string[] }) {
+function PathCard({ path, subjects, viewed, lessons }: { path: LearnPath; subjects: LearnSubject[]; viewed: string[]; lessons: Lessons }) {
   const { t } = useTranslation();
   const subjectOf = (id: string) => subjects.find((s) => s.topics.some((tp) => tp.id === id));
   const titleOf = (id: string) => subjectOf(id)?.topics.find((tp) => tp.id === id)?.title ?? id;
@@ -119,7 +135,10 @@ function PathCard({ path, subjects, viewed }: { path: LearnPath; subjects: Learn
     <article className="flex flex-col gap-2.5 rounded-xl border bg-card p-4" data-path={path.id}>
       <h3 className="text-[15px] font-semibold">{path.title}</h3>
       <p className="text-[13px] leading-snug text-muted-foreground">{path.blurb}</p>
-      <p className="text-xs text-muted-foreground">{t("learn.home.path_progress", { viewed: seen, total: topics.length })}</p>
+      <p className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+        {t("learn.home.path_progress", { viewed: seen, total: topics.length })}
+        <LessonsDone topics={topics} lessons={lessons} />
+      </p>
       <div
         role="progressbar"
         aria-label={t("learn.home.progress", { viewed: seen, total: topics.length })}
@@ -149,6 +168,7 @@ export function LearnHome() {
   const catalog = useLearnCatalog();
   const paths = useLearnPaths();
   const { viewed } = useViewed();
+  const { lessons } = useLessons();
   const [last] = useLastTopic();
   const [playing, setPlaying] = useState(false);
   const [q, setQ] = useState("");
@@ -244,7 +264,7 @@ export function LearnHome() {
           </h2>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3.5" data-testid="paths">
             {paths.data!.map((p) => (
-              <PathCard key={p.id} path={p} subjects={subjects} viewed={viewed} />
+              <PathCard key={p.id} path={p} subjects={subjects} viewed={viewed} lessons={lessons} />
             ))}
           </div>
         </section>
@@ -258,7 +278,7 @@ export function LearnHome() {
         {catalog.isPending && <p className="text-muted-foreground">{t("learn.home.loading")}</p>}
         <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3.5" data-testid="subjects">
           {subjects.map((s) => (
-            <SubjectCard key={s.id} s={s} viewed={viewed} />
+            <SubjectCard key={s.id} s={s} viewed={viewed} lessons={lessons} />
           ))}
         </div>
       </section>

@@ -22,6 +22,7 @@ pub mod focus;
 pub mod journal;
 pub mod kata;
 pub mod learn;
+pub mod lesson;
 #[cfg(test)]
 mod migration_tests;
 pub mod modes;
@@ -50,6 +51,9 @@ pub use learn::{
     LearnComplexity, LearnInput, LearnPack, LearnPath, LearnSample, LearnSubject, LearnTopic,
     LearnTopicSummary, PackPath, PackQuizOption, PackQuizQuestion, PackSubject, PackTopic,
     QuizQuestion,
+};
+pub use lesson::{
+    LESSONS_SETTING, Lesson, LessonAnchor, LessonQuestion, LessonStep, LessonTag, PackLesson,
 };
 pub use modes::{AcceptedSolution, SessionRow, SubmitFact};
 pub use practice::{ActivityRow, DailyPick, INSTALL_ID_SETTING, ListRow, ReviewRow};

@@ -7,15 +7,20 @@ import { useTranslation } from "react-i18next";
 import { Check, Search } from "lucide-react";
 import type { LearnSubject } from "@/bindings";
 import { cn } from "@/lib/utils";
+import type { Lessons } from "./engine/progress";
+import { LessonDone } from "./lesson/LessonDone";
 
 export function TopicPicker({
   subjects,
   current,
   viewed,
+  lessons,
 }: {
   subjects: LearnSubject[];
   current: { subject: string; topic: string };
   viewed: string[];
+  /** Guided lessons finished get a second mark (ADR 0050). */
+  lessons: Lessons;
 }) {
   const { t } = useTranslation();
   const [filter, setFilter] = useState("");
@@ -80,13 +85,16 @@ export function TopicPicker({
                           )}
                         >
                           <span>{tp.title}</span>
-                          {viewed.includes(tp.id) && (
-                            <Check
-                              role="img"
-                              aria-label={t("learn.picker.viewed")}
-                              className="size-3.5 flex-none text-verdict-accepted"
-                            />
-                          )}
+                          <span className="flex flex-none items-center gap-1">
+                            {lessons[tp.id]?.done && <LessonDone />}
+                            {viewed.includes(tp.id) && (
+                              <Check
+                                role="img"
+                                aria-label={t("learn.picker.viewed")}
+                                className="size-3.5 flex-none text-verdict-accepted"
+                              />
+                            )}
+                          </span>
                         </Link>
                       </li>
                     );

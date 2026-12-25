@@ -11,6 +11,7 @@ use sqlx::sqlite::SqliteRow;
 use sqlx::{Row, SqliteConnection};
 
 use crate::content::{ContentDb, UiLang, fts_query};
+use crate::lesson::{Lesson, PackLesson};
 use crate::{Result, StoreError};
 
 /// Every subject and topic to write, already read and validated (kb-pack does that).
@@ -80,6 +81,8 @@ pub struct PackTopic {
     /// Raw sources, `@step` markers included.
     pub samples: Vec<(Language, String)>,
     pub quiz: Vec<PackQuizQuestion>,
+    /// The guided lesson (ADR 0050); kb-pack requires one per topic.
+    pub lesson: Option<PackLesson>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -184,6 +187,8 @@ pub struct LearnTopic {
     pub theory: String,
     pub samples: Vec<LearnSample>,
     pub quiz: Vec<QuizQuestion>,
+    /// The guided lesson (ADR 0050).
+    pub lesson: Option<Lesson>,
 }
 
 pub(crate) fn check_learn(pack: &LearnPack) -> Result<()> {
@@ -317,6 +322,13 @@ pub(crate) async fn insert_learn(conn: &mut SqliteConnection, pack: &LearnPack) 
             .bind(serde_json::to_string(&t.quiz)?)
             .execute(&mut *conn)
             .await?;
+        if let Some(l) = &t.lesson {
+            sqlx::query("INSERT INTO learn_lessons (topic_id, json) VALUES (?, ?)")
+                .bind(&t.id)
+                .bind(serde_json::to_string(l)?)
+                .execute(&mut *conn)
+                .await?;
+        }
     }
     Ok(())
 }
@@ -447,6 +459,14 @@ impl ContentDb {
                 explain: if es { q.explain_es } else { q.explain_en },
             })
             .collect();
+        let lesson =
+            sqlx::query_scalar::<_, String>("SELECT json FROM learn_lessons WHERE topic_id = ?")
+                .bind(id)
+                .fetch_optional(self.pool())
+                .await?
+                .map(|j| serde_json::from_str::<PackLesson>(&j))
+                .transpose()?
+                .map(|l| l.localize(lang));
         Ok(LearnTopic {
             id: t.try_get("id")?,
             subject: t.try_get("subject")?,
@@ -461,6 +481,7 @@ impl ContentDb {
             theory,
             samples,
             quiz,
+            lesson,
         })
     }
 
@@ -547,6 +568,22 @@ pub(crate) mod tests {
                 explain_en: "Because.".into(),
                 explain_es: "Porque.".into(),
             }],
+            lesson: serde_json::from_value(serde_json::json!({
+                "topic": id, "version": 1, "minutes": 4, "input": [5, 3, 8],
+                "steps": [{
+                    "id": "idea", "tag": "idea",
+                    "title": {"en": "Swap", "es": "Cambia"},
+                    "body": {"en": "5 and 3.", "es": "5 y 3."},
+                    "short": {"en": "swap", "es": "cambiar"},
+                    "play": {"from": {"key": "ready"}, "to": {"key": ["swap", "keep"], "nth": -1}},
+                    "predict": {
+                        "options": [{"en": "Yes", "es": "Sí"}, {"en": "No", "es": "No"}],
+                        "answer": 0, "after": {"en": "3 is less.", "es": "3 es menor."}
+                    }
+                }],
+                "facts": [{"number": 2, "why": "two values"}]
+            }))
+            .unwrap(),
         };
         LearnPack {
             subjects: vec![
@@ -720,6 +757,22 @@ pub(crate) mod tests {
         assert_eq!(es.quiz[0].prompt, "¿Siguiente?");
         assert_eq!(es.quiz[0].options[0], "Intercambiar");
         assert_eq!(es.subject_name, "Ordenación");
+        let step = &en.lesson.unwrap().steps[0];
+        assert_eq!((step.title.as_str(), step.tip.as_deref()), ("Swap", None));
+        assert_eq!(
+            step.input,
+            [5, 3, 8],
+            "the lesson's input, when it has no other"
+        );
+        assert_eq!((step.from.nth, step.from.offset), (1, 0));
+        assert_eq!((step.to.keys.len(), step.to.nth), (2, -1));
+        let step = &es.lesson.unwrap().steps[0];
+        assert_eq!(step.body, "5 y 3.");
+        let q = step.question.as_ref().unwrap();
+        assert_eq!(
+            (q.options[0].as_str(), q.after.as_str()),
+            ("Sí", "3 es menor.")
+        );
     }
 
     #[tokio::test]

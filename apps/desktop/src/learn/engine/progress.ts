@@ -1,9 +1,12 @@
 // Learn progress in user.db settings (ADR 0029): `learn.viewed` (topic ids whose animation
 // was watched to the end by playing or stepping), `learn.last` (for Continue) and
-// `learn.speed`. viewed and last travel with an export; speed and layout stay home.
+// `learn.speed`, and the guided lessons' `learn.lessons` (ADR 0050). viewed, last and lessons
+// travel with an export; speed and layout stay home.
 import { useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type { JsonValue } from "@/bindings";
-import { useSetting } from "@/lib/settings";
+import { api } from "@/lib/api";
+import { settingKey, useSetting } from "@/lib/settings";
 import { isSpeed, type Speed } from "./usePlayer";
 
 /** Where Continue resumes. `input` is the input the step belongs to (F5), so the Learn home
@@ -50,4 +53,39 @@ export function useLastTopic() {
 
 export function useLearnSpeed() {
   return useSetting<Speed>("learn.speed", 1, parseSpeed);
+}
+
+/** How far a guided lesson was read: the farthest step (from 0), and whether it was finished.
+ * Finishing one never counts the topic as viewed (ADR 0029 keeps that rule). */
+export type LessonProgress = { step: number; done: boolean };
+export type Lessons = Record<string, LessonProgress>;
+const LESSONS_KEY = "learn.lessons";
+/** Lessons have at most 8 steps; kb-store checks an import with the same limit. */
+const LAST_LESSON_STEP = 7;
+
+export const parseLessons = (v: JsonValue | null): Lessons | undefined => {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return undefined;
+  const out: Lessons = {};
+  for (const [topic, p] of Object.entries(v)) {
+    if (typeof p !== "object" || p === null || Array.isArray(p)) continue;
+    const { step, done } = p as Record<string, JsonValue>;
+    if (typeof step !== "number" || !Number.isInteger(step) || step < 0 || step > LAST_LESSON_STEP) continue;
+    if (typeof done === "boolean") out[topic] = { step, done };
+  }
+  return out;
+};
+
+export function useLessons() {
+  const [lessons, setLessons] = useSetting<Lessons>(LESSONS_KEY, {}, parseLessons);
+  // The page decides which tab to open from this, so it waits for the answer.
+  const { isPending } = useQuery({ queryKey: settingKey(LESSONS_KEY), queryFn: () => api.getSetting(LESSONS_KEY), staleTime: Infinity });
+  const reached = useCallback(
+    (topic: string, step: number, done = false) => {
+      const old = lessons[topic];
+      const next = { step: Math.max(step, old?.step ?? 0), done: done || (old?.done ?? false) };
+      if (!old || old.step !== next.step || old.done !== next.done) setLessons({ ...lessons, [topic]: next });
+    },
+    [lessons, setLessons],
+  );
+  return { lessons, ready: !isPending, reached };
 }

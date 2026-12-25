@@ -1,0 +1,244 @@
+{
+  "topic": "quick-sort",
+  "version": 1,
+  "minutes": 4,
+  "input": [
+    27,
+    43,
+    3,
+    82,
+    10,
+    55,
+    9,
+    38
+  ],
+  "steps": [
+    {
+      "id": "pivot",
+      "tag": "idea",
+      "title": {
+        "en": "One value becomes the pivot",
+        "es": "Un valor será el pivote"
+      },
+      "body": {
+        "en": "Take the last value, 38. Everything else will be compared with it, and only with it.",
+        "es": "Toma el último valor, 38. Todos los demás se comparan con él, y solo con él."
+      },
+      "tip": {
+        "en": "The goal of one pass: smaller values to its left, the rest to its right.",
+        "es": "La meta de una pasada: los menores a su izquierda y el resto a su derecha."
+      },
+      "short": {
+        "en": "choose a pivot",
+        "es": "elegir el pivote"
+      },
+      "play": {
+        "from": {
+          "key": "ready",
+          "nth": 1,
+          "offset": 0
+        },
+        "to": {
+          "key": "pivot",
+          "nth": 1,
+          "offset": 0
+        }
+      }
+    },
+    {
+      "id": "scan",
+      "tag": "how",
+      "title": {
+        "en": "j looks, i collects",
+        "es": "j busca, i reúne"
+      },
+      "body": {
+        "en": "j visits each value once. A value smaller than 38 swaps into position i, and i moves on.",
+        "es": "j visita cada valor una vez. Si es menor que 38, se intercambia a la posición i, e i avanza."
+      },
+      "tip": {
+        "en": "Everything before i is smaller than the pivot.",
+        "es": "Todo lo que está antes de i es menor que el pivote."
+      },
+      "short": {
+        "en": "scan with j",
+        "es": "recorrer con j"
+      },
+      "play": {
+        "from": {
+          "key": [
+            "compare_smaller",
+            "compare_not"
+          ],
+          "nth": 1,
+          "offset": 0
+        },
+        "to": {
+          "key": "place",
+          "nth": 1,
+          "offset": -1
+        }
+      }
+    },
+    {
+      "id": "place",
+      "tag": "try",
+      "title": {
+        "en": "Where does the pivot go?",
+        "es": "¿Adónde va el pivote?"
+      },
+      "body": {
+        "en": "j is done. 27, 3, 10 and 9 are smaller than 38, and they fill the front of the row. Which position should 38 take?",
+        "es": "j terminó. 27, 3, 10 y 9 son menores que 38 y ocupan el principio de la fila. ¿Qué posición le toca a 38?"
+      },
+      "short": {
+        "en": "place the pivot",
+        "es": "colocar el pivote"
+      },
+      "play": {
+        "from": {
+          "key": "place",
+          "nth": 1,
+          "offset": 0
+        },
+        "to": {
+          "key": "place",
+          "nth": 1,
+          "offset": 0
+        }
+      },
+      "predict": {
+        "options": [
+          {
+            "en": "Position 3",
+            "es": "Posición 3"
+          },
+          {
+            "en": "Position 4",
+            "es": "Posición 4"
+          },
+          {
+            "en": "It stays at 7",
+            "es": "Se queda en la 7"
+          }
+        ],
+        "answer": 1,
+        "after": {
+          "en": "Smaller values fill positions 0 to 3, so 38 swaps into position 4, where i ends up. It never moves again.",
+          "es": "Los menores ocupan las posiciones 0 a 3, así que 38 pasa a la posición 4, donde acaba i. Ya no se mueve más."
+        }
+      }
+    },
+    {
+      "id": "sides",
+      "tag": "key",
+      "title": {
+        "en": "Two smaller problems",
+        "es": "Dos problemas más pequeños"
+      },
+      "body": {
+        "en": "Neither side is sorted yet, so do the same thing to each one. A side with one value is already done.",
+        "es": "Ningún lado está ordenado todavía: repite lo mismo en cada uno. Un lado con un solo valor ya está listo."
+      },
+      "tip": {
+        "en": "Nothing needs merging at the end. The array is sorted in place.",
+        "es": "Al final no hay que mezclar nada: el arreglo se ordena en el mismo lugar."
+      },
+      "short": {
+        "en": "each side, again",
+        "es": "cada lado, otra vez"
+      },
+      "play": {
+        "from": {
+          "key": "place",
+          "nth": 1,
+          "offset": 1
+        },
+        "to": {
+          "key": "done",
+          "nth": 1,
+          "offset": 0
+        }
+      }
+    },
+    {
+      "id": "trap",
+      "tag": "trap",
+      "title": {
+        "en": "Sorted input is the trap",
+        "es": "La trampa: datos ya ordenados"
+      },
+      "body": {
+        "en": "If the array is already sorted, the last value is always the biggest. Every pass removes only one value.",
+        "es": "Si el arreglo ya está ordenado, el último valor siempre es el mayor. Cada pasada quita un solo valor."
+      },
+      "tip": {
+        "en": "8 values cost 28 comparisons here. A random pivot makes this very unlikely.",
+        "es": "Aquí 8 valores cuestan 28 comparaciones. Un pivote al azar lo hace muy improbable."
+      },
+      "short": {
+        "en": "the bad case",
+        "es": "el peor caso"
+      },
+      "input": [
+        3,
+        9,
+        10,
+        27,
+        38,
+        43,
+        55,
+        82
+      ],
+      "play": {
+        "from": {
+          "key": "ready",
+          "nth": 1,
+          "offset": 0
+        },
+        "to": {
+          "key": "done",
+          "nth": 1,
+          "offset": 0
+        }
+      },
+      "only": [
+        "pivot",
+        "place",
+        "done"
+      ]
+    },
+    {
+      "id": "cost",
+      "tag": "cost",
+      "title": {
+        "en": "Fast on average",
+        "es": "Rápido en promedio"
+      },
+      "body": {
+        "en": "Good pivots halve the range each time: O(n log n). Bad ones peel off one value at a time: O(n²).",
+        "es": "Un buen pivote parte el tramo por la mitad: O(n log n). Uno malo quita un valor cada vez: O(n²)."
+      },
+      "tip": {
+        "en": "Extra space: O(log n) for the call stack, on average.",
+        "es": "Espacio extra: O(log n) para la pila de llamadas, en promedio."
+      },
+      "short": {
+        "en": "what it costs",
+        "es": "cuánto cuesta"
+      },
+      "play": {
+        "from": {
+          "key": "done",
+          "nth": 1,
+          "offset": 0
+        },
+        "to": {
+          "key": "done",
+          "nth": 1,
+          "offset": 0
+        }
+      }
+    }
+  ]
+}

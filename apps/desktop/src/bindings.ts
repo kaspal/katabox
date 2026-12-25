@@ -3056,7 +3056,11 @@ export type LearnSubject = { id: string; name: string; blurb: string; icon: stri
 /**
  * Everything the topic page shows, in one UI language.
  */
-export type LearnTopic = { id: string; subject: string; subject_name: string; title: string; tags: string[]; complexity: LearnComplexity; problems: string[]; presets: string[]; input: LearnInput; default_input: number[]; theory: string; samples: LearnSample[]; quiz: QuizQuestion[] }
+export type LearnTopic = { id: string; subject: string; subject_name: string; title: string; tags: string[]; complexity: LearnComplexity; problems: string[]; presets: string[]; input: LearnInput; default_input: number[]; theory: string; samples: LearnSample[]; quiz: QuizQuestion[]; 
+/**
+ * The guided lesson (ADR 0050).
+ */
+lesson: Lesson | null }
 export type LearnTopicSummary = { id: string; subject: string; title: string; tags: string[]; 
 /**
  * Linked catalogue problems: a problem page links back here ("See it animated").
@@ -3067,6 +3071,21 @@ problems: string[] }
  * (ids the catalogue no longer has are left out).
  */
 export type LearnTopicView = { topic: LearnTopic; problems: ProblemSummary[] }
+/**
+ * A topic's guided lesson in one language.
+ */
+export type Lesson = { minutes: number; steps: LessonStep[] }
+export type LessonAnchor = { keys: string[]; nth: number; offset: number }
+export type LessonQuestion = { options: string[]; answer: number; after: string }
+export type LessonStep = { id: string; tag: LessonTag; title: string; body: string; tip: string | null; short: string; 
+/**
+ * The input this step's run uses (the lesson's, unless the step has its own).
+ */
+input: number[]; from: LessonAnchor; to: LessonAnchor; only: string[] | null; question: LessonQuestion | null }
+/**
+ * What a lesson step is for; the app translates it.
+ */
+export type LessonTag = "idea" | "how" | "key" | "try" | "trap" | "cost"
 /**
  * Lines `from..=to` of the code that was sent, 1-based.
  */

@@ -1316,6 +1316,8 @@
       "topics_one": "{{count}} topic",
       "topics_other": "{{count}} topics",
       "viewed": "{{count}} viewed",
+      "lessons_one": "{{count}} lesson done",
+      "lessons_other": "{{count}} lessons done",
       "coming_soon": "Coming soon",
       "progress": "{{viewed}} of {{total}} topics viewed",
       "loading": "Loading topics…",
@@ -2029,9 +2031,36 @@
     },
     "tabs": {
       "label": "Topic details",
+      "lesson": "Lesson",
       "theory": "Theory",
       "code": "Code",
       "practice": "Practice"
+    },
+    "lesson": {
+      "label": "Guided lesson",
+      "step": "Step {{step}} of {{total}}",
+      "next": "Next: {{what}}",
+      "back": "Previous step",
+      "again": "Play again",
+      "controls": "Lesson animation controls",
+      "picture": "Picture {{at}} of {{total}}",
+      "question": "Your answer",
+      "pick": "Pick an answer to go on",
+      "right": "Right.",
+      "wrong": "Not quite.",
+      "right_answer": "Right answer",
+      "your_answer": "Your answer, not right",
+      "full_run": "Watch the full run",
+      "quiz": "Go to the quiz",
+      "done": "Lesson done",
+      "tag": {
+        "idea": "Idea",
+        "how": "How it works",
+        "key": "Key moment",
+        "trap": "Trap",
+        "cost": "Cost",
+        "try": "Your turn"
+      }
     },
     "code": {
       "language": "Sample language",
@@ -3504,7 +3533,9 @@
     "learn": {
       "playPause": "Play or pause",
       "step": "Step back / forward",
-      "restart": "Restart"
+      "restart": "Restart",
+      "lessonNext": "Lesson: next step",
+      "lessonPick": "Lesson: pick an answer"
     }
   },
   "whatsNew": {
