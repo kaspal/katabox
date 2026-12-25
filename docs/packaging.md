@@ -110,6 +110,20 @@
     run the cleanup above first, from a copy of the install folder, or reinstall and
     uninstall once, so the AppContainer profile and the folder grants go too.
 
+## KataBox Preview (private test build)
+`pnpm preview:build` builds an installer that sits beside the real KataBox, so a proof can be
+tried without `pnpm dev`. It is never published, tagged or signed.
+
+- `tauri.preview.conf.json` gives it its own product name, identifier (`dev.katabox.preview`), exe
+  (`katabox-preview.exe`), version, icons and installer art. NSIS only, and no installer hooks: it
+  registers no `katabox://` protocol and runs no sandbox cleanup.
+- The cargo feature `preview` gives it its own keychain service, and makes `--uninstall-cleanup`
+  do nothing. `build.rs` takes the identifier from the merged config (`TAURI_CONFIG`).
+- `VITE_KATABOX_PREVIEW=1` adds the canvas graphics (ADR 0049) and the PREVIEW badge.
+- The script stops when a name equals the real app's, before the build and in its result.
+- Still shared: the AppContainer profile `KataBox.Sandbox`, whose name is fixed in kb-runner. The
+  preview creates it when it first runs code, and its uninstall leaves it.
+
 ## Code signing (prepared, off)
 
 Installers are unsigned until the repository is public, so Windows SmartScreen warns on
