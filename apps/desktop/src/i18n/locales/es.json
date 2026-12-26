@@ -1774,7 +1774,8 @@
       "just_changed": "Recién cambiado",
       "in_bucket": "En una cubeta",
       "the_key": "La propia clave",
-      "set_bit": "Bit a 1"
+      "set_bit": "Bit a 1",
+      "given": "Dado al inicio"
     },
     "controls": {
       "label": "Reproducción",

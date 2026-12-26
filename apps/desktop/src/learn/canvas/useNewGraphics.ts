@@ -1,12 +1,9 @@
-// The "New graphics" switch of the proof (ADR 0049): development builds only, for topics
-// that have poses. `import.meta.env.DEV` is a constant, so a production
+// The "New graphics" switch of the proof (ADR 0049): development builds only. `import.meta.env.DEV` is a constant, so a production
 // build drops everything behind it.
 import { useState, useSyncExternalStore } from "react";
 import type { ThemeName } from "@katabox/stage/canvas";
-import type { SceneKind, TracerDef } from "../engine/types";
 
 export const NEW_GRAPHICS_KEY = "katabox.dev.new_graphics";
-const KINDS: readonly SceneKind[] = ["bars", "tree", "grid", "array", "merge", "buckets", "monostack", "slots", "list", "hash", "bits-array", "bits", "growth", "hanoi"];
 
 /** The canvas stage's theme for the app's theme and contrast. */
 export function useCanvasTheme(): ThemeName {
@@ -33,9 +30,9 @@ const readOn = () => {
   }
 };
 
-export function useNewGraphics(def: Pick<TracerDef, "scene">): { offered: boolean; on: boolean; setOn: (on: boolean) => void } {
+export function useNewGraphics(): { offered: boolean; on: boolean; setOn: (on: boolean) => void } {
   const [on, set] = useState(readOn);
-  const offered = import.meta.env.DEV && KINDS.includes(def.scene);
+  const offered = import.meta.env.DEV;
   return {
     offered,
     on: offered && on,

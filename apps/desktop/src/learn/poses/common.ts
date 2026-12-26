@@ -25,6 +25,9 @@ export type SceneContext = {
 };
 /** The largest scale, in pixels per unit: a desktop stage is wider than the phone's these
  * builders were drawn for, so the cap is higher here (52 and 50 there). */
+/** The angle of tables, graphs and rows of text seen from the front: steep enough for a value
+ * to lie inside its tile. */
+export const FRONT = 48;
 export const KMAX = 78;
 
 export type Scene = {

@@ -29,6 +29,13 @@ import { wordsOf } from "./words";
  * with the state's line in high contrast. */
 function Swatch({ entry, theme }: { entry: LegendEntry; theme: ThemeName }) {
   const t = THEMES[theme], [top, side, , line] = t.fam[entry.family], mark = t.hc ? MARKS[entry.family] : undefined, y = entry.raised ? 0 : 3;
+  if (entry.line)
+    return (
+      <svg aria-hidden viewBox="0 0 18 18" className="size-4.5 flex-none" data-family={entry.family}>
+        <path d="M2 14 16 4" stroke={css(line)} strokeWidth="5.5" strokeLinecap="round" strokeDasharray={entry.line === "dashed" ? "3 7" : undefined} />
+        <path d="M2 14 16 4" stroke={css(top)} strokeWidth="3" strokeLinecap="round" strokeDasharray={entry.line === "dashed" ? "3 7" : undefined} />
+      </svg>
+    );
   return (
     <svg aria-hidden viewBox="0 0 18 18" className="size-4.5 flex-none" opacity={entry.faded ? 0.5 : 1} data-family={entry.family}>
       {entry.raised && <path d="M3 16.5h12" stroke={css(line)} strokeWidth="1.5" strokeLinecap="round" />}
@@ -249,6 +256,8 @@ function TopicScene({ def, steps, index, theme, view, onView, pace, quick, class
   // would move when they grow.
   const digits = useMemo(() => Math.max(1, ...steps.map((s) => Math.max(...def.counters.map((c) => String(s.counters[c.slot]).length), 1))), [def, steps]);
   const step = steps[index]!;
+  // Outlines, the plane and tables are drawn from above only: they have no switch.
+  const flat = !!scene.shot.only2d;
   return (
     <>
       <StageBox
@@ -256,7 +265,7 @@ function TopicScene({ def, steps, index, theme, view, onView, pace, quick, class
         scene={scene}
         index={index}
         theme={theme}
-        view={view}
+        view={flat ? "2d" : view}
         still={still}
         pace={pace}
         quick={quick}
@@ -273,8 +282,8 @@ function TopicScene({ def, steps, index, theme, view, onView, pace, quick, class
             </dl>
           )
         }
-        topRight={<ViewSwitch view={view} onView={onView} />}
-        bottomLeft={def.legend.length > 0 && <Colours def={def} theme={theme} />}
+        topRight={!flat && <ViewSwitch view={view} onView={onView} />}
+        bottomLeft={legendOf(def).length > 0 && <Colours def={def} theme={theme} />}
         bottomRight={bottomRight}
       />
       <SceneFallback t={t} step={step} def={def} />

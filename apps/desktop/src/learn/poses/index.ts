@@ -5,19 +5,30 @@ import { boxesOf, fit, padsFor, type Rect, type Shot, type Viewport } from "@kat
 import type { SceneKind, Step, TracerDef } from "../engine/types";
 import { bars } from "./bars";
 import { bits } from "./bits";
+import { board } from "./board";
 import { KMAX, type Scene, type SceneBuilder, type Words } from "./common";
+import { decision } from "./decision";
+import { dp } from "./dp";
+import { graph } from "./graph";
 import { grid } from "./grid";
 import { growth } from "./growth";
 import { hanoi } from "./hanoi";
 import { bitsArray, hash } from "./hash";
+import { heap } from "./heap";
 import { list } from "./list";
+import { plane } from "./plane";
+import { recursion } from "./recursion";
+import { relations } from "./relations";
 import { array, buckets, merge, monostack } from "./rows";
 import { slots } from "./slots";
+import { string } from "./string";
+import { timeline } from "./timeline";
 import { tree } from "./tree";
 
-export const BUILDERS: Partial<Record<SceneKind, SceneBuilder>> = {
+export const BUILDERS: Record<SceneKind, SceneBuilder> = {
   bars, tree, grid,
   array, merge, buckets, monostack, slots, list, hash, "bits-array": bitsArray, bits, growth, hanoi,
+  heap, graph, dp, string, timeline, board, recursion, decision, plane, relations,
 };
 export const hasPoses = (def: Pick<TracerDef, "scene">): boolean => def.scene in BUILDERS;
 

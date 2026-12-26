@@ -135,7 +135,7 @@ function TopicView({
   compareRef.current = compare;
   const partners = comparePartners(def, Object.values(TRACERS), trace.values);
   const maxValue = topic.input.max;
-  const graphics = useNewGraphics(def);
+  const graphics = useNewGraphics();
   const canvasTheme = useCanvasTheme();
   const topicView = useTopicView(topic.id, true);
 

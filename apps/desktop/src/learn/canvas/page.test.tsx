@@ -3,13 +3,17 @@
 // today's stage. jsdom has no canvas, so the context only records; poses and layout have
 // their own tests in `poses/`.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, renderHook, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { THEMES, type Stage } from "@katabox/stage/canvas";
 import { renderApp } from "@/test/renderApp";
 import { useFakeCanvas } from "@/test/fakeCanvas";
 import { apiModule, setFakeApi, useFakeApi } from "@/test/mockApi";
-import type { SceneKind } from "../engine/types";
-import { NEW_GRAPHICS_KEY, useNewGraphics } from "./useNewGraphics";
+import { fakeTopic } from "@/test/fakeLearn";
+import { localize } from "../lesson/check";
+import { lessonFile } from "../lesson/files";
+import { defaultInput } from "../poses/testing";
+import { TRACERS } from "../tracers";
+import { NEW_GRAPHICS_KEY } from "./useNewGraphics";
 
 vi.mock("@/lib/api", async () => (await import("@/test/mockApi")).apiModule);
 
@@ -21,9 +25,9 @@ const stepLabel = () => screen.getByTestId("step-label").textContent;
 const narration = () => screen.getByTestId("narration");
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 /** The full run: the lesson is read, so the page opens on Code. */
-async function open(id = "quick-sort") {
+async function open(id = "quick-sort", subject = "sorting") {
   await apiModule.api.setSetting("learn.lessons", { [id]: { step: 6, done: true } });
-  const app = renderApp(`/learn/sorting/${id}`);
+  const app = renderApp(`/learn/${subject}/${id}`);
   await screen.findByTestId("canvas-stage");
   return app;
 }
@@ -47,6 +51,15 @@ describe("the new stage area", () => {
     expect(stepLabel()).toMatch(/^1 \/ \d+$/);
     expect(await screen.findByTestId("sample-code")).toBeInTheDocument();
     expect(screen.queryByTestId("step-card")).toBeNull();
+  });
+
+  it.each([["backtracking", "subsets"], ["math-geometry", "convex-hull"], ["databases", "group-by"]])("%s/%s is drawn from above only: no switch, whatever view was chosen", async (subject, id) => {
+    const base = fakeTopic("quick-sort", "en")!, def = TRACERS[id]!;
+    vi.mocked(fake().api.learnTopic).mockResolvedValue({ topic: { ...base, id, subject, default_input: defaultInput(def), quiz: [], lesson: localize(lessonFile(subject, id), "en") }, problems: [] });
+    await open(id, subject);
+    expect(screen.queryByTestId("view-switch")).toBeNull();
+    expect(stage().view).toBe("2d");
+    expect(button("Colours")).toBeInTheDocument();
   });
 
   it("the player row and the shortcuts work, and a step moves the canvas", async () => {
@@ -255,11 +268,6 @@ describe("the New graphics switch", () => {
     expect(stepLabel()).toMatch(/^3 \//);
   });
 
-  it("is offered for the ported scenes only", () => {
-    const offered = (scene: SceneKind) => renderHook(() => useNewGraphics({ scene })).result.current.offered;
-    expect(offered("list")).toBe(true);
-    expect(offered("graph")).toBe(false);
-  });
   it.each([["theme", "blueprint", "blueprint"], ["ui.contrast", "high", "paper-hc"]])("%s = %s has its own canvas theme", async (key, value, theme) => {
     await fake().api.setSetting(key, value);
     await open();
