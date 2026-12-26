@@ -49,9 +49,11 @@ export function WideView({ dbg, problem, params, program, code, layout, onLayout
           <ResizablePanel id="wide-code" defaultSize="36" minSize="22">
             <div className="flex h-full min-h-0 flex-col">
               <div className="min-h-0 flex-[3]">{code}</div>
-              <div className="min-h-0 flex-[2] overflow-auto border-t p-3">
-                {stop && <Picker vars={variablesOf(stop)} before={variablesBefore(dbg, stop)} names={names} settings={settings} onChange={setSettings} />}
-              </div>
+              {stop && (
+                <div className="min-h-0 flex-[2] overflow-auto border-t p-3">
+                  <Picker vars={variablesOf(stop)} before={variablesBefore(dbg, stop)} names={names} settings={settings} onChange={setSettings} />
+                </div>
+              )}
             </div>
           </ResizablePanel>
           <ResizableHandle withHandle />
