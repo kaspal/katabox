@@ -70,6 +70,10 @@ it, and the rest followed. This record describes the finished state.
    is orange, lifted and marked "•". Large scenes draw only what is in view. The **wide view** puts
    code and drawings over the workspace in the same session; it is never offered below 1000 px, nor
    for a reference or Side by side.
+18. **Resolution.** The stage draws two canvas pixels per CSS pixel and lowers its quality when the
+   computer is slow. Where that would be more than 4.5 million pixels, as on a maximised 3440 × 1440
+   window, the app passes a fixed scale instead (`learn/canvas/resolution.ts`): a whole number of
+   canvas pixels per screen pixel, so text stays sharp. The automatic quality is then off.
 
 ## What it replaces in ADR 0042
 - **K-D3**, the scene rule (SVG in `--viz-*` tokens through the theme bridge): the canvas stage has
