@@ -92,6 +92,22 @@ describe("Visualize tab (ADR 0027)", () => {
     await waitFor(() => expect(fake.api.debugInspect).toHaveBeenLastCalledWith(1, expect.objectContaining({ visualize: null })));
   });
 
+  it("draws the saved choice also when it loads while the first request is running", async () => {
+    const { fake, user, panel } = await openDebugger();
+    const answer = vi.mocked(fake.api.debugInspect).getMockImplementation()!;
+    let free = () => {};
+    vi.mocked(fake.api.debugInspect).mockImplementationOnce(async (...a) => {
+      await new Promise<void>((r) => (free = r));
+      return answer(...a);
+    });
+    await user.click(within(panel).getByRole("tab", { name: "Visualize" }));
+    const viz = await within(panel).findByTestId("debug-visualize");
+    await user.click(within(viz).getByRole("checkbox", { name: "Draw seen" }));
+    expect(within(viz).queryByTestId("viz-seen")).toBeNull();
+    free();
+    expect(await within(viz).findByTestId("viz-seen")).toHaveAttribute("data-kind", "map");
+  });
+
   it("opens a larger view with its own step controls and zoom", async () => {
     const { user, panel } = await openDebugger();
     await user.click(within(panel).getByRole("tab", { name: "Visualize" }));

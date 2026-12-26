@@ -141,7 +141,7 @@ export function ModelCard({ m, changes, fill }: Props<Model> & { fill?: boolean 
     <figure
       tabIndex={0}
       aria-labelledby={titleId}
-      className={cn("min-w-0 rounded-2xl border bg-card p-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", drawn ? "space-y-2" : "space-y-1", fill && "flex min-h-0 flex-1 flex-col")}
+      className={cn("relative min-w-0 rounded-2xl border bg-card p-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", drawn ? "space-y-2" : "space-y-1", fill && "flex min-h-0 flex-1 flex-col")}
       data-testid={`viz-${m.name}`}
       data-kind={m.kind}
     >

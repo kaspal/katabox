@@ -224,7 +224,7 @@ function tree(m: TreeModel, ch: Changes): Built {
   return {
     extent: { left: Math.max(1, ...cols.map((x) => -x)), right: Math.max(1, ...cols), depth: maxOf(m.nodes.map((n) => n.depth)), chars: charsOf(m.nodes.map((n) => n.text)), deep: maxOf(m.nodes.map((n) => (n.labels.length ? 1 : 0))) },
     draw: (e, kmax) => {
-      const w = widthFor(e.chars!, 1), col = w + 0.3, level = 1.75 + (e.deep ? 0.3 : 0) + (m.heap ? 0.15 : 0), wide = w > 1.05;
+      const w = widthFor(e.chars!, 1), col = Math.max(w + 0.3, Math.min(w + 1.1, 9 / (e.left! + e.right! + 1))), level = 1.75 + (e.deep ? 0.3 : 0) + (m.heap ? 0.15 : 0), wide = w > 1.05;
       const d = draft(), tags: Tag[] = [], edges: Edge[] = [], changed: Point[] = [], pointed: Point[] = [];
       if (m.nodes.length === 0) d.pieces["gap0"] = { x: 0, y: 0, w: 1, d: 1, r: 0.5, h: 0.01, ghost: true, in: 0 };
       m.nodes.forEach((n, i) => {
@@ -252,12 +252,13 @@ function graph(m: GraphModel, ch: Changes): Built {
   const text = (e: GraphModel["edges"][number]) => [e.weight === undefined ? "" : clip(e.weight), e.count > 1 ? `×${e.count}` : ""].filter(Boolean).join(" ");
   const longest = maxOf(m.edges.map((e) => len(text(e))));
   // Wider than high, like the pane; then as large as its closest nodes and edges ask for.
-  const ratio = Math.min(Math.max(aspect, 0.45), 0.7);
+  const ratio = Math.min(Math.max(aspect, 0.45), 0.85);
   let W = 6;
-  const apart = (a: number, b: number) => Math.max(0.05, Math.hypot(((pos[a]!.x - pos[b]!.x) * W) / (w + 0.45), ((pos[a]!.y - pos[b]!.y) * W * ratio) / 1.5));
+  const apart = (a: number, b: number) => Math.max(0.05, Math.hypot(((pos[a]!.x - pos[b]!.x) * W) / (w + 0.45), ((pos[a]!.y - pos[b]!.y) * W * ratio) / 1.6));
   let grow = 0.4;
   for (let a = 0; a < n; a++) for (let b = 0; b < a; b++) grow = Math.max(grow, 1 / apart(a, b));
-  for (const e of m.edges) if (e.a !== e.b && longest) grow = Math.max(grow, (1.5 + longest * 0.09) / apart(e.a, e.b));
+  // An edge needs room for its arrow, and for its text.
+  for (const e of m.edges) if (e.a !== e.b) grow = Math.max(grow, (longest ? 1.6 + longest * 0.09 : 1.4) / apart(e.a, e.b));
   W *= Math.min(grow, 6);
   return {
     extent: { w: W, h: W * ratio, chars, loops: m.edges.some((e) => e.a === e.b) ? 1 : 0 },
@@ -306,6 +307,8 @@ export function vizScene(m: DrawnModel, words: VizWords, changes: Changes = NO_C
   return { ...s, extent, full };
 }
 
+/** A row seen from a corner may ask for this height; a longer one lies straight. */
+const TURNED_MOST = 320;
 const PAD = 14;
 export const VIZ_PAD: [number, number, number, number] = [PAD, PAD, PAD, PAD];
 /** How high a drawing wants its pane to be at this width: its height at the size its width
@@ -322,7 +325,7 @@ export function heightFor(s: Scene, width: number, least: number, most: number):
     return y1 - y0 + shot.room[0] + shot.room[2] + PAD * 2 + 4;
   };
   const flat = Math.max(need(s.shot, 0), need(s.shot, 1)), other = s.wide?.();
-  // The straight arrangement is enough where the turned one would ask for too much.
-  const want = other && flat > most ? Math.max(need(other.shot, 0), need(other.shot, 1)) : flat;
+  // Straight in front is enough where the turned row would ask for much of the pane.
+  const want = other && flat > Math.min(most, TURNED_MOST) ? Math.max(need(other.shot, 0), need(other.shot, 1)) : flat;
   return Math.round(Math.min(most, Math.max(least, want)));
 }

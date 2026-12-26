@@ -121,6 +121,7 @@ export const SAMPLES: Record<string, () => Sample> = {
   "grid 4 by 60": step(of(zero(4, 60), { i: 1, j: 30 }), of(zero(4, 60), { i: 1, j: 31 })),
   "grid 60 by 6": step(of(zero(60, 6), { i: 30, j: 3 }), of(zero(60, 6), { i: 31, j: 3 })),
   "grid 30 by 30": step(of(zero(30, 30)), of(upTo(30, (r) => upTo(30, () => (r === 15 ? 1 : 0))), { i: 15, j: 15 })),
+  "grid 100 by 100": step(of(zero(100, 100)), of(upTo(100, (r) => upTo(100, (c) => (r === 50 ? c : 0))), { i: 50, j: 50 })),
   "grid of big negatives": step(of([BIG, BIG]), of([BIG, [...BIG].reverse()])),
   "list of one": step(listOf([6]), listOf([7], { names: { curr: 0 } })),
   "list of five": step(listOf([1, 2, 3, 4, 5], { names: { slow: 1, fast: 2 } }), listOf([1, 2, 3, 4, 5], { names: { slow: 2, fast: 4 } })),

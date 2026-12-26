@@ -53,6 +53,7 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
   // editor's, so it never takes the editor's breakpoints or current-line highlight.
   const [reference, setReference] = useState(false);
   const running = useRef(false);
+  const missed = useRef(false);
   const nextId = useRef(1);
 
   // A stable empty list: a new [] every render would rebuild the editor's extension.
@@ -180,6 +181,9 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
       setExpanded(e);
       setWatches(w);
       setVisualizeState(z);
+      // Asked while another call runs (a saved choice that loads just after the tab opened):
+      // ask once more when it is back, with what is wanted then.
+      if (running.current) missed.current = true;
       if (session === null || live.current !== session || view?.state.state !== "paused") return Promise.resolve(undefined);
       return guard(async () => {
         setView(await api.debugInspect(session, { frame: f, expand: e, watches: w, visualize: z }));
@@ -187,6 +191,14 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
     },
     [frame, expanded, watches, visualize, session, view, guard],
   );
+
+  const inspectRef = useRef(inspect);
+  inspectRef.current = inspect;
+  useEffect(() => {
+    if (busy || !missed.current) return;
+    missed.current = false;
+    void inspectRef.current({});
+  }, [busy]);
 
   /** Open (names) or close (null) the visualizer: the current stop is shown again with
    * (or without) its snapshot; later steps keep it. `force` asks again with the same
@@ -237,6 +249,7 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
 
   const stop = useCallback(async () => {
     live.current = null;
+    missed.current = false;
     if (view && view.state.state !== "failed") await api.debugEnd(view.session).catch(() => null);
     setView(null);
     setError(null);
