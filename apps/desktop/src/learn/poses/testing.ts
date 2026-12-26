@@ -9,13 +9,14 @@ import { runsOf as lessonRuns } from "../lesson/play";
 import type { Step, TracerDef } from "../engine/types";
 import { TRACERS } from "../tracers";
 import { wordsOf } from "../canvas/words";
-import { hasPoses, sceneOf, type Scene } from ".";
+import { problemsOf, type Viewport } from "@katabox/stage/canvas";
+import { sceneFor, sceneOf, type Scene } from ".";
 
 initI18n("en");
 export const LANGS = ["en", "es", "pt-BR"] as const;
 export type Lang = (typeof LANGS)[number];
-/** Every topic: each scene kind has a builder. */
-export const POSED: readonly TracerDef[] = Object.values(TRACERS).filter(hasPoses);
+/** Every topic. */
+export const POSED: readonly TracerDef[] = Object.values(TRACERS);
 
 export function defaultInput(def: TracerDef): number[] {
   const line = /^default\s*=\s*(\[[\s\S]*?\])/m.exec(topicFile(def.subject, def.id, "topic.toml"))![1]!;
@@ -39,3 +40,8 @@ export function lessonRunsOf(def: TracerDef): { name: string; steps: readonly St
   return [...new Set(lessonRuns(lesson, def))].map((r, k) => ({ name: `lesson run ${k + 1}`, steps: r.steps }));
 }
 export const sceneIn = (lang: Lang, def: TracerDef, steps: readonly Step[]): Scene => sceneOf(def, steps, wordsOf(i18n.getFixedT(lang), def));
+/** What a reader could not see or read of a small scene in its box, over all its steps. */
+export function layoutFaults(scene: Scene, steps: number, view: Viewport, views: readonly ("iso" | "2d")[] = ["iso"]): string[] {
+  const shown = sceneFor(scene, view, []);
+  return Array.from({ length: steps }, (_, k) => views.flatMap((v) => problemsOf(shown.pose(k), shown.shot, view, v, []).map((what) => `${what} | ${v} step ${k}`))).flat();
+}

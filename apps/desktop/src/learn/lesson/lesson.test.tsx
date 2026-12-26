@@ -46,8 +46,8 @@ describe("Lesson tab", () => {
     expect(screen.getByRole("tab", { name: "Lesson" })).toHaveAttribute("aria-selected", "true");
     expect(title()).toHaveTextContent(LESSON.steps[0]!.title.en);
     expect(screen.getByTestId("lesson-step")).toHaveTextContent(`Step 1 of ${LAST + 1}`);
-    expect(screen.getByTestId("lesson-stage")).toBeInTheDocument();
-    expect(screen.queryByTestId("stage")).toBeNull();
+    expect(screen.getByTestId("canvas-lesson")).toBeInTheDocument();
+    expect(screen.queryByTestId("canvas-stage")).toBeNull();
     expect(screen.queryByTestId("narration")).toBeNull();
     expect(screen.queryByRole("slider", { name: "Timeline" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
@@ -80,13 +80,13 @@ describe("Lesson tab", () => {
     await still(async () => {
       const { user } = await open({ "quick-sort": { step: ASK, done: false } });
       expect(screen.getByTestId("lesson-step")).toHaveTextContent(`Step ${ASK + 1} of`);
-      const before = Number(screen.getByTestId("lesson-stage").dataset.frame);
+      const before = Number(screen.getByTestId("canvas-lesson").dataset.frame);
       expect(screen.getByTestId("lesson-next")).toBeDisabled();
       expect(screen.getByTestId("lesson-next")).toHaveTextContent("Pick an answer to go on");
       expect(screen.queryByTestId("lesson-after")).toBeNull();
       const wrong = QUESTION.options.findIndex((_, k) => k !== QUESTION.answer);
       await user.keyboard(String(wrong + 1));
-      expect(Number(screen.getByTestId("lesson-stage").dataset.frame)).toBeGreaterThan(before);
+      expect(Number(screen.getByTestId("canvas-lesson").dataset.frame)).toBeGreaterThan(before);
       expect(screen.getByTestId("lesson-after")).toHaveTextContent("Not quite.");
       expect(screen.getByRole("img", { name: "Right answer" }).closest("button")).toHaveTextContent(QUESTION.options[QUESTION.answer]!.en);
       expect(screen.getByRole("img", { name: "Your answer, not right" })).toBeInTheDocument();
@@ -119,7 +119,7 @@ describe("Lesson tab", () => {
       await user.click(screen.getByRole("tab", { name: "Lesson" }));
       await user.click(screen.getByTestId("lesson-full-run"));
       expect(screen.getByRole("tab", { name: "Code" })).toHaveAttribute("aria-selected", "true");
-      expect(screen.getByTestId("stage")).toBeInTheDocument();
+      expect(screen.getByTestId("canvas-stage")).toBeInTheDocument();
       expect(vi.mocked(fake().api.setSetting).mock.calls.filter(([k]) => k === "learn.viewed")).toHaveLength(0);
     });
   });
@@ -128,10 +128,12 @@ describe("Lesson tab", () => {
     await still(async () => {
       const { user } = await open({ "quick-sort": { step: 0, done: true } });
       expect(screen.getByRole("tab", { name: "Code" })).toHaveAttribute("aria-selected", "true");
-      await user.click(screen.getByRole("button", { name: "Reversed" }));
+      await user.click(screen.getByRole("button", { name: "Your input" }));
+      await user.click(await screen.findByRole("button", { name: "Reversed" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
       await user.click(screen.getByRole("button", { name: "Step forward" }));
       await user.click(screen.getByRole("button", { name: "Step forward" }));
-      await user.selectOptions(screen.getByRole("combobox", { name: "Speed" }), "2");
+      await user.click(screen.getByRole("button", { name: "Speed: 1×" }));
       const label = screen.getByTestId("step-label").textContent;
       const values = screen.getByTestId("scene-fallback").textContent;
       await user.click(screen.getByRole("tab", { name: "Lesson" }));
@@ -140,7 +142,7 @@ describe("Lesson tab", () => {
       await user.click(screen.getByRole("tab", { name: "Code" }));
       expect(screen.getByTestId("step-label").textContent).toBe(label);
       expect(screen.getByTestId("scene-fallback").textContent).toBe(values);
-      expect(screen.getByRole("combobox", { name: "Speed" })).toHaveValue("2");
+      expect(screen.getByRole("button", { name: "Speed: 2×" })).toBeInTheDocument();
       await user.click(screen.getByRole("tab", { name: "Lesson" }));
       expect(title()).toHaveTextContent(LESSON.steps[1]!.title.en);
     });

@@ -14,6 +14,12 @@ const narration = () => screen.getByTestId("narration").textContent;
 const lessonsDone = (...topics: string[]) =>
   apiModule.api.setSetting("learn.lessons", Object.fromEntries(topics.map((id) => [id, { step: 6, done: true }])));
 
+/** "Your input" is a popover on the player's row. */
+async function openInput(user: ReturnType<typeof renderApp>["user"]) {
+  await user.click(screen.getByRole("button", { name: "Your input" }));
+  return screen.findByLabelText(/^Your own input/);
+}
+
 async function openQuickSort(path = "/learn/sorting/quick-sort") {
   await lessonsDone("quick-sort");
   const app = renderApp(path);
@@ -100,11 +106,11 @@ describe("Learn topic page", () => {
   it("renders the stage, the code with markers stripped and the variables", async () => {
     await openQuickSort();
     expect(narration()).toBe("Ready. Press Play, or step through one move at a time.");
-    expect(stepLabel()).toMatch(/^Step 1 of \d+$/);
+    expect(stepLabel()).toMatch(/^1 \/ \d+$/);
     const code = await screen.findByTestId("sample-code");
     expect(code.textContent).toContain("def quick_sort(a, lo, hi):");
     expect(code.textContent).not.toContain("@step");
-    const scene = within(screen.getByTestId("stage")).getByRole("img", { name: /^Values in order: 38, 27, 43/ });
+    const scene = within(screen.getByTestId("canvas-stage")).getByRole("img", { name: /^Values in order: 38, 27, 43/ });
     expect(scene).toBeInTheDocument();
     expect(within(screen.getByTestId("scene-fallback")).getAllByRole("listitem")).toHaveLength(10);
     expect(screen.getByRole("link", { name: /^Quick Sort/ })).toHaveAttribute("aria-current", "page");
@@ -126,7 +132,7 @@ describe("Learn topic page", () => {
     current = screen.getByTestId("sample-code").querySelector('[aria-current="step"]')!;
     expect(current.getAttribute("data-line")).toBe("12");
     await user.click(screen.getByRole("button", { name: "Step back" }));
-    expect(stepLabel()).toMatch(/^Step 2 of/);
+    expect(stepLabel()).toMatch(/^2 \//);
   });
 
   it("Space on the focused Play button toggles exactly once", async () => {
@@ -143,22 +149,22 @@ describe("Learn topic page", () => {
     const { user } = await openQuickSort();
     (document.activeElement as HTMLElement | null)?.blur();
     await user.keyboard("{ArrowRight}{ArrowRight}");
-    expect(stepLabel()).toMatch(/^Step 3 of/);
+    expect(stepLabel()).toMatch(/^3 \//);
     await user.keyboard("{ArrowLeft}");
-    expect(stepLabel()).toMatch(/^Step 2 of/);
+    expect(stepLabel()).toMatch(/^2 \//);
     await user.keyboard("{Home}");
-    expect(stepLabel()).toMatch(/^Step 1 of/);
-    const input = screen.getByLabelText(/^Your own input/);
+    expect(stepLabel()).toMatch(/^1 \//);
+    const input = await openInput(user);
     await user.clear(input);
     await user.type(input, "5 4 {ArrowLeft}{ArrowRight}{Home}");
-    expect(stepLabel()).toMatch(/^Step 1 of/);
+    expect(stepLabel()).toMatch(/^1 \//);
     expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
     expect(input).toHaveValue("5 4 ");
   });
 
   it("explains invalid input instead of clamping it", async () => {
     const { user } = await openQuickSort();
-    const input = screen.getByLabelText(/^Your own input/);
+    const input = await openInput(user);
     const apply = async (text: string) => {
       await user.clear(input);
       await user.type(input, text);
@@ -173,15 +179,16 @@ describe("Learn topic page", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Enter 2 to 16 numbers.");
     await apply("3, 1, 2");
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(within(screen.getByTestId("stage")).getByRole("img", { name: /^Values in order: 3, 1, 2\./ })).toBeInTheDocument();
-    expect(stepLabel()).toBe("Step 1 of 9");
+    expect(within(screen.getByTestId("canvas-stage")).getByRole("img", { name: /^Values in order: 3, 1, 2\./ })).toBeInTheDocument();
+    expect(stepLabel()).toBe("1 / 9");
   });
 
   it("a preset replaces the input and restarts", async () => {
     const { user } = await openQuickSort();
     await user.click(screen.getByRole("button", { name: "Step forward" }));
+    await openInput(user);
     await user.click(screen.getByRole("button", { name: "Reversed" }));
-    expect(stepLabel()).toMatch(/^Step 1 of/);
+    expect(stepLabel()).toMatch(/^1 \//);
     const values = within(screen.getByTestId("scene-fallback"))
       .getAllByRole("listitem")
       .map((li) => Number(/: (\d+),/.exec(li.textContent ?? "")![1]));
@@ -193,7 +200,7 @@ describe("Learn topic page", () => {
     const timeline = screen.getByRole("slider", { name: "Timeline" });
     const last = Number(timeline.getAttribute("max"));
     fireEvent.change(timeline, { target: { value: String(last) } });
-    expect(stepLabel()).toBe(`Step ${last + 1} of ${last + 1}`);
+    expect(stepLabel()).toBe(`${last + 1} / ${last + 1}`);
     const viewedCalls = () =>
       vi.mocked(fake().api.setSetting).mock.calls.filter(([k]) => k === "learn.viewed");
     expect(viewedCalls()).toHaveLength(0);
@@ -259,7 +266,7 @@ describe("Learn topic page", () => {
     expect(within(cmp).getByRole("heading", { level: 3, name: "Quick Sort" })).toBeInTheDocument();
     expect(within(cmp).getByRole("heading", { level: 3, name: "Bubble Sort" })).toBeInTheDocument();
     expect(within(cmp).getAllByTestId("narration")).toHaveLength(2);
-    expect(screen.queryByTestId("stage")).toBeNull();
+    expect(screen.queryByTestId("canvas-stage")).toBeNull();
 
     // One timeline for both: as long as the longer run; the shorter one waits, finished.
     const timeline = within(cmp).getByRole("slider", { name: "Timeline" });
@@ -283,18 +290,15 @@ describe("Learn topic page", () => {
 
     await user.click(within(cmp).getByTestId("compare-exit"));
     expect(screen.queryByTestId("compare")).toBeNull();
-    expect(screen.getByTestId("stage")).toBeInTheDocument();
+    expect(screen.getByTestId("canvas-stage")).toBeInTheDocument();
   });
 
-  it("insertion sort lifts the key above the gap", async () => {
+  it("says that insertion sort lifts the key above the gap", async () => {
     await lessonsDone("insertion-sort");
     const { user } = renderApp("/learn/sorting/insertion-sort");
     await screen.findByRole("heading", { level: 1, name: "Insertion Sort" });
     await user.click(screen.getByRole("button", { name: "Step forward" }));
-    const scene = screen.getByTestId("array-scene");
-    expect(scene.querySelector("[data-lifted]")?.getAttribute("data-id")).toBe("1");
-    expect(scene.querySelector("[data-gap]")).not.toBeNull();
-    expect(within(scene).getByRole("img").getAttribute("aria-label")).toContain("Key 27 lifted above position 1.");
+    expect(screen.getByTestId("canvas-scene").getAttribute("aria-label")).toContain("Key 27 lifted above position 1.");
     expect(within(screen.getByTestId("counters")).getByText("shifts")).toBeInTheDocument();
   });
 

@@ -4,7 +4,7 @@
 // the next unwatched one on the path, else in the catalogue. Thumbnails are the topics' own
 // scenes looping their steps (Stage K4, `learn/thumb/TopicThumb`, lazy): at most one plays
 // at a time (the hovered card, else the first), off-screen ones pause, motion off shows a
-// still frame. The small static SVG per subject family is the loading fallback.
+// still picture. Until they are loaded there is an empty box of the same height.
 import { Suspense, lazy, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -147,7 +147,7 @@ function WatchCard({ pick, subject, playing }: { pick: Pick; subject: LearnSubje
       className={cn(CARD, "relative overflow-hidden transition-colors hover:border-primary/50", pick.kind === "path" && "border-primary/40")}
       data-testid={`watch-${pick.kind}`}
     >
-      <Suspense fallback={<Thumb icon={subject?.icon ?? ""} />}>
+      <Suspense fallback={<div aria-hidden className="h-[110px] bg-panel2" />}>
         <TopicThumb topic={topic.id} playing={playing} height={110} />
       </Suspense>
       <div className="px-4 py-3">
@@ -184,127 +184,5 @@ function WatchCard({ pick, subject, playing }: { pick: Pick; subject: LearnSubje
         </p>
       </div>
     </article>
-  );
-}
-
-type Family = "curve" | "bars" | "graph" | "tree" | "grid" | "strip";
-
-/** Subject icon (content/learn/subjects.toml) → thumbnail family. */
-export function thumbFamily(icon: string): Family {
-  // Complexity, recursion and math (Foundations, Math and geometry).
-  if (["chart-line", "sigma"].includes(icon)) return "curve";
-  if (["chart-column", "trending-up"].includes(icon)) return "bars";
-  if (icon === "graph") return "graph";
-  if (icon === "tree") return "tree";
-  if (["grid", "table", "database"].includes(icon)) return "grid";
-  return "strip";
-}
-
-const v = (name: string) => `var(--viz-${name})`;
-
-function Thumb({ icon }: { icon: string }) {
-  const family = thumbFamily(icon);
-  return (
-    <svg viewBox="0 0 300 110" className="block h-[110px] w-full bg-background" aria-hidden data-family={family}>
-      {family === "curve" && (
-        <>
-          {/* Faint axes, then 1, n and n² rising from the origin. */}
-          <path d="M60 96 H250 M60 96 V14" fill="none" stroke={v("edge")} strokeOpacity={0.35} strokeWidth={1.5} />
-          <path d="M60 88 H244" fill="none" stroke={v("sorted")} strokeWidth={3} strokeLinecap="round" />
-          <path d="M60 96 L244 40" fill="none" stroke={v("compare")} strokeWidth={3} strokeLinecap="round" />
-          <path d="M60 96 Q170 94 214 18" fill="none" stroke={v("swap")} strokeWidth={3} strokeLinecap="round" />
-        </>
-      )}
-      {family === "bars" &&
-        [40, 60, 74, 25, 84, 50, 66, 32].map((h, i) => (
-          <rect
-            key={i}
-            x={40 + i * 28}
-            y={102 - h}
-            width={18}
-            height={h}
-            rx={3}
-            fill={i < 3 ? v("sorted") : i === 3 ? v("compare") : i === 5 ? v("swap") : v("idle")}
-          />
-        ))}
-      {family === "graph" && (
-        <>
-          <g stroke={v("edge")} strokeWidth={2}>
-            <line x1={60} y1={36} x2={150} y2={26} />
-            <line x1={60} y1={36} x2={110} y2={88} />
-            <line x1={150} y1={26} x2={240} y2={50} />
-            <line x1={110} y1={88} x2={200} y2={88} />
-          </g>
-          <line x1={200} y1={88} x2={240} y2={50} stroke={v("sorted")} strokeWidth={3} />
-          {[
-            [60, 36, "sorted"],
-            [150, 26, "sorted"],
-            [110, 88, "compare"],
-            [200, 88, "idle"],
-            [240, 50, "idle"],
-          ].map(([x, y, c]) => (
-            <circle key={`${x}`} cx={x} cy={y} r={11} fill={v("node")} stroke={v(String(c))} strokeWidth={2.5} />
-          ))}
-        </>
-      )}
-      {family === "tree" && (
-        <>
-          <g stroke={v("edge")} strokeWidth={2}>
-            <line x1={150} y1={22} x2={95} y2={56} />
-            <line x1={150} y1={22} x2={205} y2={56} />
-            <line x1={95} y1={56} x2={65} y2={92} />
-            <line x1={95} y1={56} x2={125} y2={92} />
-            <line x1={205} y1={56} x2={235} y2={92} />
-          </g>
-          {[
-            [150, 22, "sorted"],
-            [95, 56, "sorted"],
-            [205, 56, "idle"],
-            [65, 92, "idle"],
-            [125, 92, "compare"],
-            [235, 92, "idle"],
-          ].map(([x, y, c]) => (
-            <circle key={`${x}-${y}`} cx={x} cy={y} r={10} fill={v("node")} stroke={v(String(c))} strokeWidth={2.5} />
-          ))}
-        </>
-      )}
-      {family === "grid" &&
-        Array.from({ length: 28 }, (_, k) => {
-          const r = Math.floor(k / 7);
-          const c = k % 7;
-          const filled = r < 2 || (r === 2 && c < 4);
-          return (
-            <rect
-              key={k}
-              x={24 + c * 38}
-              y={8 + r * 24}
-              width={32}
-              height={18}
-              rx={3}
-              fill={r === 2 && c === 4 ? v("pivot") : filled ? v("idle") : v("out")}
-              opacity={filled || (r === 2 && c === 4) ? 1 : 0.5}
-            />
-          );
-        })}
-      {family === "strip" && (
-        <>
-          {Array.from({ length: 8 }, (_, i) => (
-            <rect
-              key={i}
-              x={34 + i * 30}
-              y={40}
-              width={26}
-              height={26}
-              rx={4}
-              fill={v("node")}
-              stroke={i === 2 || i === 5 ? v("pivot") : v("edge")}
-              strokeWidth={i === 2 || i === 5 ? 2.5 : 1.5}
-            />
-          ))}
-          <path d="M107 84 l6 -10 l6 10 Z" fill={v("ptr-i")} />
-          <path d="M197 84 l6 -10 l6 10 Z" fill={v("ptr-j")} />
-        </>
-      )}
-    </svg>
   );
 }

@@ -28,6 +28,8 @@ export type CanvasSceneProps = {
   cut?: boolean;
   /** How things get from one pose to the next (`travel`). */
   way?: (from: Pose | null, to: Pose) => Pose;
+  /** No floor: a small picture on a card. */
+  bare?: boolean;
   /** What is in view changed: the "whole scene" button follows it. */
   onReach?: (r: Reach) => void;
 };
@@ -51,7 +53,7 @@ function watchRatio(change: () => void): () => void {
   return () => mq.removeEventListener?.("change", on);
 }
 
-export function CanvasScene({ scene, index, theme, view, still, label, pace = 1, quick = false, goesOn = false, cut = false, way = travel, onReach, stage, pad, keepOut }: CanvasSceneProps & Space & { stage: RefObject<Stage | null> }) {
+export function CanvasScene({ scene, index, theme, view, still, label, pace = 1, quick = false, goesOn = false, cut = false, way = travel, bare = false, onReach, stage, pad, keepOut }: CanvasSceneProps & Space & { stage: RefObject<Stage | null> }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const tell = useRef(onReach);
   tell.current = onReach;
@@ -63,7 +65,7 @@ export function CanvasScene({ scene, index, theme, view, still, label, pace = 1,
     const wanted = () => scaleFor(el.clientWidth, el.clientHeight, window.devicePixelRatio || 1);
     let scale = wanted();
     setSize(`${el.clientWidth}x${el.clientHeight}`);
-    const s = new Stage(el, { theme, view, still, pad, keepOut, scale, onReach: () => stage.current && tell.current?.(stage.current.reach) });
+    const s = new Stage(el, { theme, view, still, bare, pad, keepOut, scale, onReach: () => stage.current && tell.current?.(stage.current.reach) });
     stage.current = s;
     // For measuring frames and for screenshots from outside (`kbStage.costs`, `kbStage.busy`).
     // With several on screen, the last one made.

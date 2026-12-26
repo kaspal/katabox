@@ -1354,8 +1354,7 @@
       "in_place": "In place",
       "not_in_place": "Uses extra space",
       "resize": "Resize panels",
-      "cost": "Cost: {{cost}}",
-      "new_graphics": "New graphics"
+      "cost": "Cost: {{cost}}"
     },
     "stage": {
       "label": "Animation",
@@ -1368,8 +1367,6 @@
       "summary_range": "Active range: positions {{lo}} to {{hi}}.",
       "fallback": "Values by position",
       "fallback_item": "Position {{at}}: {{value}}, {{role}}",
-      "positions": "Positions",
-      "pointers": "Pointers",
       "counter": {
         "comparisons": "comparisons",
         "swaps": "swaps",
@@ -1540,12 +1537,7 @@
         "chain": "Result: chain (id, depth)"
       },
       "call_stack": "Call stack",
-      "stack_empty": "empty",
       "peg": "Peg {{peg}}",
-      "growth_x": "n (input size)",
-      "growth_y": "steps",
-      "growth_probe": "Compare at",
-      "growth_readout": "At n = {{n}}, fewest steps first:",
       "fallback_row": "{{label}}: {{values}}",
       "fallback_bucket": "Bucket {{label}}: {{values}}",
       "fallback_peg": "Peg {{peg}}, bottom to top: {{disks}}",
@@ -1559,11 +1551,7 @@
       "fallback_growth": "{{label}}: {{count}} steps at n = {{n}}",
       "left_run": "left",
       "right_run": "right",
-      "stack": "Stack",
       "summary_list": "List, head first: {{values}}.",
-      "wraps": "wraps around",
-      "hash_formula": "key {{key}}: {{key}} mod {{m}} = {{home}}",
-      "bloom_key": "key {{key}} → bits {{positions}}",
       "summary_tree": "Tree nodes, each with its parent in brackets: {{nodes}}.",
       "summary_hash": "Buckets: {{buckets}}.",
       "summary_bits_array": "Bits: {{bits}}.",
@@ -1583,26 +1571,12 @@
       "summary_strings": "{{rows}}.",
       "summary_plane": "Points: {{points}}.",
       "summary_relations": "Tables: {{tables}}. {{result}}.",
-      "tags": {
-        "start": "Start",
-        "compare": "Compare",
-        "move": "Move",
-        "key": "Key",
-        "found": "Found",
-        "place": "Place",
-        "step": "Step",
-        "done": "Done"
-      },
       "view": "View",
       "views": {
         "2d": "2D",
         "iso": "Iso"
       },
       "bigo": {
-        "steps": "{{count}} steps",
-        "steps_one": "{{count}} step",
-        "atScale": "at a million items",
-        "double": "n doubled",
         "years": "> 13.8 × 10⁹ years"
       },
       "colours": "Colours",
@@ -1781,7 +1755,10 @@
       "in_bucket": "In a bucket",
       "the_key": "The key itself",
       "set_bit": "Set bit",
-      "given": "Given"
+      "given": "Given",
+      "left_run": "Left half",
+      "right_run": "Right half",
+      "run": "Run being sorted"
     },
     "controls": {
       "label": "Playback",

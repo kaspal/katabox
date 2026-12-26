@@ -18,6 +18,7 @@ import { list } from "./list";
 import { plane } from "./plane";
 import { recursion } from "./recursion";
 import { relations } from "./relations";
+import { rowScene } from "./row";
 import { array, buckets, merge, monostack } from "./rows";
 import { slots } from "./slots";
 import { string } from "./string";
@@ -29,13 +30,25 @@ export const BUILDERS: Record<SceneKind, SceneBuilder> = {
   array, merge, buckets, monostack, slots, list, hash, "bits-array": bitsArray, bits, growth, hanoi,
   heap, graph, dp, string, timeline, board, recursion, decision, plane, relations,
 };
-export const hasPoses = (def: Pick<TracerDef, "scene">): boolean => def.scene in BUILDERS;
 
-/** The scene of one run; each pose is built once. */
-export function sceneOf(def: TracerDef, steps: readonly Step[], words: Words): Scene {
-  const build = BUILDERS[def.scene];
-  if (!build) throw new Error(`no poses for scene "${def.scene}"`);
-  return remember(build({ def, steps, words }));
+/** Side by side there is room for one row only: values waiting in a bucket or a buffer
+ * keep their place in it, faded, and those being compared there are marked in the row. */
+const inRow = (s: Step): Step => {
+  if (!s.buckets && !s.aux) return s;
+  const { hidden, aux, ...rest } = s, away = new Set(hidden ?? []), roles = { ...s.roles };
+  s.items.forEach((it, p) => {
+    if (!away.has(it.id)) return;
+    const k = aux ? aux.cells.findIndex((c) => c?.id === it.id) : -1, role = aux?.roles?.[k];
+    roles[p] = role && role !== "idle" ? role : "out";
+  });
+  return { ...rest, roles };
+};
+
+/** The scene of one run; each pose is built once. `compare`: beside another topic, where all
+ * sorts are bars, so their progress shows from afar. */
+export function sceneOf(def: TracerDef, steps: readonly Step[], words: Words, compare = false): Scene {
+  if (compare && def.compareGroup === "sort") return remember(rowScene({ def, steps: steps.map(inRow), words, compare }, { bars: true }));
+  return remember(BUILDERS[def.scene]({ def, steps, words, compare }));
 }
 function remember(scene: Scene): Scene {
   const poses = new Map<number, ReturnType<Scene["pose"]>>();

@@ -1,7 +1,6 @@
 // Zoom and pan: the page keeps the wheel until Ctrl is held or the scene was clicked.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Stage, type Pose, type Shot } from "@katabox/stage/canvas";
-import { useFakeCanvas } from "@/test/fakeCanvas";
 import { bindZoom, wheelFactor, wholeScene, zoomKey } from "./zoom";
 
 const shot: Shot = { box: [-1, 9, -1, 1, 0, 1], flat: "top", yaw: 45, room: [0, 0, 0, 0], text: { fs: 0.5, at: "front" } };
@@ -9,7 +8,6 @@ const long: Shot = { ...shot, box: [-1, 80, -1, 1, 0, 1] };
 const pose: Pose = { pieces: { a: { x: 0, y: 0 }, b: { x: 8, y: 0 } } };
 
 describe("zoom and pan", () => {
-  useFakeCanvas();
   let el: HTMLCanvasElement, s: Stage, off: () => void;
   const open = (of: Shot = shot) => {
     s?.destroy();

@@ -1,7 +1,7 @@
-// The stage area of a topic page with the new graphics (ADR 0049, mockup 1): the scene
-// fills the pane with its controls on it, then the narration and one player row. Same
-// player, input and texts as `../Stage.tsx`. Loaded lazily, never in production builds.
-import { useMemo, useState, type ReactNode } from "react";
+// The stage area of a topic page (ADR 0049): the scene fills the pane with its controls on
+// it, then the narration and one player row. Its parts also make up the Lesson tab's stage
+// and Compare.
+import { useId, useMemo, useState, type ReactNode } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Pause, PencilLine, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
@@ -12,11 +12,11 @@ import { cn } from "@/lib/utils";
 import { useReducedMotion } from "../engine/media";
 import type { Step, TracerDef } from "../engine/types";
 import { SPEEDS, type Player } from "../engine/usePlayer";
-import type { TopicView } from "../iso/useTopicView";
+import type { TopicView } from "./useTopicView";
 import { sceneOf } from "../poses";
 import { legendOf, type LegendEntry } from "../poses/legend";
-import { SceneFallback, sceneSummary } from "../scenes/common";
-import { InputRow, type InputRowProps } from "../Stage";
+import { SceneFallback, sceneSummary } from "./describe";
+import { InputRow, type InputRowProps } from "./InputRow";
 import { lessonPace, PACE } from "./pace";
 import type { Run } from "../lesson/play";
 import type { LessonPlayer } from "../lesson/useLesson";
@@ -49,8 +49,8 @@ function Swatch({ entry, theme }: { entry: LegendEntry; theme: ThemeName }) {
 }
 
 /** The Colours button; the legend opens above it. */
-function Colours({ def, theme }: { def: TracerDef; theme: ThemeName }) {
-  const { t } = useTranslation();
+function Colours({ def, theme, compare }: { def: TracerDef; theme: ThemeName; compare?: boolean }) {
+  const { t } = useTranslation(), id = useId();
   const [open, setOpen] = useState(false);
   return (
     <div
@@ -60,8 +60,8 @@ function Colours({ def, theme }: { def: TracerDef; theme: ThemeName }) {
       }}
     >
       {open && (
-        <ul id="stage-colours" aria-label={t("learn.stage.legend")} className={cn("grid gap-1.5 rounded-2xl bg-popover px-4 py-3 text-[13px]", SOFT)}>
-          {legendOf(def).map((e) => (
+        <ul id={id} aria-label={t("learn.stage.legend")} className={cn("grid gap-1.5 rounded-2xl bg-popover px-4 py-3 text-[13px]", SOFT)}>
+          {legendOf(def, compare).map((e) => (
             <li key={e.name} className="flex items-center gap-2">
               <Swatch entry={e} theme={theme} />
               {t(`learn.roles.${e.name}` as "learn.title")}
@@ -69,7 +69,7 @@ function Colours({ def, theme }: { def: TracerDef; theme: ThemeName }) {
           ))}
         </ul>
       )}
-      <button type="button" aria-expanded={open} aria-controls={open ? "stage-colours" : undefined} onClick={() => setOpen((o) => !o)} className={cn(CONTROL, "h-10 bg-popover px-3.5 text-sm")}>
+      <button type="button" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((o) => !o)} className={cn(CONTROL, "h-10 bg-popover px-3.5 text-sm")}>
         {t("learn.stage.colours")}
       </button>
     </div>
@@ -79,8 +79,9 @@ function Colours({ def, theme }: { def: TracerDef; theme: ThemeName }) {
 const sentence = (t: TFunction, step: Step) => t(`learn.narration.${step.narration.key}` as "learn.title", step.narration.params ?? {}) as string;
 
 /** The narration, with room kept for the longest sentence of the run (the longest few by
- * letters, since which one takes most lines depends on the width). */
-function Narration({ steps, step }: { steps: readonly Step[]; step: Step }) {
+ * letters, since which one takes most lines depends on the width). One narration per page is
+ * read out (`live`). */
+export function Narration({ steps, step, live = true }: { steps: readonly Step[]; step: Step; live?: boolean }) {
   const { t } = useTranslation();
   const longest = useMemo(() => [...new Set(steps.map((s) => sentence(t, s)))].sort((a, b) => b.length - a.length).slice(0, 5), [steps, t]);
   return (
@@ -90,7 +91,7 @@ function Narration({ steps, step }: { steps: readonly Step[]; step: Step }) {
           {text}
         </span>
       ))}
-      <p aria-live="polite" className="col-start-1 row-start-1" data-testid="narration">
+      <p aria-live={live ? "polite" : "off"} className="col-start-1 row-start-1" data-testid="narration">
         {sentence(t, step)}
       </p>
     </div>
@@ -114,7 +115,7 @@ function Control({ label, keys, className, onClick, children }: { label: string;
   );
 }
 
-function PlayerRow({ player, total, children }: { player: Player; total: number; children: ReactNode }) {
+export function PlayerRow({ player, total, children }: { player: Player; total: number; children: ReactNode }) {
   const { t } = useTranslation();
   const playing = player.playing;
   const speed = t("learn.controls.speed");
@@ -170,7 +171,7 @@ function PlayerRow({ player, total, children }: { player: Player; total: number;
 
 /** "Your input": the presets and the fields of today's input row, in a popover. It closes
  * once an input is accepted, so the new run is in view; an error keeps it open. */
-function YourInput(props: InputRowProps) {
+export function YourInput(props: InputRowProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const label = t("learn.input.own");
@@ -195,7 +196,6 @@ function YourInput(props: InputRowProps) {
         <Popover.Content align="end" sideOffset={8} collisionPadding={12} aria-label={label} className={cn("z-50 w-[min(26rem,calc(100vw-2rem))] rounded-2xl bg-popover p-4 text-popover-foreground outline-none", SOFT)}>
           <InputRow
             {...props}
-            stacked
             onPreset={(id) => {
               const ok = props.onPreset(id);
               if (ok) setOpen(false);
@@ -225,14 +225,16 @@ type SceneProps = {
   quick?: boolean;
   className?: string;
   bottomRight?: ReactNode;
+  /** Beside another topic: simpler pictures, and one view switch for both, elsewhere. */
+  compare?: boolean;
 };
 
 /** The scene of a run with its counters, the view switch and the colours on it, and the same
  * picture as text. */
-function TopicScene({ def, steps, index, theme, view, onView, pace, quick, className, bottomRight }: SceneProps) {
+export function TopicScene({ def, steps, index, theme, view, onView, pace, quick, className, bottomRight, compare = false }: SceneProps) {
   const { t } = useTranslation();
   const still = useReducedMotion();
-  const scene = useMemo(() => sceneOf(def, steps, wordsOf(t, def)), [def, steps, t]);
+  const scene = useMemo(() => sceneOf(def, steps, wordsOf(t, def), compare), [def, steps, t, compare]);
   // Room for the longest number of the run: the scene keeps clear of the counters, so it
   // would move when they grow.
   const digits = useMemo(() => Math.max(1, ...steps.map((s) => Math.max(...def.counters.map((c) => String(s.counters[c.slot]).length), 1))), [def, steps]);
@@ -263,8 +265,8 @@ function TopicScene({ def, steps, index, theme, view, onView, pace, quick, class
             </dl>
           )
         }
-        topRight={!flat && <ViewSwitch view={view} onView={onView} />}
-        bottomLeft={legendOf(def).length > 0 && <Colours def={def} theme={theme} />}
+        topRight={!flat && !compare && <ViewSwitch view={view} onView={onView} />}
+        bottomLeft={legendOf(def, compare).length > 0 && <Colours def={def} theme={theme} compare={compare} />}
         bottomRight={bottomRight}
       />
       <SceneFallback t={t} step={step} def={def} />
@@ -284,9 +286,9 @@ export type CanvasStageProps = {
   onView: (v: TopicView) => void;
   /** Stacked page (narrow window): the scene gets a height of its own. */
   narrow: boolean;
-} & Omit<InputRowProps, "def" | "stacked">;
+} & Omit<InputRowProps, "def">;
 
-export default function CanvasStage({ def, steps, player, theme, view, onView, narrow, ...input }: CanvasStageProps) {
+export function CanvasStage({ def, steps, player, theme, view, onView, narrow, ...input }: CanvasStageProps) {
   const { t } = useTranslation();
   const index = Math.min(player.step, steps.length - 1), mode = narrow ? "narrow" : "wide";
   return (

@@ -9,7 +9,7 @@ import { CanvasScene, type CanvasSceneProps, type Reach, type Space } from "./Ca
 import { SOFT } from "./look";
 import { wholeScene } from "./zoom";
 
-const PAD: Space["pad"] = [24, 24, 24, 24];
+const PAD: Space["pad"] = [24, 24, 24, 24], SMALL_PAD: Space["pad"] = [10, 12, 10, 12];
 
 /** Where the controls lie, in px from the box's corner. */
 export function measureKeepOut(box: HTMLElement): Rect[] {
@@ -23,13 +23,14 @@ export function measureKeepOut(box: HTMLElement): Rect[] {
     .filter((r) => r.w > 0 && r.h > 0);
 }
 
-type Props = CanvasSceneProps & { topLeft?: ReactNode; topRight?: ReactNode; bottomLeft?: ReactNode; bottomRight?: ReactNode; className?: string };
+type Props = CanvasSceneProps & { topLeft?: ReactNode; topRight?: ReactNode; bottomLeft?: ReactNode; bottomRight?: ReactNode; className?: string; /** A little picture: less air around it, and the "whole scene" button is an icon. */ small?: boolean };
 
-export function StageBox({ topLeft, topRight, bottomLeft, bottomRight, className, ...scene }: Props) {
+export function StageBox({ topLeft, topRight, bottomLeft, bottomRight, className, small = false, ...scene }: Props) {
   const { t } = useTranslation();
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [reach, setReach] = useState<Reach>({ whole: true, moved: false, fits: true });
+  const words = reach.whole ? t("learn.stage.follow") : t("learn.stage.whole");
   const onReach = (r: Reach) => setReach((was) => (was.whole === r.whole && was.moved === r.moved && was.fits === r.fits ? was : r));
   const [keepOut, setKeepOut] = useState<Rect[]>([]);
   useLayoutEffect(() => {
@@ -47,19 +48,19 @@ export function StageBox({ topLeft, topRight, bottomLeft, bottomRight, className
   }, [!!topLeft, !!topRight, !!bottomLeft, !!bottomRight, reach.whole, reach.moved, reach.fits]);
   return (
     <div ref={box} className={cn("relative overflow-hidden", className)} data-testid="stage-box">
-      <CanvasScene {...scene} stage={stage} onReach={onReach} pad={PAD} keepOut={keepOut} />
+      <CanvasScene {...scene} stage={stage} onReach={onReach} pad={small ? SMALL_PAD : PAD} keepOut={keepOut} />
       {topLeft && (
         <div data-keep className="pointer-events-none absolute top-4 left-6">
           {topLeft}
         </div>
       )}
-      <div className="absolute top-3.5 right-5 flex items-center gap-2">
+      <div className={cn("absolute flex items-center gap-2", small ? "top-1.5 right-1.5" : "top-3.5 right-5")}>
         {/* Only the scene that never fits has to keep clear of it: for the others it comes and
             goes with the zoom, and the scene must not move for it. */}
         {(!reach.whole || reach.moved) && (
-          <button type="button" aria-keyshortcuts="0" onClick={() => stage.current && wholeScene(stage.current)} {...(reach.fits ? {} : { "data-keep": true })} className={cn("flex h-11 items-center gap-2 rounded-2xl bg-popover px-3.5 text-sm font-semibold hover:bg-accent", SOFT)} data-testid="whole-scene">
+          <button type="button" aria-keyshortcuts="0" onClick={() => stage.current && wholeScene(stage.current)} {...(reach.fits ? {} : { "data-keep": true })} className={cn("flex items-center gap-2 bg-popover text-sm font-semibold hover:bg-accent", small ? "size-8 justify-center rounded-lg" : "h-11 rounded-2xl px-3.5", SOFT)} title={small ? words : undefined} aria-label={small ? words : undefined} data-testid="whole-scene">
             {reach.whole ? <Minimize2 aria-hidden className="size-4" /> : <Maximize2 aria-hidden className="size-4" />}
-            {reach.whole ? t("learn.stage.follow") : t("learn.stage.whole")}
+            {!small && words}
           </button>
         )}
         {topRight && <div data-keep>{topRight}</div>}

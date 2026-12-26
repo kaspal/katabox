@@ -3,7 +3,7 @@ import type { TFunction } from "i18next";
 import { noteText } from "../engine/notes";
 import type { TracerDef } from "../engine/types";
 import type { Words } from "../poses";
-import { roleName } from "../scenes/common";
+import { roleName } from "./describe";
 
 export function wordsOf(t: TFunction, def: Pick<TracerDef, "id" | "roleLabels">): Words {
   const stage = (key: string, params?: Record<string, string | number>) => t(`learn.stage.${key}` as "learn.title", params ?? {});

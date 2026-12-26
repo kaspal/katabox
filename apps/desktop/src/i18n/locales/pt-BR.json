@@ -1354,8 +1354,7 @@
       "in_place": "No próprio lugar",
       "not_in_place": "Usa espaço extra",
       "resize": "Redimensionar painéis",
-      "cost": "Custo: {{cost}}",
-      "new_graphics": "Gráficos novos"
+      "cost": "Custo: {{cost}}"
     },
     "stage": {
       "label": "Animação",
@@ -1368,8 +1367,6 @@
       "summary_range": "Trecho ativo: posições {{lo}} a {{hi}}.",
       "fallback": "Valores por posição",
       "fallback_item": "Posição {{at}}: {{value}}, {{role}}",
-      "positions": "Posições",
-      "pointers": "Ponteiros",
       "counter": {
         "comparisons": "comparações",
         "swaps": "trocas",
@@ -1540,12 +1537,7 @@
         "chain": "Resultado: chain (id, depth)"
       },
       "call_stack": "Pilha de chamadas",
-      "stack_empty": "vazia",
       "peg": "Haste {{peg}}",
-      "growth_x": "n (tamanho da entrada)",
-      "growth_y": "passos",
-      "growth_probe": "Comparar em",
-      "growth_readout": "Com n = {{n}}, do menor para o maior número de passos:",
       "fallback_row": "{{label}}: {{values}}",
       "fallback_bucket": "Balde {{label}}: {{values}}",
       "fallback_peg": "Haste {{peg}}, de baixo para cima: {{disks}}",
@@ -1559,11 +1551,7 @@
       "fallback_growth": "{{label}}: {{count}} passos com n = {{n}}",
       "left_run": "esquerda",
       "right_run": "direita",
-      "stack": "Pilha",
       "summary_list": "Lista, a partir da cabeça: {{values}}.",
-      "wraps": "volta ao início",
-      "hash_formula": "chave {{key}}: {{key}} mod {{m}} = {{home}}",
-      "bloom_key": "chave {{key}} → bits {{positions}}",
       "summary_tree": "Nós da árvore, cada um com seu pai entre colchetes: {{nodes}}.",
       "summary_hash": "Baldes: {{buckets}}.",
       "summary_bits_array": "Bits: {{bits}}.",
@@ -1583,26 +1571,12 @@
       "summary_strings": "{{rows}}.",
       "summary_plane": "Pontos: {{points}}.",
       "summary_relations": "Tabelas: {{tables}}. {{result}}.",
-      "tags": {
-        "start": "Início",
-        "compare": "Comparar",
-        "move": "Mover",
-        "key": "Chave",
-        "found": "Achado",
-        "place": "Colocar",
-        "step": "Passo",
-        "done": "Pronto"
-      },
       "view": "Visão",
       "views": {
         "2d": "2D",
         "iso": "Iso"
       },
       "bigo": {
-        "steps": "{{count}} passos",
-        "steps_one": "{{count}} passo",
-        "atScale": "com um milhão de itens",
-        "double": "n dobrado",
         "years": "> 13.8 × 10⁹ anos"
       },
       "colours": "Cores",
@@ -1781,7 +1755,10 @@
       "in_bucket": "Em um balde",
       "the_key": "A própria chave",
       "set_bit": "Bit em 1",
-      "given": "Dado no início"
+      "given": "Dado no início",
+      "left_run": "Metade esquerda",
+      "right_run": "Metade direita",
+      "run": "Bloco em ordenação"
     },
     "controls": {
       "label": "Reprodução",

@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import { useTranslation } from "react-i18next";
 import type { Pose, Stage } from "@katabox/stage/canvas";
 import { CanvasScene, type Reach } from "@/learn/canvas/CanvasScene";
-import { useCanvasTheme } from "@/learn/canvas/useNewGraphics";
+import { useCanvasTheme } from "@/learn/canvas/useCanvasTheme";
 import { useReducedMotion } from "@/learn/engine/media";
 import { enter, travel } from "@/learn/poses/travel";
 import { cn } from "@/lib/utils";

@@ -1,7 +1,7 @@
 // Iso or 2D: on the Learn stage, and over the debugger's drawings.
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import type { TopicView } from "../iso/useTopicView";
+import type { TopicView } from "./useTopicView";
 import { SOFT } from "./look";
 
 export function ViewSwitch({ view, onView, small }: { view: TopicView; onView: (v: TopicView) => void; small?: boolean }) {

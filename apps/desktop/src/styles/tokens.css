@@ -84,8 +84,6 @@
 
   /* Visualizer (ADR 0027): node fill, links and outlines, pointer labels, changes since the
      previous step (always with a dashed outline and a marker too) */
-  --viz-node: #f3ebdc;
-  --viz-edge: #6e675b;
   --viz-pointer: #2a62b8;
   --viz-changed: #a8481c;
 
@@ -93,19 +91,7 @@
      fade, always with the range band and text too), pointer labels (text, ≥ 4.5:1), the
      active range band and the current code line. Roles also differ by outline, lift and
      legend label, never by color alone. */
-  --viz-idle: #7d7259;
-  --viz-out: #e2d8c4;
-  --viz-pivot: #3b72bd;
-  --viz-compare: #d4780f;
-  --viz-swap: #a8301f;
-  --viz-sorted: #2b8045;
-  --viz-key: #6f52d0;
-  --viz-range: #f3ebdc;
   --viz-code-line: #dbe9fb;
-  --viz-ptr-pivot: #2a62b8;
-  --viz-ptr-i: #18675f;
-  --viz-ptr-j: #a8481c;
-  --viz-ptr-key: #6a4bc4;
 
   /* Stage families (packages/stage PAPER) and their marks */
   --on-fam: #26231f;
@@ -230,24 +216,10 @@
   --chart-you: #6aa8ff;
   --chart-ref: #ffa25c;
 
-  --viz-node: #24272c;
-  --viz-edge: #aaa396;
   --viz-pointer: #6aa8ff;
   --viz-changed: #ffa25c;
 
-  --viz-idle: #8a8478;
-  --viz-out: #33363d;
-  --viz-pivot: #6aa8ff;
-  --viz-compare: #ffc24b;
-  --viz-swap: #ff6b5e;
-  --viz-sorted: #4fe08a;
-  --viz-key: #b59cff;
-  --viz-range: #22252b;
   --viz-code-line: #22344d;
-  --viz-ptr-pivot: #8fbcff;
-  --viz-ptr-i: #6fd0c4;
-  --viz-ptr-j: #ffc27a;
-  --viz-ptr-key: #c9b5ff;
 
   --on-fam: #16171a;
   --fam-blue-top: #a9cbff;
@@ -345,24 +317,10 @@
   --chart-you: #4cc9ff;
   --chart-ref: #ffb15c;
 
-  --viz-node: #13264a;
-  --viz-edge: #8ea6cc;
   --viz-pointer: #4cc9ff;
   --viz-changed: #ffb15c;
 
-  --viz-idle: #6f8bb8;
-  --viz-out: #203a66;
-  --viz-pivot: #7fb0f0;
-  --viz-compare: #ffc24b;
-  --viz-swap: #ff6b7a;
-  --viz-sorted: #3ee6a0;
-  --viz-key: #b29bff;
-  --viz-range: #13264a;
   --viz-code-line: #163a63;
-  --viz-ptr-pivot: #8fd3ff;
-  --viz-ptr-i: #6fe0d0;
-  --viz-ptr-j: #ffc27a;
-  --viz-ptr-key: #c2b0ff;
 
   --on-fam: #eaf3ff;
   --fam-blue-top: #2a5fae;

@@ -1,7 +1,8 @@
 import "@testing-library/jest-dom/vitest";
-import { afterEach, beforeEach, vi } from "vitest";
+import { afterEach, vi } from "vitest";
 import { cleanup, configure } from "@testing-library/react";
 import { initI18n } from "@/i18n";
+import { fakeContext } from "./fakeCanvas";
 
 // jsdom lacks a few browser APIs that Radix, cmdk and the virtualizer use.
 class ResizeObserverStub {
@@ -18,6 +19,8 @@ Element.prototype.scrollTo ??= function () {} as typeof Element.prototype.scroll
 Range.prototype.getClientRects ??= () => ({ length: 0, item: () => null, [Symbol.iterator]: [][Symbol.iterator] }) as unknown as DOMRectList;
 Range.prototype.getBoundingClientRect ??= () => new DOMRect(0, 0, 0, 0);
 document.elementFromPoint ??= () => null;
+// jsdom has no canvas: scenes and thumbnails draw on a context that accepts everything.
+HTMLCanvasElement.prototype.getContext = fakeContext as unknown as typeof HTMLCanvasElement.prototype.getContext;
 // jsdom has no layout: give elements a size so the virtualized library renders rows.
 Object.defineProperty(HTMLElement.prototype, "clientHeight", { configurable: true, get: () => 600 });
 Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 800 });
@@ -51,10 +54,6 @@ initI18n("en");
 configure({ asyncUtilTimeout: 10_000 });
 
 vi.mock("@/components/ui/resizable", () => import("@/test/resizableStub"));
-
-// Pages are tested as they ship: the development-only new graphics (ADR 0049) are off here and
-// on in `learn/canvas/page.test.tsx`.
-beforeEach(() => localStorage.setItem("katabox.dev.new_graphics", "off"));
 
 afterEach(() => {
   cleanup();

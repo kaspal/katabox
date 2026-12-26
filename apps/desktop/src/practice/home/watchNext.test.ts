@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LearnPath, LearnTopicSummary, ProblemSummary } from "@/bindings";
 import { buildPathProgress } from "@/practice/home/path";
-import { pickWatchNext, thumbFamily } from "@/practice/home/WatchNext";
+import { pickWatchNext } from "@/practice/home/WatchNext";
 
 const topic = (id: string, subject = "s", problems: string[] = []): LearnTopicSummary => ({
   id,
@@ -57,15 +57,5 @@ describe("Watch next (ADR 0041)", () => {
       viewed: new Set(["a", "b"]),
     });
     expect(picks.map((p) => p.topic.id)).toEqual(["c"]);
-  });
-
-  it("maps subject icons to thumbnail families", () => {
-    expect(thumbFamily("chart-line")).toBe("curve");
-    expect(thumbFamily("sigma")).toBe("curve");
-    expect(thumbFamily("chart-column")).toBe("bars");
-    expect(thumbFamily("graph")).toBe("graph");
-    expect(thumbFamily("tree")).toBe("tree");
-    expect(thumbFamily("table")).toBe("grid");
-    expect(thumbFamily("search")).toBe("strip");
   });
 });

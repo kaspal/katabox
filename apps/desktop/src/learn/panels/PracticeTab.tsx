@@ -1,7 +1,6 @@
 // The Practice tab (ADR 0029): "predict the next step" questions, then the linked
 // catalogue problems. Right and wrong answers are marked with an icon and a word.
-import TopicThumb from "../thumb/TopicThumb";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { CircleCheck, CircleX } from "lucide-react";
@@ -9,23 +8,29 @@ import type { ProblemSummary, QuizQuestion, ReadingLink } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { DifficultyLabel, StatusIcon, usePatternLabel } from "@/components/Semantic";
 import { cn } from "@/lib/utils";
+import type { TopicView } from "../canvas/useTopicView";
+import type { Step, TracerDef } from "../engine/types";
+import { runTrace } from "../engine/useTrace";
+import { QuizScene } from "../quiz/QuizScene";
+import { TRACERS } from "../tracers";
 
-function Question({ q, n, total, topic, input }: { q: QuizQuestion; n: number; total: number; topic?: string; input?: number[] }) {
+type Run = { def: TracerDef; steps: readonly Step[] };
+
+function Question({ q, n, total, run, view }: { q: QuizQuestion; n: number; total: number; run: Run | null; view: TopicView }) {
   const { t } = useTranslation();
   const [picked, setPicked] = useState<number | null>(null);
   const right = picked === q.answer;
   return (
-    <fieldset className="rounded-xl border p-4" data-testid="quiz-question">
+    <fieldset className="@container rounded-xl border p-4" data-testid="quiz-question">
       <legend className="sr-only">{t("learn.practice.question", { n, total })}</legend>
       <div className="mb-1 text-xs font-medium text-muted-foreground" aria-hidden>
         {t("learn.practice.question", { n, total })}
       </div>
-      {/* The frame the question is about (F6), from the topic's default trace: still, small. */}
-      {q.step !== null && topic && (
-        <div className="mb-3 overflow-hidden rounded-xl border-[1.5px] border-border" data-testid="quiz-frame" data-step={q.step}>
-          <TopicThumb topic={topic} input={input} frame={q.step} height={130} />
-        </div>
-      )}
+      <div className={cn(run && "grid gap-x-5 gap-y-3 @[36rem]:grid-cols-2")}>
+      {/* The moment the question is about; the right answer plays the next step. A question
+          about no moment shows how the run begins. */}
+      {run && <QuizScene {...run} step={q.step} answered={right} view={view} />}
+      <div className="min-w-0">
       <p className="mb-3 leading-relaxed">{q.prompt}</p>
       <div className="flex flex-col gap-1.5">
         {q.options.map((o, k) => {
@@ -68,6 +73,8 @@ function Question({ q, n, total, topic, input }: { q: QuizQuestion; n: number; t
           )}
         </div>
       )}
+      </div>
+      </div>
     </fieldset>
   );
 }
@@ -78,22 +85,30 @@ export function PracticeTab({
   input,
   problems,
   reading = [],
+  view = "2d",
 }: {
   quiz: QuizQuestion[];
-  /** The topic and its default input: the frames questions point at (F6). */
+  /** The topic and its default input: the run that questions point at. */
   topic?: string;
   input?: number[];
   problems: ProblemSummary[];
   /** Reading exercises linked to this topic (expansion M7). */
   reading?: ReadingLink[];
+  view?: TopicView;
 }) {
   const { t } = useTranslation();
+  const run = useMemo((): Run | null => {
+    const def = topic ? TRACERS[topic] : undefined, r = def && input && quiz.length > 0 ? runTrace(def, input) : null;
+    return def && r && "steps" in r ? { def, steps: r.steps } : null;
+    // The input's contents, not its identity, decide the run.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topic, input?.join(), quiz.length > 0]);
   const patternLabel = usePatternLabel();
   return (
     <div className="flex flex-col gap-3 p-4 text-sm">
       <h2 className="font-semibold">{t("learn.practice.quiz")}</h2>
       {quiz.map((q, k) => (
-        <Question key={k} q={q} n={k + 1} total={quiz.length} topic={topic} input={input} />
+        <Question key={k} q={q} n={k + 1} total={quiz.length} run={run} view={view} />
       ))}
       <h2 className="mt-2 font-semibold">{t("learn.practice.problems")}</h2>
       {problems.length === 0 && <p className="text-muted-foreground">{t("learn.practice.no_problems")}</p>}

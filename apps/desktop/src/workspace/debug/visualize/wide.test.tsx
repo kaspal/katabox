@@ -3,13 +3,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { EditorView } from "@codemirror/view";
-import { useFakeCanvas } from "@/test/fakeCanvas";
 import { renderApp } from "@/test/renderApp";
 import { setFakeApi, useFakeApi } from "@/test/mockApi";
 
 vi.unmock("@/components/ui/resizable");
 vi.mock("@/lib/api", async () => (await import("@/test/mockApi")).apiModule);
-useFakeCanvas();
 
 const CODE = `def two_sum(nums: list[int], target: int) -> list[int]:
     seen: dict[int, int] = {}
