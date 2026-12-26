@@ -52,6 +52,7 @@ function trace(input: readonly number[]): Step[] {
   for (let s = 0; s < g.n; s++) {
     if (side[s] !== -1) continue;
     side[s] = 0;
+    r.writes++;
     queue.push(s);
     snap(say("bipartite-check.start", { s }), "start", s);
     while (head < queue.length) {

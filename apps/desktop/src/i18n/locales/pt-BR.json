@@ -1384,7 +1384,9 @@
         "sums": "somas verificadas",
         "edge_moves": "movimentos das bordas",
         "pushes": "empilhamentos",
+        "tags_passed": "marcas repassadas",
         "pops": "desempilhamentos",
+        "taken_out": "retiradas",
         "peeks": "consultas ao topo",
         "inserts": "inserções",
         "deletes": "remoções",
@@ -1465,11 +1467,13 @@
         "map": "Mapa: chave → valor",
         "list": "Lista",
         "order": "Ordem de visita",
+        "finish_order": "Ordem de término",
         "bits": "Bits",
         "found": "Respostas",
         "hashes": "Hash de cada janela",
         "array": "Vetor",
         "pq": "Fila de prioridade (distância·nó)",
+        "pq_weight": "Fila de prioridade (peso·nó)",
         "matrix": "Matriz",
         "adjacency": "Lista de adjacência",
         "sorted_edges": "Arestas por peso (rótulo: u-v)",
@@ -1559,7 +1563,9 @@
         "red": "vermelho",
         "black": "preto",
         "white": "branco",
-        "grey": "cinza"
+        "grey": "cinza",
+        "in_degree": "ent. {{num}}",
+        "degree": "grau {{num}}"
       },
       "summary_graph": "Grafo com {{n}} nós: {{nodes}}. Arestas: {{edges}}.",
       "summary_grid": "Uma grade de {{rows}} por {{cols}}: {{map}}.",
@@ -1625,6 +1631,7 @@
       "stack_top": "Topo da pilha",
       "answered": "Respondido",
       "pushed": "Inserido",
+      "just_pushed": "Recém-empilhado",
       "peeked": "Lido por peek",
       "linking": "Ligando",
       "visiting": "Visitando",
@@ -2160,7 +2167,7 @@
         "nlogn": "O(n log n): um laço que dobra dentro de um laço sobre n: {{n}} × {{log}} = {{steps}} passos.",
         "quadratic": "O(n²): um passo para cada par (i, j): {{n}} × {{n}} = {{steps}} passos.",
         "exponential": "O(2ⁿ): um passo por subconjunto de n itens: {{steps}} passos. Cada item extra dobra o trabalho.",
-        "done": "Com n = {{n}}, as contagens vão de {{fastest}} a {{slowest}}. Digite outro n abaixo da animação e clique em Aplicar para comparar as formas com qualquer n.",
+        "done": "Com n = {{n}}, as contagens vão de {{fastest}} a {{slowest}}. Experimente outro n para comparar as formas.",
         "double": "Dobre n para {{n}} (de {{prev}}): O(1) continua com um bloco, O(log n) ganha uma dobra, O(n) dobra sua linha, O(n log n) um pouco mais que dobra, O(n²) quadruplica seu quadrado.",
         "at_scale": "Com um milhão de itens e um passo por nanossegundo: O(1) leva 1 ns, O(log n) 20 ns, O(n) 1 ms, O(n log n) 20 ms, O(n²) cerca de 17 minutos e O(2ⁿ) mais que a idade do universo."
       },
@@ -2271,14 +2278,14 @@
       "radix-sort": {
         "ready": "Ordene {{n}} valores de até {{max}} um dígito por vez, começando pelas unidades, com dez baldes por passada.",
         "pass": "Nova passada: ordene pelo dígito que vale {{place}}.",
-        "distribute": "{{v}} tem o dígito {{digit}} na casa das {{place}}: vai para o balde {{digit}}.",
+        "distribute": "{{v}}: seu dígito que vale {{place}} é {{digit}}, então vai para o balde {{digit}}.",
         "collect": "Retire {{v}} do balde {{digit}} e escreva-o na posição {{k}}. Os baldes mantêm a ordem de chegada.",
         "done": "Ordenado após {{passes}} passadas sobre {{n}} valores, sem comparar dois valores."
       },
       "bucket-sort": {
         "ready": "Distribua {{n}} valores em {{num}} baldes por faixa, ordene cada balde e leia os baldes em ordem.",
         "scatter": "{{v}} cai na faixa {{range}}: vai para esse balde.",
-        "sort": "Ordene o balde {{range}}: {{size}} valor(es), um trabalho rápido.",
+        "sort": "Ordene o balde {{range}}: {{size}} valor(es).",
         "sort_empty": "O balde {{range}} está vazio: nada para ordenar.",
         "gather": "Escreva {{v}} na posição {{k}}.",
         "done": "Ordenado: {{n}} valores passando por {{num}} baldes."
@@ -2425,8 +2432,8 @@
         "link_front": "front {{value}}: ligue-o antes do head, nos dois sentidos. Ele é o novo head.",
         "link_back": "back {{value}}: ligue-o depois do tail, nos dois sentidos. Ele é o novo tail.",
         "empty": "pop com a lista vazia: −1.",
-        "unlink_front": "pop-front: {{value}} sai; o próximo nó vira o head e esquece sua ligação para trás.",
-        "unlink_back": "pop-back: {{value}} sai; o nó anterior vira o tail. Nenhum percurso é necessário.",
+        "unlink_front": "pop-front: {{value}} sai; o próximo nó, se houver, vira o head e esquece sua ligação para trás.",
+        "unlink_back": "pop-back: {{value}} sai; o nó anterior, se houver, vira o tail. Nenhum percurso é necessário.",
         "done": "Pronto: {{pops}} pops; a lista tem {{size}} valores. A saída a lê para frente e depois para trás."
       },
       "reverse-list": {
@@ -2477,6 +2484,7 @@
         "ready": "Uma tabela de {{m}} posições, uma chave em cada. Colisões passam para a posição seguinte (sondagem linear).",
         "hash": "Chave {{key}}: sua posição de origem é {{key}} mod 8 = {{home}}.",
         "probe": "A posição tem {{was}}, não {{key}}: tente a seguinte, a posição {{slot}}.",
+        "probe_tombstone": "Esta posição tem uma lápide ✕, então {{key}} ainda pode estar mais adiante: tente a posição {{slot}}.",
         "place": "Coloque {{key}} na posição {{slot}} após {{probes}} sondagem(ns).",
         "found": "A posição {{slot}} tem {{key}}: encontrada (1).",
         "not_found": "A posição {{slot}} está vazia: {{key}} não está na tabela (0).",
@@ -2561,7 +2569,7 @@
         "compress": "Faça {{node}} apontar direto para a raiz {{root}}, para que o próximo find seja mais curto.",
         "root": "find {{x}}: a raiz é {{root}}.",
         "same": "union {{a}} {{b}}: os dois já estão sob a raiz {{root}}.",
-        "link": "Ligue a raiz {{child}} sob a raiz {{root}} (o conjunto maior); agora ele tem {{size}}.",
+        "link": "Ligue a raiz {{child}} sob a raiz {{root}}, que nunca é a do conjunto menor; agora ela tem {{size}}.",
         "done": "Resta(m) {{sets}} conjunto(s)."
       },
       "tree-diameter": {
@@ -2625,7 +2633,7 @@
         "done": "{{answers}} resposta(s); as marcas desceram {{pushes}} vez(es)."
       },
       "fenwick-tree": {
-        "ready": "{{n}} zeros em uma árvore de Fenwick. A posição i cobre as posições mostradas abaixo dela.",
+        "ready": "{{n}} zeros em uma árvore de Fenwick. A posição i cobre as posições do vetor mostradas abaixo dela, contadas a partir de 0.",
         "start_add": "add {{i}} {{value}}: cada posição que cobre a posição {{i}} precisa de mais {{value}}.",
         "add": "A posição {{slot}} agora guarda {{total}}. Próxima posição: some seu bit mais baixo, {{low}}.",
         "start_sum": "sum {{i}}: some as posições que juntas cobrem as posições de 0 a {{i}}.",
@@ -2680,7 +2688,7 @@
         "lower": "Remova {{u}} → {{v}}: agora chegam {{d}} aresta(s) em {{v}}.",
         "ready_node": "Nenhuma aresta chega em {{v}}: ele entra na fila.",
         "done": "Todos os {{n}} nós estão em ordem: toda aresta aponta para frente.",
-        "stuck": "A fila está vazia, mas resta(m) {{left}} nó(s): eles estão em um ciclo, então não existe ordem para eles."
+        "stuck": "A fila está vazia, mas resta(m) {{left}} nó(s): eles estão em um ciclo ou atrás de um, então não existe ordem para eles."
       },
       "connected-components": {
         "ready": "Encontre as partes conexas entre {{n}} nós. O rótulo sob um nó é sua componente.",
@@ -2942,8 +2950,8 @@
       "fractional-knapsack": {
         "ready": "{{n}} itens que podem ser partidos e uma mochila de {{capacity}}: leve o maior valor possível.",
         "sorted": "Ordene-os por valor por unidade de peso, o melhor primeiro.",
-        "take": "O item {{k}} (peso {{w}}, valor {{v}}) cabe inteiro: {{total}} até agora, resta {{room}} de espaço.",
-        "part": "O item {{k}} pesa {{w}}, mas só resta {{room}}: pegue {{room}}/{{w}} dele, que vale {{num}}/{{den}}.",
+        "take": "O item de valor {{v}} e peso {{w}} cabe inteiro: {{total}} até agora, resta {{room}} de espaço.",
+        "part": "O item de valor {{v}} pesa {{w}}, mas só resta {{room}}: pegue {{room}}/{{w}} dele, que vale {{num}}/{{den}}.",
         "done": "A mochila está cheia: {{whole}} + {{num}}/{{den}} de valor.",
         "all": "Tudo cabe: {{total}} de valor."
       },
@@ -3030,7 +3038,7 @@
         "ready": "Conte {{num}} padrões em uma única passada pelo texto. Primeiro, uma trie com os padrões.",
         "built": "A trie tem {{nodes}} nó(s). Agora os links de falha, nível por nível.",
         "link": "O nó \"{{letter}}\" falha para \"{{to}}\": o sufixo mais longo que também está na trie.",
-        "read": "Leia \"{{letter}}\" e siga a sua aresta.",
+        "read": "Leia \"{{letter}}\": siga a sua aresta ou, se não houver, fique na raiz.",
         "follow": "Não há aresta \"{{letter}}\" aqui: siga o link de falha.",
         "hit": "\"{{word}}\" termina em {{end}}.",
         "done": "{{reads}} letra(s) lida(s), {{follows}} link(s) de falha seguido(s)."
@@ -3074,7 +3082,7 @@
       "convex-hull": {
         "ready": "Envolva os {{n}} pontos com a menor cerca convexa.",
         "sorted": "Ordene os {{n}} pontos distintos da esquerda para a direita; construa primeiro a cadeia inferior.",
-        "drop": "Uma curva à direita (ou uma linha reta) em ({{x}}, {{y}}): ele fica dentro, descarte-o.",
+        "drop": "Uma curva à direita (ou uma linha reta) em ({{x}}, {{y}}): descarte-o desta cadeia.",
         "keep": "Adicione ({{x}}, {{y}}) à cadeia.",
         "upper": "Cadeia inferior pronta. Agora a cadeia superior, da direita para a esquerda.",
         "done": "A envoltória tem {{n}} vértice(s)."

@@ -38,7 +38,7 @@ function trace(input: readonly number[]): Step[] {
       marker,
       graph: graphData(g, false, { nodes, edges, notes }),
       slots: { layout: "row", label: "stack", cells: path.map((v) => ({ id: v, value: v })), roles: path.length ? { [path.length - 1]: "key" } : {} },
-      aux: { label: "order", cells: finished.map((v) => ({ id: v, value: v })), roles: {} },
+      aux: { label: "finish_order", cells: finished.map((v) => ({ id: v, value: v })), roles: {} },
       vars: { u: path.length ? path[path.length - 1]! : null, depth: path.length },
     });
   };

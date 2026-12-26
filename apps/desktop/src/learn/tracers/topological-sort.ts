@@ -44,7 +44,7 @@ function trace(input: readonly number[]): Step[] {
     r.snap({
       narration,
       marker,
-      graph: graphData(g, false, { nodes, edges, notes: Object.fromEntries(indegree.map((d, v) => [v, `in ${d}`])) }),
+      graph: graphData(g, false, { nodes, edges, notes: Object.fromEntries(indegree.map((d, v) => [v, `@in_degree:${d}`])) }),
       slots: { layout: "row", label: "queue", cells: queue.slice(head).map((v) => ({ id: v, value: v })) },
       aux: { label: "order", cells: order.map((v) => ({ id: v, value: v })), roles: {} },
       vars: { u, taken: order.length },

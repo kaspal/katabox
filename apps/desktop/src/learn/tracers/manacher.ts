@@ -58,6 +58,8 @@ function trace(input: readonly number[]): Step[] {
       radius[i]!++;
       snap(say("manacher.grow", { i, value: radius[i]! }), "grow", i);
     }
+    // The pair that ended the growth was compared too, unless an end of the text did it.
+    if (i - radius[i]! - 1 >= 0 && i + radius[i]! + 1 < n) r.comparisons++;
     if (i + radius[i]! > right) {
       center = i;
       right = i + radius[i]!;

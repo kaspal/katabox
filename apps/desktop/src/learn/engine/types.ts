@@ -54,7 +54,8 @@ export type CounterLabel = keyof Locale["stage"]["counter"];
 export type RoleLabel = keyof Locale["roles"];
 /** A row label for an extra row of cells (`learn.stage.rows.<label>`). */
 export type RowLabel = keyof Locale["stage"]["rows"];
-/** A translated note under a tree node (`learn.stage.notes.<key>`), written "@key". */
+/** A translated note under a node (`learn.stage.notes.<key>`), written "@key" or "@key:3"
+ * (engine/notes.ts). */
 export type NoteKey = keyof Locale["stage"]["notes"];
 
 /** A variable shown in the variables grid. */

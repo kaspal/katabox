@@ -3,10 +3,11 @@
 // stable id, so a value that moves slides there (equal values included).
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, type Transition } from "motion/react";
+import { noteText } from "../engine/notes";
 import { useReducedMotion } from "../engine/media";
 import type { TFunction } from "i18next";
 import { GROWTH_CLASSES } from "../engine/growth";
-import type { NoteKey, Pointer, Role, RowLabel, Step, TracerDef } from "../engine/types";
+import type { Pointer, Role, RowLabel, Step, TracerDef } from "../engine/types";
 
 export type SceneProps = {
   step: Step;
@@ -185,7 +186,7 @@ export function sceneSummary(t: TFunction, step: Step): string {
   }
   if (step.graph) {
     const g = step.graph;
-    const nodes = g.nodes.map((v) => (v.note ? `${v.id} (${v.note.startsWith("@") ? t(`learn.stage.notes.${v.note.slice(1) as NoteKey}`) : v.note})` : String(v.id))).join(", ");
+    const nodes = g.nodes.map((v) => (v.note ? `${v.id} (${noteText(t, v.note)})` : String(v.id))).join(", ");
     const edges = g.edges.map((e) => `${e.u}${g.directed ? "→" : "–"}${e.v}${g.weighted ? ` (${e.label ?? e.w})` : ""}`).join(", ") || "—";
     parts.push(t("learn.stage.summary_graph", { n: g.n, nodes, edges }));
   }

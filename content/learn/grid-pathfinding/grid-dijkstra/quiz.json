@@ -24,15 +24,15 @@
     "explain_es": "Toda ruta cruza las dos columnas de la ciénaga (18), y las mejores entran en nueve celdas más a 1 cada una: 27. 11 es el número de pasos de BFS."
   },
   {
-    "prompt_en": "An entry (d, r, c) leaves the queue, but the cell's best distance is already smaller than d. What does the sample do?",
-    "prompt_es": "Sale de la cola una entrada (d, r, c), pero la mejor distancia de la celda ya es menor que d. ¿Qué hace el ejemplo?",
+    "prompt_en": "On these maps no stale entry ever leaves the queue. Why?",
+    "prompt_es": "En estos mapas nunca sale de la cola una entrada caducada. ¿Por qué?",
     "options": [
-      { "en": "Relaxes the neighbours again with d", "es": "Relaja otra vez los vecinos con d" },
-      { "en": "Skips it: the entry is stale", "es": "La ignora: la entrada está caducada" },
-      { "en": "Returns -1", "es": "Devuelve -1" }
+      { "en": "The queue deletes old entries by itself", "es": "La cola borra sola las entradas viejas" },
+      { "en": "The price depends only on the cell entered, so a cell's first offer is its cheapest", "es": "El precio depende solo de la celda en la que se entra, así que la primera oferta es la más barata" },
+      { "en": "Walls keep every cell from having two neighbours", "es": "Los muros impiden que una celda tenga dos vecinos" }
     ],
     "answer": 1,
-    "explain_en": "A cheaper route was found after this entry was pushed, and the cell has already been handled with that cheaper distance.",
-    "explain_es": "Se encontró una ruta más barata después de meter esta entrada, y la celda ya se trató con esa distancia menor."
+    "explain_en": "Cells are settled cheapest first, so the first neighbour to offer a price has the smallest distance, and every later one adds the same entry cost to a distance that is no smaller. When prices belong to edges, that argument fails and the stale check matters.",
+    "explain_es": "Las celdas se fijan de la más barata a la más cara, así que el primer vecino que ofrece un precio tiene la menor distancia, y los siguientes suman el mismo coste de entrada a una distancia que no es menor. Si los precios son de las aristas, ese argumento falla y la comprobación importa."
   }
 ]

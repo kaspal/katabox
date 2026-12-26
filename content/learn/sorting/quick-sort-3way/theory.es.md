@@ -21,7 +21,7 @@ El esquema original de Hoare (que aquí no se anima) mueve dos índices hacia de
 |---|---|
 | Mejor caso | `O(n)` (todos los valores iguales: una pasada) |
 | Caso medio | `O(n log n)` |
-| Peor caso | `O(n²)` (entrada ordenada o invertida, con el primer valor como pivote) |
+| Peor caso | `O(n²)` (entrada invertida, con el primer valor como pivote) |
 | Espacio extra | `O(log n)` de pila en promedio, `O(n)` en el peor caso |
 | Estable | No: los intercambios saltan por encima de valores iguales |
 | En el sitio | Sí |
@@ -29,7 +29,7 @@ El esquema original de Hoare (que aquí no se anima) mueve dos índices hacia de
 ## Errores comunes
 
 - **Avanzar `i` tras un intercambio con `gt`.** El valor que llega a `i` está sin revisar, así que hay que compararlo primero. Tras un intercambio con `lt`, el valor que llega a `i` viene del bloque de iguales (o es el mismo valor, si `lt` = `i`), así que ya está revisado e `i` avanza.
-- **Entrada ordenada.** Con el primer valor como pivote, una entrada ordenada o invertida deja un lado vacío cada vez, igual que en Lomuto. Un pivote aleatorio lo soluciona.
+- **Entrada invertida.** Con el primer valor como pivote, una entrada invertida deja un lado vacío cada vez, igual que en Lomuto. La entrada ordenada no es aquí un peor caso: el primer intercambio con `gt` ya rompe el orden. Un pivote aleatorio soluciona también la invertida.
 - **Los duplicados son la clave.** Prueba "Pocos distintos": la recursión nunca baja más niveles que el número de valores distintos.
 
 ## Cuándo usarlo

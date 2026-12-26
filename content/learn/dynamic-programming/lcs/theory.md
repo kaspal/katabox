@@ -13,7 +13,7 @@ The answer is the bottom-right cell. A **traceback** from there recovers the let
 
 Words `planet` and `anklet`. The row for `p` is all zeros: no match. The row for `l` reaches 1 at the `l` of `anklet`. The row for `a` is 1 from its first column on. The row for `n` matches at column 2 with `1 + 1 = 2`. The row for `e` matches at column 5 with `2 + 1 = 3`. The row for `t` matches in the corner with `3 + 1 = 4`.
 
-The traceback takes `t` and `e` diagonally, steps left twice past `l` and `k` (the left cell holds 2, the one above 1), then takes `n` and `a`. The output is `[4, 0, 13, 4, 19]`: the letters `ante`.
+The traceback takes `t` and `e` diagonally, steps left twice past `l` and `k` (the left cell holds 2, the one above 1), then takes `n` and `a`. The output is `[4, 0, 13, 4, 19]`: the letters `anet`.
 
 ## Steps
 

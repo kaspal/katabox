@@ -8,8 +8,8 @@
       { "en": "4: the diagonal plus one", "es": "4: la diagonal más uno" }
     ],
     "answer": 2,
-    "explain_en": "On a match the cell is the diagonal plus one: best[5][5] + 1 = 4. The t closes the shared subsequence ante.",
-    "explain_es": "Si las letras coinciden, la celda es la diagonal más uno: best[5][5] + 1 = 4. La t cierra la subsecuencia compartida ante."
+    "explain_en": "On a match the cell is the diagonal plus one: best[5][5] + 1 = 4. The t closes the shared subsequence anet.",
+    "explain_es": "Si las letras coinciden, la celda es la diagonal más uno: best[5][5] + 1 = 4. La t cierra la subsecuencia compartida anet."
   },
   {
     "prompt_en": "On a mismatch where the cell above and the cell to the left hold the same value, where does the sample's traceback go?",

@@ -1384,7 +1384,9 @@
         "sums": "sums checked",
         "edge_moves": "edge moves",
         "pushes": "pushes",
+        "tags_passed": "tags passed down",
         "pops": "pops",
+        "taken_out": "pops",
         "peeks": "peeks",
         "inserts": "inserts",
         "deletes": "deletes",
@@ -1465,11 +1467,13 @@
         "map": "Map: key → value",
         "list": "List",
         "order": "Visit order",
+        "finish_order": "Finish order",
         "bits": "Bits",
         "found": "Answers",
         "hashes": "Window hashes",
         "array": "Array",
         "pq": "Priority queue (distance·node)",
+        "pq_weight": "Priority queue (weight·node)",
         "matrix": "Matrix",
         "adjacency": "Adjacency list",
         "sorted_edges": "Edges by weight (label: u-v)",
@@ -1559,7 +1563,9 @@
         "red": "red",
         "black": "black",
         "white": "white",
-        "grey": "grey"
+        "grey": "grey",
+        "in_degree": "in {{num}}",
+        "degree": "deg {{num}}"
       },
       "summary_graph": "Graph with {{n}} nodes: {{nodes}}. Edges: {{edges}}.",
       "summary_grid": "A {{rows}} by {{cols}} grid: {{map}}.",
@@ -1625,6 +1631,7 @@
       "stack_top": "Top of the stack",
       "answered": "Answered",
       "pushed": "Pushed",
+      "just_pushed": "Just pushed",
       "peeked": "Read by peek",
       "linking": "Linking",
       "visiting": "Visiting",
@@ -2160,7 +2167,7 @@
         "nlogn": "O(n log n): a doubling loop inside a loop over n: {{n}} × {{log}} = {{steps}} steps.",
         "quadratic": "O(n²): one step for every pair (i, j): {{n}} × {{n}} = {{steps}} steps.",
         "exponential": "O(2ⁿ): one step per subset of n items: {{steps}} steps. Each extra item doubles the work.",
-        "done": "At n = {{n}} the counts run from {{fastest}} to {{slowest}}. Type another n under the animation and press Apply to compare the shapes at any n.",
+        "done": "At n = {{n}} the counts run from {{fastest}} to {{slowest}}. Try another n to compare the shapes.",
         "double": "Double n to {{n}} (from {{prev}}): O(1) stays one tile, O(log n) gains one fold, O(n) doubles its line, O(n log n) a bit more than doubles, O(n²) quadruples its square.",
         "at_scale": "At a million items and one step per nanosecond: O(1) takes 1 ns, O(log n) 20 ns, O(n) 1 ms, O(n log n) 20 ms, O(n²) about 17 minutes, and O(2ⁿ) longer than the universe has existed."
       },
@@ -2222,7 +2229,7 @@
         "take": "Lift {{key}} out of position {{i}} as the key.",
         "compare_bigger": "Is {{value}}, {{gap}} places to the left, bigger than {{key}}? Yes: it jumps right.",
         "compare_stop": "Is {{value}}, {{gap}} places to the left, bigger than {{key}}? No: the key stops here.",
-        "shift": "Move {{value}} from position {{from}} to {{to}}; the gap moves left.",
+        "shift": "Move {{value}} from position {{from}} to {{to}}; the empty slot moves left.",
         "insert": "Drop the key {{key}} into position {{at}}.",
         "done": "Sorted: {{comparisons}} comparisons and {{moves}} shifts for {{n}} values."
       },
@@ -2271,14 +2278,14 @@
       "radix-sort": {
         "ready": "Sort {{n}} values up to {{max}} one digit at a time, from the ones up, with ten buckets per pass.",
         "pass": "New pass: sort by the digit worth {{place}}.",
-        "distribute": "{{v}} has digit {{digit}} in the {{place}}s place: it goes to bucket {{digit}}.",
+        "distribute": "{{v}}: its digit worth {{place}} is {{digit}}, so it goes to bucket {{digit}}.",
         "collect": "Take {{v}} out of bucket {{digit}} and write it at position {{k}}. Buckets keep their arrival order.",
         "done": "Sorted after {{passes}} passes over {{n}} values, without comparing two values."
       },
       "bucket-sort": {
         "ready": "Scatter {{n}} values into {{num}} buckets by range, sort each bucket, and read the buckets in order.",
         "scatter": "{{v}} falls in the range {{range}}: into that bucket.",
-        "sort": "Sort bucket {{range}}: {{size}} value(s), a quick job.",
+        "sort": "Sort bucket {{range}}: {{size}} value(s).",
         "sort_empty": "Bucket {{range}} is empty: nothing to sort.",
         "gather": "Write {{v}} at position {{k}}.",
         "done": "Sorted: {{n}} values through {{num}} buckets."
@@ -2425,8 +2432,8 @@
         "link_front": "front {{value}}: link it before the head, both ways. It is the new head.",
         "link_back": "back {{value}}: link it after the tail, both ways. It is the new tail.",
         "empty": "pop on an empty list: −1.",
-        "unlink_front": "pop-front: {{value}} leaves; the next node becomes the head and forgets its back link.",
-        "unlink_back": "pop-back: {{value}} leaves; the previous node becomes the tail. No walk needed.",
+        "unlink_front": "pop-front: {{value}} leaves; the next node, if there is one, becomes the head and forgets its back link.",
+        "unlink_back": "pop-back: {{value}} leaves; the previous node, if there is one, becomes the tail. No walk needed.",
         "done": "Done: {{pops}} pops; the list holds {{size}} values. The output reads it forwards and then backwards."
       },
       "reverse-list": {
@@ -2477,6 +2484,7 @@
         "ready": "A table of {{m}} slots, one key each. Collisions move on to the next slot (linear probing).",
         "hash": "Key {{key}}: its home slot is {{key}} mod 8 = {{home}}.",
         "probe": "The slot holds {{was}}, not {{key}}: try the next one, slot {{slot}}.",
+        "probe_tombstone": "This slot has a tombstone ✕, so {{key}} may still be further on: try slot {{slot}}.",
         "place": "Put {{key}} in slot {{slot}} after {{probes}} probe(s).",
         "found": "Slot {{slot}} holds {{key}}: found (1).",
         "not_found": "Slot {{slot}} is empty: {{key}} is not in the table (0).",
@@ -2561,7 +2569,7 @@
         "compress": "Point {{node}} straight at the root {{root}}, so the next find is shorter.",
         "root": "find {{x}}: the root is {{root}}.",
         "same": "union {{a}} {{b}}: both are already under root {{root}}.",
-        "link": "Link root {{child}} under root {{root}} (the bigger set); it now holds {{size}}.",
+        "link": "Link root {{child}} under root {{root}}, which is never the smaller set; it now holds {{size}}.",
         "done": "{{sets}} set(s) left."
       },
       "tree-diameter": {
@@ -2625,7 +2633,7 @@
         "done": "{{answers}} answer(s); tags were passed down {{pushes}} time(s)."
       },
       "fenwick-tree": {
-        "ready": "{{n}} zeros in a Fenwick tree. Slot i covers the positions shown under it.",
+        "ready": "{{n}} zeros in a Fenwick tree. Slot i covers the positions shown under it, counted from 0.",
         "start_add": "add {{i}} {{value}}: every slot that covers position {{i}} needs {{value}} more.",
         "add": "Slot {{slot}} now holds {{total}}. Next slot: add its lowest bit, {{low}}.",
         "start_sum": "sum {{i}}: add the slots that together cover positions 0 to {{i}}.",
@@ -2680,7 +2688,7 @@
         "lower": "Remove {{u}} → {{v}}: {{v}} now has {{d}} edge(s) coming in.",
         "ready_node": "{{v}} has no edges coming in: it joins the queue.",
         "done": "All {{n}} nodes are in order: every edge points forward.",
-        "stuck": "The queue is empty but {{left}} node(s) remain: they are on a cycle, so no order exists for them."
+        "stuck": "The queue is empty but {{left}} node(s) remain: they are on a cycle or behind one, so no order exists for them."
       },
       "connected-components": {
         "ready": "Find the connected pieces among {{n}} nodes. The label under a node is its component.",
@@ -2942,8 +2950,8 @@
       "fractional-knapsack": {
         "ready": "{{n}} items that can be cut, a bag of {{capacity}}: carry the most value.",
         "sorted": "Sort them by value per unit of weight, best first.",
-        "take": "Item {{k}} (weight {{w}}, value {{v}}) fits whole: {{total}} so far, {{room}} room left.",
-        "part": "Item {{k}} weighs {{w}} but only {{room}} is left: take {{room}}/{{w}} of it, worth {{num}}/{{den}}.",
+        "take": "The item worth {{v}} with weight {{w}} fits whole: {{total}} so far, {{room}} room left.",
+        "part": "The item worth {{v}} weighs {{w}} but only {{room}} is left: take {{room}}/{{w}} of it, worth {{num}}/{{den}}.",
         "done": "The bag is full: {{whole}} + {{num}}/{{den}} in value.",
         "all": "Everything fits: {{total}} in value."
       },
@@ -3030,7 +3038,7 @@
         "ready": "Count {{num}} patterns in one pass over the text. First, a trie of the patterns.",
         "built": "The trie has {{nodes}} node(s). Now the failure links, level by level.",
         "link": "Node \"{{letter}}\" fails to \"{{to}}\": the longest suffix that is also in the trie.",
-        "read": "Read \"{{letter}}\" and follow its edge.",
+        "read": "Read \"{{letter}}\": follow its edge, or stay at the root if there is none.",
         "follow": "No \"{{letter}}\" edge here: follow the failure link.",
         "hit": "\"{{word}}\" ends at {{end}}.",
         "done": "{{reads}} letter(s) read, {{follows}} failure link(s) followed."
@@ -3074,7 +3082,7 @@
       "convex-hull": {
         "ready": "Wrap the {{n}} points in the smallest convex fence.",
         "sorted": "Sort the {{n}} distinct points left to right; build the lower chain first.",
-        "drop": "A right turn (or a straight line) at ({{x}}, {{y}}): it is inside, drop it.",
+        "drop": "A right turn (or a straight line) at ({{x}}, {{y}}): drop it from this chain.",
         "keep": "Add ({{x}}, {{y}}) to the chain.",
         "upper": "Lower chain done. Now the upper chain, right to left.",
         "done": "The hull has {{n}} corner(s)."

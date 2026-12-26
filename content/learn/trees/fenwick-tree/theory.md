@@ -2,7 +2,7 @@
 
 A **Fenwick tree** (or binary indexed tree) answers **prefix sums** and **point additions** in `O(log n)`, with a single array of `n + 1` numbers and a few lines of code.
 
-Inside the tree, positions count from 1: slot `i + 1` belongs to position `i`, and slot 0 is unused. Let `lowbit(i)` be the lowest set bit of `i`, which `i & -i` computes: lowbit(6) = 2, lowbit(8) = 8, lowbit(5) = 1. Slot `i` stores the sum of the `lowbit(i)` slots that end at `i`. So slot 6 covers slots 5 and 6, slot 8 covers slots 1 to 8, and slot 5 covers only itself.
+Inside the tree, positions count from 1: slot `i + 1` belongs to position `i`, and slot 0 is unused. Let `lowbit(i)` be the lowest set bit of `i`, which `i & -i` computes: lowbit(6) = 2, lowbit(8) = 8, lowbit(5) = 1. Slot `i` stores the sum of the `lowbit(i)` slots that end at `i`. So slot 6 covers slots 5 and 6, slot 8 covers slots 1 to 8, and slot 5 covers only itself. The note under each slot of the picture shows the same block as positions, from 0: under slot 6 it says `[4-5]`.
 
 - **sum i** (positions 0 to `i`) starts at slot `i + 1`, adds it, and jumps to `i − lowbit(i)`, the slot just before the block it added. Each jump clears one set bit, so there are at most `log n` of them.
 - **add i v** starts at slot `i + 1` and adds `v`, then jumps to `i + lowbit(i)`, the next slot whose block also contains this one. Each jump moves the lowest set bit higher, so again at most `log n` slots change.

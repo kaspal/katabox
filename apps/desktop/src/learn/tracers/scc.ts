@@ -52,7 +52,7 @@ function trace(input: readonly number[]): Step[] {
       marker,
       // Pass 2 walks the reversed graph: draw it reversed.
       graph: graphData(pass === 2 ? { ...g, edges: g.edges.map((e) => ({ ...e, u: e.v, v: e.u })) } : g, false, { nodes, edges, notes }),
-      aux: { label: "order", cells: finished.map((v) => ({ id: v, value: v })), roles: {} },
+      aux: { label: "finish_order", cells: finished.map((v) => ({ id: v, value: v })), roles: {} },
       vars: { pass, components: Math.max(0, ...label) + (label.some((c) => c >= 0) ? 1 : 0) },
     });
   };

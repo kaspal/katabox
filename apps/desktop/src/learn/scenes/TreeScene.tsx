@@ -5,8 +5,8 @@
 // root). Underneath, optionally: a queue row (`slots`) and an output row (`aux`).
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
+import { noteText } from "../engine/notes";
 import { layoutForest } from "../engine/layout";
-import type { NoteKey } from "../engine/types";
 import { Cell } from "./ArrayScene";
 import { SceneFallback, outline, roleColor, sceneSummary, useTransitions, useWidth, type SceneProps } from "./common";
 import { roleFam } from "../stage/tiles";
@@ -36,8 +36,6 @@ export function TreeScene({ step, instant, def }: SceneProps) {
   const rowH = cell + 30;
   const height = treeH + rows.length * rowH + 6;
   const byId = new Map(nodes.map((n) => [n.id, n]));
-  /** Notes starting with "@" are translated (`learn.stage.notes.<key>`): a red-black colour. */
-  const noteText = (note: string) => (note.startsWith("@") ? t(`learn.stage.notes.${note.slice(1) as NoteKey}`) : note);
 
   return (
     <div ref={ref} className="relative w-full" data-testid="tree-scene">
@@ -130,7 +128,7 @@ export function TreeScene({ step, instant, def }: SceneProps) {
               </text>
               {n.note && (
                 <text y={R + 14} textAnchor="middle" className="fill-muted-foreground font-mono text-[11px]" style={{ paintOrder: "stroke", stroke: "var(--card)", strokeWidth: 4, strokeLinejoin: "round" }}>
-                  {noteText(n.note)}
+                  {noteText(t, n.note)}
                 </text>
               )}
             </motion.g>

@@ -35,8 +35,8 @@ export const gridDijkstra: TracerDef = {
     { slot: "comparisons", label: "explored" },
     { slot: "writes", label: "relaxed" },
   ],
-  legend: ["key", "pivot", "compare", "sorted", "swap", "out"],
-  roleLabels: { key: "current", pivot: "in_queue", compare: "relaxed", sorted: "explored", swap: "path", out: "stale" },
+  legend: ["key", "pivot", "compare", "sorted", "swap"],
+  roleLabels: { key: "current", pivot: "in_queue", compare: "relaxed", sorted: "explored", swap: "path" },
   vars: ["explored", "frontier", "cost"],
   trace: (input) => gridSearch(input, "dijkstra", "grid-dijkstra"),
 };

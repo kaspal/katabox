@@ -73,7 +73,6 @@ function trace(values: readonly number[]): Step[] {
         const [left, middle, right] = split;
         node.keys.splice(i, 0, middle);
         node.children.splice(i, 1, left, right);
-        r.writes++;
         snap(say("b-tree-insert.absorb", { middle }), "absorb", { [id]: "key", [left]: "sorted", [right]: "sorted" });
       }
     }

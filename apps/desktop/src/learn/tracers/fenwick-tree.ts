@@ -45,7 +45,7 @@ function trace(input: readonly number[]): Step[] {
     const forest: ForestNode[] = [{ id: 0, parent: null, text: "·" }];
     for (let i = 1; i <= n; i++) {
       const from = i - low(i);
-      forest.push({ id: i, parent: from, text: String(tree[i]), role: roles[i], note: from === i - 1 ? `[${i}]` : `[${from + 1}-${i}]` });
+      forest.push({ id: i, parent: from, text: String(tree[i]), role: roles[i], note: from === i - 1 ? `[${from}]` : `[${from}-${i - 1}]` });
     }
     r.snap({
       narration,

@@ -46,13 +46,13 @@ function trace(input: readonly number[]): Step[] {
       room -= it.w;
       roles[k] = "sorted";
       r.writes++;
-      snap(say("fractional-knapsack.take", { k: it.id, w: it.w, v: it.v, room, total: whole }), "take", k);
+      snap(say("fractional-knapsack.take", { w: it.w, v: it.v, room, total: whole }), "take", k);
     } else {
       const num = it.v * room;
       const den = it.w;
       const g = gcd(num, den);
       roles[k] = "swap";
-      snap(say("fractional-knapsack.part", { k: it.id, room, w: it.w, v: it.v, num, den }), "part", k);
+      snap(say("fractional-knapsack.part", { room, w: it.w, v: it.v, num, den }), "part", k);
       const out = [whole + Math.floor(num / den), (num % den) / g, den / g];
       snap(say("fractional-knapsack.done", { whole: out[0]!, num: out[1]!, den: out[2]! }), null);
       r.steps[r.steps.length - 1]!.result = out;

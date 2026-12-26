@@ -28,7 +28,7 @@ The terms the Learn topics (ADR 0029) use, so theory, quizzes, narration and UI 
 | --- | --- | --- |
 | stack | pila | |
 | queue, ring buffer | cola, búfer circular | |
-| deque | cola de dos extremos | |
+| deque | bicola (cola de dos extremos) | "bicola" everywhere; the long name only where the term is introduced |
 | linked list | lista enlazada | its "next" is an *enlace* |
 | hash table, bucket | tabla hash, cubeta | |
 | separate chaining / open addressing | encadenamiento / direccionamiento abierto | |
@@ -38,6 +38,7 @@ The terms the Learn topics (ADR 0029) use, so theory, quizzes, narration and UI 
 | trie | trie (árbol de prefijos) | |
 | union-find | unión-búsqueda | |
 | segment tree, Fenwick tree | árbol de segmentos, árbol de Fenwick | |
+| lazy tag | etiqueta (perezosa) | never "marca" |
 
 ## Graphs and grids
 
@@ -49,6 +50,7 @@ The terms the Learn topics (ADR 0029) use, so theory, quizzes, narration and UI 
 | cycle | ciclo | "bucle" also appears in prose; prefer "ciclo" in new text |
 | shortest path | camino más corto | "ruta más corta" on grids is fine |
 | spanning tree | árbol de expansión | |
+| connected component | componente (f.) conexa | "la componente" |
 | strongly connected component | componente fuertemente conexa | the `scc` topic uses Kosaraju |
 | bridge, articulation point | puente, punto de articulación (vértice de corte) | |
 | low-link | enlace bajo | |

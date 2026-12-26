@@ -47,7 +47,7 @@ function trace(input: readonly number[]): Step[] {
     r.snap({
       narration,
       marker,
-      graph: graphData(g, false, { nodes, edges, notes: Object.fromEntries(adj.map((l, u) => [u, `deg ${l.length}`])) }),
+      graph: graphData(g, false, { nodes, edges, notes: Object.fromEntries(adj.map((l, u) => [u, `@degree:${l.length}`])) }),
       slots: { layout: "row", label: "stack", cells: stack.map((v, j) => ({ id: j, value: v })) },
       aux: { label: "path", cells: path.map((v, j) => ({ id: j, value: v })), roles: {} },
       vars: { used: used.filter(Boolean).length, edges: g.edges.length },

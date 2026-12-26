@@ -86,7 +86,7 @@ export const zeroOneBfs: TracerDef = {
   markers: MARKERS,
   narrationKeys: KEYS,
   counters: [
-    { slot: "comparisons", label: "pops" },
+    { slot: "comparisons", label: "taken_out" },
     { slot: "writes", label: "relaxed" },
   ],
   legend: ["key", "pivot", "swap", "compare", "sorted"],

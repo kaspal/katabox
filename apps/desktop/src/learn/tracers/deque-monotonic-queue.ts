@@ -84,7 +84,7 @@ export const dequeMonotonicQueue: TracerDef = {
   narrationKeys: KEYS,
   counters: [
     { slot: "comparisons", label: "comparisons" },
-    { slot: "moves", label: "pops" },
+    { slot: "moves", label: "taken_out" },
   ],
   legend: ["swap", "compare", "pivot", "out"],
   roleLabels: { swap: "entering", compare: "current", pivot: "window_max", out: "dropped" },

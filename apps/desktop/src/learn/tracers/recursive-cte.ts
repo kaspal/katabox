@@ -39,7 +39,8 @@ function trace(input: readonly number[]): Step[] {
           rows: chain.map((c, k) => ({ id: k, cells: [c.id, c.depth], role: c.id === hot ? ("swap" as Role) : c.round === round - 1 ? ("compare" as Role) : ("sorted" as Role) })),
         },
       },
-      vars: { round, rows: chain.length },
+      // The rounds run so far; `round` is already one ahead when the query stops.
+      vars: { round: r.moves, rows: chain.length },
     });
 
   snap(say("recursive-cte.ready", { n }), null);

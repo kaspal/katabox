@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Stage, type SceneFn } from "@katabox/stage/react";
 import type { ThemeId } from "@katabox/stage";
 import { useSyncExternalStore } from "react";
+import { noteText } from "../engine/notes";
 import type { Step, TracerDef } from "../engine/types";
 import { SceneFallback, sceneSummary } from "../scenes/common";
 import { useReducedMotion } from "../engine/media";
@@ -43,7 +44,7 @@ export function IsoView({ step, def, maxValue }: { step: Step; def: TracerDef; m
         theme: th,
         alt,
         // "@key" notes are translated, as in the 2D scenes.
-        noteText: (n) => (n.startsWith("@") ? t(`learn.stage.notes.${n.slice(1)}` as "learn.title") : n),
+        noteText: (n) => noteText(t, n),
       }),
     [step, def.scene, maxValue, alt, t],
   );

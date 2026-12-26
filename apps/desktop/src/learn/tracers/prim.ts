@@ -41,7 +41,7 @@ function trace(input: readonly number[]): Step[] {
       narration,
       marker,
       graph: graphData(g, true, { nodes, edges, marks: order }),
-      slots: { layout: "row", label: "pq", cells: queue.map((q) => ({ id: q.id, value: q.w, text: `${q.w}·${q.v}` })) },
+      slots: { layout: "row", label: "pq_weight", cells: queue.map((q) => ({ id: q.id, value: q.w, text: `${q.w}·${q.v}` })) },
       aux: { label: "order", cells: order.map((v) => ({ id: v, value: v })), roles: {} },
       vars: { total },
     });
@@ -93,7 +93,7 @@ export const prim: TracerDef = {
   markers: MARKERS,
   narrationKeys: KEYS,
   counters: [
-    { slot: "comparisons", label: "pops" },
+    { slot: "comparisons", label: "taken_out" },
     { slot: "writes", label: "joined" },
   ],
   legend: ["key", "compare", "pivot", "swap", "sorted", "out"],

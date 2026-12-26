@@ -25,11 +25,14 @@ function trace(input: readonly number[]): Step[] {
   const target = input[0]!;
   const r = new Recorder(input.slice(1));
   const n = r.items.length;
-  // Half-open [lo, hi): the pointer may sit one past the end, so show it at n − 1 at most.
+  // Half-open [lo, hi): a pin may stand one past the end. It then sits on the last slot and
+  // its label says the real position ("hi=9").
+  const pin = (label: string, at: number, tone: Pointer["tone"]): Pointer =>
+    at === n ? { label: `${label}=${n}`, at: n - 1, tone } : { label, at, tone };
   const ptrs = (lo: number, hi: number, mid: number | null): Pointer[] => [
-    { label: "lo", at: Math.min(lo, n - 1), tone: "i" },
+    pin("lo", lo, "i"),
     ...(mid === null ? [] : [{ label: "mid", at: mid, tone: "pivot" } as Pointer]),
-    { label: "hi", at: Math.min(hi, n - 1), tone: "j" },
+    pin("hi", hi, "j"),
   ];
   const vars = (lo: number, hi: number, mid: number | null, lower: number | null) => ({ target, lo, hi, mid, lower });
   r.snap({ narration: say("lower-upper-bound.ready", { target, n }), marker: null, vars: vars(0, n, null, null) });
@@ -52,7 +55,8 @@ function trace(input: readonly number[]): Step[] {
         range: before.lo < before.hi ? [before.lo, before.hi - 1] : null,
         narration: say(`lower-upper-bound.${which}_${right ? "right" : "left"}`, { value, target, mid, lo, hi }),
         marker: which,
-        vars: vars(lo, hi, mid, lower),
+        // As the pins show them: the range this comparison was made on.
+        vars: vars(before.lo, before.hi, mid, lower),
       });
     }
     return lo;
@@ -62,7 +66,7 @@ function trace(input: readonly number[]): Step[] {
   const lowerRoles: Record<number, Role> = lower < n ? { [lower]: "key" } : {};
   r.snap({
     roles: lowerRoles,
-    pointers: [{ label: "lower", at: Math.min(lower, n - 1), tone: "key" }],
+    pointers: [pin("lower", lower, "key")],
     narration: say("lower-upper-bound.lower_done", { lower, target, n }),
     marker: "lower-done",
     vars: vars(lower, lower, null, lower),
@@ -72,10 +76,7 @@ function trace(input: readonly number[]): Step[] {
   for (let p = lower; p < upper; p++) roles[p] = "sorted";
   r.snap({
     roles,
-    pointers: [
-      { label: "lower", at: Math.min(lower, n - 1), tone: "key" },
-      { label: "upper", at: Math.min(upper, n - 1), tone: "j" },
-    ],
+    pointers: [pin("lower", lower, "key"), pin("upper", upper, "j")],
     narration: say("lower-upper-bound.upper_done", { upper, target, n }),
     marker: "upper-done",
     vars: vars(upper, upper, null, lower),

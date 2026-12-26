@@ -21,7 +21,7 @@ Hoare's original scheme (not animated here) moves two indices inward from the en
 |---|---|
 | Best | `O(n)` (all values equal: one pass) |
 | Average | `O(n log n)` |
-| Worst | `O(n²)` (sorted or reversed input, with the first value as pivot) |
+| Worst | `O(n²)` (reversed input, with the first value as pivot) |
 | Extra space | `O(log n)` stack on average, `O(n)` in the worst case |
 | Stable | No: swaps jump over equal values |
 | In place | Yes |
@@ -29,7 +29,7 @@ Hoare's original scheme (not animated here) moves two indices inward from the en
 ## Pitfalls
 
 - **Moving `i` after a swap with `gt`.** The value that arrives at `i` is unchecked, so it must be compared first. After a swap with `lt` the value that lands at `i` came from the equal block (or is the same value, when `lt` = `i`), so it is already checked and `i` moves on.
-- **Sorted input.** With the first value as pivot, sorted or reversed input leaves one side empty every time, as in Lomuto. A random pivot fixes it.
+- **Reversed input.** With the first value as pivot, reversed input leaves one side empty every time, as in Lomuto. Sorted input is not a worst case here: the first swap with `gt` already breaks the order. A random pivot fixes the reversed case too.
 - **Duplicates are the point.** Try "Few unique": the recursion never goes deeper than the number of distinct values.
 
 ## When to use it

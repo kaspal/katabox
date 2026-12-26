@@ -56,9 +56,9 @@ function trace(input: readonly number[]): Step[] {
     if (op.name === "add") {
       const done: number[] = [];
       for (const p of ps) {
+        if (bits[p] === 0) r.writes++;
         bits[p] = 1;
         done.push(p);
-        r.writes++;
         snap(say("bloom-filter.set", { key, p }), "set", key, done);
       }
     } else {
