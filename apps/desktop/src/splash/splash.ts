@@ -3,7 +3,8 @@
 import "@/splash/splash.css";
 import { SPLASH_TEXT, pickLang, prefersReducedMotion } from "@/splash/text";
 
-declare const __APP_VERSION__: string;
+// KataBox Preview is amber, like its icon.
+if (__PREVIEW__) document.documentElement.dataset.preview = "";
 
 const root = document.querySelector<HTMLElement>(".sp");
 if (root) {

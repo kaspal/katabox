@@ -35,6 +35,7 @@ import { CONTENT_LANGS, UI_LANGS, isContentLang, type ContentLangCode, type UiLa
 import { CONTRASTS, MOTIONS, usePrefs, type ContrastPref, type MotionPref } from "@/lib/prefs";
 import { ThemePicker } from "@/components/ThemePicker";
 import { api } from "@/lib/api";
+import { PREVIEW } from "@/lib/build";
 import { useOnboardingDone } from "@/onboarding/state";
 import { copyText, diagnosticsText, recentErrors } from "@/lib/diagnostics";
 import { CHANGELOG_URL, DOCS_URL } from "@/lib/links";
@@ -892,7 +893,7 @@ export function Settings() {
               ) : (
                 <dl className="space-y-2">
                   <Row label={t("settings.version")}>
-                    <span className="font-mono">{info.data.app_version}</span>
+                    <span className="font-mono">{PREVIEW ? __APP_VERSION__ : info.data.app_version}</span>
                     {info.data.dev_data && (
                       <Badge className="ml-2 bg-dev-badge font-mono text-dev-badge-foreground">
                         {t("app.devData")}

@@ -14,6 +14,7 @@ import { useKataboxLinks } from "@/app/links";
 import { onOpenShortcuts, openShortcuts } from "@/app/shortcuts";
 import { SearchEverything, onOpenSearchEverything } from "@/app/SearchEverything";
 import { DEV_NAV, NAV } from "@/app/nav";
+import { PREVIEW } from "@/lib/build";
 import { useFocusMode } from "@/lib/focus";
 import { useAppInfo, useLanguages } from "@/lib/queries";
 import { Welcome } from "@/onboarding/Welcome";
@@ -137,6 +138,16 @@ export function Shell() {
         <div className="flex items-center gap-3">
           <InterviewTimer />
           <FocusTimer />
+          {PREVIEW && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Badge tabIndex={0} className="bg-dev-badge font-mono text-dev-badge-foreground" data-testid="preview-badge">
+                  {t("app.preview")}
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent>{t("app.previewHint")}</TooltipContent>
+            </Tooltip>
+          )}
           {info.data?.dev_data && (
             <Tooltip>
               <TooltipTrigger asChild>

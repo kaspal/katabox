@@ -507,3 +507,12 @@
   --syntax-operator: #b4b9d6;
   --syntax-invalid: #ff8f88;
 }
+
+/* KataBox Preview, the private test build: icons/preview/katabox.svg in the app and splash. */
+:root[data-preview] {
+  --brand-bg-from: #5a2a0c;
+  --brand-bg-to: #2a1206;
+  --brand-top: #ffe6c2;
+  --brand-left: #f5a03a;
+  --brand-right: #c86a14;
+}

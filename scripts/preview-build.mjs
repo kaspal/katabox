@@ -2,8 +2,8 @@
 // shares nothing with it (`pnpm preview:build`). Never publish, tag or sign it.
 //
 // The names live in apps/desktop/src-tauri/tauri.preview.conf.json; the cargo feature
-// `preview` gives it its own keychain entries; VITE_KATABOX_PREVIEW=1 adds the canvas
-// graphics (ADR 0049) and the PREVIEW badge. The checks below run before the build (on the
+// `preview` gives it its own keychain entries; VITE_KATABOX_PREVIEW=1 adds the PREVIEW
+// badge, the amber logo and its version in Settings › About. The checks below run before the build (on the
 // configuration) and after it (on what the build really used); one shared name stops it.
 //   node scripts/preview-build.mjs           build and check
 //   node scripts/preview-build.mjs --check   check the configuration only

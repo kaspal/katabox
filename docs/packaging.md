@@ -119,7 +119,8 @@ tried without `pnpm dev`. It is never published, tagged or signed.
   registers no `katabox://` protocol and runs no sandbox cleanup.
 - The cargo feature `preview` gives it its own keychain service, and makes `--uninstall-cleanup`
   do nothing. `build.rs` takes the identifier from the merged config (`TAURI_CONFIG`).
-- `VITE_KATABOX_PREVIEW=1` adds the canvas graphics (ADR 0049) and the PREVIEW badge.
+- `VITE_KATABOX_PREVIEW=1` adds the PREVIEW badge, the amber logo and the preview's own version in
+  Settings › About.
 - The script stops when a name equals the real app's, before the build and in its result.
 - Still shared: the AppContainer profile `KataBox.Sandbox`, whose name is fixed in kb-runner. The
   preview creates it when it first runs code, and its uninstall leaves it.

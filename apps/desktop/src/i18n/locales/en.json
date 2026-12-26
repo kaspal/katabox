@@ -3,6 +3,8 @@
     "name": "KataBox",
     "devData": "DEV DATA",
     "devDataHint": "Development build: progress is saved in a separate folder, not your real data.",
+    "preview": "PREVIEW",
+    "previewHint": "Test build: it keeps its own progress and settings, apart from your real KataBox.",
     "skipToContent": "Skip to main content"
   },
   "nav": {
