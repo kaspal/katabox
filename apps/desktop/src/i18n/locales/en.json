@@ -1603,7 +1603,9 @@
         "here": "Here now",
         "halfway": "Halfway",
         "word": "Word"
-      }
+      },
+      "whole": "Whole scene",
+      "follow": "Readable size"
     },
     "roles": {
       "idle": "Not yet placed",
@@ -1765,7 +1767,10 @@
       "clockwise_turn": "A right turn (dropped)",
       "tested_against": "Tested against",
       "they_meet": "They meet",
-      "apart": "Apart"
+      "apart": "Apart",
+      "smaller_than_pivot": "Smaller than the pivot",
+      "wall": "Wall",
+      "just_changed": "Just changed"
     },
     "controls": {
       "label": "Playback",
@@ -3495,7 +3500,8 @@
       "Enter": "Enter",
       "PageUp": "Page Up",
       "PageDown": "Page Down",
-      "Esc": "Esc"
+      "Esc": "Esc",
+      "scroll": "wheel"
     },
     "group": {
       "general": "Anywhere",
@@ -3543,7 +3549,10 @@
       "step": "Step back / forward",
       "restart": "Restart",
       "lessonNext": "Lesson: next step",
-      "lessonPick": "Lesson: pick an answer"
+      "lessonPick": "Lesson: pick an answer",
+      "zoom": "Zoom the scene in / out",
+      "whole": "See the whole scene",
+      "pan": "Move the enlarged scene"
     }
   },
   "whatsNew": {

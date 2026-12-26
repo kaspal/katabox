@@ -15,12 +15,20 @@ function treeCall(ctx: SceneContext, step: Step, nodes: readonly ForestNode[]): 
   if (!at?.role) return null;
   // Counting a prefix ends on a node where no word needs to end.
   if (step.narration.key === "trie.count_only") return null;
+  // A jump up the tree marks where it came from; "halfway" is a word for the table only.
+  if (step.narration.key === "lca-binary-lifting.lift") return null;
   if (at.role === "compare" && typeof p["value"] === "number" && typeof p["at"] === "number" && String(p["at"]) === at.text) return { at: `n${at.id}`, t: relation(p["value"], p["at"]) };
   // Several nodes with the role: the name would be tied to only one of them.
   return nodes.filter((n) => n.role === at.role).length > 1 ? null : roleCall(ctx.words, at.role, `n${at.id}`);
 }
 
 export const tree: SceneBuilder = (ctx) => {
+  const scene = drawTree(ctx);
+  // Rows below a tree leave the sides of a wide pane empty.
+  return ctx.steps.some((s) => s.slots || s.aux) ? { ...scene, wide: () => drawTree({ ...ctx, beside: true }) } : scene;
+};
+
+const drawTree: SceneBuilder = (ctx) => {
   const { steps } = ctx;
   const forests = steps.map((s) => s.forest ?? []);
   const plans = forests.map((f) => layoutForest(f));
@@ -34,11 +42,27 @@ export const tree: SceneBuilder = (ctx) => {
   const col = Math.max(wide ? chars * 0.6 * fs * 0.72 + 0.5 : noted ? 1.22 : 1.12, Math.min(2.9, 6.6 / Math.max(1, cols - 1)));
   const level = noted ? LEVEL + 0.15 : LEVEL;
   const half = Math.max(((cols - 1) * col) / 2 + (wide ? 1 : 0.62), 2.4);
-  const slots = planStrip(steps.map((s) => s.slots), half * 2 + 0.4), aux = planStrip(steps.map((s) => s.aux), half * 2);
-  const treeEnd = depth * level + (noted ? 1.05 : 0.65) + (slots || aux ? (noted ? 0.35 : 0.25) : 0);
-  const slotY = treeEnd, auxY = treeEnd + (slots?.height ?? 0);
-  const end = auxY + (aux?.height ?? 0);
-  const box: Box = [-half, half, -0.65, end, 0, 0.7];
+  const beside = !!ctx.beside, room = beside ? 6.2 : half * 2;
+  const slots = planStrip(steps.map((s) => s.slots), room + (beside ? 0 : 0.4)), aux = planStrip(steps.map((s) => s.aux), room);
+  const own = depth * level + (noted ? 1.05 : 0.65), rows = (slots?.height ?? 0) + (aux?.height ?? 0);
+  const treeEnd = own + (slots || aux ? (noted ? 0.45 : 0.55) : 0);
+  const slotY = beside ? Math.max(-0.65, (own - 0.65 - rows) / 2) : treeEnd, auxY = slotY + (slots?.height ?? 0);
+  const end = beside ? Math.max(own, slotY + rows) : slotY + rows, rowX = beside ? half + 0.7 : -half + 0.12;
+  const right = beside ? rowX + maxOf([slots, aux].map((p) => (p ? p.per * p.cell : 0))) + 0.2 : half;
+  const placeIn = (index: number, id: number): [number, number] => {
+    const plan = plans[index]!, p = plan.at.get(id)!;
+    return [(p.x - (plan.width - 1) / 2) * col, p.depth * level];
+  };
+  /** The value on its way down and where it is carried: above the node it is compared with,
+   * on the side away from the parent, so it never covers the parent's value. */
+  const carried = steps.map((step, index): { value: number; x: number; y: number } | null => {
+    const p = step.narration.params ?? {}, near = forests[index]!.find((n) => n.role === "compare");
+    if (!near || typeof p["value"] !== "number" || typeof p["at"] !== "number" || p["value"] === p["at"] || String(p["at"]) !== near.text) return null;
+    const [x, y] = placeIn(index, near.id), parent = near.parent !== null && plans[index]!.at.has(near.parent) ? placeIn(index, near.parent) : null;
+    return { value: p["value"], x: x + (parent && parent[0] > x ? -0.74 : 0.74), y: y - 0.36 };
+  });
+  const xs = carried.flatMap((c) => (c ? [c.x] : []));
+  const box: Box = [Math.min(-half, ...xs.map((x) => x - 0.5)), Math.max(right, ...xs.map((x) => x + 0.5)), -0.65, end, 0, xs.length ? 1.05 : 0.7];
 
   /** The node a value will become, a few steps from now: it travels as that node. */
   const future = (index: number, value: number): number | null => {
@@ -51,14 +75,11 @@ export const tree: SceneBuilder = (ctx) => {
   };
 
   const pose = (index: number): Pose => {
-    const step = steps[index]!, nodes = forests[index]!, plan = plans[index]!;
+    const step = steps[index]!, nodes = forests[index]!;
     const pieces: Record<string, Piece> = {}, tags: Tag[] = [], edges: Edge[] = [];
     const active: [number, number][] = [];
     const has = new Set(nodes.map((n) => n.id));
-    const place = (id: number): [number, number] => {
-      const p = plan.at.get(id)!;
-      return [(p.x - (plan.width - 1) / 2) * col, p.depth * level];
-    };
+    const place = (id: number) => placeIn(index, id);
     if (nodes.length === 0) pieces["empty"] = { x: 0, y: 0, w: 1, d: 1, r: 0.5, h: 0.01, ghost: true, in: 0 };
     for (const n of nodes) {
       const [x, y] = place(n.id), w = nodeW(n);
@@ -77,14 +98,12 @@ export const tree: SceneBuilder = (ctx) => {
       if (has.has(l.from) && has.has(l.to)) edges.push({ id: `l${l.from}`, a: `n${l.from}`, b: `n${l.to}`, f: "orange", dash: true, bend: 0.32, arrow: true });
     });
     // The value on its way down, next to the node it is compared with.
-    const p = step.narration.params ?? {}, near = nodes.find((n) => n.role === "compare");
-    if (near && typeof p["value"] === "number" && typeof p["at"] === "number" && p["value"] !== p["at"] && String(p["at"]) === near.text) {
-      const [x, y] = place(near.id), to = future(index, p["value"]);
-      // On the side away from the parent, so it never covers the parent's value.
-      const side = near.parent !== null && has.has(near.parent) && place(near.parent)[0] > x ? -1 : 1;
-      pieces[to === null ? "token" : `n${to}`] = { x: x + side * 0.74, y: y - 0.36, z: 0.62, fl: 0, w: 0.88, d: 0.88, r: 0.44, h: 0.4, t: String(p["value"]), lt: "top", fs, f: "yellow", hop: 0.4, in: 0.8 };
+    const token = carried[index];
+    if (token) {
+      const to = future(index, token.value);
+      pieces[to === null ? "token" : `n${to}`] = { x: token.x, y: token.y, z: 0.62, fl: 0, w: 0.88, d: 0.88, r: 0.44, h: 0.4, t: String(token.value), lt: "top", fs, f: "yellow", hop: 0.4, in: 0.8 };
     }
-    const s1 = drawStrip(ctx, step.slots, slots, "s", -half + 0.12, slotY), s2 = drawStrip(ctx, step.aux, aux, "x", -half + 0.12, auxY);
+    const s1 = drawStrip(ctx, step.slots, slots, "s", rowX, slotY), s2 = drawStrip(ctx, step.aux, aux, "x", rowX, auxY);
     // Active nodes too far apart for one screen: the one with the callout wins.
     const call = treeCall(ctx, step, nodes), ys = active.map((q) => q[1]), called = call && pieces[call.at];
     const focus = called && Math.max(...ys) - Math.min(...ys) > 5 ? around([[called.x, called.y]], 2.5) : around(active, 1.6);

@@ -126,8 +126,8 @@ describe("the new stage area", () => {
     await user.click(colours);
     const legend = screen.getByRole("list", { name: "Legend" });
     const families = [...legend.querySelectorAll("[data-family]")].map((e) => e.getAttribute("data-family"));
-    expect(families).toContain("sand");
-    expect(families).not.toContain("blue");
+    // Comparing, swapping, in final place. Resting blocks are sand and need no entry.
+    expect(families).toEqual(["orange", "red", "green"]);
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("list", { name: "Legend" })).toBeNull();
     expect(colours).toHaveFocus();
@@ -260,12 +260,18 @@ describe("the New graphics switch", () => {
     await screen.findByTestId("stage");
     expect(toggle()).toBeNull();
   });
-  it.each([["theme", "blueprint"], ["ui.contrast", "high"]])("%s = %s keeps today's stage", async (key, value) => {
+  it.each([["theme", "blueprint", "blueprint"], ["ui.contrast", "high", "paper-hc"]])("%s = %s has its own canvas theme", async (key, value, theme) => {
     await fake().api.setSetting(key, value);
-    await fake().api.setSetting("learn.lessons", { "quick-sort": { step: 6, done: true } });
-    renderApp("/learn/sorting/quick-sort");
-    await waitFor(() => expect(screen.getByTestId("stage")).toBeInTheDocument());
-    expect(toggle()).toBeNull();
+    await open();
+    await waitFor(() => expect([...stage().motion.solids.values()].every((p) => p.c === THEMES[theme as "blueprint"].fam[p.f ?? "sand"])).toBe(true));
+  });
+
+  it("a whole-scene button comes with the zoom and goes with it", async () => {
+    const { user } = await open();
+    expect(screen.queryByTestId("whole-scene")).toBeNull();
+    fireEvent.keyDown(document.body, { key: "+" });
+    await user.click(await screen.findByRole("button", { name: "Whole scene" }));
+    await waitFor(() => expect(screen.queryByTestId("whole-scene")).toBeNull());
   });
 
   it("Compare keeps today's scenes", async () => {

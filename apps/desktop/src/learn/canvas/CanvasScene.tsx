@@ -1,10 +1,11 @@
 // A scene on the canvas: one `Stage` for the life of the component, moved to the current
-// step (after KataBox Mobile's StageView, without its gestures).
-import { useEffect, useLayoutEffect, useRef } from "react";
-import { Stage, type Pose, type Rect, type ThemeName, type View } from "@katabox/stage/canvas";
-import type { Scene } from "../poses";
+// step (after KataBox Mobile's StageView). Zoom and pan are in `zoom.ts`.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { Stage, STILL, type Pose, type Rect, type ThemeName, type View } from "@katabox/stage/canvas";
+import { sceneFor, type Scene } from "../poses";
 import { travel } from "../poses/travel";
 import { scaleFor } from "./resolution";
+import { bindZoom } from "./zoom";
 
 export type CanvasSceneProps = {
   scene: Scene;
@@ -19,13 +20,33 @@ export type CanvasSceneProps = {
   pace?: number;
   /** The timeline is being dragged: go there almost at once. */
   quick?: boolean;
+  /** What is in view changed: the "whole scene" button follows it. */
+  onReach?: (r: Reach) => void;
 };
+/** `whole`: all of it is in view. `moved`: the reader zoomed or dragged. `fits`: all of it can
+ * be in view with its text still readable. */
+export type Reach = Stage["reach"];
 export type Space = { pad: [number, number, number, number]; keepOut: Rect[] };
 const QUICK_MS = 110;
 
-export function CanvasScene({ scene, index, theme, view, still, label, pace = 1, quick = false, pad, keepOut }: CanvasSceneProps & Space) {
+/** Another monitor or display scale: the page size may stay the same, only the ratio changes. */
+function watchRatio(change: () => void): () => void {
+  if (typeof matchMedia === "undefined") return () => {};
+  let mq: MediaQueryList;
+  const on = () => {
+    mq?.removeEventListener?.("change", on);
+    mq = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    mq.addEventListener?.("change", on);
+    change();
+  };
+  on();
+  return () => mq.removeEventListener?.("change", on);
+}
+
+export function CanvasScene({ scene, index, theme, view, still, label, pace = 1, quick = false, onReach, stage, pad, keepOut }: CanvasSceneProps & Space & { stage: RefObject<Stage | null> }) {
   const cv = useRef<HTMLCanvasElement>(null);
-  const stage = useRef<Stage | null>(null);
+  const tell = useRef(onReach);
+  tell.current = onReach;
   const was = useRef<{ scene: Scene; pose: Pose } | null>(null);
 
   useLayoutEffect(() => {
@@ -33,26 +54,36 @@ export function CanvasScene({ scene, index, theme, view, still, label, pace = 1,
     const el = cv.current;
     const wanted = () => scaleFor(el.clientWidth, el.clientHeight, window.devicePixelRatio || 1);
     let scale = wanted();
-    const s = new Stage(el, { theme, view, still, pad, keepOut, scale });
+    setSize(`${el.clientWidth}x${el.clientHeight}`);
+    const s = new Stage(el, { theme, view, still, pad, keepOut, scale, onReach: () => stage.current && tell.current?.(stage.current.reach) });
     stage.current = s;
     // For measuring frames and for screenshots from outside (`kbStage.costs`, `kbStage.busy`).
     // The whole chunk is only in development builds and KataBox Preview.
     Object.assign(window, { kbStage: s });
     // Another pane size or another screen may ask for another resolution.
     const rescale = () => {
+      if (el.clientWidth) setSize(`${el.clientWidth}x${el.clientHeight}`);
       const next = wanted();
       if (next === scale) return;
       scale = next;
-      s.configure({ scale } as Parameters<Stage["configure"]>[0]);
-      s.resize();
+      s.configure({ scale });
     };
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(rescale);
     ro?.observe(el);
     window.addEventListener("resize", rescale);
-    const seen = () => s.setShown(document.visibilityState !== "hidden");
+    const unwatch = watchRatio(rescale);
+    // No frames in the background or scrolled out of view; the move ends when it is back.
+    let near = true;
+    const seen = () => s.setShown(near && document.visibilityState !== "hidden");
+    const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((es) => { near = es.at(-1)!.isIntersecting; seen(); });
+    io?.observe(el);
     seen();
     document.addEventListener("visibilitychange", seen);
+    const unzoom = bindZoom(el, s);
     return () => {
+      unzoom();
+      unwatch();
+      io?.disconnect();
       document.removeEventListener("visibilitychange", seen);
       window.removeEventListener("resize", rescale);
       ro?.disconnect();
@@ -67,22 +98,31 @@ export function CanvasScene({ scene, index, theme, view, still, label, pace = 1,
   useEffect(() => stage.current?.configure({ still }), [still]);
   const space = JSON.stringify([pad, keepOut]);
   useLayoutEffect(() => stage.current?.configure({ pad, keepOut }), [space]);
+  // The arrangement for this pane; a new size may ask for the other one.
+  const [size, setSize] = useState("");
+  const base = useMemo(() => {
+    const [w, h] = size.split("x").map(Number);
+    return sceneFor(scene, { w: w ?? 0, h: h ?? 0, pad }, keepOut);
+  }, [scene, size, space]);
 
   useLayoutEffect(() => {
     const s = stage.current;
     if (!s) return;
     s.speed = pace;
-    const pose = scene.pose(index);
+    const pose = base.pose(index);
     const prev = was.current;
-    if (prev?.scene !== scene) s.setShot(scene.shot);
+    if (prev?.scene !== base) {
+      s.setShot(base.shot);
+      if (prev) s.setUser(STILL);
+    }
     // Another run of the same topic (new input) glides over; a new scene drops in.
-    const from = prev && (prev.scene === scene || prev.scene.shot.flat === scene.shot.flat) ? prev.pose : null;
-    was.current = { scene, pose };
+    const from = prev && (prev.scene === base || prev.scene.shot.flat === base.shot.flat) ? prev.pose : null;
+    was.current = { scene: base, pose };
     s.show(travel(from, pose), quick ? QUICK_MS : undefined);
-  }, [scene, index]);
+  }, [base, index]);
   useEffect(() => {
     if (stage.current) stage.current.speed = pace;
   }, [pace]);
 
-  return <canvas ref={cv} role="img" aria-label={label} className="absolute inset-0 block size-full" data-testid="canvas-scene" />;
+  return <canvas ref={cv} role="img" aria-label={label} tabIndex={-1} className="absolute inset-0 block size-full outline-none focus:shadow-[inset_0_0_0_2px_var(--ring)]" data-testid="canvas-scene" />;
 }

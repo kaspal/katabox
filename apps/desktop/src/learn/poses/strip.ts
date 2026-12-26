@@ -1,7 +1,7 @@
 // A named strip of small cells (a queue, a visit order, answers) that wraps onto more lines
 // instead of running off the screen. Used under trees, graphs, tables and boards.
 import type { AuxRow, Item, Role, SlotsData, TracerDef } from "../engine/types";
-import { fitText, len, maxOf, rowName, tray, type SceneContext } from "./common";
+import { fitText, len, maxOf, rowName, topFor, tray, type SceneContext } from "./common";
 import { paint } from "./families";
 import type { Box, Piece, Pin, Tag } from "@katabox/stage/canvas";
 import { pinsOf, textOf } from "./row";
@@ -22,12 +22,13 @@ export function planStrip(all: readonly (StripData | undefined)[], width: number
   if (used.length === 0) return null;
   const chars = maxOf(used.map((d) => maxOf(d.cells.map((c) => (c ? len(textOf(c)) : 0)))), 1);
   const most = maxOf(used.map((d) => d.cells.length), 1);
-  const cell = Math.max(CELL, chars * 0.6 * 0.44 + 0.3);
+  // Seen from a corner the top is a diamond: the cell is as wide and as deep as its text needs.
+  const small = corner ? (chars > 4 ? 0.42 : 0.46) : 0.5, square = corner ? topFor(chars, small) + 0.04 : 0;
+  const cell = Math.max(CELL, chars * 0.6 * 0.44 + 0.3, square + 0.16);
   const per = Math.max(1, Math.min(most, Math.floor(width / cell)));
   const lines = Math.ceil(most / per);
-  const line = tight ? 1.06 : LINE;
-  const deep = corner && chars > 3 ? 0.98 : 0.8;
-  return { per, lines, line, cell, deep, fs: fitText(chars, cell - 0.16, 0.5), height: HEAD + (lines - 1) * line + (tight ? 1.2 : LINE) };
+  const deep = Math.max(0.8, square), more = deep - 0.8, line = (tight ? 1.06 : LINE) + more;
+  return { per, lines, line, cell, deep, fs: fitText(chars, cell - 0.16, small), height: HEAD + (lines - 1) * line + (tight ? 1.2 : LINE) + more };
 }
 
 /** Where a strip in front of a row starts: moved right as far as the isometric view shifts
@@ -43,7 +44,7 @@ export const nameInFront = (tags: Tag[], plan: StripPlan | null, y0: number): Ta
 
 export function drawStrip(ctx: SceneContext, data: StripData | undefined, plan: StripPlan | null, key: string, x0: number, y0: number, name?: string): { pieces: Record<string, Piece>; tags: Tag[]; pins: Pin[]; at: (k: number) => [number, number] } {
   const pieces: Record<string, Piece> = {}, tags: Tag[] = [];
-  const at = (k: number): [number, number] => [x0 + ((k % (plan?.per ?? 1)) + 0.5) * (plan?.cell ?? 1), y0 + HEAD + Math.floor(k / (plan?.per ?? 1)) * (plan?.line ?? LINE) + 0.525];
+  const at = (k: number): [number, number] => [x0 + ((k % (plan?.per ?? 1)) + 0.5) * (plan?.cell ?? 1), y0 + HEAD + Math.floor(k / (plan?.per ?? 1)) * (plan?.line ?? LINE) + (plan?.deep ?? 0.8) / 2 + 0.125];
   if (!data || !plan) return { pieces, tags, pins: [], at };
   const def: TracerDef = ctx.def;
   const n = data.cells.length;
@@ -65,6 +66,6 @@ export function drawStrip(ctx: SceneContext, data: StripData | undefined, plan: 
     pieces[`${key}${c.id}${again ? `_${again}` : ""}`] = { x, y, z: 0, w: plan.cell - 0.16, d: plan.deep, h: 0.36, r: 0.14, t: textOf(c), fs: plan.fs, lt: "top", in: 0.8, ...paint(def, data.roles?.[k]) };
   });
   tags.push(rowName(key, name ?? ctx.words.row(data.label), x0, y0 + HEAD, { z: 0.36, gap: 1 }));
-  const pins = data.pointers ? pinsOf(data.pointers, (k) => ({ x: at(k)[0], y: at(k)[1] + 0.5 }), key) : [];
+  const pins = data.pointers ? pinsOf(data.pointers, (k) => ({ x: at(k)[0], y: at(k)[1] + plan.deep / 2 + 0.1 }), key) : [];
   return { pieces, tags, pins, at };
 }

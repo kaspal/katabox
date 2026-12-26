@@ -4,37 +4,39 @@
 import { useMemo, useState, type ReactNode } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
+import { Pause, PencilLine, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import { Popover } from "radix-ui";
-import { css, THEMES, type ThemeName } from "@katabox/stage/canvas";
+import { css, MARKS, THEMES, type ThemeName } from "@katabox/stage/canvas";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "../engine/media";
-import type { Role, Step, TracerDef } from "../engine/types";
+import type { Step, TracerDef } from "../engine/types";
 import { SPEEDS, type Player } from "../engine/usePlayer";
 import type { TopicView } from "../iso/useTopicView";
 import { sceneOf } from "../poses";
-import { familyOf } from "../poses/families";
-import { SceneFallback, roleName, sceneSummary } from "../scenes/common";
+import { legendOf, type LegendEntry } from "../poses/legend";
+import { SceneFallback, sceneSummary } from "../scenes/common";
 import { InputRow, type InputRowProps } from "../Stage";
 import { lessonPace, PACE } from "./pace";
 import type { Run } from "../lesson/play";
 import type { LessonPlayer } from "../lesson/useLesson";
+import { CONTROL, SOFT } from "./look";
 import { StageBox } from "./StageBox";
 import { wordsOf } from "./words";
 
-const SOFT = "shadow-[0_1px_2px_rgb(84_60_24/0.14),0_4px_12px_rgb(84_60_24/0.08)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.5),0_4px_12px_rgb(0_0_0/0.35)]";
-const CONTROL = cn("flex h-11 flex-none items-center justify-center rounded-[14px] bg-chip font-semibold text-foreground hover:bg-accent", SOFT);
 
-function Swatch({ def, role, theme }: { def: TracerDef; role: Role; theme: ThemeName }) {
-  const [top, side, , line] = THEMES[theme].fam[familyOf(def, role)];
+/** A small block in the colour of the entry; lifted off its base when the scene lifts it, and
+ * with the state's line in high contrast. */
+function Swatch({ entry, theme }: { entry: LegendEntry; theme: ThemeName }) {
+  const t = THEMES[theme], [top, side, , line] = t.fam[entry.family], mark = t.hc ? MARKS[entry.family] : undefined, y = entry.raised ? 0 : 3;
   return (
-    <span
-      aria-hidden
-      className="size-3.5 flex-none rounded border-[1.5px]"
-      style={{ background: `linear-gradient(${css(top)} 45%, ${css(side)} 45%)`, borderColor: css(line), opacity: role === "out" ? 0.5 : 1 }}
-      data-family={familyOf(def, role)}
-    />
+    <svg aria-hidden viewBox="0 0 18 18" className="size-4.5 flex-none" opacity={entry.faded ? 0.5 : 1} data-family={entry.family}>
+      {entry.raised && <path d="M3 16.5h12" stroke={css(line)} strokeWidth="1.5" strokeLinecap="round" />}
+      <rect x="1.75" y={y + 0.75} width="14.5" height="12.5" rx="3" fill={css(side)} />
+      <path d={`M1.75 ${y + 7}v-3.25a3 3 0 0 1 3-3h8.5a3 3 0 0 1 3 3v3.25z`} fill={css(top)} />
+      <rect x="1.75" y={y + 0.75} width="14.5" height="12.5" rx="3" fill="none" stroke={css(line)} strokeWidth="1.5" />
+      {mark && <rect x="4.5" y={y + 3.5} width="9" height="7" rx="1" fill="none" stroke={css(t.label)} strokeWidth={mark.twice ? 2.6 : 1.8} strokeDasharray={mark.dash.map((d) => d * 0.6).join(" ") || undefined} />}
+    </svg>
   );
 }
 
@@ -51,10 +53,10 @@ function Colours({ def, theme }: { def: TracerDef; theme: ThemeName }) {
     >
       {open && (
         <ul id="stage-colours" aria-label={t("learn.stage.legend")} className={cn("grid gap-1.5 rounded-2xl bg-popover px-4 py-3 text-[13px]", SOFT)}>
-          {def.legend.map((role) => (
-            <li key={role} className="flex items-center gap-2">
-              <Swatch def={def} role={role} theme={theme} />
-              {roleName(t, role, def)}
+          {legendOf(def).map((e) => (
+            <li key={e.name} className="flex items-center gap-2">
+              <Swatch entry={e} theme={theme} />
+              {t(`learn.roles.${e.name}` as "learn.title")}
             </li>
           ))}
         </ul>
@@ -129,8 +131,11 @@ function PlayerRow({ player, total, children }: { player: Player; total: number;
   const playing = player.playing;
   const speed = t("learn.controls.speed");
   const play = playing ? t("learn.controls.pause") : t("learn.controls.play");
+  // One row from a pane of 560 px (32rem inside its padding): first Play gets narrower, then
+  // "Your input" is an icon. Smaller panes wrap.
   return (
-    <div role="group" aria-label={t("learn.controls.label")} className="flex flex-wrap items-center gap-2.5">
+    <div role="group" aria-label={t("learn.controls.label")} className="@container">
+      <div className="flex flex-wrap items-center gap-2 @[32rem]:flex-nowrap @2xl:gap-2.5">
       <button
         type="button"
         aria-label={`${speed}: ${player.speed}×`}
@@ -146,7 +151,7 @@ function PlayerRow({ player, total, children }: { player: Player; total: number;
       <Control label={t("learn.controls.back")} keys="ArrowLeft" onClick={player.back}>
         <SkipBack aria-hidden className="size-4" />
       </Control>
-      <Control label={play} keys="Space" onClick={player.toggle} className="w-33 gap-2 bg-primary text-primary-foreground shadow-none hover:bg-primary/90 dark:shadow-none">
+      <Control label={play} keys="Space" onClick={player.toggle} className="w-29 gap-2 bg-primary @2xl:w-33 text-sm @2xl:text-base text-primary-foreground shadow-none hover:bg-primary/90 dark:shadow-none">
         {playing ? <Pause aria-hidden className="size-4" /> : <Play aria-hidden className="size-4" />}
         {play}
       </Control>
@@ -164,12 +169,13 @@ function PlayerRow({ player, total, children }: { player: Player; total: number;
         onPointerUp={player.endDrag}
         onKeyUp={player.endDrag}
         onBlur={player.endDrag}
-        className="h-7 min-w-30 flex-[1_1_10rem] cursor-pointer accent-primary"
+        className="h-7 min-w-10 flex-[1_1_6rem] cursor-pointer accent-primary"
       />
       <span className="flex-none text-right font-mono text-[13px] whitespace-nowrap text-muted-foreground tabular-nums" style={{ minWidth: `${2 * String(total).length + 3}ch` }} data-testid="step-label">
         {player.step + 1} / {total}
       </span>
       {children}
+      </div>
     </div>
   );
 }
@@ -188,7 +194,15 @@ function YourInput(props: InputRowProps) {
         if (!o) props.onClearError();
       }}
     >
-      <Popover.Trigger className={cn(CONTROL, "px-4 text-sm")}>{label}</Popover.Trigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Popover.Trigger aria-label={label} className={cn(CONTROL, "w-11 text-sm @2xl:w-auto @2xl:px-4")}>
+            <PencilLine aria-hidden className="size-4 @2xl:hidden" />
+            <span className="hidden @2xl:inline">{label}</span>
+          </Popover.Trigger>
+        </TooltipTrigger>
+        <TooltipContent className="@2xl:hidden">{label}</TooltipContent>
+      </Tooltip>
       <Popover.Portal>
         <Popover.Content align="end" sideOffset={8} collisionPadding={12} aria-label={label} className={cn("z-50 w-[min(26rem,calc(100vw-2rem))] rounded-2xl bg-popover p-4 text-popover-foreground outline-none", SOFT)}>
           <InputRow
@@ -260,7 +274,7 @@ function TopicScene({ def, steps, index, theme, view, onView, pace, quick, class
           )
         }
         topRight={<ViewSwitch view={view} onView={onView} />}
-        bottomLeft={<Colours def={def} theme={theme} />}
+        bottomLeft={def.legend.length > 0 && <Colours def={def} theme={theme} />}
         bottomRight={bottomRight}
       />
       <SceneFallback t={t} step={step} def={def} />

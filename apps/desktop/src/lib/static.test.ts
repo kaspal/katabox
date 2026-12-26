@@ -9,6 +9,7 @@ import path from "node:path";
 import { describeError, describeMessage } from "@/lib/errors";
 import { resources } from "@/i18n";
 import { FAMILIES, THEMES as STAGE_THEMES } from "@katabox/stage";
+import { THEMES as CANVAS } from "@katabox/stage/canvas";
 
 function keys(obj: object, prefix = ""): string[] {
   return Object.entries(obj).flatMap(([k, v]) =>
@@ -304,5 +305,40 @@ describe("stage theme bridge", () => {
       expect([t[`fam-${f}-top`], t[`fam-${f}-base`], t[`fam-${f}-side`]], f).toEqual([top, base, side]);
     }
     expect(t.ol.toLowerCase(), "outline = stage ink").toBe(STAGE_THEMES[id].ink.toLowerCase());
+  });
+});
+
+// The canvas stage (ADR 0049) cannot read CSS tokens, so its colours exist twice.
+describe("canvas stage themes", () => {
+  const hex = (c: readonly number[]) => `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+  it.each([
+    ["blueprint", BLUEPRINT],
+    ["paper-hc", PAPER_HC],
+    ["ink-hc", INK_HC],
+  ] as const)("%s is tokens.css", (id, t) => {
+    const c = CANVAS[id];
+    // Ink-HC has two lighter sides, so that text on them reaches 7:1.
+    const own = id === "ink-hc" ? ["violet", "red"] : [];
+    for (const f of FAMILIES) {
+      const [top, base, side, line] = c.fam[f];
+      expect([hex(top), hex(side)], f).toEqual([t[`fam-${f}-top`], t[`fam-${f}-side`]]);
+      if (!own.includes(f)) expect(hex(base), f).toBe(t[`fam-${f}-base`]);
+      expect(hex(line), `${f} outline`).toBe(id === "blueprint" ? t[`fam-${f}-mark`] : t.ol);
+    }
+    expect([hex(c.bg), hex(c.ink), hex(c.muted)]).toEqual([t.background, t.foreground, t["muted-foreground"]]);
+    if (id !== "paper-hc") expect([hex(c.tone.i), hex(c.tone.j), hex(c.tone.p)]).toEqual([t["viz-ptr-i"], t["viz-ptr-j"], t["viz-ptr-key"]]);
+  });
+  // Paper and Ink keep the shades approved with the proof: each is closest to its own token.
+  it.each([
+    ["paper", PAPER],
+    ["ink", INK],
+  ] as const)("%s has the hues of tokens.css", (id, t) => {
+    const parts = (h: string) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+    for (const f of FAMILIES) {
+      const mine = CANVAS[id].fam[f][1];
+      const far = (g: string) => Math.hypot(...parts(t[`fam-${g}-base`]).map((v, k) => v - mine[k]));
+      expect([...FAMILIES].sort((a, b) => far(a) - far(b))[0], f).toBe(f);
+    }
+    expect(contrast(hex(CANVAS[id].bg), t.background)).toBeLessThan(1.05);
   });
 });
