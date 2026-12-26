@@ -1,5 +1,5 @@
-// Every guided lesson played to its end through the real tab and stage, in both content
-// languages (ADR 0050): the timer runs each stretch, the question is answered, the last step
+// Every guided lesson played to its end through the real tab and the stage its scene is drawn
+// on (the new one where it has poses, ADR 0049), in both content languages (ADR 0050): the timer runs each stretch, the question is answered, the last step
 // finishes.
 import { useMemo } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +7,9 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { initI18n } from "@/i18n";
 import { useFakeApi } from "@/test/mockApi";
+import { useFakeCanvas } from "@/test/fakeCanvas";
+import { CanvasLesson } from "../canvas/CanvasStage";
+import { hasPoses } from "../poses";
 import { LessonStage } from "../Stage";
 import { TRACERS } from "../tracers";
 import { localize, type ContentLang } from "./check";
@@ -27,7 +30,11 @@ function Lesson({ topic, file, lang, onEnd }: (typeof LESSONS)[number] & { lang:
   const player = useLesson(lesson, stretches, { active: true, start: 0, still: false, speed: 4, onStep: () => {}, onEnd });
   return (
     <>
-      <LessonStage def={def} run={stretches[player.step]!.run} player={player} still={false} maxValue={99} />
+      {hasPoses(def) ? (
+        <CanvasLesson def={def} run={stretches[player.step]!.run} player={player} still={false} theme="paper" view="iso" onView={() => {}} narrow={false} />
+      ) : (
+        <LessonStage def={def} run={stretches[player.step]!.run} player={player} still={false} maxValue={99} />
+      )}
       <LessonTab lesson={lesson} player={player} onFullRun={() => {}} onQuiz={() => {}} />
     </>
   );
@@ -35,6 +42,7 @@ function Lesson({ topic, file, lang, onEnd }: (typeof LESSONS)[number] & { lang:
 
 describe("every lesson plays to its end", () => {
   useFakeApi();
+  useFakeCanvas();
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => {
     cleanup();
@@ -50,7 +58,7 @@ describe("every lesson plays to its end", () => {
         <Lesson {...l} onEnd={onEnd} />
       </QueryClientProvider>,
     );
-    const frame = () => Number(screen.getByTestId("lesson-stage").dataset.frame);
+    const frame = () => Number(screen.getByTestId(hasPoses(TRACERS[l.topic]!) ? "canvas-lesson" : "lesson-stage").dataset.frame);
     steps.forEach((s, k) => {
       expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(s.title);
       if (k < steps.length - 1) expect(onEnd).not.toHaveBeenCalled();

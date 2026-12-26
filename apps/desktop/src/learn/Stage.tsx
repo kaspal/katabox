@@ -19,7 +19,7 @@ import { RoleSwatch } from "./stage/tiles";
 import { stepTag } from "./stage/stepTag";
 import { hasIso } from "./isoTopics";
 import { IsoView } from "./iso/IsoView";
-import { useTopicView } from "./iso/useTopicView";
+import { useTopicView, type TopicView } from "./iso/useTopicView";
 import { SCENES } from "./scenes";
 
 function Swatch({ role }: { role: Role }) {
@@ -59,6 +59,7 @@ export function StagePane({
   index,
   total,
   quiet = false,
+  shared,
 }: {
   def: TracerDef;
   step: Step;
@@ -71,11 +72,14 @@ export function StagePane({
   total?: number;
   /** Leave the narration out: a guided lesson has its own text (ADR 0050). */
   quiet?: boolean;
+  /** The view, when the page keeps it (the "New graphics" switch shows both stages in one view). */
+  shared?: [TopicView, (v: TopicView) => void];
 }) {
   const { t } = useTranslation();
   const Scene = SCENES[def.scene];
   const iso = hasIso(def.id);
-  const [view, setView] = useTopicView(def.id, iso);
+  const own = useTopicView(def.id, iso);
+  const [view, setView] = shared ?? own;
   const narration = t(`learn.narration.${step.narration.key}` as "learn.title", step.narration.params ?? {});
   return (
     <>
@@ -267,14 +271,16 @@ export type InputRowProps = {
   presets: string[];
   values: number[];
   error: TraceError | null;
-  onPreset: (id: PresetId) => void;
+  onPreset: (id: PresetId) => boolean;
   onCustom: (texts: readonly string[]) => boolean;
   onClearError: () => void;
+  /** In a popover: no rule above, and the fields on lines of their own. */
+  stacked?: boolean;
 };
 
 /** Presets and "your own" input: one field per part of the input (values, a target, n,
  * or a structured topic's fields such as operations or text). */
-export function InputRow({ def, input, presets, values, error, onPreset, onCustom, onClearError }: InputRowProps) {
+export function InputRow({ def, input, presets, values, error, onPreset, onCustom, onClearError, stacked = false }: InputRowProps) {
   const { t } = useTranslation();
   const fields = fieldsOf(def, values);
   const [texts, setTexts] = useState<string[]>(() => fields.map((f) => f.text));
@@ -283,8 +289,8 @@ export function InputRow({ def, input, presets, values, error, onPreset, onCusto
   const offered = presetIds(def).filter((p) => presets.includes(p));
   const label = (key: string) => t(`learn.input.field.${key}` as "learn.title");
   return (
-    <div className="flex flex-wrap items-start gap-2 border-t pt-3 text-sm">
-      <span className="mt-1.5 mr-1 text-muted-foreground">{t("learn.input.label")}</span>
+    <div className={cn("flex flex-wrap items-start gap-2 text-sm", !stacked && "border-t pt-3")}>
+      <span className={cn("text-muted-foreground", stacked ? "w-full" : "mt-1.5 mr-1")}>{t("learn.input.label")}</span>
       {offered.map((p) => (
         <Button
           key={p}
@@ -302,7 +308,7 @@ export function InputRow({ def, input, presets, values, error, onPreset, onCusto
         </Button>
       ))}
       <form
-        className="ml-auto flex flex-col gap-1"
+        className={cn("flex flex-col gap-1", stacked ? "w-full pt-1" : "ml-auto")}
         onSubmit={(e) => {
           e.preventDefault();
           onCustom(texts);
@@ -365,6 +371,7 @@ export function Stage({
   total,
   player,
   maxValue,
+  shared,
   ...input
 }: {
   def: TracerDef;
@@ -372,6 +379,7 @@ export function Stage({
   total: number;
   player: Player;
   maxValue: number;
+  shared?: [TopicView, (v: TopicView) => void];
 } & Omit<InputRowProps, "def">) {
   const { t } = useTranslation();
   return (
@@ -380,7 +388,7 @@ export function Stage({
       className="flex flex-col gap-3.5 rounded-2xl border bg-card p-5"
       data-testid="stage"
     >
-      <StagePane def={def} step={step} instant={player.dragging} maxValue={maxValue} index={player.step} total={total} />
+      <StagePane def={def} step={step} instant={player.dragging} maxValue={maxValue} index={player.step} total={total} shared={shared} />
       <PlayerControls player={player} total={total} />
       <InputRow def={def} {...input} />
     </section>
@@ -395,6 +403,7 @@ export function LessonStage({
   player,
   still,
   maxValue,
+  shared,
 }: {
   def: TracerDef;
   run: Run;
@@ -402,6 +411,7 @@ export function LessonStage({
   /** Reduced motion or motion off: step by hand. */
   still: boolean;
   maxValue: number;
+  shared?: [TopicView, (v: TopicView) => void];
 }) {
   const { t } = useTranslation();
   const step = run.steps[player.frame];
@@ -416,7 +426,7 @@ export function LessonStage({
       data-frame={player.frame}
     >
       {/* Another input is another scene: its blocks must not glide over from the last one. */}
-      <StagePane key={run.input.join()} def={def} step={step} instant={false} maxValue={maxValue} quiet />
+      <StagePane key={run.input.join()} def={def} step={step} instant={false} maxValue={maxValue} quiet shared={shared} />
       <div role="group" aria-label={t("learn.lesson.controls")} className="flex min-h-10 flex-wrap items-center gap-2">
         {(still || !player.playing) && many && (
           <Button type="button" variant="outline" size="icon" className="size-10" aria-label={t("learn.controls.back")} aria-keyshortcuts="ArrowLeft" disabled={player.asking || player.at === 0} onClick={() => player.act("back")}>

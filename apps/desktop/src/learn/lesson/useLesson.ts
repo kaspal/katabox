@@ -21,6 +21,8 @@ export type LessonPlayer = {
   answer: number | null;
   /** A question is waiting. */
   asking: boolean;
+  /** How long each picture stays while it plays, in ms. */
+  every: number;
   playing: boolean;
   /** The last picture of the stretch is on screen. */
   ended: boolean;
@@ -76,6 +78,7 @@ export function useLesson(lesson: Lesson, stretches: readonly Stretch[], o: Opti
   on.current = o;
   const asking = !!lesson.steps[step]!.question && answer === null;
   const ended = !asking && at >= last;
+  const every = frameMs(last + 1) / PACE[o.speed];
 
   useEffect(() => {
     if (!o.active || !playing || asking) return;
@@ -83,9 +86,9 @@ export function useLesson(lesson: Lesson, stretches: readonly Stretch[], o: Opti
       setPlaying(false);
       return;
     }
-    const timer = setTimeout(() => setAt(at + 1), frameMs(last + 1) / PACE[o.speed]);
+    const timer = setTimeout(() => setAt(at + 1), every);
     return () => clearTimeout(timer);
-  }, [o.active, o.speed, playing, asking, at, last]);
+  }, [o.active, every, playing, asking, at, last]);
 
   useEffect(() => {
     if (o.active && step === final && ended) on.current.onEnd();
@@ -102,6 +105,7 @@ export function useLesson(lesson: Lesson, stretches: readonly Stretch[], o: Opti
     step,
     answer,
     asking,
+    every,
     playing: playing && !asking && !ended,
     ended,
     at: asking ? 0 : at,
