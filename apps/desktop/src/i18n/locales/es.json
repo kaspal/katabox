@@ -1252,6 +1252,12 @@
       "next": "Paso siguiente",
       "truncated": "Los primeros {{n}} pasos; el resto se ejecutó hasta el final.",
       "failed": "Se detuvo antes: {{reason}}"
+    },
+    "wide": {
+      "open": "Vista amplia",
+      "hint": "Código a la izquierda y dibujo a la derecha, en todo el espacio de trabajo",
+      "close": "Volver al espacio de trabajo",
+      "label": "Vista amplia del depurador"
     }
   },
   "complexity": {
@@ -3547,7 +3553,9 @@
       "stepInto": "Paso a paso por dentro",
       "stepOut": "Salir de la función",
       "restart": "Reiniciar",
-      "stop": "Detener la depuración"
+      "stop": "Detener la depuración",
+      "wide": "Vista amplia: código a la izquierda, dibujo a la derecha (al depurar)",
+      "leaveWide": "Salir de la vista amplia"
     },
     "learn": {
       "playPause": "Reproducir o pausar",

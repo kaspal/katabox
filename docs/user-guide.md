@@ -447,8 +447,13 @@ and against the clock:
 - **Visualize tab:** draws the variables you choose at each step: arrays with pointer
   variables, grids, linked lists, trees, sets, maps and graphs, with changes since the
   previous step marked. **Draw … as** switches between **Auto**, **Graph** and **Heap
-  (tree)**; **Open larger** shows a zoomable view. Large values are cut so each step
-  stays fast.
+  (tree)**, **Iso** and **2D** between a view at an angle and one from above; **Open
+  larger** shows a zoomable view. Large values are cut so each step stays fast; the full
+  text of a cut value shows when you rest the mouse on it.
+- **Wide view** (button in Visualize, or Ctrl+Shift+E): the code on the left and the
+  drawings on the right, over the whole workspace. The same debugging session goes on.
+  The button, the keys or Esc bring the workspace back as it was. It needs a window at
+  least 1000 pixels wide.
 
 ## Complexity profiler
 On problems that support it, an Accepted Run or Submit shows a **Complexity** button

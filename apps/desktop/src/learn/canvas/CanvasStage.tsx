@@ -22,6 +22,7 @@ import type { Run } from "../lesson/play";
 import type { LessonPlayer } from "../lesson/useLesson";
 import { CONTROL, SOFT } from "./look";
 import { StageBox } from "./StageBox";
+import { ViewSwitch } from "./ViewSwitch";
 import { wordsOf } from "./words";
 
 
@@ -71,26 +72,6 @@ function Colours({ def, theme }: { def: TracerDef; theme: ThemeName }) {
       <button type="button" aria-expanded={open} aria-controls={open ? "stage-colours" : undefined} onClick={() => setOpen((o) => !o)} className={cn(CONTROL, "h-10 bg-popover px-3.5 text-sm")}>
         {t("learn.stage.colours")}
       </button>
-    </div>
-  );
-}
-
-function ViewSwitch({ view, onView }: { view: TopicView; onView: (v: TopicView) => void }) {
-  const { t } = useTranslation();
-  return (
-    <div role="radiogroup" aria-label={t("learn.stage.view")} className={cn("flex gap-0.5 rounded-2xl bg-popover p-1", SOFT)} data-testid="view-switch">
-      {(["iso", "2d"] as const).map((v) => (
-        <button
-          key={v}
-          type="button"
-          role="radio"
-          aria-checked={view === v}
-          onClick={() => onView(v)}
-          className={cn("h-9 rounded-xl px-4 text-sm font-semibold", view === v ? "bg-foreground text-background" : "text-foreground hover:bg-accent")}
-        >
-          {t(`learn.stage.views.${v}`)}
-        </button>
-      ))}
     </div>
   );
 }

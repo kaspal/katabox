@@ -65,6 +65,8 @@ export function bindZoom(el: HTMLCanvasElement, s: Stage): () => void {
     s.glideTo(s.reach.moved ? STILL : (s.aim(2, p, p) ?? STILL));
   };
   const key = (e: KeyboardEvent) => {
+    // Behind a dialog or the wide view of the debugger: keep it as it was left.
+    if (el.closest('[inert], [aria-hidden="true"]')) return;
     if (e.key === "Escape" && document.activeElement === el) return el.blur();
     const k = zoomKey(e);
     if (!k) return;

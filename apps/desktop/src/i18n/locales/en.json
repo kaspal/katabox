@@ -1252,6 +1252,12 @@
       "next": "Next step",
       "truncated": "The first {{n}} steps; the rest ran to the end.",
       "failed": "Stopped early: {{reason}}"
+    },
+    "wide": {
+      "open": "Wide view",
+      "hint": "Code left, drawing right, over the whole workspace",
+      "close": "Back to the workspace",
+      "label": "Wide view of the debugger"
     }
   },
   "complexity": {
@@ -3547,7 +3553,9 @@
       "stepInto": "Step into",
       "stepOut": "Step out",
       "restart": "Restart",
-      "stop": "Stop debugging"
+      "stop": "Stop debugging",
+      "wide": "Wide view: code left, drawing right (while debugging)",
+      "leaveWide": "Leave the wide view"
     },
     "learn": {
       "playPause": "Play or pause",

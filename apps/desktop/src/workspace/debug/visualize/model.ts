@@ -15,6 +15,8 @@ export type VizSettings = {
   pointers: Record<string, boolean>;
   /** The larger view stays open across steps and runs until the user closes it. */
   large?: boolean;
+  /** How the drawings are seen; unset: as Learn's scenes open (Settings). */
+  view?: "iso" | "2d";
 };
 
 export const DEFAULT_SETTINGS: VizSettings = { show: null, as: {}, pointers: {} };
@@ -48,7 +50,7 @@ export function parseSettings(v: JsonValue | null): VizSettings | undefined {
   if (typeof v.pointers === "object" && v.pointers !== null && !Array.isArray(v.pointers)) {
     for (const [k, x] of Object.entries(v.pointers)) if (typeof x === "boolean") pointers[k] = x;
   }
-  return { show, as, pointers, ...(v.large === true ? { large: true } : {}) };
+  return { show, as, pointers, ...(v.large === true ? { large: true } : {}), ...(v.view === "iso" || v.view === "2d" ? { view: v.view } : {}) };
 }
 
 /** The variables to ask the debugger for. */

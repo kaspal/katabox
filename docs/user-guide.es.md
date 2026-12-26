@@ -489,8 +489,14 @@ memoria y contra el reloj:
 - **Pestaña Visualizar:** dibuja las variables que elijas en cada paso: arreglos con
   variables puntero, cuadrículas, listas enlazadas, árboles, conjuntos, mapas y grafos,
   marcando los cambios desde el paso anterior. **Dibujar … como** alterna entre
-  **Automático**, **Grafo** y **Montículo (árbol)**; **Abrir en grande** muestra una
-  vista ampliable. Los valores grandes se recortan para que cada paso siga siendo rápido.
+  **Automático**, **Grafo** y **Montículo (árbol)**; **Iso** y **2D**, entre una vista en
+  ángulo y otra desde arriba; **Abrir en grande** muestra una vista ampliable. Los valores
+  grandes se recortan para que cada paso siga siendo rápido; al dejar el ratón sobre un
+  valor recortado se ve el texto completo.
+- **Vista amplia** (botón en Visualizar, o Ctrl+Mayús+E): el código a la izquierda y los
+  dibujos a la derecha, en todo el espacio de trabajo. Sigue la misma sesión de depuración.
+  El botón, las teclas o Esc devuelven el espacio de trabajo como estaba. Necesita una
+  ventana de al menos 1000 píxeles de ancho.
 
 ## Perfilador de complejidad
 En los problemas que lo admiten, un Ejecutar o Enviar Aceptado muestra el botón

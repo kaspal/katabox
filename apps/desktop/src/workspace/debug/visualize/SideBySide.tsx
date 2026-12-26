@@ -3,12 +3,14 @@
 // current line in a read-only code strip. The reference code appears only here, after the
 // user asked for this view, labelled "Reference solution".
 import { useMemo, useState } from "react";
+import { ViewSwitch } from "@/learn/canvas/ViewSwitch";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_SETTINGS } from "@/workspace/debug/visualize/model";
 import type { SideTrace } from "@/workspace/debug/visualize/sideTrace";
 import { alignTraces } from "@/workspace/debug/visualize/traceAlign";
+import type { DrawContext } from "@/workspace/debug/visualize/Drawing";
 import { StopCanvas } from "@/workspace/debug/visualize/VisualizeTab";
 
 const HIDDEN = new Set(["function", "module", "type", "builtin_function_or_method", "method"]);
@@ -48,6 +50,7 @@ function Side({
   at,
   code,
   testId,
+  draw,
 }: {
   title: string;
   tag?: boolean;
@@ -55,6 +58,7 @@ function Side({
   at: number | null;
   code: string;
   testId: string;
+  draw: DrawContext;
 }) {
   const { t } = useTranslation();
   const stop = at === null ? null : trace.stops[at];
@@ -90,7 +94,7 @@ function Side({
           ))}
         </dl>
       )}
-      {stop && names.length > 0 && <StopCanvas stop={stop.info} previous={previous} names={names} settings={DEFAULT_SETTINGS} zoom={1} />}
+      {stop && names.length > 0 && <StopCanvas stop={stop.info} previous={previous} names={names} settings={DEFAULT_SETTINGS} draw={draw} />}
       {(last || !stop) && (
         <p className="font-mono text-xs" data-testid={`${testId}-returned`}>
           {trace.failed
@@ -109,6 +113,8 @@ export function SideBySide({
   code,
   referenceCode,
   arrays,
+  view = "2d",
+  onView,
 }: {
   mine: SideTrace;
   reference: SideTrace;
@@ -116,10 +122,16 @@ export function SideBySide({
   referenceCode: string;
   /** The test's array parameters and their lengths, for index alignment. */
   arrays: Record<string, number>;
+  /** Iso or 2D, as in the Visualize tab. */
+  view?: "iso" | "2d";
+  onView?: (v: "iso" | "2d") => void;
 }) {
   const { t } = useTranslation();
   const al = useMemo(() => alignTraces(mine.stops, reference.stops, arrays), [mine, reference, arrays]);
-  const [k, setK] = useState(0);
+  const [[k, cut], setAt] = useState<[number, boolean]>([0, false]);
+  // One step moves the drawings; a jump on the scrubber cuts.
+  const setK = (to: number) => setAt([to, Math.abs(to - k) !== 1]);
+  const draw = useMemo<DrawContext>(() => ({ pane: "panel", view, cut }), [view, cut]);
   const total = al.pairs.length;
   const pair = al.pairs[Math.min(k, total - 1)] ?? [null, null];
   return (
@@ -131,6 +143,11 @@ export function SideBySide({
             ? t("debug.sideBySide.alignedIndex", { mine: al.mine.name, reference: al.reference.name, param: al.mine.param })
             : t("debug.sideBySide.alignedProgress")}
         </span>
+        {onView && (
+          <span className="ml-auto">
+            <ViewSwitch small view={view} onView={onView} />
+          </span>
+        )}
       </div>
       {total > 0 && (
         <div className="flex items-center gap-2">
@@ -157,8 +174,8 @@ export function SideBySide({
         </div>
       )}
       <div className="grid gap-3 md:grid-cols-2">
-        <Side title={t("debug.compare.mine")} trace={mine} at={pair[0]} code={code} testId="side-mine" />
-        <Side title={t("debug.visualize.referenceTag")} tag trace={reference} at={pair[1]} code={referenceCode} testId="side-reference" />
+        <Side title={t("debug.compare.mine")} trace={mine} at={pair[0]} code={code} testId="side-mine" draw={draw} />
+        <Side title={t("debug.visualize.referenceTag")} tag trace={reference} at={pair[1]} code={referenceCode} testId="side-reference" draw={draw} />
       </div>
     </div>
   );
