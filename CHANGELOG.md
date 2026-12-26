@@ -14,6 +14,7 @@ All notable changes to KataBox are recorded in this file. The format follows
   text in KMP, Rabin-Karp, trie, lower and upper bound, Bloom filter, B-tree, bipartite check,
   Manacher, fractional knapsack, Fenwick tree, word break and recursive queries.
 - **Learn, wording:** clearer labels and terms, most of them in Spanish and Portuguese.
+- **Learn, plurals:** steps say "1 day" and "3 days" instead of "3 day(s)", in all three languages.
 
 ## [1.0.0-beta.5] - 2026-12-07
 
