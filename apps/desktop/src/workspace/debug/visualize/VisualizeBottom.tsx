@@ -26,7 +26,7 @@ import type { CustomInput } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { useLearnByPattern } from "@/lib/queries";
 import type { Debugger } from "@/workspace/debug/useDebugger";
-import { VisualizeTab } from "@/workspace/debug/visualize/VisualizeTab";
+import { VisualizeTab, useVizSettings, useVizView } from "@/workspace/debug/visualize/VisualizeTab";
 import { testLabel } from "@/workspace/results/ResultView";
 
 const TopicThumb = lazy(() => import("@/learn/thumb/TopicThumb"));
@@ -67,6 +67,8 @@ export function VisualizeBottom({
 }) {
   const { t } = useTranslation();
   const byPattern = useLearnByPattern();
+  const [settings, setSettings] = useVizSettings(problem);
+  const [view, setView] = useVizView(settings, setSettings);
   const [compare, setCompare] = useState<{ busy: boolean; result?: { mine: Side; reference: Side }; error?: unknown }>({ busy: false });
   const [side, setSide] = useState<{
     busy: boolean;
@@ -82,11 +84,11 @@ export function VisualizeBottom({
           </span>
           {t("debug.visualize.referenceOn", { test: dbg.label })}
         </p>
-        <VisualizeTab dbg={dbg} problem={problem} params={params} />
+        <VisualizeTab dbg={dbg} problem={problem} params={params} controls />
       </div>
     );
   }
-  if (dbg.view) return <VisualizeTab dbg={dbg} problem={problem} params={params} />;
+  if (dbg.view) return <VisualizeTab dbg={dbg} problem={problem} params={params} controls />;
   if (failure) {
     const label = testLabel(t, failure.kind, failure.index);
     return (
@@ -153,6 +155,8 @@ export function VisualizeBottom({
             code={side.result.code}
             referenceCode={side.result.referenceCode}
             arrays={arrayParams(failure.input as Record<string, unknown>)}
+            view={view}
+            onView={setView}
           />
         )}
       </div>

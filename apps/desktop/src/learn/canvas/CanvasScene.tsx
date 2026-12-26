@@ -2,7 +2,8 @@
 // step (after KataBox Mobile's StageView). Zoom and pan are in `zoom.ts`.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Stage, STILL, type Pose, type Rect, type ThemeName, type View } from "@katabox/stage/canvas";
-import { sceneFor, type Scene } from "../poses";
+import { sceneFor } from "../poses/arrange";
+import type { Scene } from "../poses/common";
 import { travel } from "../poses/travel";
 import { scaleFor } from "./resolution";
 import { bindZoom } from "./zoom";
@@ -20,6 +21,13 @@ export type CanvasSceneProps = {
   pace?: number;
   /** The timeline is being dragged: go there almost at once. */
   quick?: boolean;
+  /** Every step is a scene of its own (the debugger): the next one goes on from this one, and
+   * the reader's zoom stays. */
+  goesOn?: boolean;
+  /** Show the next pose at once (a jump). */
+  cut?: boolean;
+  /** How things get from one pose to the next (`travel`). */
+  way?: (from: Pose | null, to: Pose) => Pose;
   /** What is in view changed: the "whole scene" button follows it. */
   onReach?: (r: Reach) => void;
 };
@@ -43,7 +51,7 @@ function watchRatio(change: () => void): () => void {
   return () => mq.removeEventListener?.("change", on);
 }
 
-export function CanvasScene({ scene, index, theme, view, still, label, pace = 1, quick = false, onReach, stage, pad, keepOut }: CanvasSceneProps & Space & { stage: RefObject<Stage | null> }) {
+export function CanvasScene({ scene, index, theme, view, still, label, pace = 1, quick = false, goesOn = false, cut = false, way = travel, onReach, stage, pad, keepOut }: CanvasSceneProps & Space & { stage: RefObject<Stage | null> }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const tell = useRef(onReach);
   tell.current = onReach;
@@ -58,7 +66,7 @@ export function CanvasScene({ scene, index, theme, view, still, label, pace = 1,
     const s = new Stage(el, { theme, view, still, pad, keepOut, scale, onReach: () => stage.current && tell.current?.(stage.current.reach) });
     stage.current = s;
     // For measuring frames and for screenshots from outside (`kbStage.costs`, `kbStage.busy`).
-    // The whole chunk is only in development builds and KataBox Preview.
+    // With several on screen, the last one made.
     Object.assign(window, { kbStage: s });
     // Another pane size or another screen may ask for another resolution.
     const rescale = () => {
@@ -113,12 +121,12 @@ export function CanvasScene({ scene, index, theme, view, still, label, pace = 1,
     const prev = was.current;
     if (prev?.scene !== base) {
       s.setShot(base.shot);
-      if (prev) s.setUser(STILL);
+      if (prev && !goesOn) s.setUser(STILL);
     }
     // Another run of the same topic (new input) glides over; a new scene drops in.
     const from = prev && (prev.scene === base || prev.scene.shot.flat === base.shot.flat) ? prev.pose : null;
     was.current = { scene: base, pose };
-    s.show(travel(from, pose), quick ? QUICK_MS : undefined);
+    s.show(way(from, pose), cut && prev ? 0 : quick ? QUICK_MS : undefined);
   }, [base, index]);
   useEffect(() => {
     if (stage.current) stage.current.speed = pace;

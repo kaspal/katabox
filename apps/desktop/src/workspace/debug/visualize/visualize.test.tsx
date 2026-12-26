@@ -4,11 +4,16 @@ import { EditorView } from "@codemirror/view";
 import type { DebugSnapshot, SnapObject } from "@/bindings";
 import { renderApp } from "@/test/renderApp";
 import { setFakeApi, useFakeApi } from "@/test/mockApi";
+import type { Stage } from "@katabox/stage/canvas";
+import { useFakeCanvas } from "@/test/fakeCanvas";
 import { ModelCard } from "@/workspace/debug/visualize/Views";
 import { diffModels } from "@/workspace/debug/visualize/diff";
 import { DEFAULT_SETTINGS, modelFor } from "@/workspace/debug/visualize/model";
 
 vi.mock("@/lib/api", async () => (await import("@/test/mockApi")).apiModule);
+
+useFakeCanvas();
+const stage = () => (window as unknown as { kbStage: Stage }).kbStage;
 
 const REFERENCE = `def two_sum(nums: list[int], target: int) -> list[int]:
     seen: dict[int, int] = {}
@@ -95,10 +100,16 @@ describe("Visualize tab (ADR 0027)", () => {
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("heading")).toHaveTextContent(/Visualize: step \d+ of \d+/);
     expect(within(dialog).getByRole("toolbar", { name: "Debugger" })).toBeInTheDocument();
-    const svg = within(within(dialog).getByTestId("viz-nums")).getByRole("img");
-    const before = Number(svg.getAttribute("width"));
+    expect(within(within(dialog).getByTestId("viz-nums")).getByRole("img")).toHaveAccessibleName(/nums, array/);
+    const zoomed = stage();
+    expect(zoomed.user.zoom).toBe(1);
     await user.click(within(dialog).getByRole("button", { name: "Zoom in" }));
-    await waitFor(() => expect(Number(svg.getAttribute("width"))).toBeGreaterThan(before));
+    await waitFor(() => expect(zoomed.user.zoom).toBeCloseTo(1.25));
+    // Stepping keeps the reader's zoom.
+    await user.click(within(dialog).getByRole("button", { name: "Step over" }));
+    await waitFor(() => expect(within(dialog).getByRole("heading")).not.toHaveTextContent(/step 1 of/));
+    expect(stage()).toBe(zoomed);
+    expect(zoomed.user.zoom).toBeCloseTo(1.25);
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
@@ -112,17 +123,19 @@ describe("Visualizer drawings (ADR 0027)", () => {
     error: null,
   });
 
-  it("marks a changed cell with a dashed outline and a dot, not colour alone", () => {
+  it("marks a changed cell on the drawing and in words, not colour alone", () => {
     const a = snap([{ kind: "list", type: "list", items: [{ t: "int", v: "1" }, { t: "int", v: "2" }], len: 2 }], "a");
     const b = snap([{ kind: "list", type: "list", items: [{ t: "int", v: "1" }, { t: "int", v: "7" }], len: 2 }], "a");
     const before = modelFor("a", a.roots![0].value, a, [], DEFAULT_SETTINGS);
     const after = modelFor("a", b.roots![0].value, b, [], DEFAULT_SETTINGS);
-    render(<ModelCard m={after} changes={diffModels(before, after)} zoom={1} />);
+    render(<ModelCard m={after} changes={diffModels(before, after)} />);
     const card = screen.getByTestId("viz-a");
-    const changed = card.querySelectorAll("g[data-changed]");
-    expect(changed).toHaveLength(1);
-    expect(changed[0].querySelector("rect")).toHaveAttribute("stroke-dasharray", "5 3");
-    expect(changed[0]).toHaveTextContent("•");
+    expect(card).toHaveTextContent("• 1 change");
+    // Lifted, on a plate of its own.
+    const { solids } = stage().motion;
+    expect(solids.get("r1")).toBeDefined();
+    expect(solids.get("r0")).toBeUndefined();
+    expect(solids.get("c1")!.z).toBeGreaterThan(solids.get("c0")!.z);
     expect(card).toHaveAttribute("tabindex", "0");
   });
 
@@ -135,8 +148,9 @@ describe("Visualizer drawings (ADR 0027)", () => {
       "head",
     );
     const m = modelFor("head", list.roots![0].value, list, [], DEFAULT_SETTINGS);
-    const { unmount } = render(<ModelCard m={m} changes={diffModels(undefined, m)} zoom={1} />);
+    const { unmount } = render(<ModelCard m={m} changes={diffModels(undefined, m)} />);
     expect(screen.getByTestId("viz-head").querySelector("[data-cycle]")).toHaveTextContent("Cycle: back to 1");
+    expect([...stage().motion.edges.values()].map((e) => [e.a, e.b])).toEqual([["ni0", "ni1"], ["ni1", "ni0"]]);
     unmount();
     const tree = snap(
       [
@@ -147,9 +161,9 @@ describe("Visualizer drawings (ADR 0027)", () => {
     );
     tree.roots!.push({ name: "node", value: { t: "ref", id: 1 } });
     const t = modelFor("root", tree.roots![0].value, tree, [], DEFAULT_SETTINGS);
-    render(<ModelCard m={t} changes={diffModels(undefined, t)} zoom={1} />);
+    render(<ModelCard m={t} changes={diffModels(undefined, t)} />);
     const card = screen.getByTestId("viz-root");
-    expect(card.querySelectorAll("[data-node]")).toHaveLength(2);
+    expect([...stage().motion.solids.keys()]).toEqual(["ni0", "ni1"]);
     expect(card.querySelector('[data-pointer="node"]')).not.toBeNull();
     expect(within(card).getByRole("img")).toHaveAccessibleName("root, binary tree with 2 nodes");
   });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DebugSnapshot, SnapObject, SnapValue, VarInfo } from "@/bindings";
 import { diffModels, hasChanges, nodeIndex } from "@/workspace/debug/visualize/diff";
-import { layoutGraph, layoutTree } from "@/workspace/debug/visualize/layout";
+import { placeTree, vizScene } from "@/workspace/debug/visualize/poses";
 import {
   DEFAULT_SETTINGS,
   MAX_GRAPH_NODES,
@@ -174,24 +174,24 @@ describe("Visualizer model (ADR 0027)", () => {
     expect(g.nodes.length).toBe(MAX_GRAPH_NODES);
     expect(shownOf(g)).toEqual({ shown: MAX_GRAPH_NODES, total: n });
     expect(g.edges.every((e) => e.a < MAX_GRAPH_NODES && e.b < MAX_GRAPH_NODES)).toBe(true);
-    const { points } = layoutGraph(g);
-    expect(new Set(points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)).size).toBe(MAX_GRAPH_NODES);
+    const placed = Object.values(vizScene(g, { end: "end" }).pose(0).pieces);
+    expect(new Set(placed.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)).size).toBe(MAX_GRAPH_NODES);
   });
 
   it("lays out a 31-node tree in order, without overlaps", () => {
     const s = snapshot(tree(31), { root: ref(0) });
     const m = model(s, "root") as TreeModel;
     expect(m.nodes.length).toBe(31);
-    const { points, width } = layoutTree(m);
-    const spots = new Set(points.map((p) => `${p.x},${p.y}`));
-    expect(spots.size).toBe(31);
-    // In-order: every left child is left of its parent, every right child right of it.
+    const x = placeTree(m);
+    expect(new Set(x.map((v, i) => `${v},${m.nodes[i]!.depth}`)).size).toBe(31);
+    // In order: every left child is left of its parent, every right child right of it.
     m.nodes.forEach((n, i) => {
-      if (n.left !== null) expect(points[n.left].x).toBeLessThan(points[i].x);
-      if (n.right !== null) expect(points[n.right].x).toBeGreaterThan(points[i].x);
-      if (n.left !== null) expect(points[n.left].y).toBeGreaterThan(points[i].y);
+      if (n.left !== null) expect(x[n.left]).toBeLessThan(x[i]!);
+      if (n.right !== null) expect(x[n.right]).toBeGreaterThan(x[i]!);
+      if (n.left !== null) expect(m.nodes[n.left]!.depth).toBeGreaterThan(n.depth);
     });
-    expect(width).toBeLessThan(31 * 50);
+    // No wider than its 16 leaves.
+    expect(Math.max(...x) - Math.min(...x)).toBeLessThanOrEqual(15);
   });
 
   it("reports what it shows fewer of", () => {

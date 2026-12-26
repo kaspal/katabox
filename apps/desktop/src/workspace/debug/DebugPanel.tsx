@@ -309,7 +309,7 @@ function DebugConsole({ dbg }: { dbg: Debugger }) {
   );
 }
 
-function Status({ dbg, program }: { dbg: Debugger; program: boolean }) {
+export function Status({ dbg, program }: { dbg: Debugger; program: boolean }) {
   const { t } = useTranslation();
   const v = dbg.view;
   if (!v) return null;

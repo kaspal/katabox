@@ -47,6 +47,8 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
   const [visualize, setVisualizeState] = useState<string[] | null>(null);
   // The stop before the last step action, for "changed since the previous step".
   const [previous, setPrevious] = useState<StopInfo | null>(null);
+  // The stop on screen came from a step; false after a jump (continue, restart, another frame).
+  const [stepped, setStepped] = useState(false);
   // A session on the reference solution (ADR 0043): its lines are the reference's, not the
   // editor's, so it never takes the editor's breakpoints or current-line highlight.
   const [reference, setReference] = useState(false);
@@ -56,6 +58,9 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
   // A stable empty list: a new [] every render would rebuild the editor's extension.
   const lines = breakpoints[docKey] ?? NO_LINES;
   const session = view && view.state.state !== "failed" ? view.session : null;
+  // The session still open, also for callbacks made before it ended (a closing Visualize tab).
+  const live = useRef(session);
+  live.current = session;
 
   /** Run one backend call at a time; errors are kept for the panel. */
   const guard = useCallback(async <T,>(job: () => Promise<T>): Promise<T | undefined> => {
@@ -83,6 +88,7 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
         setFrame(0);
         setConsoleLog([]);
         setPrevious(null);
+        setStepped(false);
         setLabel(testLabel);
         setReference(false);
         const v = await api.debugStart({
@@ -112,6 +118,7 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
         setFrame(0);
         setConsoleLog([]);
         setPrevious(null);
+        setStepped(false);
         setLabel(testLabel);
         setReference(true);
         const v = await api.debugReference({
@@ -133,6 +140,7 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
         const before = stopOf(view);
         const next = await api.debugAction(session, action);
         setPrevious(before);
+        setStepped(action !== "continue" && action !== "restart");
         setView(next);
       }),
     [guard, session, view],
@@ -151,6 +159,7 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
           setFrame(0);
           const next = await api.debugAction(session, "restart");
           setPrevious(null);
+          setStepped(false);
           setView(next);
           return next.state.state === "paused" && next.state.line >= from && next.state.line <= to;
         } finally {
@@ -166,11 +175,12 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
       const e = next.expanded ?? expanded;
       const w = next.watches ?? watches;
       const z = next.visualize !== undefined ? next.visualize : visualize;
+      if (f !== frame) setStepped(false);
       setFrame(f);
       setExpanded(e);
       setWatches(w);
       setVisualizeState(z);
-      if (session === null || view?.state.state !== "paused") return Promise.resolve(undefined);
+      if (session === null || live.current !== session || view?.state.state !== "paused") return Promise.resolve(undefined);
       return guard(async () => {
         setView(await api.debugInspect(session, { frame: f, expand: e, watches: w, visualize: z }));
       });
@@ -226,6 +236,7 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
   );
 
   const stop = useCallback(async () => {
+    live.current = null;
     if (view && view.state.state !== "failed") await api.debugEnd(view.session).catch(() => null);
     setView(null);
     setError(null);
@@ -267,6 +278,8 @@ export function useDebugger(problem: string, language: Language | null, docKey: 
     setVisualize,
     /** The stop before the last step action (null after start or an inspect-only change). */
     previous,
+    /** The program got here by one step forward or back: the drawings move, else they cut. */
+    stepped,
     start,
     act,
     showLines,

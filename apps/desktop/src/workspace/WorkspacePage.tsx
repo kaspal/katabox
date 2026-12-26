@@ -71,6 +71,10 @@ import { ScriptModeToggle, useScriptMode } from "@/workspace/editor/ScriptMode";
 import { ResultsPane, type ResultsTab } from "@/workspace/results/ResultsPane";
 import { DebugPanel } from "@/workspace/debug/DebugPanel";
 import { VisualizeBottom } from "@/workspace/debug/visualize/VisualizeBottom";
+import { WideView } from "@/workspace/debug/visualize/WideView";
+import { WIDE_QUERY, WideContext, type Wide } from "@/workspace/debug/wide";
+import { useMedia } from "@/learn/engine/media";
+import { cn } from "@/lib/utils";
 import { entryLine } from "@/workspace/debug/entry";
 import { compareWithReference } from "@/workspace/debug/visualize/compare";
 import { traceSideBySide } from "@/workspace/debug/visualize/sideTrace";
@@ -88,7 +92,7 @@ const SQL_ONLY: Language[] = ["sql"];
 
 const route = getRouteApi("/problems/$problemId");
 
-type Layouts = { main?: Record<string, number>; right?: Record<string, number> };
+type Layouts = { main?: Record<string, number>; right?: Record<string, number>; /** Code and drawing of the wide view. */ wide?: Record<string, number> };
 const parseLayouts = (v: JsonValue | null): Layouts | undefined =>
   typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Layouts) : undefined;
 
@@ -306,6 +310,35 @@ export function WorkspacePage() {
       : null;
   // A reference session's lines are the reference's: never highlighted in the editor.
   const debugCurrent = dbg.view?.state.state === "paused" && !dbg.reference ? dbg.view.state.line : null;
+  // The wide view of Visualize (D8) lies over the panels, which stay mounted and untouched
+  // behind it. It ends with the session, or when the window gets too narrow. Never for the
+  // reference: its code is shown only in Side by side (ADR 0043).
+  const [wideAsked, setWideAsked] = useState(false);
+  const wideRoom = useMedia(WIDE_QUERY);
+  const wideOffered = wideRoom && dbg.view !== null && !dbg.reference;
+  const wideOn = wideAsked && wideOffered;
+  const wideFrom = useRef<HTMLElement | null>(null);
+  const wideEditor = useRef<EditorView | null>(null);
+  useEffect(() => {
+    if (wideAsked && !wideOffered) setWideAsked(false);
+  }, [wideAsked, wideOffered]);
+  const toggleWide = useCallback(() => {
+    setWideAsked((on) => {
+      if (!on) wideFrom.current = document.activeElement as HTMLElement | null;
+      return !on;
+    });
+  }, []);
+  // Focus goes back to where it was, without scrolling anything there.
+  const wasWide = useRef(false);
+  useEffect(() => {
+    if (wasWide.current && !wideOn && wideFrom.current?.isConnected) wideFrom.current.focus({ preventScroll: true });
+    wasWide.current = wideOn;
+  }, [wideOn]);
+  const wide = useMemo<Wide>(() => ({ offered: wideOffered, on: wideOn, toggle: toggleWide }), [wideOffered, wideOn, toggleWide]);
+  const showPaused = useCallback((v: EditorView | null, line: number | null) => {
+    if (v && line !== null && line <= v.state.doc.lines) revealLines(v, [{ from: line, to: line }]);
+  }, []);
+  useEffect(() => showPaused(wideEditor.current, debugCurrent), [debugCurrent, showPaused]);
   // The AI tutor's highlighted lines (ADR 0045): set by a tutor answer or a line chip, cleared
   // when the document changes.
   const [tutorLines, setTutorLines] = useState<LineRange[]>([]);
@@ -362,6 +395,7 @@ export function WorkspacePage() {
     // A reference session (ADR 0043) ends first: leaving the Visualize tab would otherwise
     // replay it while the run needs the judge (one sandbox run at a time).
     if (dbg.reference) await dbg.stop();
+    setWideAsked(false);
     setTab("result");
     await session.flush();
     await judge.run(language, session.code, customInputs.filter((i) => i !== null));
@@ -376,6 +410,7 @@ export function WorkspacePage() {
   const submit = useCallback(async () => {
     if (!ready || !language || session.code === null) return;
     if (dbg.reference) await dbg.stop();
+    setWideAsked(false);
     setTab("result");
     await session.flush();
     await judge.submit(language, session.code, { review: locked, kata: kataView?.started_at ?? null });
@@ -409,7 +444,7 @@ export function WorkspacePage() {
       // F9: toggle a breakpoint on the cursor's line (keyboard access to the gutter).
       if (e.key === "F9" && canDebug && editorView.current) {
         e.preventDefault();
-        const v = editorView.current;
+        const v = (wideOn && wideEditor.current) || editorView.current;
         dbg.toggleBreakpoint(v.state.doc.lineAt(v.state.selection.main.head).number);
         return;
       }
@@ -440,6 +475,12 @@ export function WorkspacePage() {
       } else if (mod && e.shiftKey && e.key.toLowerCase() === "f") {
         e.preventDefault();
         toggleFocus();
+      } else if (mod && e.shiftKey && e.key.toLowerCase() === "e") {
+        if (!wideOffered) return;
+        e.preventDefault();
+        toggleWide();
+      } else if (e.key === "Escape" && wideOn) {
+        if (!(e.target as HTMLElement | null)?.closest?.('[role="dialog"], [role="listbox"], [role="menu"]')) toggleWide();
       } else if (e.key === "Escape" && focus) {
         // Vim uses Escape inside the editor; only leave focus mode from elsewhere.
         const inEditor = (e.target as HTMLElement | null)?.closest(".cm-editor");
@@ -448,7 +489,7 @@ export function WorkspacePage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [run, submit, toggleFocus, focus, setFocus, canDebug, dbg, startDebug, problem.data, problemId, t]);
+  }, [run, submit, toggleFocus, focus, setFocus, canDebug, dbg, startDebug, problem.data, problemId, t, wideOn, wideOffered, toggleWide]);
 
   const changeLanguage = async (next: Language) => {
     if (next === language) return;
@@ -612,11 +653,13 @@ export function WorkspacePage() {
           <IconToggle
             label={t("workspace.toggleProblem")}
             onClick={() => togglePanel(problemPanel)}
+            disabled={wideOn}
             icon={<PanelLeft aria-hidden />}
           />
           <IconToggle
             label={t("workspace.toggleResults")}
             onClick={() => togglePanel(resultsPanel)}
+            disabled={wideOn}
             icon={<PanelBottom aria-hidden />}
           />
           <IconToggle
@@ -655,6 +698,9 @@ export function WorkspacePage() {
           {reviewPassed && <SavedReflection problemId={problemId} />}
         </div>
       )}
+      <WideContext.Provider value={wide}>
+      <div className="relative min-h-0 flex-1">
+      <div inert={wideOn} className={cn("flex h-full min-h-0 flex-col", wideOn && "invisible")} data-testid="workspace-panels">
       <ResizablePanelGroup
         orientation="horizontal"
         className="min-h-0 flex-1"
@@ -918,6 +964,38 @@ export function WorkspacePage() {
           </ResizablePanelGroup>
         </ResizablePanel>
       </ResizablePanelGroup>
+      </div>
+      {wideOn && session.doc && (
+        <WideView
+          dbg={dbg}
+          problem={problemId}
+          params={signature?.params.map((p) => p.name) ?? NO_PARAMS}
+          program={program}
+          layout={layouts.wide}
+          onLayout={(l) => saveLayout("wide", l)}
+          code={
+            <CodeEditor
+              docKey={`wide:${session.docKey}`}
+              value={session.doc.text}
+              lang={editLang ?? session.doc.lang}
+              keymap={keymap}
+              fontSize={fontSize}
+              ligatures={ligatures}
+              tabWidth={tabWidth}
+              colorTheme={editorTheme}
+              debugExtension={debugEditor}
+              readOnly
+              ariaLabel={t("workspace.editorLabel", { language: t(`languages.${session.doc.lang}`) })}
+              onView={(v) => {
+                wideEditor.current = v;
+                showPaused(v, debugCurrent);
+              }}
+            />
+          }
+        />
+      )}
+      </div>
+      </WideContext.Provider>
     </div>
   );
 }
@@ -958,16 +1036,18 @@ function IconToggle({
   icon,
   onClick,
   pressed,
+  disabled,
 }: {
   label: string;
   icon: React.ReactNode;
   onClick: () => void;
   pressed?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button size="icon" variant="ghost" className="size-8" onClick={onClick} aria-label={label} aria-pressed={pressed}>
+        <Button size="icon" variant="ghost" className="size-8" onClick={onClick} aria-label={label} aria-pressed={pressed} disabled={disabled}>
           {icon}
         </Button>
       </TooltipTrigger>

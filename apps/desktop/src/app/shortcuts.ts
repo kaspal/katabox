@@ -67,6 +67,8 @@ export const SHORTCUTS: readonly ShortcutGroup[] = [
       { id: "stepOut", combos: [["Shift", "F11"]] },
       { id: "restart", combos: [["Ctrl", "Shift", "F5"]] },
       { id: "stop", combos: [["Shift", "F5"]] },
+      { id: "wide", combos: [["Ctrl", "Shift", "E"]] },
+      { id: "leaveWide", combos: [["Esc"]] },
     ],
   },
   {
