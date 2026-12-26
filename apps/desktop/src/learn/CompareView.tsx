@@ -68,6 +68,7 @@ export function CompareView({
   }, []);
 
   if (total === 0) return null;
+  const counterRows = Math.max(a.counters.length, b.counters.length);
   const panes = ([a, b] as const).map((def, k) => ({ def, title: titles[k]!, steps: trace.steps[k as 0 | 1], ...paneStep(trace.steps[k as 0 | 1], player.step) }));
 
   return (
@@ -98,9 +99,9 @@ export function CompareView({
                 </span>
               )}
             </div>
-            <TopicScene def={p.def} steps={p.steps} index={Math.min(player.step, p.steps.length - 1)} theme={theme} view={view} onView={onView} pace={PACE[player.speed]} quick={player.dragging} className="min-h-[260px] flex-[1_0_260px]" compare />
+            <TopicScene def={p.def} steps={p.steps} index={Math.min(player.step, p.steps.length - 1)} theme={theme} view={view} onView={onView} pace={PACE[player.speed]} quick={player.dragging} className="min-h-[260px] flex-[1_0_260px]" compare counterRows={counterRows} />
             <div className="border-t px-6 py-3">
-              <Narration steps={p.steps} step={p.step} live={k === 0} />
+              <Narration steps={p.steps} beside={trace.steps[k === 0 ? 1 : 0]} step={p.step} live={k === 0} />
             </div>
           </div>
         ))}

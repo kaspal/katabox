@@ -1,6 +1,6 @@
 // Small pictures of scenes (thumbnails, subject cards): each is drawn once per theme and size
 // on one hidden canvas and kept as a bitmap, so a page with many of them has no live stage.
-import { Stage, type Pose, type ThemeName, type View, type Viewport } from "@katabox/stage/canvas";
+import { Stage, solidOf, THEMES, type Box, type Pose, type ThemeName, type View, type Viewport } from "@katabox/stage/canvas";
 import { sceneFor } from "../poses/arrange";
 import type { Scene } from "../poses/common";
 
@@ -19,6 +19,15 @@ export function plain(scene: Scene): Scene {
   };
 }
 
+/** The blocks of one step, with a little air. A scene keeps room for its whole run; a still
+ * picture of a run that grows needs only what is there. */
+function around(pose: Pose, theme: ThemeName): Box | null {
+  const all = Object.entries(pose.pieces).filter(([, p]) => !p.ghost).map(([id, p]) => solidOf(id, p, THEMES[theme]));
+  if (!all.length) return null;
+  const least = (f: (s: (typeof all)[number]) => number) => Math.min(...all.map(f)), most = (f: (s: (typeof all)[number]) => number) => Math.max(...all.map(f));
+  return [least((s) => s.x - s.w / 2) - 0.2, most((s) => s.x + s.w / 2) + 0.2, least((s) => s.y - s.d / 2) - 0.2, most((s) => s.y + s.d / 2) + 0.2, least((s) => s.z), most((s) => s.z + s.h)];
+}
+
 export type PictureOf = { /** Names the picture: equal keys are equal pictures. */ key: string; scene: () => Scene; index: number; view: View };
 
 const KEEP = 80;
@@ -31,8 +40,9 @@ function draw({ scene, index, view }: PictureOf, theme: ThemeName, w: number, h:
   for (const [name, value] of [["clientWidth", w], ["clientHeight", h]] as const) Object.defineProperty(sheet, name, { value, configurable: true });
   const s = new Stage(sheet, { theme, view, still: true, bare: true, pad: THUMB_PAD, scale });
   const shown = sceneFor(scene(), { w, h, pad: THUMB_PAD }, []);
-  s.setShot(shown.shot);
-  s.show(shown.pose(index), 0);
+  const pose = shown.pose(index), box = shown.shot.parts ? null : around(pose, theme);
+  s.setShot(box ? { ...shown.shot, box } : shown.shot);
+  s.show(pose, 0);
   const out = document.createElement("canvas");
   out.width = sheet.width;
   out.height = sheet.height;

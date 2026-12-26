@@ -8,7 +8,7 @@ import type { Scene } from "@/learn/poses/common";
 
 export type MasteryBlock = { id: string; name: string; total: number; done: number };
 
-const COLS = 5, X = 2.5, Y = 2.5, CUBE = 0.3, MOST = 12;
+const COLS = 5, X = 3.1, Y = 3.1, CUBE = 0.3, MOST = 12;
 export const MASTERY_PAD: [number, number, number, number] = [12, 12, 12, 12];
 
 export function masteryScene(blocks: readonly MasteryBlock[]): Scene {

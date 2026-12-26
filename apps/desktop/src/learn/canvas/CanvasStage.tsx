@@ -81,9 +81,9 @@ const sentence = (t: TFunction, step: Step) => t(`learn.narration.${step.narrati
 /** The narration, with room kept for the longest sentence of the run (the longest few by
  * letters, since which one takes most lines depends on the width). One narration per page is
  * read out (`live`). */
-export function Narration({ steps, step, live = true }: { steps: readonly Step[]; step: Step; live?: boolean }) {
+export function Narration({ steps, step, live = true, beside }: { steps: readonly Step[]; step: Step; live?: boolean; /** The run next to it (Compare): both keep room for the longer texts, so the scenes above are equally high. */ beside?: readonly Step[] }) {
   const { t } = useTranslation();
-  const longest = useMemo(() => [...new Set(steps.map((s) => sentence(t, s)))].sort((a, b) => b.length - a.length).slice(0, 5), [steps, t]);
+  const longest = useMemo(() => [...new Set([...steps, ...(beside ?? [])].map((s) => sentence(t, s)))].sort((a, b) => b.length - a.length).slice(0, 5), [steps, beside, t]);
   return (
     <div className="grid min-h-12 max-w-[76ch] text-base leading-normal">
       {longest.map((text) => (
@@ -227,11 +227,13 @@ type SceneProps = {
   bottomRight?: ReactNode;
   /** Beside another topic: simpler pictures, and one view switch for both, elsewhere. */
   compare?: boolean;
+  /** Room for this many counters: beside another topic both keep the same, for equal scenes. */
+  counterRows?: number;
 };
 
 /** The scene of a run with its counters, the view switch and the colours on it, and the same
  * picture as text. */
-export function TopicScene({ def, steps, index, theme, view, onView, pace, quick, className, bottomRight, compare = false }: SceneProps) {
+export function TopicScene({ def, steps, index, theme, view, onView, pace, quick, className, bottomRight, compare = false, counterRows }: SceneProps) {
   const { t } = useTranslation();
   const still = useReducedMotion();
   const scene = useMemo(() => sceneOf(def, steps, wordsOf(t, def), compare), [def, steps, t, compare]);
@@ -255,7 +257,7 @@ export function TopicScene({ def, steps, index, theme, view, onView, pace, quick
         label={sceneSummary(t, step)}
         topLeft={
           def.counters.length > 0 && (
-            <dl className="grid grid-cols-[auto_auto] gap-x-2.5 gap-y-0.5 font-mono text-[13px]" data-testid="counters">
+            <dl className="grid grid-cols-[auto_auto] gap-x-2.5 content-start gap-y-0.5 font-mono text-[13px]" style={counterRows ? { minHeight: `calc(${counterRows} * 1.5em + ${counterRows - 1} * 2px)` } : undefined} data-testid="counters">
               {def.counters.map((c) => (
                 <div key={c.label} className="contents">
                   <dt className="text-muted-foreground">{t(`learn.stage.counter.${c.label}`)}</dt>

@@ -65,12 +65,14 @@ export default function TopicThumb({
     const id = window.setInterval(() => setK((x) => (x + 1) % n), THUMB_STEP_MS);
     return () => window.clearInterval(id);
   }, [loop, n]);
+  // Big-O's six shapes stand in a wide row: from the corner they would be specks.
+  const view = run?.scene.shot.only2d || def?.scene === "growth" ? "2d" : "iso";
   const index = loop ? Math.min(k, n - 1) : rest;
   return (
     <div ref={box} className="overflow-hidden bg-panel2" style={{ height }} aria-hidden data-testid="topic-thumb" data-topic={topic} data-playing={loop || undefined} data-step={run ? index : undefined}>
       <Picture
         className="size-full"
-        of={run && { key: run.key, scene: () => run.scene, index: rest, view: run.scene.shot.only2d ? "2d" : "iso" }}
+        of={run && { key: run.key, scene: () => run.scene, index: rest, view }}
         moving={loop && run ? { scene: run.scene, index, pace: lessonPace(THUMB_STEP_MS) } : null}
       />
     </div>
