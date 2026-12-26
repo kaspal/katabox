@@ -944,12 +944,12 @@ mod tests {
                 }
             }
         }
-        let icons = fs::read_to_string(ui.join("learn/icons.ts")).unwrap();
+        let art = fs::read_to_string(ui.join("learn/poses/art.ts")).unwrap();
         for s in &l.pack.subjects {
             assert!(
-                icons.contains(&format!("\"{}\":", s.icon)),
-                "icons.ts lacks {:?}",
-                s.icon
+                art.contains(&format!("case \"{}\":", s.id)),
+                "learn/poses/art.ts has no picture for {:?}",
+                s.id
             );
         }
     }

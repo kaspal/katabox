@@ -2,6 +2,7 @@
 // the few looks a scene adds of its own. `legend.test.ts` compares it with what is drawn.
 import type { Role, TracerDef } from "../engine/types";
 import type { Family } from "@katabox/stage/canvas";
+import { ROLE_FAMILY } from "./common";
 import { familyOf } from "./families";
 
 export type LegendEntry = {
@@ -58,7 +59,26 @@ function entryOf(def: Pick<TracerDef, "id" | "scene" | "roleLabels">, role: Role
   return { name, family: familyOf(def, role), ...(role === "out" ? { faded: true } : {}), ...(RAISED[def.id]?.includes(role) ? { raised: true } : {}) };
 }
 
-export function legendOf(def: Pick<TracerDef, "id" | "scene" | "legend" | "roleLabels">): LegendEntry[] {
+/** The stretches being merged carry no label there. */
+const RUNS: Record<string, readonly LegendEntry[]> = {
+  "merge-sort": [{ name: "left_run", family: "blue" }, { name: "right_run", family: "yellow" }],
+  "tim-sort": [{ name: "run", family: "blue" }],
+};
+
+/** Beside another sort every topic is one row of bars: only the roles themselves show, and
+ * what waits in a bucket is faded in its place. */
+function barsLegend(def: Pick<TracerDef, "id" | "legend" | "roleLabels">): LegendEntry[] {
+  const lanes = EXTRA[def.id] === LANES;
+  return [
+    ...def.legend.filter((role) => !HIDDEN[def.id]?.includes(role)).map((role): LegendEntry => ({ name: def.roleLabels?.[role] ?? role, family: ROLE_FAMILY[role], ...(role === "out" ? { faded: true } : {}) })),
+    ...(lanes ? [{ name: "in_bucket", family: "sand", faded: true } as const] : []),
+    ...(def.id === "heap-sort" ? EXTRA[def.id]!.map(([, e]) => e) : []),
+    ...(RUNS[def.id] ?? []),
+  ];
+}
+
+export function legendOf(def: Pick<TracerDef, "id" | "scene" | "legend" | "roleLabels" | "compareGroup">, compare = false): LegendEntry[] {
+  if (compare && def.compareGroup === "sort") return barsLegend(def);
   return [...def.legend.flatMap((role): LegendEntry[] => [
     ...(HIDDEN[def.id]?.includes(role) ? [] : [entryOf(def, role)]),
     ...(EXTRA[def.id] ?? []).filter(([after]) => after === role).map(([, e]) => e),

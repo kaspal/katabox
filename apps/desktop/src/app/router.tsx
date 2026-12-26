@@ -99,7 +99,7 @@ const problemRoute = createRoute({
   validateSearch: parseProblemSearch,
   component: lazyRouteComponent(() => import("@/workspace/WorkspacePage"), "WorkspacePage"),
 });
-// Learn (ADR 0029) is lazy too: the engine, the scenes, the tracers and motion load only
+// Learn (ADR 0029) is lazy too: the engine, the scenes and the tracers load only
 // when a Learn page opens.
 const learnRoute = createRoute({
   getParentRoute: () => rootRoute,

@@ -5,14 +5,12 @@ import type { DebugSnapshot, SnapObject } from "@/bindings";
 import { renderApp } from "@/test/renderApp";
 import { setFakeApi, useFakeApi } from "@/test/mockApi";
 import type { Stage } from "@katabox/stage/canvas";
-import { useFakeCanvas } from "@/test/fakeCanvas";
 import { ModelCard } from "@/workspace/debug/visualize/Views";
 import { diffModels } from "@/workspace/debug/visualize/diff";
 import { DEFAULT_SETTINGS, modelFor } from "@/workspace/debug/visualize/model";
 
 vi.mock("@/lib/api", async () => (await import("@/test/mockApi")).apiModule);
 
-useFakeCanvas();
 const stage = () => (window as unknown as { kbStage: Stage }).kbStage;
 
 const REFERENCE = `def two_sum(nums: list[int], target: int) -> list[int]:

@@ -11,4 +11,3 @@ export const GROWTH_CLASSES = [
   { label: "O(2ⁿ)", f: (n: number) => 2 ** n },
 ] as const;
 
-export const GROWTH_MAX_N = 16;

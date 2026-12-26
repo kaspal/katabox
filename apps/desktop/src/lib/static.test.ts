@@ -8,8 +8,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describeError, describeMessage } from "@/lib/errors";
 import { resources } from "@/i18n";
-import { FAMILIES, THEMES as STAGE_THEMES } from "@katabox/stage";
-import { THEMES as CANVAS } from "@katabox/stage/canvas";
+import { FAMILIES as ALL_FAMILIES, THEMES as CANVAS } from "@katabox/stage/canvas";
 
 function keys(obj: object, prefix = ""): string[] {
   return Object.entries(obj).flatMap(([k, v]) =>
@@ -65,6 +64,15 @@ describe("generated shadcn components", () => {
     const bad = readdirSync(dir).filter((f) => readFileSync(path.join(dir, f), "utf8").includes('from "cn"'));
     expect(bad).toEqual([]);
   });
+});
+
+// ADR 0049: the canvas stage is the one way to draw. The stage package's SVG entries are for
+// its own pictures (the splash, the README), never for the app.
+it("nothing in the app draws with the SVG stage", () => {
+  const dir = path.resolve(process.cwd(), "src");
+  const bad = readdirSync(dir, { recursive: true, encoding: "utf8" })
+    .filter((f) => /\.tsx?$/.test(f) && /from "@katabox\/stage(?!\/canvas")/.test(readFileSync(path.join(dir, f), "utf8")));
+  expect(bad).toEqual([]);
 });
 
 describe("error and message codes", () => {
@@ -152,6 +160,8 @@ const SEMANTIC = [
 // Paper-HC (.hc) and Ink-HC (.dark.hc).
 const PAPER = block(":root");
 const INK = { ...PAPER, ...block(".dark") };
+/** The colour families that exist as tokens too; `slab` and `slate` are the stage's own. */
+const FAMILIES = ALL_FAMILIES.filter((f) => f !== "slab" && f !== "slate");
 const BLUEPRINT = { ...INK, ...block(".dark.blueprint") };
 const PAPER_HC = { ...PAPER, ...block(".hc") };
 const INK_HC = { ...INK, ...block(".dark.hc") };
@@ -260,51 +270,19 @@ describe.each(THEMES)("%s theme contrast (WCAG AA)", (_, t) => {
     }
   });
 
-  it("the visualizer's labels read as text and its lines stand out (ADR 0027)", () => {
-    for (const bg of ["background", "card", "viz-node"]) {
-      for (const text of ["foreground", "viz-pointer", "viz-changed"]) {
-        expect(contrast(t[text], t[bg]), `${text} on ${bg}`).toBeGreaterThanOrEqual(4.5);
-      }
-      expect(contrast(t["viz-edge"], t[bg]), `viz-edge on ${bg}`).toBeGreaterThanOrEqual(3);
-    }
-  });
-
-  it("Learn scenes: roles stand out, pointer labels and code read as text (ADR 0029)", () => {
-    for (const role of ["idle", "pivot", "compare", "swap", "sorted", "key"]) {
-      expect(contrast(t[`viz-${role}`], t.card), `viz-${role} on card`).toBeGreaterThanOrEqual(3);
-    }
-    for (const bg of ["card", "viz-range"]) {
-      for (const text of ["foreground", "viz-ptr-pivot", "viz-ptr-i", "viz-ptr-j", "viz-ptr-key"]) {
+  it("what the visualizer and the code of a topic mark in their text reads (ADR 0027, 0029)", () => {
+    for (const bg of ["background", "card"]) {
+      for (const text of ["viz-pointer", "viz-changed"]) {
         expect(contrast(t[text], t[bg]), `${text} on ${bg}`).toBeGreaterThanOrEqual(4.5);
       }
     }
     expect(contrast(t.foreground, t["viz-code-line"])).toBeGreaterThanOrEqual(4.5);
-    // Compared and moving bars are told apart by outline too, but keep them apart in
-    // lightness as well as hue (amber vs rose), and moving apart from the sorted green.
-    expect(contrast(t["viz-compare"], t["viz-swap"])).toBeGreaterThan(1.6);
-    expect(contrast(t["viz-swap"], t["viz-sorted"])).toBeGreaterThan(1.3);
   });
 
   it("the focus ring stands out (≥ 3:1)", () => {
     for (const bg of ["background", "card"]) {
       expect(contrast(t.ring, t[bg]), `ring on ${bg}`).toBeGreaterThanOrEqual(3);
     }
-  });
-});
-
-// The stage theme bridge (ADR 0042): the family tokens are the stage package's own colours,
-// so what a scene draws through the stage is what this contrast test checks.
-describe("stage theme bridge", () => {
-  it.each([
-    ["paper", PAPER],
-    ["ink", INK],
-    ["blueprint", BLUEPRINT],
-  ] as const)("%s families equal packages/stage", (id, t) => {
-    for (const f of FAMILIES) {
-      const [top, base, side] = STAGE_THEMES[id].fam[f];
-      expect([t[`fam-${f}-top`], t[`fam-${f}-base`], t[`fam-${f}-side`]], f).toEqual([top, base, side]);
-    }
-    expect(t.ol.toLowerCase(), "outline = stage ink").toBe(STAGE_THEMES[id].ink.toLowerCase());
   });
 });
 
@@ -326,7 +304,6 @@ describe("canvas stage themes", () => {
       expect(hex(line), `${f} outline`).toBe(id === "blueprint" ? t[`fam-${f}-mark`] : t.ol);
     }
     expect([hex(c.bg), hex(c.ink), hex(c.muted)]).toEqual([t.background, t.foreground, t["muted-foreground"]]);
-    if (id !== "paper-hc") expect([hex(c.tone.i), hex(c.tone.j), hex(c.tone.p)]).toEqual([t["viz-ptr-i"], t["viz-ptr-j"], t["viz-ptr-key"]]);
   });
   // Paper and Ink keep the shades approved with the proof: each is closest to its own token.
   it.each([

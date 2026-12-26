@@ -1,6 +1,6 @@
 // Learn home (ADR 0029, mockup "LearnHome"): search, Continue, and every subject with its
 // progress. Subjects with no topics yet say "Coming soon" and are not links.
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { BookCheck, Search } from "lucide-react";
@@ -10,36 +10,11 @@ import { ErrorNotice } from "@/components/ErrorNotice";
 import { useLearnCatalog, useLearnPaths, useLearnSearch } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { useLastTopic, useLessons, useViewed, type Lessons } from "./engine/progress";
-import { subjectIcon } from "./icons";
 import { ReadingSection } from "./reading/ReadingSection";
 import TopicThumb from "./thumb/TopicThumb";
 
-/** Subject tints → stage families (decorative; the subject name is always shown). */
-const TINT_FAMILY: Record<string, string> = {
-  indigo: "blue",
-  teal: "green",
-  amber: "yellow",
-  orange: "orange",
-  violet: "violet",
-  green: "green",
-  pink: "red",
-  yellow: "yellow",
-  slate: "sand",
-};
-
-/** A stage icon tile in the subject's family. */
-function FamilyTile({ tint, children }: { tint: string; children: React.ReactNode }) {
-  const f = TINT_FAMILY[tint] ?? "sand";
-  return (
-    <span
-      className="flex size-10 flex-none items-center justify-center rounded-[11px] border-[1.8px] border-ol"
-      style={{ background: `var(--fam-${f}-top)`, color: "var(--on-fam)", boxShadow: `0 2px 0 var(--fam-${f}-side)` }}
-      data-family={f}
-    >
-      {children}
-    </span>
-  );
-}
+/** The pictures come after the page itself, so the index opens as fast without them. */
+const SubjectArt = lazy(() => import("./thumb/SubjectArt").then((m) => ({ default: m.SubjectArt })));
 
 /** Stage segment strip: one segment per topic, done in "ok", the next one in the accent. */
 function SegmentStrip({ done, next }: { done: boolean[]; next: number }) {
@@ -67,16 +42,19 @@ function LessonsDone({ topics, lessons }: { topics: string[]; lessons: Lessons }
 
 function SubjectCard({ s, viewed, lessons }: { s: LearnSubject; viewed: string[]; lessons: Lessons }) {
   const { t } = useTranslation();
-  const { icon: Icon, tint } = subjectIcon(s.icon);
+  // The picture moves while the pointer is on the card, so at most one does.
+  const [playing, setPlaying] = useState(false);
   const first = s.topics[0];
   const seen = s.topics.filter((tp) => viewed.includes(tp.id)).length;
   const body = (
     <>
       <div className="flex items-center gap-3">
-        <FamilyTile tint={tint}>
-          <Icon aria-hidden className="size-5" />
-        </FamilyTile>
-        <div>
+        <div className="h-[72px] w-24 flex-none overflow-hidden rounded-lg bg-panel2">
+          <Suspense>
+            <SubjectArt subject={s.id} playing={playing} className="size-full" />
+          </Suspense>
+        </div>
+        <div className="min-w-0">
           <h3 className="text-[15px] font-semibold">{s.name}</h3>
           <p className="text-xs text-muted-foreground">
             {first
@@ -111,6 +89,8 @@ function SubjectCard({ s, viewed, lessons }: { s: LearnSubject; viewed: string[]
       to="/learn/$subject/$topic"
       params={{ subject: s.id, topic: first.id }}
       className={cn(cls, "transition-colors hover:border-primary")}
+      onPointerEnter={() => setPlaying(true)}
+      onPointerLeave={() => setPlaying(false)}
       data-subject={s.id}
     >
       {body}

@@ -537,12 +537,18 @@ excedidos:
     corresponde al paso actual, con sus **Variables**;
   - **Práctica**: preguntas de **Predice el siguiente paso** y después **Problemas para
     practicar**, que se abren en el espacio de trabajo.
-- **El reproductor:** **Reproducir** / **Pausa**, **Paso atrás**, **Paso adelante**,
-  **Reiniciar**, una **Línea de tiempo** para desplazarte y **Velocidad** (0,5×, 1×, 2×,
-  4×). Cambia la **Entrada** con un ejemplo predefinido o con tus propios valores
-  (**Aplicar**).
+  Cada pregunta muestra su momento en el escenario; la respuesta correcta reproduce lo que
+  pasa después.
+- **El escenario:** **Iso** muestra la escena desde una esquina y **2D**, desde arriba
+  (algunos temas solo se dibujan desde arriba). **Colores** dice qué significa cada color.
+  Acerca la escena con Ctrl y la rueda del ratón, o haz clic en ella y usa la rueda;
+  arrástrala para moverla, y **Escena entera** vuelve a mostrarla completa.
+- **El reproductor:** **Velocidad** (0,5×, 1×, 2×, 4×), **Reiniciar**, **Paso atrás**,
+  **Reproducir** / **Pausa**, **Paso adelante** y una **Línea de tiempo** para desplazarte.
+  **Tu entrada** cambia los valores: un ejemplo predefinido o los tuyos (**Aplicar**).
 - **Comparar con…** (en temas que aceptan la misma entrada, como los de ordenación y
-  búsqueda): dos algoritmos lado a lado con una misma entrada.
+  búsqueda): dos algoritmos lado a lado con una misma entrada y un solo reproductor. El
+  más corto espera, marcado como terminado.
 - Un tema cuenta como **visto** cuando llegas a su último paso reproduciendo o avanzando
   paso a paso.
 - Enlaces con la práctica: los enlaces **Aprender:** en el filtro de patrón de la
@@ -625,6 +631,8 @@ paleta de comandos o usa el botón del teclado en la barra superior.
 | Reproductor de Aprender | Espacio | Reproducir o pausar |
 | Reproductor de Aprender | ← / → | Paso atrás / adelante |
 | Reproductor de Aprender | Inicio | Reiniciar |
+| Reproductor de Aprender | + / - / 0 | Acercar, alejar, escena entera |
+| Reproductor de Aprender | Mayús y una flecha | Mover una escena acercada |
 | Mapa de actividad (Progreso) | Flechas, Inicio / Fin | Moverse entre días |
 | Recorrido | → o Intro, ←, Esc | Siguiente, atrás, terminar |
 

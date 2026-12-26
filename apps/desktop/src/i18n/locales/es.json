@@ -566,7 +566,7 @@
       "iso": "Iso",
       "remember": "Recordar por tema"
     },
-    "visualizationsHelp": "Iso se ofrece donde el tema lo admite.",
+    "visualizationsHelp": "Iso muestra la escena desde una esquina; 2D, desde arriba. Algunos temas solo se dibujan desde arriba.",
     "contentDate": "publicado el {{date}}",
     "licenses": {
       "label": "Licencias",
@@ -1354,8 +1354,7 @@
       "in_place": "En el sitio",
       "not_in_place": "Usa espacio extra",
       "resize": "Cambiar el tamaño de los paneles",
-      "cost": "Coste: {{cost}}",
-      "new_graphics": "Gráficos nuevos"
+      "cost": "Coste: {{cost}}"
     },
     "stage": {
       "label": "Animación",
@@ -1368,8 +1367,6 @@
       "summary_range": "Tramo activo: posiciones {{lo}} a {{hi}}.",
       "fallback": "Valores por posición",
       "fallback_item": "Posición {{at}}: {{value}}, {{role}}",
-      "positions": "Posiciones",
-      "pointers": "Punteros",
       "counter": {
         "comparisons": "comparaciones",
         "swaps": "intercambios",
@@ -1540,12 +1537,7 @@
         "chain": "Resultado: chain (id, depth)"
       },
       "call_stack": "Pila de llamadas",
-      "stack_empty": "vacía",
       "peg": "Varilla {{peg}}",
-      "growth_x": "n (tamaño de la entrada)",
-      "growth_y": "pasos",
-      "growth_probe": "Comparar en",
-      "growth_readout": "Con n = {{n}}, de menos a más pasos:",
       "fallback_row": "{{label}}: {{values}}",
       "fallback_bucket": "Cubeta {{label}}: {{values}}",
       "fallback_peg": "Varilla {{peg}}, de abajo arriba: {{disks}}",
@@ -1559,11 +1551,7 @@
       "fallback_growth": "{{label}}: {{count}} pasos con n = {{n}}",
       "left_run": "izquierda",
       "right_run": "derecha",
-      "stack": "Pila",
       "summary_list": "Lista, desde la cabeza: {{values}}.",
-      "wraps": "vuelve al principio",
-      "hash_formula": "clave {{key}}: {{key}} mod {{m}} = {{home}}",
-      "bloom_key": "clave {{key}} → bits {{positions}}",
       "summary_tree": "Nodos del árbol, cada uno con su padre entre paréntesis: {{nodes}}.",
       "summary_hash": "Cubetas: {{buckets}}.",
       "summary_bits_array": "Bits: {{bits}}.",
@@ -1583,26 +1571,12 @@
       "summary_strings": "{{rows}}.",
       "summary_plane": "Puntos: {{points}}.",
       "summary_relations": "Tablas: {{tables}}. {{result}}.",
-      "tags": {
-        "start": "Inicio",
-        "compare": "Comparar",
-        "move": "Mover",
-        "key": "Clave",
-        "found": "Hallado",
-        "place": "Colocar",
-        "step": "Paso",
-        "done": "Listo"
-      },
       "view": "Vista",
       "views": {
         "2d": "2D",
         "iso": "Iso"
       },
       "bigo": {
-        "steps": "{{count}} pasos",
-        "steps_one": "{{count}} paso",
-        "atScale": "con un millón de elementos",
-        "double": "n duplicado",
         "years": "> 13.8 × 10⁹ años"
       },
       "colours": "Colores",
@@ -1781,7 +1755,10 @@
       "in_bucket": "En una cubeta",
       "the_key": "La propia clave",
       "set_bit": "Bit a 1",
-      "given": "Dado al inicio"
+      "given": "Dado al inicio",
+      "left_run": "Mitad izquierda",
+      "right_run": "Mitad derecha",
+      "run": "Tramo que se ordena"
     },
     "controls": {
       "label": "Reproducción",

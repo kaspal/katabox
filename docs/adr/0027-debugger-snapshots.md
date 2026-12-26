@@ -131,6 +131,9 @@ SnapObject = {kind:"list"|"set", type, items, len} | {kind:"map", type, entries:
 There is no change to kb-runner, the sandbox, its limits, the CSP or the capabilities.
 
 ### The Visualize tab (UI)
+> Drawing, placement of nodes, zoom and the tokens below were replaced by the canvas stage and the
+> wide view of [ADR 0049](0049-canvas-stage.md). The data, limits, choices and change rules stand.
+
 - **Placement:** a tab next to Variables in the Debug panel, plus an "Open larger" dialog
   with its own step controls and zoom. While the tab is open, `visualize` is sent with
   every stop; closing the tab sends one inspect without it.

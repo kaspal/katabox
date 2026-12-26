@@ -1,5 +1,6 @@
-# Learn module subjects (ADR 0029), in display order. `icon` is a name from the UI's
-# fixed icon map (apps/desktop/src/learn/icons.ts). Topics live in <subject>/<topic>/.
+# Learn module subjects (ADR 0029), in display order. Each needs a picture in
+# apps/desktop/src/learn/poses/art.ts; `icon` is a name for apps that show an icon instead.
+# Topics live in <subject>/<topic>/.
 
 [[subject]]
 id = "foundations"

@@ -115,7 +115,7 @@ export function useEditorPrefs() {
 
 // --- Visualizations (ADR 0042) ---------------------------------------------------------
 
-/** How Learn scenes open: flat, isometric where the topic supports it (`learn/isoTopics.ts`),
+/** How Learn scenes open: from above, from a corner (kinds drawn from above only stay so),
  * or the view last chosen on each topic. Stored under `practice.` so it travels with an
  * export without a new allow-list entry. */
 export const VIZ_MODES = ["2d", "iso", "remember"] as const;

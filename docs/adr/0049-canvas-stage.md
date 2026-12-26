@@ -1,13 +1,14 @@
-# 49. Canvas stage for Learn
+# 49. Canvas stage for Learn and Visualize
 
-Date: 2026-12-25 · Status: **proposed** (feat/stage-canvas-proof; accepted only when the maintainer says so)
+Date: 2026-12-25 · Status: accepted, 2026-12-26 (feat/stage-canvas-proof to feat/stage-everywhere)
 
 ## Context
 KataBox Mobile 0.9.0 draws the Learn scenes with its own renderer: one Canvas 2D for the
 isometric and the flat view, rounded solids with soft shadows, one camera that swings between the
 two views, and moves that can be interrupted. The maintainer likes it on the phone and wants it on
 desktop. Desktop's scenes (ADR 0042) are SVG: flat tiles in 2D, and still Iso frames for some
-topics. Before every scene is ported, a proof on the real topic page has to be approved.
+topics. A proof on the real topic page came first (three kinds of scene); the maintainer approved
+it, and the rest followed. This record describes the finished state.
 
 ## Decision
 1. **A second renderer (D1).** The canvas stage is a second entry of the shared package,
@@ -48,24 +49,47 @@ topics. Before every scene is ported, a proof on the real topic page has to be a
    roles and leaves out roles it never shows; a test compares it with every pose of every run.
 10. **Two arrangements.** A builder may offer a second one for wide panes (rows beside a tree
    instead of below it). `sceneFor` takes the one that shows clearly larger, judged over both views.
-11. **The proof ships to nobody.** It covers the scene kinds `bars`, `tree` and `grid` (23 topics),
-   behind a "New graphics" switch that exists only in development builds (`import.meta.env.DEV`);
-   production builds do not contain the code.
+11. **One way to draw.** All 24 scene kinds have a builder. The SVG scenes, the still Iso frames, the
+   theme bridge, `isoTopics.ts` and the development switch of the proof are gone, and a test fails
+   if the app imports the package's SVG entries. Those stay in the package for the splash, the icon
+   and KataBox Arch.
+12. **From above only.** Three kinds have no Iso, because they are outlines, geometry and tables:
+   `decision`, `plane` and `relations`. They have no switch, whatever view was chosen.
+13. **Compare** draws two runs under one player with one view switch. Sorts are always bars there
+   (`compareGroup`), with a legend of their own; values that would be under 11 px are left out.
+14. **The quiz** shows each question's step, and plays the next one after the right answer. A wrong
+   answer moves nothing, because the question can be tried again. A question without a step shows
+   the run's first picture, still.
+15. **Small pictures** (Home, quick look, Continue, an empty Visualize) are the topic's own scene
+   without labels. A still one is drawn once per theme and size on a hidden canvas and kept as a
+   bitmap, only once it is seen; only the one that moves has a live stage. The Learn index has one
+   picture per subject (`poses/art.ts`), loaded after the page, so it opens as fast as before.
+16. **Progress:** the mastery map's Iso view is a scene like any other.
+17. **Visualize** (ADR 0027) draws arrays, grids, lists, trees, heaps and graphs as poses, one canvas
+   per variable. Single values and maps stay tables. A step moves, a jump cuts, and what changed
+   is orange, lifted and marked "•". Large scenes draw only what is in view. The **wide view** puts
+   code and drawings over the workspace in the same session; it is never offered below 1000 px, nor
+   for a reference or Side by side.
+18. **Resolution.** The stage draws two canvas pixels per CSS pixel and lowers its quality when the
+   computer is slow. Where that would be more than 4.5 million pixels, as on a maximised 3440 × 1440
+   window, the app passes a fixed scale instead (`learn/canvas/resolution.ts`): a whole number of
+   canvas pixels per screen pixel, so text stays sharp. The automatic quality is then off.
 
 ## What it replaces in ADR 0042
-Where the new graphics are used, and once this is accepted:
-- **K-D3** (Learn scenes draw SVG in `--viz-*` tokens through the theme bridge): the canvas stage
-  has its own shades.
+- **K-D3**, the scene rule (SVG in `--viz-*` tokens through the theme bridge): the canvas stage has
+  its own shades. Vendoring and `VERSION` stay as they are.
 - **K-D4** and **K-D5** (Iso is opt-in per topic, some kinds stay 2D): a scene kind says itself
-  whether it is 2D only.
-- **"Never the layouts"**, for the stage area of the topic page only.
+  whether it is drawn from above only.
+- **"Never the layouts"**, for the stage area of the topic page, the inside of Visualize and its
+  optional wide view only.
 
 **K-D6 stays:** scenes only read; tracers, steps, narration keys and the "viewed" rules do not
-change. So does the rule of at most one moving scene in view.
+change. So does the rule of at most one moving scene in view; Compare's two runs count as one.
+The saved view, speed, viewed topics, links and places keep their settings and their meaning.
 
 ## Consequences
-- Two renderers live side by side until Learn, the thumbnails, Home, Progress and Visualize have
-  all moved; only then can the SVG scenes go.
+- The `motion` package is gone: nothing used it any more.
 - Tests can no longer look for SVG elements. They check poses and layout as data instead.
 - Colours exist twice, in `tokens.css` and in the package's `THEMES`.
-- Compare, quiz frames and thumbnails keep today's scenes for now.
+- The renderer uses Canvas 2D paths, `roundRect`, linear and radial gradients, dashed lines,
+  `shadowBlur`, `setTransform` and `drawImage`. It is checked in WebView2 on Windows; WebKitGTK on Linux is not tested yet.

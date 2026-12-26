@@ -1,56 +1,25 @@
-// A topic's live thumbnail (ADR 0042, K4): the topic's own scene on its first case input,
-// drawn small. Rules (stage D8 and the K4 gate):
-//  - nothing is traced or measured until the thumbnail is on screen (IntersectionObserver);
-//  - it loops its steps only while `playing` and visible; off-screen it pauses;
-//  - motion "off" or reduced motion: a still frame (`frame`, else the last step);
-//  - the caller makes sure at most one thumbnail plays at a time (`useOneMover`).
+// A topic's thumbnail (ADR 0042, 0049): the topic's own scene on its first case input, small
+// and without labels. Rules:
+//  - nothing is traced or drawn until the thumbnail is on screen;
+//  - it loops its steps only while `playing` and visible; otherwise it is a bitmap;
+//  - motion "off" or reduced motion: a still picture (`frame`, else the last step);
+//  - the caller makes sure that at most one thumbnail plays at a time.
 // Lazy: the Learn engine stays out of the pages' first chunk.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { SCENES } from "../scenes";
-import { TRACERS } from "../tracers";
+import { useTranslation } from "react-i18next";
+import { lessonPace } from "../canvas/pace";
+import { wordsOf } from "../canvas/words";
 import { caseInputs } from "../engine/cases";
+import { useReducedMotion } from "../engine/media";
 import { runTrace } from "../engine/useTrace";
-import { useMotionOff, useReducedMotion } from "../engine/media";
-import type { Step } from "../engine/types";
+import { sceneOf } from "../poses";
+import { TRACERS } from "../tracers";
+import { Picture } from "./Picture";
+import { plain } from "./bitmaps";
+import { useSeen, useVisible } from "./useSeen";
 
-/** Scenes draw at this width, then scale into the thumbnail. */
-const DRAW_W = 560;
 /** Milliseconds per looped step. */
 export const THUMB_STEP_MS = 650;
-
-function useVisible<T extends Element>() {
-  const ref = useRef<T | null>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setVisible(true);
-      return;
-    }
-    const io = new IntersectionObserver((e) => setVisible(e.some((x) => x.isIntersecting)), { threshold: 0.2 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return [ref, visible] as const;
-}
-
-function useWidthWhenVisible(el: HTMLElement | null, visible: boolean) {
-  const [w, setW] = useState(0);
-  useEffect(() => {
-    if (!el || !visible) return;
-    const measure = () => {
-      const r = el.getBoundingClientRect().width;
-      if (r > 0) setW(r);
-    };
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [el, visible]);
-  return w;
-}
 
 export default function TopicThumb({
   topic,
@@ -68,32 +37,26 @@ export default function TopicThumb({
   /** The input to trace (Continue: the one you watched); else the topic's first case input. */
   input?: number[];
 }) {
-  const [ref, visible] = useVisible<HTMLDivElement>();
-  const width = useWidthWhenVisible(ref.current, visible);
-  const off = useMotionOff();
-  const reduce = useReducedMotion();
-  const def = TRACERS[topic];
-  // Traced once, when first visible (D8: no work for thumbnails never seen).
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    if (visible) setSeen(true);
-  }, [visible]);
-  const trace = useMemo<{ steps: Step[]; max: number } | null>(() => {
+  const { t } = useTranslation();
+  const box = useRef<HTMLDivElement>(null);
+  const visible = useVisible(box), seen = useSeen(box), still = useReducedMotion();
+  const def = TRACERS[topic], own = input?.join();
+  const run = useMemo(() => {
     if (!seen || !def) return null;
     const tryTrace = (values: readonly number[]) => {
       const r = runTrace(def, values);
-      return "steps" in r ? { steps: r.steps, max: Math.max(1, ...values) } : null;
+      return "steps" in r ? { key: `${topic}:${values.join()}`, steps: r.steps } : null;
     };
     try {
-      return (input && tryTrace(input)) || tryTrace(caseInputs(def)[0]!.input);
+      const r = (input && tryTrace(input)) || tryTrace(caseInputs(def)[0]!.input);
+      return r && { ...r, scene: plain(sceneOf(def, r.steps, wordsOf(t, def))) };
     } catch {
       return null;
     }
     // The input's contents, not its identity, decide the trace.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seen, def, input?.join(",")]);
-  const still = off || reduce;
-  const n = trace?.steps.length ?? 0;
+  }, [seen, def, own, t]);
+  const n = run?.steps.length ?? 0;
   const rest = Math.min(Math.max(0, frame ?? n - 1), Math.max(0, n - 1));
   const [k, setK] = useState(0);
   const loop = playing && visible && !still && n > 1;
@@ -102,26 +65,16 @@ export default function TopicThumb({
     const id = window.setInterval(() => setK((x) => (x + 1) % n), THUMB_STEP_MS);
     return () => window.clearInterval(id);
   }, [loop, n]);
-  const index = loop ? k : rest;
-  const Scene = def ? SCENES[def.scene] : null;
-  const scale = width > 0 ? width / DRAW_W : 0;
+  // Big-O's six shapes stand in a wide row: from the corner they would be specks.
+  const view = run?.scene.shot.only2d || def?.scene === "growth" ? "2d" : "iso";
+  const index = loop ? Math.min(k, n - 1) : rest;
   return (
-    <div
-      ref={ref}
-      className="relative overflow-hidden bg-panel2"
-      style={{ height }}
-      aria-hidden
-      data-testid="topic-thumb"
-      data-topic={topic}
-      data-playing={loop || undefined}
-      data-step={trace ? index : undefined}
-      inert
-    >
-      {trace && Scene && scale > 0 && (
-        <div className="pointer-events-none absolute left-0 top-1" style={{ width: DRAW_W, transform: `scale(${scale})`, transformOrigin: "0 0" }}>
-          <Scene step={trace.steps[index]!} instant={!loop} def={def!} maxValue={trace.max} />
-        </div>
-      )}
+    <div ref={box} className="overflow-hidden bg-panel2" style={{ height }} aria-hidden data-testid="topic-thumb" data-topic={topic} data-playing={loop || undefined} data-step={run ? index : undefined}>
+      <Picture
+        className="size-full"
+        of={run && { key: run.key, scene: () => run.scene, index: rest, view }}
+        moving={loop && run ? { scene: run.scene, index, pace: lessonPace(THUMB_STEP_MS) } : null}
+      />
     </div>
   );
 }

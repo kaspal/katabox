@@ -1,7 +1,7 @@
 // A Learn topic (ADR 0029, mockup "Main"): the picker, the stage and the Theory / Code /
-// Practice tabs (and Lesson first, ADR 0050), in resizable panels (stacked in narrow windows). Lazy-loaded with the
-// engine, the scenes, the tracers and motion.
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+// Practice tabs (and Lesson first, ADR 0050), in resizable panels (stacked in narrow
+// windows). Lazy-loaded with the engine, the scenes and the tracers.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { GitCompare, PanelLeftClose, PanelLeftOpen } from "lucide-react";
@@ -37,18 +37,14 @@ import { CodeTab, type SampleLang } from "./panels/CodeTab";
 import { PracticeTab } from "./panels/PracticeTab";
 import { TheoryTab } from "./panels/TheoryTab";
 import { CompareView } from "./CompareView";
-import { LessonStage, Stage } from "./Stage";
-import { useCanvasTheme, useNewGraphics } from "./canvas/useNewGraphics";
-import { useTopicView } from "./iso/useTopicView";
+import { CanvasLesson, CanvasStage } from "./canvas/CanvasStage";
+import { useCanvasTheme } from "./canvas/useCanvasTheme";
+import { useTopicView } from "./canvas/useTopicView";
 import { TopicPicker } from "./TopicPicker";
 import { TRACERS } from "./tracers";
 
 const route = getRouteApi("/learn/$subject/$topic");
 const NARROW = "(max-width: 999px)";
-/** The new graphics (ADR 0049): a proof, in development builds only. The constant condition
- * keeps the import, and so the whole chunk, out of production builds. */
-const CanvasStage = import.meta.env.DEV ? lazy(() => import("./canvas/CanvasStage")) : null;
-const CanvasLesson = import.meta.env.DEV ? lazy(async () => ({ default: (await import("./canvas/CanvasStage")).CanvasLesson })) : null;
 
 type Layouts = { main?: Record<string, number> };
 const parseLayouts = (v: JsonValue | null): Layouts | undefined =>
@@ -134,10 +130,8 @@ function TopicView({
   const compareRef = useRef(compare);
   compareRef.current = compare;
   const partners = comparePartners(def, Object.values(TRACERS), trace.values);
-  const maxValue = topic.input.max;
-  const graphics = useNewGraphics();
-  const canvasTheme = useCanvasTheme();
-  const topicView = useTopicView(topic.id, true);
+  const theme = useCanvasTheme();
+  const [view, setView] = useTopicView(topic.id);
 
   // Resume where Continue left off, only for the default input.
   const initialStep = last?.topic === topic.id ? last.step : 0;
@@ -222,21 +216,13 @@ function TopicView({
   const header = (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-x-4">
-          <nav aria-label="breadcrumb" className="text-sm text-muted-foreground">
-            <Link to="/learn" className="hover:text-foreground">
-              {t("learn.title")}
-            </Link>
-            <span aria-hidden> / </span>
-            <span>{topic.subject_name}</span>
-          </nav>
-          {import.meta.env.DEV && graphics.offered && !compare && (
-            <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <input type="checkbox" role="switch" checked={graphics.on} onChange={(e) => graphics.setOn(e.target.checked)} className="accent-primary" />
-              {t("learn.topic.new_graphics")}
-            </label>
-          )}
-        </div>
+        <nav aria-label="breadcrumb" className="text-sm text-muted-foreground">
+          <Link to="/learn" className="hover:text-foreground">
+            {t("learn.title")}
+          </Link>
+          <span aria-hidden> / </span>
+          <span>{topic.subject_name}</span>
+        </nav>
         <h1 className="text-2xl font-bold tracking-tight">{topic.title}</h1>
         <ul className="flex flex-wrap gap-1.5 text-xs" aria-label={t("learn.tabs.label")}>
           {topic.tags.map((tag) => (
@@ -321,16 +307,7 @@ function TopicView({
     onCustom: trace.applyCustom,
     onClearError: trace.clearError,
   };
-  const look = { view: topicView[0], onView: topicView[1], narrow };
-  const canvas = CanvasStage && CanvasLesson && graphics.on && !compare && (
-    <Suspense fallback={null}>
-      {learning && stretches ? (
-        <CanvasLesson def={def} run={stretches[teacher.step]!.run} player={teacher} theme={canvasTheme} still={still} {...look} />
-      ) : (
-        <CanvasStage def={def} steps={trace.steps} player={player} theme={canvasTheme} {...look} {...inputProps} />
-      )}
-    </Suspense>
-  );
+  const look = { theme, view, onView: setView, narrow };
   const stage = compare ? (
     <CompareView
       key={compare.id}
@@ -343,19 +320,12 @@ function TopicView({
       speed={speed}
       onSpeed={(s) => setSpeed(s)}
       onExit={() => setCompare(null)}
+      {...look}
     />
   ) : learning && stretches ? (
-    <LessonStage def={def} run={stretches[teacher.step]!.run} player={teacher} still={still} maxValue={maxValue} shared={graphics.offered ? topicView : undefined} />
+    <CanvasLesson def={def} run={stretches[teacher.step]!.run} player={teacher} still={still} {...look} />
   ) : (
-    <Stage
-      def={def}
-      step={step}
-      total={trace.steps.length}
-      player={player}
-      maxValue={maxValue}
-      shared={graphics.offered ? topicView : undefined}
-      {...inputProps}
-    />
+    <CanvasStage def={def} steps={trace.steps} player={player} {...look} {...inputProps} />
   );
 
   const tabs = (
@@ -379,7 +349,7 @@ function TopicView({
           <CodeTab samples={topic.samples} step={step} def={def} lang={lang} onLang={setLang} />
         </TabsContent>
         <TabsContent value="practice">
-          <PracticeTab quiz={topic.quiz} problems={problems} reading={readingLinks.data ?? []} topic={topic.id} input={topic.default_input} />
+          <PracticeTab quiz={topic.quiz} problems={problems} reading={readingLinks.data ?? []} topic={topic.id} input={topic.default_input} view={view} />
         </TabsContent>
       </div>
     </Tabs>
@@ -401,7 +371,7 @@ function TopicView({
           {pickerOpen && <div className="max-h-80 border-t">{picker}</div>}
         </div>
         {header}
-        {canvas || stage}
+        {stage}
         <div className="rounded-xl border bg-card">{tabs}</div>
       </div>
     );
@@ -423,18 +393,11 @@ function TopicView({
       </ResizablePanel>
       <ResizableHandle withHandle aria-label={t("learn.topic.resize")} />
       <ResizablePanel id="stage" defaultSize="52" minSize="35">
-        {canvas ? (
-          // The scene fills the pane down to the narration; a low pane scrolls.
-          <div className="flex h-full min-h-0 flex-col overflow-auto">
-            <div className="flex-none px-6 pt-3.5 pb-3">{header}</div>
-            {canvas}
-          </div>
-        ) : (
-          <div className="flex h-full min-h-0 flex-col gap-4 overflow-auto p-5">
-            {header}
-            {stage}
-          </div>
-        )}
+        {/* The scene fills the pane down to the narration; a low pane scrolls. */}
+        <div className="flex h-full min-h-0 flex-col overflow-auto">
+          <div className="flex-none px-6 pt-3.5 pb-3">{header}</div>
+          {stage}
+        </div>
       </ResizablePanel>
       <ResizableHandle withHandle aria-label={t("learn.topic.resize")} />
       <ResizablePanel id="details" defaultSize="30" minSize="20">

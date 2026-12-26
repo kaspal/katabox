@@ -10,6 +10,20 @@ All notable changes to KataBox are recorded in this file. The format follows
 - **Guided lessons in Learn:** all 118 topics have a short lesson, in English and Spanish. The new Lesson
   tab explains one idea at a time while the animation plays just that part, and asks a question on the
   way. It remembers your place, and your progress travels with an export.
+- **Visualize, wide view:** the code on the left and the drawings on the right, over the whole
+  workspace. Use the button in Visualize or Ctrl+Shift+E while debugging.
+- **Zoom in Learn:** look closer with Ctrl and the mouse wheel, the keys + - 0, or by dragging.
+
+### Changed
+- **New graphics in Learn:** all 118 topics are drawn as solid pieces that glide from step to step.
+  Turn any scene between Iso, from a corner, and 2D, from above; a few topics are drawn from above
+  only. A Colours button says what each colour means.
+- **New graphics in Visualize:** your own arrays, grids, lists, trees, heaps and graphs are drawn the
+  same way, in Iso or 2D.
+- **Quiz:** every question has its scene beside it, and the right answer plays the next step.
+- **Compare:** both runs share one player and one view. Sorts are always shown as bars there.
+- **Small pictures:** Home, the Library's quick look, the Learn subjects and the mastery map in
+  Progress use the new graphics too.
 
 ### Fixed
 - **Learn, wrong statements:** corrected in LCS, 3-way quick sort, Dijkstra on a grid, topological

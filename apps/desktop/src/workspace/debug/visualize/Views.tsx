@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Maximize2, Minimize2 } from "lucide-react";
 import { css, THEMES, type Stage } from "@katabox/stage/canvas";
 import type { Reach } from "@/learn/canvas/CanvasScene";
-import { useCanvasTheme } from "@/learn/canvas/useNewGraphics";
+import { useCanvasTheme } from "@/learn/canvas/useCanvasTheme";
 import { wholeScene } from "@/learn/canvas/zoom";
 import { cn } from "@/lib/utils";
 import { Drawing } from "@/workspace/debug/visualize/Drawing";

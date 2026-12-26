@@ -1,24 +1,19 @@
-// The topic page with the new graphics (ADR 0049), through the whole app: the stage area and
-// its controls, popovers and focus, what the canvas is asked to do, and the way back to
-// today's stage. jsdom has no canvas, so the context only records; poses and layout have
+// The stage area of the topic page (ADR 0049), through the whole app: its controls, popovers
+// and focus, and what the canvas is asked to do. jsdom has no canvas, so the context only records; poses and layout have
 // their own tests in `poses/`.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { THEMES, type Stage } from "@katabox/stage/canvas";
 import { renderApp } from "@/test/renderApp";
-import { useFakeCanvas } from "@/test/fakeCanvas";
 import { apiModule, setFakeApi, useFakeApi } from "@/test/mockApi";
 import { fakeTopic } from "@/test/fakeLearn";
 import { localize } from "../lesson/check";
 import { lessonFile } from "../lesson/files";
 import { defaultInput } from "../poses/testing";
 import { TRACERS } from "../tracers";
-import { NEW_GRAPHICS_KEY } from "./useNewGraphics";
 
 vi.mock("@/lib/api", async () => (await import("@/test/mockApi")).apiModule);
 
-useFakeCanvas();
-beforeEach(() => localStorage.setItem(NEW_GRAPHICS_KEY, "on"));
 
 const stage = () => (window as unknown as { kbStage: Stage }).kbStage;
 const stepLabel = () => screen.getByTestId("step-label").textContent;
@@ -32,12 +27,11 @@ async function open(id = "quick-sort", subject = "sorting") {
   return app;
 }
 
-describe("the new stage area", () => {
+describe("the stage area", () => {
   const fake = useFakeApi();
 
   it("shows the scene with its text, counters, narration and player; the right pane stays", async () => {
     await open();
-    expect(screen.queryByTestId("stage")).toBeNull();
     expect(screen.getByTestId("canvas-scene")).toHaveAttribute("role", "img");
     expect(screen.getByRole("img", { name: /^Values in order: 38, 27, 43/ })).toBe(screen.getByTestId("canvas-scene"));
     expect(within(screen.getByTestId("scene-fallback")).getAllByRole("listitem")).toHaveLength(10);
@@ -215,7 +209,7 @@ describe("the new stage area", () => {
   });
 });
 
-describe("the Lesson tab on the new stage", () => {
+describe("the Lesson tab on the stage", () => {
   useFakeApi();
   it("fills the pane, plays the stretch once and leaves the full run as it was", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -248,24 +242,13 @@ describe("the Lesson tab on the new stage", () => {
   });
 });
 
-describe("the New graphics switch", () => {
+describe("the look of the stage", () => {
   const fake = useFakeApi();
-  const toggle = () => screen.queryByRole("switch", { name: "New graphics" });
 
-  it("swaps the stage area at the same step and view, and is remembered", async () => {
-    const { user } = await open();
-    await user.click(screen.getByRole("radio", { name: "Iso" }));
-    await user.click(button("Step forward"));
-    await user.click(button("Step forward"));
-    await user.click(toggle()!);
-    expect(screen.getByTestId("stage")).toBeInTheDocument();
-    expect(screen.queryByTestId("canvas-stage")).toBeNull();
-    expect(stepLabel()).toMatch(/^Step 3 of/);
-    expect(screen.getByRole("radio", { name: "Iso" })).toBeChecked();
-    expect(localStorage.getItem(NEW_GRAPHICS_KEY)).toBe("off");
-    await user.click(toggle()!);
-    await screen.findByTestId("canvas-stage");
-    expect(stepLabel()).toMatch(/^3 \//);
+  it("there is one way to draw: no switch, and no scene is an SVG", async () => {
+    await open();
+    expect(screen.queryByRole("switch", { name: /graphics/i })).toBeNull();
+    for (const svg of screen.getByTestId("canvas-stage").querySelectorAll("svg")) expect(svg.closest("button, ul")).not.toBeNull();
   });
 
   it.each([["theme", "blueprint", "blueprint"], ["ui.contrast", "high", "paper-hc"]])("%s = %s has its own canvas theme", async (key, value, theme) => {
@@ -282,15 +265,23 @@ describe("the New graphics switch", () => {
     await waitFor(() => expect(screen.queryByTestId("whole-scene")).toBeNull());
   });
 
-  it("Compare keeps today's scenes", async () => {
+  it("Compare draws both runs on the canvas, turns them together, and gives the page back", async () => {
+    await fake().api.setSetting("practice.visualizations", "remember");
     const { user } = await open();
+    await user.click(button("Step forward"));
     await user.click(button("Compare with…"));
     await user.click(await screen.findByRole("menuitem", { name: "Bubble Sort" }));
-    await screen.findByTestId("compare");
+    const both = within(await screen.findByTestId("compare"));
     expect(screen.queryByTestId("canvas-stage")).toBeNull();
-    expect(toggle()).toBeNull();
+    expect(both.getAllByTestId("canvas-scene")).toHaveLength(2);
+    expect(both.getAllByTestId("narration").map((n) => n.getAttribute("aria-live"))).toEqual(["polite", "off"]);
+    expect(both.getAllByRole("button", { name: "Colours" })).toHaveLength(2);
+    await user.click(both.getByRole("radio", { name: "Iso" }));
+    expect(vi.mocked(fake().api.setSetting).mock.calls.at(-1)).toEqual(["practice.visualizations.topics", { "quick-sort": "iso" }]);
     await user.click(screen.getByTestId("compare-exit"));
     await screen.findByTestId("canvas-stage");
+    expect(stepLabel()).toMatch(/^2 \//);
+    expect(screen.getByRole("radio", { name: "Iso" })).toBeChecked();
   });
 
   it("speaks the UI language", async () => {
