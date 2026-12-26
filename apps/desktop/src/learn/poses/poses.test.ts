@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { MOVE_MS, Motion, THEME_NAMES, THEMES, boxesOf, contrast, labelColour, FAMILIES, solidOf, type Pose } from "@katabox/stage/canvas";
 import { DELAY_MS, SPEEDS } from "../engine/usePlayer";
-import type { Step, TracerDef } from "../engine/types";
+import type { Item, Step, TracerDef } from "../engine/types";
 import { PACE } from "../canvas/pace";
 import { LANGS, POSED, defaultInput, runsOf, sceneIn } from "./testing";
 import { travel } from "./travel";
@@ -12,6 +12,19 @@ import { travel } from "./travel";
 function expected(def: TracerDef, step: Step): [id: string, text: string][] {
   if (def.scene === "bars") return step.items.map((it) => [`c${it.id}`, String(it.value)]);
   if (def.scene === "tree") return (step.forest ?? []).map((n) => [`n${n.id}`, n.text]);
+  const text = (it: Item) => it.text ?? String(it.value);
+  if (["array", "merge", "buckets", "monostack"].includes(def.scene)) {
+    const lanes = (step.buckets ?? []).flatMap((b) => b.items);
+    return [...step.items.filter((it) => !step.hidden?.includes(it.id)), ...lanes].map((it) => [`c${it.id}`, text(it)]);
+  }
+  if (def.scene === "slots") return step.slots!.cells.flatMap((c): [string, string][] => (c ? [[`c${c.id}`, text(c)]] : []));
+  if (def.scene === "list") return (step.list?.nodes ?? []).map((n) => [`n${n.id}`, text(n)]);
+  // -2 marks a deleted slot.
+  if (def.scene === "hash") return step.hash!.buckets.flatMap((b) => b.map((it): [string, string] => [`c${it.id}`, it.value === -2 ? "\u2715" : text(it)]));
+  if (def.scene === "bits-array") return step.bitArray!.bits.map((b, k) => [`b${k}`, String(b)]);
+  if (def.scene === "bits") return (step.bits ?? []).flatMap((r, k) => [...r.value.toString(2)].reverse().map((b, place): [string, string] => [`b${k}_${place}`, b]));
+  if (def.scene === "hanoi") return (step.pegs ?? []).flat().map((size) => [`d${size}`, String(size)]);
+  if (def.scene === "growth") return [];
   const g = step.grid!;
   return g.cells.flatMap((v, k): [string, string][] => {
     const at = (p: readonly [number, number] | null | undefined) => !!p && p[0] * g.cols + p[1] === k;
@@ -19,8 +32,8 @@ function expected(def: TracerDef, step: Step): [id: string, text: string][] {
   });
 }
 
-it("covers the 23 topics of the three scene kinds", () => {
-  expect(POSED).toHaveLength(23);
+it("covers the 61 topics of these fourteen scene kinds", () => {
+  expect(POSED).toHaveLength(61);
 });
 
 describe.each(POSED.map((d) => [d.id, d] as const))("%s", (_, def) => {

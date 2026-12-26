@@ -4,11 +4,21 @@
 import { boxesOf, fit, padsFor, type Rect, type Shot, type Viewport } from "@katabox/stage/canvas";
 import type { SceneKind, Step, TracerDef } from "../engine/types";
 import { bars } from "./bars";
-import type { Scene, SceneBuilder, Words } from "./common";
+import { bits } from "./bits";
+import { KMAX, type Scene, type SceneBuilder, type Words } from "./common";
 import { grid } from "./grid";
+import { growth } from "./growth";
+import { hanoi } from "./hanoi";
+import { bitsArray, hash } from "./hash";
+import { list } from "./list";
+import { array, buckets, merge, monostack } from "./rows";
+import { slots } from "./slots";
 import { tree } from "./tree";
 
-export const BUILDERS: Partial<Record<SceneKind, SceneBuilder>> = { bars, tree, grid };
+export const BUILDERS: Partial<Record<SceneKind, SceneBuilder>> = {
+  bars, tree, grid,
+  array, merge, buckets, monostack, slots, list, hash, "bits-array": bitsArray, bits, growth, hanoi,
+};
 export const hasPoses = (def: Pick<TracerDef, "scene">): boolean => def.scene in BUILDERS;
 
 /** The scene of one run; each pose is built once. */
@@ -22,7 +32,7 @@ function remember(scene: Scene): Scene {
   const { wide } = scene;
   let other: Scene | undefined;
   return {
-    shot: scene.shot,
+    shot: { ...scene.shot, kmax: scene.shot.kmax ?? KMAX },
     pose: (k) => {
       let p = poses.get(k);
       if (!p) poses.set(k, (p = scene.pose(k)));

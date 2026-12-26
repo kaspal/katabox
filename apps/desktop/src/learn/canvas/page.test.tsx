@@ -3,12 +3,13 @@
 // today's stage. jsdom has no canvas, so the context only records; poses and layout have
 // their own tests in `poses/`.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { THEMES, type Stage } from "@katabox/stage/canvas";
 import { renderApp } from "@/test/renderApp";
 import { useFakeCanvas } from "@/test/fakeCanvas";
 import { apiModule, setFakeApi, useFakeApi } from "@/test/mockApi";
-import { NEW_GRAPHICS_KEY } from "./useNewGraphics";
+import type { SceneKind } from "../engine/types";
+import { NEW_GRAPHICS_KEY, useNewGraphics } from "./useNewGraphics";
 
 vi.mock("@/lib/api", async () => (await import("@/test/mockApi")).apiModule);
 
@@ -254,11 +255,10 @@ describe("the New graphics switch", () => {
     expect(stepLabel()).toMatch(/^3 \//);
   });
 
-  it("is offered for the ported scenes only, and not in Blueprint or high contrast", async () => {
-    await fake().api.setSetting("learn.lessons", { "insertion-sort": { step: 6, done: true } });
-    renderApp("/learn/sorting/insertion-sort");
-    await screen.findByTestId("stage");
-    expect(toggle()).toBeNull();
+  it("is offered for the ported scenes only", () => {
+    const offered = (scene: SceneKind) => renderHook(() => useNewGraphics({ scene })).result.current.offered;
+    expect(offered("list")).toBe(true);
+    expect(offered("graph")).toBe(false);
   });
   it.each([["theme", "blueprint", "blueprint"], ["ui.contrast", "high", "paper-hc"]])("%s = %s has its own canvas theme", async (key, value, theme) => {
     await fake().api.setSetting(key, value);
