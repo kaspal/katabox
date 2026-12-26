@@ -489,11 +489,17 @@ answer, Runtime error, Time limit or Memory limit exceeded:
     behind the current step, with its **Variables**;
   - **Practice**: **Predict the next step** questions, then **Practice problems** that
     open in the workspace.
-- **The player:** **Play** / **Pause**, **Step back**, **Step forward**, **Restart**,
-  a **Timeline** to scrub, and **Speed** (0.5×, 1×, 2×, 4×). Change the **Input** with a
-  preset or your own values (**Apply**).
+  Each question shows its moment on the stage; the right answer plays what happens next.
+- **The stage:** **Iso** shows the scene from a corner, **2D** from above (a few topics are
+  drawn from above only). **Colours** says what each colour means. Zoom with Ctrl and the
+  mouse wheel, or click the scene and use the wheel; drag to move it, and **Whole scene**
+  brings all of it back.
+- **The player:** **Speed** (0.5×, 1×, 2×, 4×), **Restart**, **Step back**, **Play** /
+  **Pause**, **Step forward** and a **Timeline** to scrub. **Your input** changes the values:
+  a preset or your own (**Apply**).
 - **Compare with…** (on topics that take the same input, such as sorting and
-  searching): two algorithms side by side on one input.
+  searching): two algorithms side by side on one input and one player. The shorter run
+  waits, marked **Finished**.
 - A topic counts as **viewed** when you reach its last step by playing or stepping.
 - Links back to practice: **Learn:** links in the Library's pattern filter and the
   Progress pattern map, **See it animated** in the workspace, and the **Review a topic**
@@ -570,6 +576,8 @@ command palette, or use the keyboard button in the top bar.
 | Learn player | Space | Play or pause |
 | Learn player | ← / → | Step back / forward |
 | Learn player | Home | Restart |
+| Learn player | + / - / 0 | Zoom in, zoom out, whole scene |
+| Learn player | Shift and an arrow | Move a zoomed scene |
 | Progress heatmap | Arrow keys, Home / End | Move between days |
 | Tour | → or Enter, ←, Esc | Next, back, end |
 

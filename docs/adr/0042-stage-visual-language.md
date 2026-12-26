@@ -2,6 +2,9 @@
 
 Date: 2026-11-28 · Status: proposed (chore/stage-k0-vendor; decisions approved by the maintainer on 2026-11-25)
 
+> [ADR 0049](0049-canvas-stage.md) replaces K-D3's scene rule and bridge, K-D4, K-D5 and part of
+> "never the layouts". Themes, type, vendoring, K-D6 and the motion rules stand.
+
 ## Context
 KataBox and its sister app KataBox Arch now share one visual language, the *stage*: three
 themes, ink-outlined solid pieces, colour families and an optional isometric view. Arch adopted

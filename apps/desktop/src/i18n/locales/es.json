@@ -566,7 +566,7 @@
       "iso": "Iso",
       "remember": "Recordar por tema"
     },
-    "visualizationsHelp": "Iso se ofrece donde el tema lo admite.",
+    "visualizationsHelp": "Iso muestra la escena desde una esquina; 2D, desde arriba. Algunos temas solo se dibujan desde arriba.",
     "contentDate": "publicado el {{date}}",
     "licenses": {
       "label": "Licencias",

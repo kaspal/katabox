@@ -16,11 +16,16 @@ const SPACES: { name: string; w: number; pane: keyof typeof PANES }[] = [
   ...[480, 900, 1900].map((w) => ({ name: `wide ${w}`, w, pane: "wide" as const })),
 ];
 
-function faults(name: string): string[] {
-  const { model, changes } = SAMPLES[name]!(), out: string[] = [];
-  for (const ch of [changes, NO_CHANGES]) for (const words of WORDS) for (const s of SPACES) {
+function faults(name: string, changed: boolean): string[] {
+  const { model, changes } = SAMPLES[name]!(), ch = changed ? changes : NO_CHANGES, out: string[] = [];
+  // Most drawings hold no words: one that is the same in both languages is checked once.
+  const said = new Set<string>();
+  for (const words of WORDS) for (const s of SPACES) {
     const { kmax, least, most } = PANES[s.pane], v = vizScene(model, words, ch, undefined, kmax);
     const h = heightFor(v, s.w, least, most), view: Viewport = { w: s.w, h, pad: VIZ_PAD }, shown = sceneFor(v, view, []);
+    const same = s.name + JSON.stringify(shown.pose(0));
+    if (said.has(same)) continue;
+    said.add(same);
     for (const side of ["iso", "2d"] as const)
       for (const what of problemsOf(shown.pose(0), shown.shot, view, side, [])) if (!what.endsWith(ZOOMED)) out.push(`${what} | ${s.name}x${h} ${side}`);
   }
@@ -28,9 +33,10 @@ function faults(name: string): string[] {
 }
 
 describe("Visualizer drawings, invented data (ADR 0049)", () => {
-  it.each(Object.keys(SAMPLES))("%s: nothing cut, covered or too small", (name) => {
-    expect([...new Set(faults(name))].slice(0, 6)).toEqual([]);
-  }, 60_000);
+  it.each(Object.keys(SAMPLES).flatMap((name) => [[name, "after a change", true], [name, "at rest", false]] as const))("%s, %s: nothing cut, covered or too small", (name, _, changed) => {
+    expect([...new Set(faults(name, changed))].slice(0, 6)).toEqual([]);
+  // Ten thousand cells take half a minute, and more beside other tests.
+  }, 180_000);
 });
 
 const list = (values: number[], order: number[]) => {

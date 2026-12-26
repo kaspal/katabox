@@ -566,7 +566,7 @@
       "iso": "Iso",
       "remember": "Remember per topic"
     },
-    "visualizationsHelp": "Iso is offered where a topic supports it.",
+    "visualizationsHelp": "Iso shows a scene from a corner, 2D from above. A few topics are drawn from above only.",
     "contentDate": "released {{date}}",
     "licenses": {
       "label": "Licences",

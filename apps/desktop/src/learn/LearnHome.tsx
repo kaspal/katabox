@@ -1,6 +1,6 @@
 // Learn home (ADR 0029, mockup "LearnHome"): search, Continue, and every subject with its
 // progress. Subjects with no topics yet say "Coming soon" and are not links.
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { BookCheck, Search } from "lucide-react";
@@ -11,8 +11,10 @@ import { useLearnCatalog, useLearnPaths, useLearnSearch } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { useLastTopic, useLessons, useViewed, type Lessons } from "./engine/progress";
 import { ReadingSection } from "./reading/ReadingSection";
-import { SubjectArt } from "./thumb/SubjectArt";
 import TopicThumb from "./thumb/TopicThumb";
+
+/** The pictures come after the page itself, so the index opens as fast without them. */
+const SubjectArt = lazy(() => import("./thumb/SubjectArt").then((m) => ({ default: m.SubjectArt })));
 
 /** Stage segment strip: one segment per topic, done in "ok", the next one in the accent. */
 function SegmentStrip({ done, next }: { done: boolean[]; next: number }) {
@@ -47,7 +49,11 @@ function SubjectCard({ s, viewed, lessons }: { s: LearnSubject; viewed: string[]
   const body = (
     <>
       <div className="flex items-center gap-3">
-        <SubjectArt subject={s.id} playing={playing} className="h-[72px] w-24 flex-none rounded-lg bg-panel2" />
+        <div className="h-[72px] w-24 flex-none overflow-hidden rounded-lg bg-panel2">
+          <Suspense>
+            <SubjectArt subject={s.id} playing={playing} className="size-full" />
+          </Suspense>
+        </div>
         <div className="min-w-0">
           <h3 className="text-[15px] font-semibold">{s.name}</h3>
           <p className="text-xs text-muted-foreground">

@@ -566,7 +566,7 @@
       "iso": "Iso",
       "remember": "Lembrar por tópico"
     },
-    "visualizationsHelp": "Iso aparece onde o tópico permite.",
+    "visualizationsHelp": "Iso mostra a cena a partir de um canto; 2D, de cima. Alguns tópicos são desenhados só de cima.",
     "contentDate": "lançado em {{date}}",
     "licenses": {
       "label": "Licenças",
