@@ -14,7 +14,7 @@ import { hasPoses, sceneOf, type Scene } from ".";
 initI18n("en");
 export const LANGS = ["en", "es", "pt-BR"] as const;
 export type Lang = (typeof LANGS)[number];
-/** The 23 topics of the proof. */
+/** Every topic: each scene kind has a builder. */
 export const POSED: readonly TracerDef[] = Object.values(TRACERS).filter(hasPoses);
 
 export function defaultInput(def: TracerDef): number[] {

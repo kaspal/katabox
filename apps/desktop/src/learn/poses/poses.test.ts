@@ -25,6 +25,23 @@ function expected(def: TracerDef, step: Step): [id: string, text: string][] {
   if (def.scene === "bits") return (step.bits ?? []).flatMap((r, k) => [...r.value.toString(2)].reverse().map((b, place): [string, string] => [`b${k}_${place}`, b]));
   if (def.scene === "hanoi") return (step.pegs ?? []).flat().map((size) => [`d${size}`, String(size)]);
   if (def.scene === "growth") return [];
+  if (def.scene === "heap") return step.items.flatMap((it, p): [string, string][] => [[`c${it.id}`, text(it)], ...(p < (step.heap ?? step.items.length) ? [[`n${it.id}`, text(it)] as [string, string]] : [])]);
+  if (def.scene === "graph") return step.graph!.nodes.map((v) => [`n${v.id}`, v.text ?? String(v.id)]);
+  if (def.scene === "dp") {
+    const shut = new Set((step.dp?.blocked ?? []).map(([r, c]) => `${r}_${c}`));
+    return (step.dp?.cells ?? []).flatMap((row, r) => row.flatMap((v, c): [string, string][] => (shut.has(`${r}_${c}`) ? [] : [[`k${r}_${c}`, v === null ? "" : v >= 1e6 ? "\u221e" : String(v)]])));
+  }
+  if (def.scene === "string") return (step.strings?.rows ?? []).flatMap((row, r) => row.cells.map((v, j): [string, string] => [`r${r}_${j}`, v === null ? "" : String(v)]));
+  if (def.scene === "timeline") return step.timeline!.bars.map((b) => [`b${b.id}`, `${b.start}\u2013${b.end}`]);
+  if (def.scene === "board") return step.board!.cells.flatMap((t, k): [string, string][] => (t ? [[t === "Q" ? `q${k}` : `k${k}`, t]] : []));
+  if (def.scene === "recursion") return [...step.items.map((it): [string, string] => [`c${it.id}`, text(it)]), ...(step.tree ?? []).map((q): [string, string] => [`n${q.id}`, q.text]), ...(step.stack ?? []).map((e): [string, string] => [`s${e.id}`, e.text])];
+  // The outline shows the lines around the current call; that one is always there.
+  if (def.scene === "decision") return [];
+  if (def.scene === "plane") return step.plane!.points.map((q) => [`p${q.id}`, ""]);
+  if (def.scene === "relations") {
+    const r = step.relations!, cells = (t: typeof r.result, k: number) => t.rows.flatMap((row) => row.cells.map((v, j): [string, string] => [`t${k}_${row.id}_${j}`, v === null ? "NULL" : String(v)]));
+    return [...r.tables.flatMap(cells), ...cells(r.result, r.tables.length)];
+  }
   const g = step.grid!;
   return g.cells.flatMap((v, k): [string, string][] => {
     const at = (p: readonly [number, number] | null | undefined) => !!p && p[0] * g.cols + p[1] === k;
@@ -32,8 +49,8 @@ function expected(def: TracerDef, step: Step): [id: string, text: string][] {
   });
 }
 
-it("covers the 61 topics of these fourteen scene kinds", () => {
-  expect(POSED).toHaveLength(61);
+it("covers all 118 topics", () => {
+  expect(POSED).toHaveLength(118);
 });
 
 describe.each(POSED.map((d) => [d.id, d] as const))("%s", (_, def) => {
@@ -43,7 +60,7 @@ describe.each(POSED.map((d) => [d.id, d] as const))("%s", (_, def) => {
       const scene = sceneIn("en", def, steps);
       steps.forEach((step, k) => {
         const pose = scene.pose(k), where = `${name} step ${k}`;
-        for (const [id, text] of expected(def, step)) expect(pose.pieces[id]?.t ?? "", `${where} ${id}`).toBe(text);
+        for (const [id, text] of expected(def, step)) expect(pose.pieces[id]?.t ?? (def.scene === "timeline" ? pose.tags!.find((g) => g.id === id)?.t : undefined) ?? "", `${where} ${id}`).toBe(text);
         const shown = Object.values(pose.pieces).map((p) => p.t);
         for (const row of [step.aux, step.slots]) for (const c of row?.cells ?? []) if (c) expect(shown, `${where} strip`).toContain(c.text ?? String(c.value));
         for (const n of step.forest ?? []) if (n.note) expect(pose.tags!.some((g) => g.id === `n${n.id}`), `${where} note of ${n.id}`).toBe(true);

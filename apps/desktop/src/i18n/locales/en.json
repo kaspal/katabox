@@ -1774,7 +1774,8 @@
       "just_changed": "Just changed",
       "in_bucket": "In a bucket",
       "the_key": "The key itself",
-      "set_bit": "Set bit"
+      "set_bit": "Set bit",
+      "given": "Given"
     },
     "controls": {
       "label": "Playback",

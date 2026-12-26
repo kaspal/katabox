@@ -1774,7 +1774,8 @@
       "just_changed": "Acabou de mudar",
       "in_bucket": "Em um balde",
       "the_key": "A própria chave",
-      "set_bit": "Bit em 1"
+      "set_bit": "Bit em 1",
+      "given": "Dado no início"
     },
     "controls": {
       "label": "Reprodução",
