@@ -19,13 +19,14 @@ use serde_json::{Map, Value};
 pub const SAMPLE_LANGUAGES: [Language; 2] = [Language::Python, Language::TypeScript];
 /// The longest flat input a topic may take (a 20 × 20 grid with its header fits).
 pub const MAX_INPUT_LEN: u32 = 512;
-const FILES: [&str; 6] = [
+const FILES: [&str; 7] = [
     "topic.toml",
     "theory.md",
     "theory.es.md",
     "sample.py",
     "sample.ts",
     "quiz.json",
+    "lesson.json",
 ];
 /// Per-run CPU base for a sample check: tiny inputs, so generous.
 const SAMPLE_TIME_MS: u32 = 1000;
@@ -585,6 +586,15 @@ fn read_topic(dir: &Path, subject: &str, problems: &Path) -> Result<TopicDir, Ve
         }
     }
 
+    // The guided lesson (ADR 0050).
+    let lesson = match crate::lesson::read_lesson(&read("lesson.json")?, &folder) {
+        Ok(l) => Some(l),
+        Err(es) => {
+            errors.extend(es);
+            None
+        }
+    };
+
     // Cases.
     let sorts = t.sorts.unwrap_or(subject == "sorting");
     let cases = match serde_json::from_str::<Cases>(&read("cases.json")?) {
@@ -630,6 +640,7 @@ fn read_topic(dir: &Path, subject: &str, problems: &Path) -> Result<TopicDir, Ve
             theory_es,
             samples: vec![(Language::Python, py), (Language::TypeScript, ts)],
             quiz,
+            lesson,
         },
         calls: t.sample,
         cases,
@@ -1077,6 +1088,18 @@ mod tests {
             rewrite(&t.join("quiz.json"), "\"answer\": 0", "\"answer\": 7")
         });
         assert!(has(&e, "answer 7 is not an option"), "{e:?}");
+        let e = broken("no-lesson", |t| {
+            fs::remove_file(t.join("lesson.json")).unwrap()
+        });
+        assert!(has(&e, "missing lesson.json"), "{e:?}");
+        let e = broken("lesson", |t| {
+            rewrite(
+                &t.join("lesson.json"),
+                "\"topic\": \"quick-sort\"",
+                "\"topic\": \"lcs\"",
+            )
+        });
+        assert!(has(&e, "lesson.json: topic \"lcs\""), "{e:?}");
         let e = broken("headings", |t| {
             rewrite(&t.join("theory.es.md"), "## Pasos", "Pasos")
         });

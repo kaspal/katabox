@@ -6,6 +6,11 @@ All notable changes to KataBox are recorded in this file. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Guided lessons in Learn:** all 118 topics have a short lesson, in English and Spanish. The new Lesson
+  tab explains one idea at a time while the animation plays just that part, and asks a question on the
+  way. It remembers your place, and your progress travels with an export.
+
 ### Fixed
 - **Learn, wrong statements:** corrected in LCS, 3-way quick sort, Dijkstra on a grid, topological
   sort, convex hull, union-find, two pointers, doubly linked list, open addressing, bucket sort,

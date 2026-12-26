@@ -3,14 +3,19 @@
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderApp } from "@/test/renderApp";
-import { setFakeApi, useFakeApi } from "@/test/mockApi";
+import { apiModule, setFakeApi, useFakeApi } from "@/test/mockApi";
 
 vi.mock("@/lib/api", async () => (await import("@/test/mockApi")).apiModule);
 
 const stepLabel = () => screen.getByTestId("step-label").textContent;
 const narration = () => screen.getByTestId("narration").textContent;
 
+/** A topic whose lesson is finished opens on Code, with the full run. */
+const lessonsDone = (...topics: string[]) =>
+  apiModule.api.setSetting("learn.lessons", Object.fromEntries(topics.map((id) => [id, { step: 6, done: true }])));
+
 async function openQuickSort(path = "/learn/sorting/quick-sort") {
+  await lessonsDone("quick-sort");
   const app = renderApp(path);
   await screen.findByRole("heading", { level: 1, name: "Quick Sort" });
   return app;
@@ -102,7 +107,7 @@ describe("Learn topic page", () => {
     const scene = within(screen.getByTestId("stage")).getByRole("img", { name: /^Values in order: 38, 27, 43/ });
     expect(scene).toBeInTheDocument();
     expect(within(screen.getByTestId("scene-fallback")).getAllByRole("listitem")).toHaveLength(10);
-    expect(screen.getByRole("link", { name: "Quick Sort" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: /^Quick Sort/ })).toHaveAttribute("aria-current", "page");
     expect(screen.getByText("Not stable")).toBeInTheDocument();
   });
 
@@ -282,6 +287,7 @@ describe("Learn topic page", () => {
   });
 
   it("insertion sort lifts the key above the gap", async () => {
+    await lessonsDone("insertion-sort");
     const { user } = renderApp("/learn/sorting/insertion-sort");
     await screen.findByRole("heading", { level: 1, name: "Insertion Sort" });
     await user.click(screen.getByRole("button", { name: "Step forward" }));
@@ -301,6 +307,7 @@ describe("Learn topic page", () => {
   it("shows the topic in Spanish", async () => {
     const f = setFakeApi();
     await f.api.setSetting("ui_lang", "es");
+    await lessonsDone("quick-sort");
     renderApp("/learn/sorting/quick-sort");
     await screen.findByRole("heading", { level: 1, name: "Ordenación rápida (Quick Sort)" });
     expect(narration()).toBe("Listo. Pulsa Reproducir o avanza paso a paso.");

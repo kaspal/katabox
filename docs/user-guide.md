@@ -474,7 +474,11 @@ answer, Runtime error, Time limit or Memory limit exceeded:
 **Learn** teaches algorithms and data structures by animation.
 - **Home:** search topics, **Continue** where you left off, **Learning paths** (Start
   here, Interview essentials, Graph master) and the 14 **Subjects** with your progress.
-- **A topic** has a stage (the animation) and three tabs:
+- **A topic** has a stage (the animation) and four tabs:
+  - **Lesson**: a short guided lesson, open first until you finish it. Each step explains one
+    idea while the animation plays just that part; **Play again** repeats it, and one step
+    asks you a question. **Enter** goes on and **1** to **3** pick an answer. KataBox keeps
+    your place, and the full animation waits as you left it;
   - **Theory**, with links to related topics;
   - **Code**: a tested sample in Python or TypeScript; the highlighted line is the one
     behind the current step, with its **Variables**;
@@ -495,7 +499,7 @@ answer, Runtime error, Time limit or Memory limit exceeded:
 - **Export…** writes your progress to one file (`.kbx.json`, format
   `katabox-export/v2`; files from v1 still import): problem statuses, submissions, History snapshots, notes,
   drafts, unlocked hints, opened problems, reviews, daily problems, lists, mock
-  interviews, settings, and your Learn progress (viewed topics, Continue position).
+  interviews, settings, and your Learn progress (viewed topics, lessons, Continue position).
 - Not exported: this computer's speed factor, its install id and sandbox folder.
 - **Import…** shows a preview (what the file holds, conflicts) before you **Import**.
   It merges by problem and keeps the newer record; importing the same file twice

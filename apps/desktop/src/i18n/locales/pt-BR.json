@@ -1316,6 +1316,8 @@
       "topics_one": "{{count}} tópico",
       "topics_other": "{{count}} tópicos",
       "viewed": "{{count}} vistos",
+      "lessons_one": "{{count}} lição concluída",
+      "lessons_other": "{{count}} lições concluídas",
       "coming_soon": "Em breve",
       "progress": "{{viewed}} de {{total}} tópicos vistos",
       "loading": "Carregando tópicos…",
@@ -2029,9 +2031,36 @@
     },
     "tabs": {
       "label": "Detalhes do tópico",
+      "lesson": "Lição",
       "theory": "Teoria",
       "code": "Código",
       "practice": "Prática"
+    },
+    "lesson": {
+      "label": "Lição guiada",
+      "step": "Passo {{step}} de {{total}}",
+      "next": "Próximo: {{what}}",
+      "back": "Passo anterior",
+      "again": "Repetir",
+      "controls": "Controles da animação da lição",
+      "picture": "Imagem {{at}} de {{total}}",
+      "question": "Sua resposta",
+      "pick": "Escolha uma resposta para continuar",
+      "right": "Certo.",
+      "wrong": "Não exatamente.",
+      "right_answer": "Resposta certa",
+      "your_answer": "Sua resposta, incorreta",
+      "full_run": "Ver a execução completa",
+      "quiz": "Ir para as perguntas",
+      "done": "Lição concluída",
+      "tag": {
+        "idea": "Ideia",
+        "how": "Como funciona",
+        "key": "Momento-chave",
+        "trap": "Armadilha",
+        "cost": "Custo",
+        "try": "Sua vez"
+      }
     },
     "code": {
       "language": "Linguagem do exemplo",
@@ -3504,7 +3533,9 @@
     "learn": {
       "playPause": "Reproduzir ou pausar",
       "step": "Passo para trás / para a frente",
-      "restart": "Recomeçar"
+      "restart": "Recomeçar",
+      "lessonNext": "Lição: próximo passo",
+      "lessonPick": "Lição: escolher uma resposta"
     }
   },
   "whatsNew": {

@@ -1024,6 +1024,30 @@ impl UserDb {
         crate::ai::ai_merge(c, d, &mut stats).await?;
 
         for r in &d.settings {
+            // Lesson progress keeps the farther step per topic, whichever file is newer.
+            if r.key == crate::LESSONS_SETTING
+                && let Some(ours) =
+                    sqlx::query_scalar::<_, String>("SELECT value FROM settings WHERE key = ?")
+                        .bind(&r.key)
+                        .fetch_optional(&mut *c)
+                        .await?
+            {
+                let ours: serde_json::Value = serde_json::from_str(&ours)?;
+                let merged = crate::lesson::merge_lessons(&ours, &r.value);
+                let n = u64::from(merged != ours);
+                if n > 0 {
+                    sqlx::query(
+                        "UPDATE settings SET value = ?, updated_at = max(updated_at, ?) WHERE key = ?",
+                    )
+                    .bind(serde_json::to_string(&merged)?)
+                    .bind(r.updated_at)
+                    .bind(&r.key)
+                    .execute(&mut *c)
+                    .await?;
+                }
+                stats.entry("settings").or_default().count(n, true);
+                continue;
+            }
             let existed = row_exists(c, "SELECT 1 FROM settings WHERE key = ?", &[&r.key]).await?;
             let n = sqlx::query(
                 "INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)

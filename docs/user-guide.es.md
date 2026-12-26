@@ -520,7 +520,12 @@ excedidos:
 - **Inicio:** busca temas, **Continuar** donde lo dejaste, **Rutas de aprendizaje**
   (Empieza aquí, Lo esencial para entrevistas, Maestría en grafos) y las 14 **Materias**
   con tu progreso.
-- **Un tema** tiene un escenario (la animación) y tres pestañas:
+- **Un tema** tiene un escenario (la animación) y cuatro pestañas:
+  - **Lección**: una lección guiada corta, que se abre primero hasta que la terminas. Cada
+    paso explica una idea mientras la animación muestra solo esa parte; **Repetir** la
+    muestra otra vez, y un paso te hace una pregunta. **Intro** pasa al siguiente y **1** a
+    **3** eligen una respuesta. KataBox recuerda por dónde ibas, y la animación completa
+    espera tal como la dejaste;
   - **Teoría**, con enlaces a temas relacionados;
   - **Código**: un ejemplo probado en Python o TypeScript; la línea resaltada es la que
     corresponde al paso actual, con sus **Variables**;
@@ -543,7 +548,7 @@ excedidos:
 - **Exportar…** guarda tu progreso en un archivo (`.kbx.json`, formato
   `katabox-export/v2`; los archivos v1 se siguen importando): estados de problemas, envíos, instantáneas del historial, notas,
   borradores, pistas desbloqueadas, problemas abiertos, repasos, problemas del día,
-  listas, entrevistas simuladas, ajustes y tu progreso en Aprender (temas vistos y
+  listas, entrevistas simuladas, ajustes y tu progreso en Aprender (temas vistos, lecciones y
   posición de Continuar).
 - No se exportan: el factor de velocidad de este equipo, su identificador de instalación
   ni su carpeta del sandbox.

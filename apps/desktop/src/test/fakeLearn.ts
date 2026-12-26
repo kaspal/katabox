@@ -2,6 +2,8 @@
 // real samples, theory and quizzes read from content/learn (Vitest runs in apps/desktop).
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { localize } from "@/learn/lesson/check";
+import { lessonFile } from "@/learn/lesson/files";
 import type { LearnSubject, LearnTopic, QuizQuestion } from "@/bindings";
 
 /** quiz.json's shape (both languages). */
@@ -89,6 +91,7 @@ export function fakeTopic(id: string, lang: Lang): LearnTopic | null {
       { language: "typescript", source: read(...dir, "sample.ts") },
     ],
     quiz,
+    lesson: localize(lessonFile("sorting", id), lang),
   };
 }
 

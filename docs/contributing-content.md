@@ -106,7 +106,8 @@ cargo run -p kb-pack -- new-topic sorting gnome-sort
 
 This writes `content/learn/sorting/gnome-sort/` (the subject must already be in
 `subjects.toml`): `topic.toml`, `theory.md` and `theory.es.md` (the same `##` sections),
-`sample.py` and `sample.ts` (the same `@step` markers), and `quiz.json`. Then:
+`sample.py` and `sample.ts` (the same `@step` markers), `quiz.json`, and `lesson.json`, the
+guided lesson. Then:
 
 1. **The tracer:** add `apps/desktop/src/learn/tracers/gnome-sort.ts`, register it in
    `tracers/index.ts`, and add its narration keys to `learn.narration` in both locales.
@@ -116,6 +117,10 @@ This writes `content/learn/sorting/gnome-sort/` (the subject must already be in
 4. **The sandbox check:**
    `cargo run -p kb-pack -- validate --learn --run --topics gnome-sort` runs both samples
    on every case and compares them with the tracer.
+5. **The guided lesson:** read [the voice guide](lesson-voice.md) and
+   [the format](lesson-format.md), then write `lesson.json`. `kb-pack validate --learn` checks
+   its structure; `pnpm test lessons` checks it against the tracer (every number, every
+   stretch).
 
 ## A reading exercise, step by step
 1. Pick a set under `content/reading/` (or add one: `set.toml` with id, order, kind

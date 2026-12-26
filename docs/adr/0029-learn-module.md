@@ -88,6 +88,7 @@ Date: 2026-11-14 · Status: accepted (maintainer sign-off on the section, `motio
 - **The keys:**
   - `learn.viewed`: the viewed topic ids;
   - `learn.last`: `{subject, topic, step, total}`, for Continue;
+  - `learn.lessons`: how far each guided lesson was read (ADR 0050);
   - `learn.speed`;
   - `learn.layout`.
 - **Export:** `learn.viewed` and `learn.last` travel with an export (the import

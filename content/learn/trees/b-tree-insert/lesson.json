@@ -1,0 +1,43 @@
+{
+  "topic": "b-tree-insert", "version": 1, "minutes": 5, "input": [50, 20, 80, 60, 70, 10, 30],
+  "steps": [
+    { "id": "room", "tag": "idea",
+      "title": { "en": "One node, room for two keys", "es": "Un nodo con sitio para dos" },
+      "body": { "en": "50 comes first, then 20. No second node is needed: 20 moves into the same one, in order, before 50.", "es": "Primero llega 50 y luego 20. No hace falta otro nodo: 20 entra en el mismo, en orden, delante de 50." },
+      "tip": { "en": "Two is the limit in this lesson. Other B-trees allow hundreds.", "es": "Dos es el límite en esta lección. Otros árboles B admiten cientos." },
+      "short": { "en": "share a node", "es": "compartir un nodo" },
+      "play": { "from": { "key": "add_key" }, "to": { "key": "add_key", "nth": 2 } } },
+    { "id": "middle", "tag": "how",
+      "title": { "en": "The middle key steps up", "es": "La clave del medio sube" },
+      "body": { "en": "80 makes three, one too many. The node splits: 50 goes up, 20 stays on its left and 80 on its right.", "es": "Con 80 ya son tres, una de más. El nodo se divide: 50 sube, 20 queda a su izquierda y 80 a su derecha." },
+      "short": { "en": "a third key", "es": "una tercera clave" },
+      "play": { "from": { "key": "add_key", "nth": 3 }, "to": { "key": "new_root" } } },
+    { "id": "doors", "tag": "how",
+      "title": { "en": "Two keys, three ways down", "es": "Dos claves, tres bajadas" },
+      "body": { "en": "70 lands between 60 and 80, so 70 itself goes up and joins 50. Below 50, between 50 and 70, above 70: one child for each.", "es": "70 cae entre 60 y 80, así que es 70 quien sube y se une a 50. Menos de 50, entre 50 y 70, más de 70: un hijo para cada caso." },
+      "short": { "en": "fill the right side", "es": "llenar la derecha" },
+      "play": { "from": { "key": "descend" }, "to": { "key": "absorb" } } },
+    { "id": "inside", "tag": "trap",
+      "title": { "en": "10 does not hang below 20", "es": "10 no cuelga de 20" },
+      "body": { "en": "In a binary search tree, 10 would become a child of 20. Here they share a node, so all the leaves stay level.", "es": "En un árbol binario de búsqueda, 10 sería hijo de 20. Aquí comparten nodo, y todas las hojas siguen a la misma altura." },
+      "tip": { "en": "New keys only enter at a leaf. Upper nodes get theirs from splits.", "es": "Las claves nuevas solo entran por una hoja. Los nodos de arriba reciben las que suben." },
+      "short": { "en": "insert 10", "es": "insertar 10" },
+      "play": { "from": { "key": "descend", "nth": 3 }, "to": { "key": "add_key", "nth": 6 } } },
+    { "id": "grow", "tag": "try",
+      "title": { "en": "Now the root is too full", "es": "Ahora se llena la raíz" },
+      "body": { "en": "30 made the left leaf split and 20 went up. The root now holds 20, 50 and 70. Where does the tree grow?", "es": "30 hizo que se dividiera la hoja izquierda, y 20 subió. La raíz guarda ahora 20, 50 y 70. ¿Por dónde crece el árbol?" },
+      "short": { "en": "a chain of splits", "es": "divisiones en cadena" },
+      "play": { "from": { "key": "split", "nth": 4 }, "to": { "key": "new_root", "nth": 2 } },
+      "predict": { "options": [ { "en": "At the top", "es": "Por arriba" }, { "en": "At the bottom", "es": "Por abajo" }, { "en": "It does not grow", "es": "No crece" } ], "answer": 0,
+        "after": { "en": "The root splits like any node, and 50 becomes a new root above it. Every leaf sinks one level at once, so they stay level.", "es": "La raíz se divide como cualquier nodo y 50 forma otra raíz encima. Todas las hojas bajan un nivel a la vez y siguen igualadas." } } },
+    { "id": "cost", "tag": "cost",
+      "title": { "en": "Wide nodes, very few levels", "es": "Nodos anchos, pocos niveles" },
+      "body": { "en": "An insert goes down one path and back: O(log n). With 100 keys in each node, these same 3 levels would hold a million keys.", "es": "Insertar recorre un camino, de ida y vuelta: O(log n). Con 100 claves por nodo, estos mismos 3 niveles guardarían un millón." },
+      "tip": { "en": "Databases read one node per disk access, so few levels mean few slow reads.", "es": "Las bases de datos leen un nodo por acceso al disco: menos niveles, menos lecturas lentas." },
+      "short": { "en": "why databases use it", "es": "por qué se usa tanto" },
+      "play": { "from": { "key": "done" }, "to": { "key": "done" } } }
+  ],
+  "facts": [
+    { "number": 100, "why": "an imagined node size: 100 keys and 101 children in 3 levels hold 101^3 - 1 = 1,030,300 keys" }
+  ]
+}
