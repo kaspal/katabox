@@ -9,6 +9,7 @@ import { Logo } from "@/components/Logo";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { MENU_ICONS, useMedia } from "@/lib/media";
+import { PREVIEW } from "@/lib/build";
 import { useAppInfo } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { InterviewTimer } from "@/practice/interview";
@@ -56,6 +57,20 @@ function MenuLink({ item, path }: { item: NavItem; path: string }) {
   );
 }
 
+/** Under the logo: this is a development build, or KataBox Preview. */
+function BuildBadge({ word, hint, testId }: { word: string; hint: string; testId: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Badge tabIndex={0} className="mb-1 max-w-[92%] flex-none bg-dev-badge px-1.5 text-center leading-tight font-bold whitespace-normal text-dev-badge-foreground" data-testid={testId}>
+          {word}
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent side="right">{hint}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 export function SideMenu({ hidden, onSearch }: { hidden: boolean; onSearch: () => void }) {
   const { t } = useTranslation();
   const info = useAppInfo();
@@ -70,22 +85,9 @@ export function SideMenu({ hidden, onSearch }: { hidden: boolean; onSearch: () =
       )}
     >
       <Logo className="size-[42px] flex-none low:size-9" aria-hidden />
-      {info.data?.dev_data ? (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Badge
-              tabIndex={0}
-              className="mb-1 max-w-[92%] flex-none bg-dev-badge px-1.5 text-center leading-tight font-bold whitespace-normal text-dev-badge-foreground"
-              data-testid="dev-data-badge"
-            >
-              {t("app.devData")}
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent side="right">{t("app.devDataHint")}</TooltipContent>
-        </Tooltip>
-      ) : (
-        <span aria-hidden className="h-3 flex-none low:h-1" />
-      )}
+      {PREVIEW && <BuildBadge word={t("app.preview")} hint={t("app.previewHint")} testId="preview-badge" />}
+      {info.data?.dev_data && <BuildBadge word={t("app.devData")} hint={t("app.devDataHint")} testId="dev-data-badge" />}
+      {!PREVIEW && !info.data?.dev_data && <span aria-hidden className="h-3 flex-none low:h-1" />}
       {NAV.map((item) => (
         <MenuLink key={item.to} item={item} path={path} />
       ))}

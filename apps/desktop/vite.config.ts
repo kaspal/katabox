@@ -8,14 +8,16 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 const host = process.env.TAURI_DEV_HOST;
-const version = (JSON.parse(readFileSync(path.resolve(import.meta.dirname, "package.json"), "utf8")) as { version: string })
-  .version;
+/** KataBox Preview, a private test build beside the real app (`pnpm preview:build`). */
+const preview = process.env.VITE_KATABOX_PREVIEW === "1";
+const versionFile = preview ? "src-tauri/tauri.preview.conf.json" : "package.json";
+const version = (JSON.parse(readFileSync(path.resolve(import.meta.dirname, versionFile), "utf8")) as { version: string }).version;
 
 // https://vite.dev/config/
 export default defineConfig(() => ({
   plugins: [react(), tailwindcss()],
   // The splash (ADR 0041) shows the version without IPC.
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: { __APP_VERSION__: JSON.stringify(version), __PREVIEW__: JSON.stringify(preview) },
   resolve: {
     alias: { "@": path.resolve(import.meta.dirname, "src") },
     // packages/stage (vendored, no dependencies of its own) uses the app's React: one copy.
