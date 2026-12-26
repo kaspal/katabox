@@ -1,6 +1,6 @@
 # 50. Guided lessons in Learn
 
-Date: 2026-12-25 · Status: proposed (feat/guided-lessons; asked for by the maintainer in the planning chat)
+Date: 2026-12-25 · Status: accepted, 2026-12-26 (feat/guided-lessons; asked for by the maintainer in the planning chat)
 
 ADR 0049 is the canvas stage, on its own branch.
 

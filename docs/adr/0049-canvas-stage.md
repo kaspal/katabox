@@ -1,6 +1,6 @@
 # 49. Canvas stage for Learn and Visualize
 
-Date: 2026-12-25 · Status: **proposed** (feat/stage-canvas-proof to feat/stage-everywhere; accepted when the maintainer merges it)
+Date: 2026-12-25 · Status: accepted, 2026-12-26 (feat/stage-canvas-proof to feat/stage-everywhere)
 
 ## Context
 KataBox Mobile 0.9.0 draws the Learn scenes with its own renderer: one Canvas 2D for the
