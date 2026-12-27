@@ -1,6 +1,5 @@
 {
   "app": {
-    "name": "KataBox",
     "devData": "DEV",
     "devDataHint": "Versão de desenvolvimento: o progresso é salvo em uma pasta separada, não nos seus dados reais.",
     "skipToContent": "Pular para o conteúdo principal"
@@ -9,7 +8,6 @@
     "label": "Navegação principal",
     "home": "Início",
     "learn": "Aprender",
-    "workspace": "Área de trabalho",
     "progress": "Progresso",
     "settings": "Ajustes",
     "smoke": "Teste (dev)",
@@ -287,7 +285,6 @@
       "dayActive_one": "{{day}}: {{count}} envio",
       "dayActive_other": "{{day}}: {{count}} envios"
     },
-    "rings": {},
     "path": {
       "title": "Sua trilha",
       "on": "Próximos passos",
@@ -354,7 +351,6 @@
     }
   },
   "workspace": {
-    "title": "Área de trabalho",
     "back": "Voltar aos problemas",
     "language": "Linguagem",
     "run": "Executar",
@@ -380,9 +376,6 @@
       "label": "Seções do problema"
     },
     "limits": {
-      "time": "Limite de tempo",
-      "memory": "Limite de memória",
-      "timeFor": "Limite de tempo ({{language}})",
       "scaled": "ajustado ×{{factor}} para este computador",
       "seconds": "{{s}} s",
       "here": "neste computador"
@@ -752,9 +745,6 @@
     "rust": "Rust",
     "sql": "SQL"
   },
-  "time": {
-    "justNow": "agora mesmo"
-  },
   "errors": {
     "generic": "Algo deu errado.",
     "not_found": "Não encontrado.",
@@ -882,8 +872,6 @@
     "actual": "Sua saída",
     "stdout": "Saída impressa",
     "passed": "{{passed}}/{{total}} testes aprovados",
-    "time": "{{ms}} ms",
-    "memory": "{{mb}} MB",
     "compilerOutput": "Saída do compilador",
     "test": "Teste",
     "verdict": "Veredito",
@@ -1091,7 +1079,6 @@
       "reorderHint": "Arraste as linhas, ou foque uma e pressione Alt+↑ / Alt+↓.",
       "addTo": "Adicionar a uma lista",
       "back": "Todas as listas",
-      "open": "Abrir",
       "actions": "Ações da lista",
       "problemActions": "Ações do problema"
     },
@@ -1310,7 +1297,6 @@
     "evaluate": "Avaliar no quadro selecionado",
     "consoleHelp": "Cada passo reproduz o teste de novo, então o que você avaliar aqui nunca altera o programa.",
     "visualize": {
-      "variablesTab": "Variáveis",
       "tab": "Visualizar",
       "intro": "Desenha as variáveis escolhidas a cada passo. As mudanças desde o passo anterior ficam marcadas.",
       "paused": "Pause o programa em um ponto de interrupção para ver as variáveis desenhadas.",
@@ -1345,7 +1331,6 @@
       "empty_value": "(vazio)",
       "key": "Chave",
       "value": "Valor",
-      "index": "Índice",
       "aria": {
         "array": "{{name}}, vetor: {{values}}",
         "grid": "{{name}}, grade com {{rows}} linhas e {{cols}} colunas",
@@ -1354,8 +1339,7 @@
         "heap": "{{name}}, heap desenhado como árvore com {{count}} nós",
         "set": "{{name}}, conjunto: {{values}}",
         "graph": "{{name}}, grafo com {{nodes}} nós e {{edges}} arestas",
-        "map": "{{name}}, mapa com {{count}} entradas",
-        "scalar": "{{name}} = {{value}}"
+        "map": "{{name}}, mapa com {{count}} entradas"
       },
       "changedCount_one": "{{count}} mudança",
       "changedCount_other": "{{count}} mudanças",
@@ -1373,7 +1357,6 @@
     },
     "programUnsupported": "Problemas de programa podem ser depurados em Python e JavaScript/TypeScript.",
     "sqlUnsupported": "O depurador não está disponível para problemas SQL: uma consulta não tem passos para reproduzir.",
-    "views": "Visões do depurador",
     "autoplay": {
       "play": "Reproduzir: avançar automaticamente",
       "pause": "Pausar o avanço automático",
@@ -2239,7 +2222,6 @@
       "question": "Pergunta {{n}} de {{total}}",
       "correct": "Correto",
       "incorrect": "Não exatamente",
-      "next": "Próxima pergunta",
       "again": "Tentar de novo",
       "problems": "Problemas para praticar",
       "no_problems": "Ainda não há problemas vinculados."

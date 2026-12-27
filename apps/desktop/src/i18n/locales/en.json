@@ -1,6 +1,5 @@
 {
   "app": {
-    "name": "KataBox",
     "devData": "DEV DATA",
     "devDataHint": "Development build: progress is saved in a separate folder, not your real data.",
     "skipToContent": "Skip to main content"
@@ -9,7 +8,6 @@
     "label": "Main navigation",
     "home": "Home",
     "learn": "Learn",
-    "workspace": "Workspace",
     "progress": "Progress",
     "settings": "Settings",
     "smoke": "Smoke (dev)",
@@ -287,7 +285,6 @@
       "dayActive_one": "{{day}}: {{count}} submission",
       "dayActive_other": "{{day}}: {{count}} submissions"
     },
-    "rings": {},
     "path": {
       "title": "Your path",
       "on": "Later steps",
@@ -354,7 +351,6 @@
     }
   },
   "workspace": {
-    "title": "Workspace",
     "back": "Back to the problems",
     "language": "Language",
     "run": "Run",
@@ -380,9 +376,6 @@
       "label": "Problem sections"
     },
     "limits": {
-      "time": "Time limit",
-      "memory": "Memory limit",
-      "timeFor": "Time limit ({{language}})",
       "scaled": "adjusted ×{{factor}} for this computer",
       "seconds": "{{s}} s",
       "here": "on this computer"
@@ -752,9 +745,6 @@
     "rust": "Rust",
     "sql": "SQL"
   },
-  "time": {
-    "justNow": "just now"
-  },
   "errors": {
     "generic": "Something went wrong.",
     "not_found": "Not found.",
@@ -882,8 +872,6 @@
     "actual": "Your output",
     "stdout": "Printed output",
     "passed": "{{passed}}/{{total}} tests passed",
-    "time": "{{ms}} ms",
-    "memory": "{{mb}} MB",
     "compilerOutput": "Compiler output",
     "test": "Test",
     "verdict": "Verdict",
@@ -1091,7 +1079,6 @@
       "reorderHint": "Drag the rows, or focus one and press Alt+↑ / Alt+↓.",
       "addTo": "Add to list",
       "back": "All lists",
-      "open": "Open",
       "actions": "List actions",
       "problemActions": "Problem actions"
     },
@@ -1310,7 +1297,6 @@
     "evaluate": "Evaluate in the selected frame",
     "consoleHelp": "Each step replays the test, so what you evaluate here never changes the program.",
     "visualize": {
-      "variablesTab": "Variables",
       "tab": "Visualize",
       "intro": "Draws the chosen variables at each step. Changes since the previous step are marked.",
       "paused": "Pause the program at a breakpoint to see its variables drawn.",
@@ -1345,7 +1331,6 @@
       "empty_value": "(empty)",
       "key": "Key",
       "value": "Value",
-      "index": "Index",
       "aria": {
         "array": "{{name}}, array: {{values}}",
         "grid": "{{name}}, grid with {{rows}} rows and {{cols}} columns",
@@ -1354,8 +1339,7 @@
         "heap": "{{name}}, heap drawn as a tree with {{count}} nodes",
         "set": "{{name}}, set: {{values}}",
         "graph": "{{name}}, graph with {{nodes}} nodes and {{edges}} edges",
-        "map": "{{name}}, map with {{count}} entries",
-        "scalar": "{{name}} = {{value}}"
+        "map": "{{name}}, map with {{count}} entries"
       },
       "changedCount_one": "{{count}} change",
       "changedCount_other": "{{count}} changes",
@@ -1373,7 +1357,6 @@
     },
     "programUnsupported": "Program problems can be debugged in Python and JavaScript/TypeScript.",
     "sqlUnsupported": "The debugger is not available for SQL problems: a query has no steps to replay.",
-    "views": "Debugger views",
     "autoplay": {
       "play": "Play: step automatically",
       "pause": "Pause automatic stepping",
@@ -2239,7 +2222,6 @@
       "question": "Question {{n}} of {{total}}",
       "correct": "Correct",
       "incorrect": "Not quite",
-      "next": "Next question",
       "again": "Try again",
       "problems": "Practice problems",
       "no_problems": "No linked problems yet."

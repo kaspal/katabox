@@ -555,8 +555,8 @@ excedidos:
   - **Teoría**, con enlaces a temas relacionados;
   - **Código**: un ejemplo probado en Python o TypeScript; la línea resaltada es la que
     corresponde al paso actual, con sus **Variables**;
-  - **Práctica**: preguntas de **Predice el siguiente paso**, cada una con su momento en el
-    dibujo, y después **Problemas para practicar**, que se abren en el espacio de trabajo.
+  - **Práctica**: preguntas de **Predice el siguiente paso**, algunas con un dibujo del
+    momento por el que preguntan, y después **Problemas para practicar**, que se abren en el espacio de trabajo.
 - **Otros temas:** el nombre del tema, arriba, abre la lista de temas, con un filtro;
   **Dejar la lista abierta** la mantiene al lado en una ventana ancha. Las flechas junto al
   nombre llevan al tema anterior y al siguiente.
