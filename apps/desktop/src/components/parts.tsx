@@ -38,7 +38,7 @@ export function Page({
 export function PageHeader({ title, lead, actions }: { title: React.ReactNode; lead?: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <header className="flex min-h-11 flex-none flex-wrap items-center gap-x-4 gap-y-3">
-      <div className="min-w-0 flex-1 basis-64">
+      <div className={cn("min-w-0 flex-1", lead ? "basis-64" : "basis-auto")}>
         <h1 className="text-[30px] leading-[1.15] font-[750] tracking-[-0.02em]">{title}</h1>
         {lead && <p className="mt-1.5 text-base text-muted-foreground">{lead}</p>}
       </div>

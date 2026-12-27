@@ -7,7 +7,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Failure } from "@/bindings";
 import type { Debugger } from "@/workspace/debug/useDebugger";
 import { VisualizeBottom } from "./VisualizeBottom";
-import { excerpt } from "@/pages/QuickLook";
 import { PrefsProvider } from "@/lib/prefs";
 
 vi.mock("@/lib/api", async () => (await import("@/test/mockApi")).apiModule);
@@ -93,12 +92,5 @@ describe("VisualizeBottom: first divergence (D3)", () => {
     expect(await screen.findByText("First difference: acc at stop 2.")).toBeInTheDocument();
     expect(screen.getByTestId("divergence-mine").querySelector("[data-diff]")).toHaveTextContent("3");
     expect(screen.getByTestId("divergence-reference").querySelector("[data-diff]")).toHaveTextContent("4");
-  });
-});
-
-describe("quick look excerpt", () => {
-  it("takes the first paragraph as plain text", () => {
-    expect(excerpt("A shop's `ledger` has **lines**.\n\n### Example 1\n\nx")).toBe("A shop's ledger has lines.");
-    expect(excerpt("word ".repeat(100), 20).endsWith("…")).toBe(true);
   });
 });

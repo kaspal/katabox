@@ -160,9 +160,11 @@ export function ConfirmDialog({
 export function AddToListMenu({
   problem,
   size = "icon",
+  tabIndex,
 }: {
   problem: string;
-  size?: "icon" | "sm";
+  size?: "icon" | "sm" | "lg";
+  tabIndex?: number;
 }) {
   const { t } = useTranslation();
   const lists = useLists();
@@ -175,8 +177,13 @@ export function AddToListMenu({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           {size === "icon" ? (
-            <Button variant="ghost" size="icon" className="size-7" aria-label={t("practice.lists.addTo")}>
+            <Button variant="ghost" size="icon" className="size-9" tabIndex={tabIndex} aria-label={t("practice.lists.addTo")}>
               <ListPlus aria-hidden />
+            </Button>
+          ) : size === "lg" ? (
+            <Button variant="secondary" size="lg" className="h-[50px] max-[1399px]:gap-2 max-[1399px]:px-4 low:h-11" title={t("practice.lists.addTo")}>
+              <ListPlus aria-hidden />
+              <span className="narrow:sr-only">{t("practice.lists.addTo")}</span>
             </Button>
           ) : (
             <Button variant="outline" size="sm" className="gap-1.5" aria-label={t("practice.lists.addTo")}>

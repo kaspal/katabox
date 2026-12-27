@@ -47,7 +47,7 @@ describe("Portuguese UI with English or Spanish content (expansion M14)", () => 
     expect(fake.api.setSetting).toHaveBeenCalledWith("content_lang", "es");
     await user.click(screen.getByRole("link", { name: "Problemas" }));
     await waitFor(() => expect(fake.api.listProblems).toHaveBeenCalled());
-    await screen.findByText("Suma de dos");
+    await within(await screen.findByRole("grid")).findByText("Suma de dos");
 
     // Back to English: the content follows the UI again and the picker goes away.
     await user.click(screen.getByRole("link", { name: "Configurações" }));

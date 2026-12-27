@@ -186,11 +186,11 @@ describe("SQL problems in the workspace (ADR 0031)", () => {
   it("is a filter in the library", async () => {
     setFakeApi({ withSql: true });
     const { user, history } = renderApp("/library");
-    await screen.findByText("Late Returns");
-    const filter = screen.getByTestId("mode-filter");
-    await user.click(within(filter).getByRole("radio", { name: "SQL" }));
+    const list = within(await screen.findByRole("grid"));
+    await list.findByText("Late Returns");
+    await user.click(screen.getByRole("button", { name: "SQL" }));
     await waitFor(() => expect(history.location.search).toContain("mode=sql"));
-    await waitFor(() => expect(screen.queryByText("Two Sum")).toBeNull());
-    expect(screen.getByText("Late Returns")).toBeInTheDocument();
+    await waitFor(() => expect(list.queryByText("Two Sum")).toBeNull());
+    expect(list.getByText("Late Returns")).toBeInTheDocument();
   });
 });

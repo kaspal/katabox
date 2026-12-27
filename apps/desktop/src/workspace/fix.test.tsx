@@ -45,9 +45,10 @@ describe("Fix the bug (expansion M6)", () => {
     try {
       setFakeApi();
       renderApp("/library?kind=fix");
-      await screen.findByText("Merge Meetings");
+      const list = within(await screen.findByRole("grid"));
+      await list.findByText("Merge Meetings");
       expect(screen.queryByText("Two Sum")).toBeNull();
-      expect(screen.getByTestId("fix-label")).toBeInTheDocument();
+      expect(list.getByTestId("fix-label")).toBeInTheDocument();
     } finally {
       PROBLEMS[3].fix = false;
     }

@@ -12,7 +12,7 @@ import {
 import type { Difficulty, Language, ProblemMode, StatusFilter } from "@/bindings";
 import { Shell } from "@/app/Shell";
 import { Home } from "@/pages/Home";
-import { Library } from "@/pages/Library";
+import { ProblemsPage } from "@/problems/ProblemsPage";
 import { Interview } from "@/pages/Interview";
 import { Kata } from "@/pages/Kata";
 import { Practice } from "@/pages/Practice";
@@ -33,7 +33,8 @@ export type SortKey = (typeof SORT_KEYS)[number];
 export type LibrarySearch = {
   q?: string;
   difficulty?: Difficulty;
-  status?: StatusFilter;
+  /** `unsolved`: to do or attempted. `rusty`: on the kata's Rusty list. */
+  status?: StatusFilter | "unsolved" | "rusty";
   pattern?: string;
   tag?: string;
   /** Function or program problems only (ADR 0028). */
@@ -58,7 +59,7 @@ export function parseLibrarySearch(s: Record<string, unknown>): LibrarySearch {
   return {
     q: text(s.q),
     difficulty: oneOf(s.difficulty, ["easy", "medium", "hard"] as const),
-    status: oneOf(s.status, ["todo", "attempted", "solved"] as const),
+    status: oneOf(s.status, ["todo", "attempted", "solved", "unsolved", "rusty"] as const),
     pattern: text(s.pattern),
     tag: text(s.tag),
     mode: oneOf(s.mode, ["function", "program", "sql"] as const),
@@ -78,7 +79,7 @@ const libraryRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/library",
   validateSearch: parseLibrarySearch,
-  component: Library,
+  component: ProblemsPage,
 });
 /** `?review=true` opens a problem in review mode (ADR 0019); `?compare=<language>` shows
  * the accepted solution in that language beside the editor (ADR 0020); `?kata=<started

@@ -1,4 +1,4 @@
-// Personal lists (ADR 0019), the Library's Lists tab: list cards with progress; an open
+// Personal lists (ADR 0019), "Your lists" on the Problems page: list cards with progress; an open
 // list shows its problems, reorderable by dragging or with Alt+↑ / Alt+↓.
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Progress as Bar } from "@/components/ui/progress";
+import { Card, EmptyState, ProgressStrip, rowClass } from "@/components/parts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { DifficultyLabel, StatusIcon, usePatternLabel } from "@/components/Semantic";
@@ -28,7 +28,7 @@ export function ListsView({ openId, onOpen }: { openId?: number; onOpen: (id: nu
   const [renaming, setRenaming] = useState<ListView | null>(null);
   const [deleting, setDeleting] = useState<ListView | null>(null);
 
-  if (lists.isPending) return <Skeleton className="h-40 w-full max-w-3xl" />;
+  if (lists.isPending) return <Skeleton className="h-40 w-full" />;
   if (lists.error) return <ErrorNotice error={lists.error} onRetry={() => void lists.refetch()} />;
   const all = lists.data ?? [];
   const open = all.find((l) => l.id === openId);
@@ -69,7 +69,7 @@ export function ListsView({ openId, onOpen }: { openId?: number; onOpen: (id: nu
   const menu = (l: ListView) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-8" aria-label={`${t("practice.lists.actions")}: ${l.name}`}>
+        <Button variant="ghost" size="icon" className="size-9" aria-label={`${t("practice.lists.actions")}: ${l.name}`}>
           <MoreHorizontal aria-hidden />
         </Button>
       </DropdownMenuTrigger>
@@ -84,25 +84,25 @@ export function ListsView({ openId, onOpen }: { openId?: number; onOpen: (id: nu
 
   if (open) {
     return (
-      <div className="max-w-3xl space-y-3" data-testid="list-detail">
+      <div className="flex w-full max-w-[1100px] flex-col gap-4" data-testid="list-detail">
         {dialogs}
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => onOpen(undefined)}>
+        <div className="flex items-center gap-3">
+          <Button variant="secondary" onClick={() => onOpen(undefined)}>
             <ArrowLeft aria-hidden />
             {t("practice.lists.back")}
           </Button>
-          <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{open.name}</h2>
-          <span className="text-sm tabular-nums text-muted-foreground">
+          <h2 className="min-w-0 flex-1 truncate text-xl font-bold" title={open.name}>{open.name}</h2>
+          <span className="tabular-nums text-muted-foreground">
             {t("practice.lists.progress", { solved: open.solved, total: open.total })}
           </span>
           {menu(open)}
         </div>
         {open.entries.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("practice.lists.emptyList")}</p>
+          <EmptyState title={t("practice.lists.emptyList")} />
         ) : (
           <>
             <OrderedEntries list={open} />
-            <p className="text-xs text-muted-foreground">{t("practice.lists.reorderHint")}</p>
+            <p className="text-[13px] text-muted-foreground">{t("practice.lists.reorderHint")}</p>
           </>
         )}
       </div>
@@ -110,35 +110,35 @@ export function ListsView({ openId, onOpen }: { openId?: number; onOpen: (id: nu
   }
 
   return (
-    <div className="max-w-3xl space-y-3" data-testid="lists">
+    <div className="flex w-full flex-col items-start gap-5" data-testid="lists">
       {dialogs}
-      <Button size="sm" onClick={() => setCreating(true)}>
+      <Button size="lg" onClick={() => setCreating(true)}>
         <Plus aria-hidden />
         {t("practice.lists.new")}
       </Button>
       {all.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("practice.lists.empty")}</p>
+        <EmptyState title={t("practice.lists.empty")} className="w-full max-w-[1100px]" />
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid w-full gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))]">
           {all.map((l) => (
-            <li key={l.id} className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid={`list-${l.id}`}>
+            <li key={l.id} data-testid={`list-${l.id}`}>
+              <Card as="div" className="flex flex-col gap-3 px-6 py-5">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  className="min-w-0 flex-1 truncate text-left font-semibold hover:underline"
+                  className="min-h-9 min-w-0 flex-1 truncate text-left text-[17px] font-bold hover:underline"
+                  title={l.name}
                   onClick={() => onOpen(l.id)}
                 >
                   {l.name}
                 </button>
                 {menu(l)}
               </div>
-              <Bar
-                value={l.total === 0 ? 0 : (100 * l.solved) / l.total}
-                aria-label={`${l.name}: ${t("practice.lists.progress", { solved: l.solved, total: l.total })}`}
-              />
-              <span className="text-sm tabular-nums text-muted-foreground">
+              <ProgressStrip value={l.solved} total={l.total} label={`${l.name}: ${t("practice.lists.progress", { solved: l.solved, total: l.total })}`} />
+              <span className="tabular-nums text-muted-foreground">
                 {t("practice.lists.progress", { solved: l.solved, total: l.total })}
               </span>
+              </Card>
             </li>
           ))}
         </ul>
@@ -173,7 +173,7 @@ function OrderedEntries({ list }: { list: ListView }) {
   };
 
   return (
-    <ol className="divide-y rounded-lg border" aria-label={list.name}>
+    <ol className="flex flex-col gap-2" aria-label={list.name}>
       {order.map((e, i) => {
         const p = e.problem;
         return (
@@ -199,10 +199,7 @@ function OrderedEntries({ list }: { list: ListView }) {
                 move(i, ev.key === "ArrowUp" ? i - 1 : i + 1);
               }
             }}
-            className={cn(
-              "flex items-center gap-3 px-3 py-2 text-sm outline-none focus-visible:bg-accent",
-              dragging === i && "opacity-50",
-            )}
+            className={cn(rowClass(), "py-2", dragging === i && "opacity-50")}
           >
             <GripVertical aria-hidden className="size-4 shrink-0 cursor-grab text-muted-foreground" />
             {p ? (
@@ -211,12 +208,12 @@ function OrderedEntries({ list }: { list: ListView }) {
                 <Link
                   to="/problems/$problemId"
                   params={{ problemId: p.id }}
-                  className="min-w-0 flex-1 truncate font-medium hover:underline"
+                  className="flex min-h-9 min-w-0 flex-1 items-center font-semibold hover:underline"
                 >
                   {p.title}
                 </Link>
-                <DifficultyLabel difficulty={p.difficulty} className="text-xs" />
-                <span className="hidden w-36 truncate text-xs text-muted-foreground sm:inline">
+                <DifficultyLabel difficulty={p.difficulty} className="text-[13px]" />
+                <span className="w-48 text-[13px] text-muted-foreground narrow:w-32">
                   {patternLabel(p.pattern)}
                 </span>
               </>
@@ -230,7 +227,7 @@ function OrderedEntries({ list }: { list: ListView }) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-7"
+                  className="size-9"
                   aria-label={`${t("practice.lists.problemActions")}: ${p ? p.title : e.problem_id}`}
                 >
                   <MoreHorizontal aria-hidden />
