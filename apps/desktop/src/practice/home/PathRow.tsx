@@ -101,7 +101,7 @@ function Steps({ g, row, read, moving, onMove }: { g: PathProgress; row: React.R
       ref={row}
       onScroll={read}
       aria-label={t("home.path.aria", { path: g.path.title, done: g.done, total: g.steps.length })}
-      className="relative grid auto-cols-[max(168px,calc((100%-72px)/7))] grid-flow-col gap-3 overflow-x-auto [scrollbar-width:none]"
+      className="relative grid auto-cols-[max(168px,calc((100%-72px)/7))] grid-flow-col gap-3 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
       data-testid="path-track"
     >
       {g.steps.map((s, i) => (
@@ -118,7 +118,7 @@ function Step({ step, index, moving, onMove }: { step: PathStep; index: number; 
   const label = state === "done" ? t("home.path.node.done", { topic: topic.title }) : state === "current" ? t("home.path.node.current", { topic: topic.title, solved: step.solved, total: step.total }) : t("home.path.node.todo", { topic: topic.title, n: index + 1 });
   const word = state === "done" ? "done" : state === "current" ? (step.viewed ? "solve" : "next") : step.viewed ? "watched" : "todo";
   return (
-    <li onPointerEnter={() => onMove(topic.id)} onPointerLeave={() => onMove(null)} onFocus={() => onMove(topic.id)} onBlur={() => onMove(null)}>
+    <li className="snap-start" onPointerEnter={() => onMove(topic.id)} onPointerLeave={() => onMove(null)} onFocus={() => onMove(topic.id)} onBlur={() => onMove(null)}>
       <Link
         to="/learn/$subject/$topic"
         params={{ subject: topic.subject, topic: topic.id }}

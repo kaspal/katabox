@@ -162,6 +162,13 @@ export function ProblemsPage() {
               placeholder={total === undefined ? t("library.search") : t("problems.search", { count: total })}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              // From the words to what they found: the list has the arrow keys and Enter.
+              onKeyDown={(e) => {
+                if (e.key !== "ArrowDown") return;
+                e.preventDefault();
+                if ((search.q ?? "") !== query.trim()) setSearch({ q: query.trim() || undefined });
+                document.querySelector<HTMLElement>("#main [role=grid]")?.focus();
+              }}
               className="peer h-12 pl-10 low:h-10"
             />
             <kbd aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-md bg-chip px-2 py-0.5 text-[13px] text-muted-foreground peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden narrow:hidden">

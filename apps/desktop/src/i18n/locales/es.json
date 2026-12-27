@@ -3713,7 +3713,8 @@
       "find": "Buscar en el código",
       "undoRedo": "Deshacer / rehacer",
       "format": "Dar formato al código (con un servidor de lenguaje)",
-      "definition": "Ir a la definición (con un servidor de lenguaje)"
+      "definition": "Ir a la definición (con un servidor de lenguaje)",
+      "tabOut": "Tab pasa al siguiente control en vez de sangrar (otra vez: vuelve a sangrar)"
     },
     "debugger": {
       "breakpoint": "Punto de interrupción en la línea del cursor",

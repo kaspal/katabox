@@ -66,6 +66,7 @@ export const SHORTCUTS: readonly ShortcutGroup[] = [
       { id: "undoRedo", combos: [["Ctrl", "Z"], ["Ctrl", "Y"]] },
       { id: "format", combos: [["Shift", "Alt", "F"]] },
       { id: "definition", combos: [["F12"]] },
+      { id: "tabOut", combos: [["Ctrl", "M"]] },
     ],
   },
   {

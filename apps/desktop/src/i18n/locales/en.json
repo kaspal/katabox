@@ -3713,7 +3713,8 @@
       "find": "Find in the code",
       "undoRedo": "Undo / redo",
       "format": "Format the code (with a language server)",
-      "definition": "Go to the definition (with a language server)"
+      "definition": "Go to the definition (with a language server)",
+      "tabOut": "Tab moves on instead of indenting (again: back to indenting)"
     },
     "debugger": {
       "breakpoint": "Breakpoint on the cursor's line",

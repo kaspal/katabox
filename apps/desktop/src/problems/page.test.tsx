@@ -75,6 +75,17 @@ describe("Problems", () => {
     expect(await screen.findByTestId("workspace")).toBeInTheDocument();
   });
 
+  it("goes from the search box to the results with Down", async () => {
+    const { user } = renderApp("/library");
+    await screen.findAllByText("Two Sum");
+    await user.keyboard("/");
+    await user.keyboard("valid{ArrowDown}");
+    expect(screen.getByRole("grid", { name: "Problems" })).toHaveFocus();
+    await waitFor(() => expect(titles()).toEqual(["Valid Brackets"]));
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("heading", { name: "Valid Brackets" })).toBeInTheDocument();
+  });
+
   it("sorts by title, both ways, from the Sort menu", async () => {
     const { user } = renderApp("/library");
     await screen.findAllByText("Two Sum");

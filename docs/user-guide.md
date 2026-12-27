@@ -600,6 +600,7 @@ Search window (Ctrl+K), from Help or from Settings → About.
 | Workspace | Esc (outside the editor) | Leave focus mode |
 | Editor | Shift+Alt+F | Format document (with a language server) |
 | Editor | F12 | Go to definition (with a language server) |
+| Editor | Ctrl+M | Tab moves on to the next control instead of indenting; again to go back |
 | Editor | Ctrl+F, Ctrl+Z, Ctrl+Y | Search, undo, redo (Vim and Emacs keymaps add their own keys) |
 | Debugger | F9 | Toggle a breakpoint on the cursor's line |
 | Debugger | F5 | Start debugging / Continue |

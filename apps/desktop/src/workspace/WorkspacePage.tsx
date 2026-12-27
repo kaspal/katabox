@@ -1,7 +1,7 @@
 // The solve page (ADR 0013, 0052): the header, one-line bars, and the problem, the editor and
 // the results in one of three layouts. Loaded lazily, so CodeMirror, KaTeX and Markdown stay
 // out of the other routes.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Download, RotateCcw } from "lucide-react";
@@ -199,6 +199,12 @@ export function WorkspacePage() {
     () => chooseLayout((kept.current.layout ?? "text") !== "picture" ? "picture" : before.current === "picture" ? "text" : before.current),
     [chooseLayout],
   );
+  // A problem opens with its text: Code and picture has no place for it and, before a run,
+  // nothing to draw. The other two layouts are kept from problem to problem.
+  useLayoutEffect(() => {
+    before.current = "text";
+    if (kept.current.layout === "picture") keep((s) => ({ ...s, layout: "text" }));
+  }, [problemId, keep]);
   /** Something shows in the results: they come into view, whatever the layout. */
   const setTab = useCallback(
     (next: ResultsTab) => {
@@ -296,6 +302,8 @@ export function WorkspacePage() {
     onSee: (input, label) => {
       void startDebug(input, label, "visualize");
       if (kept.current.layout !== "picture") chooseLayout("picture");
+      // The button that was pressed is gone with its tab: the keyboard goes on from the tabs.
+      requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-pane=results] [role=tab][data-state=active]")?.focus());
     },
     available: canDebug,
     disabledReason: !canDebug
