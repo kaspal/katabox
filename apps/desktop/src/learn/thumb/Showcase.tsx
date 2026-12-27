@@ -1,0 +1,83 @@
+// The large picture of a topic (ADR 0052): its real scene, with its labels, on the floor. It
+// plays once when it appears or another topic is chosen, and rests on its last picture (or
+// on the saved step); under the pointer or on focus it plays again. Reduced motion shows the
+// last picture. What lies on it carries `data-keep`, and the scene keeps clear of that.
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { Rect, Stage } from "@katabox/stage/canvas";
+import { cn } from "@/lib/utils";
+import { CanvasScene, type Space } from "../canvas/CanvasScene";
+import { lessonPace } from "../canvas/pace";
+import { measureKeepOut } from "../canvas/StageBox";
+import { useCanvasTheme } from "../canvas/useCanvasTheme";
+import { useTopicView } from "../canvas/useTopicView";
+import { useReducedMotion } from "../engine/media";
+import { useRun } from "./useRun";
+import { useSeen, useVisible } from "./useSeen";
+
+const PAD: Space["pad"] = [22, 26, 22, 26];
+/** The whole run in about this long, however many steps it has. */
+const RUN_MS = 14_000, LEAST_MS = 260, MOST_MS = 750;
+
+export default function Showcase({
+  topic,
+  input,
+  frame,
+  hold = false,
+  className,
+  children,
+}: {
+  topic: string;
+  /** The input that was watched; else the topic's first case. */
+  input?: number[];
+  /** The saved step: the picture ends there. */
+  frame?: number;
+  /** Another picture moves now: at most one does. */
+  hold?: boolean;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const box = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null);
+  const seen = useSeen(box), visible = useVisible(box), still = useReducedMotion();
+  const theme = useCanvasTheme(), [view] = useTopicView(topic);
+  const run = useRun(topic, input, seen, true);
+  const n = run?.steps.length ?? 0;
+  const end = frame !== undefined && frame > 0 ? Math.min(frame, n - 1) : n - 1;
+  const [k, setK] = useState(0);
+  const every = Math.min(MOST_MS, Math.max(LEAST_MS, RUN_MS / (end + 1)));
+  const key = run?.key;
+  useEffect(() => setK(0), [key]);
+  const playing = !still && !hold && visible && k < end;
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => setK((x) => x + 1), every);
+    return () => window.clearTimeout(timer);
+  }, [playing, k, every, key]);
+  const again = () => setK((x) => (x >= end ? 0 : x));
+
+  const [keepOut, setKeepOut] = useState<Rect[]>([]);
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const read = () => {
+      const next = measureKeepOut(el);
+      setKeepOut((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+    };
+    read();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    el.querySelectorAll("[data-keep]").forEach((x) => ro.observe(x));
+    return () => ro.disconnect();
+  }, []);
+
+  const flat = run?.scene.shot.only2d || run?.def.scene === "growth";
+  const index = still ? end : Math.min(k, end);
+  return (
+    <div ref={box} onPointerEnter={again} onFocus={again} className={cn("relative overflow-hidden", className)} data-testid="showcase" data-topic={topic} data-step={run ? index : undefined} data-playing={(run && playing) || undefined}>
+      {/* A picture, not a stage to work with: no zoom, no keys; the words beside it say it. */}
+      <div aria-hidden inert className="pointer-events-none absolute inset-0">
+        {run && <CanvasScene key={topic} stage={stage} scene={run.scene} index={Math.max(0, index)} theme={theme} view={flat ? "2d" : view} still={still} label="" pace={lessonPace(every)} pad={PAD} keepOut={keepOut} />}
+      </div>
+      {children}
+    </div>
+  );
+}

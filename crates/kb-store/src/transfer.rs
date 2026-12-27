@@ -1024,8 +1024,14 @@ impl UserDb {
         crate::ai::ai_merge(c, d, &mut stats).await?;
 
         for r in &d.settings {
-            // Lesson progress keeps the farther step per topic, whichever file is newer.
-            if r.key == crate::LESSONS_SETTING
+            // Whichever file is newer, lesson progress keeps the farther step per topic, and
+            // the day a topic was watched the earlier one.
+            let merge = match r.key.as_str() {
+                crate::LESSONS_SETTING => Some(crate::lesson::merge_lessons as fn(&_, &_) -> _),
+                crate::WATCHED_SETTING => Some(crate::watched::merge_watched as fn(&_, &_) -> _),
+                _ => None,
+            };
+            if let Some(merge) = merge
                 && let Some(ours) =
                     sqlx::query_scalar::<_, String>("SELECT value FROM settings WHERE key = ?")
                         .bind(&r.key)
@@ -1033,7 +1039,7 @@ impl UserDb {
                         .await?
             {
                 let ours: serde_json::Value = serde_json::from_str(&ours)?;
-                let merged = crate::lesson::merge_lessons(&ours, &r.value);
+                let merged: serde_json::Value = merge(&ours, &r.value);
                 let n = u64::from(merged != ours);
                 if n > 0 {
                     sqlx::query(

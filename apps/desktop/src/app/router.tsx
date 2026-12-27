@@ -1,5 +1,6 @@
 // Routes (ADR 0012): code-based TanStack Router with hash history, so a reload under
 // Tauri's asset protocol always lands on index.html.
+import { parseTopicsSearch, type TopicTab } from "@/learn/topicsSearch";
 import {
   createHashHistory,
   createRootRoute,
@@ -107,9 +108,20 @@ const learnRoute = createRoute({
   path: "/learn",
   component: lazyRouteComponent(() => import("@/learn/LearnHome"), "LearnHome"),
 });
+/** Every topic with a preview (ADR 0052); the choice, filter and search are in the address. */
+const learnTopicsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/learn/topics",
+  validateSearch: parseTopicsSearch,
+  component: lazyRouteComponent(() => import("@/learn/TopicsPage"), "TopicsPage"),
+});
+/** `tab`: the tab to open on; without it the lesson page decides. */
+export type TopicSearch = { tab?: TopicTab };
+const TOPIC_TABS: readonly TopicTab[] = ["lesson", "theory", "code", "practice"];
 const learnTopicRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/learn/$subject/$topic",
+  validateSearch: (s: Record<string, unknown>): TopicSearch => ({ tab: TOPIC_TABS.find((x) => x === s.tab) }),
   component: lazyRouteComponent(() => import("@/learn/TopicPage"), "TopicPage"),
 });
 /** A reading set (expansion M7): `item` is the 1-based item to open. */
@@ -200,6 +212,7 @@ const routeTree = rootRoute.addChildren([
   problemRoute,
   learnRoute,
   readingSetRoute,
+  learnTopicsRoute,
   learnTopicRoute,
   practiceRoute,
   kataRoute,

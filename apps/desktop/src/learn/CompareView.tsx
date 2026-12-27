@@ -32,6 +32,7 @@ export function CompareView({
   view,
   onView,
   narrow,
+  header,
 }: {
   a: TracerDef;
   b: TracerDef;
@@ -47,6 +48,8 @@ export function CompareView({
   onView: (v: TopicView) => void;
   /** Stacked page (narrow window). */
   narrow: boolean;
+  /** The topic's name; the view switch is this view's own. */
+  header: (viewSwitch: React.ReactNode) => React.ReactNode;
 }) {
   const { t } = useTranslation();
   const trace = useCompareTrace(a, b, initial);
@@ -74,22 +77,22 @@ export function CompareView({
   return (
     <section
       aria-label={t("learn.compare.label", { a: titles[0], b: titles[1] })}
-      className={cn("flex flex-col", narrow ? "overflow-clip rounded-2xl border bg-card" : "flex-[1_0_auto]")}
+      className={cn("flex flex-col", narrow ? "overflow-clip rounded-card border border-card-line bg-card" : "h-full min-h-0 overflow-auto")}
       data-testid="compare"
     >
-      <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-6", narrow ? "py-3" : "pb-3")}>
-        <h2 className="text-sm font-semibold">{t("learn.compare.heading")}</h2>
+      <div className="flex-none">{header(<ViewSwitch view={view} onView={onView} />)}</div>
+      <div className="flex flex-none flex-wrap items-center justify-between gap-x-3 gap-y-2 px-6 py-3">
+        <h2 className="text-[17px] font-bold">{t("learn.compare.heading")}</h2>
         <div className="flex items-center gap-2">
-          <ViewSwitch small view={view} onView={onView} />
-          <Button variant="ghost" size="sm" onClick={onExit} data-testid="compare-exit">
+          <Button variant="secondary" size="sm" onClick={onExit} data-testid="compare-exit">
             <X aria-hidden className="size-4" />
             {t("learn.compare.exit")}
           </Button>
         </div>
       </div>
-      <div className="grid flex-[1_0_auto] gap-px bg-border [grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))]">
+      <div className="grid flex-[1_0_auto] gap-3 px-5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))]">
         {panes.map((p, k) => (
-          <div key={p.def.id} className="flex min-w-0 flex-col bg-background" data-testid={`compare-pane-${k}`}>
+          <div key={p.def.id} className="flex min-w-0 flex-col overflow-hidden rounded-card border border-card-line bg-card" data-testid={`compare-pane-${k}`}>
             <div className="flex min-h-10 items-center justify-between gap-2 px-6 pt-2">
               <h3 className="font-semibold">{p.title}</h3>
               {p.finished && (
@@ -107,7 +110,7 @@ export function CompareView({
         ))}
       </div>
       {/* Sticky, so the shared player stays in view however tall the two panes are. */}
-      <div className="sticky bottom-0 z-10 border-t bg-card/95 px-6 py-3 backdrop-blur" data-testid="compare-controls">
+      <div className="sticky bottom-0 z-10 bg-background px-5 pt-3 pb-5 low:pb-3" data-testid="compare-controls">
         <PlayerRow player={player} total={total}>
           <YourInput
             def={a}

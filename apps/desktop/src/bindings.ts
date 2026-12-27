@@ -178,6 +178,18 @@ async learnByPattern(uiLang: UiLang) : Promise<Result<PatternTopics[], AppError>
 }
 },
 /**
+ * Every Learn topic's state (to come, watched, solved, rusty, next), for the map and the
+ * topic lists (ADR 0052). `next` is the next topic of the user's path.
+ */
+async learnStates(next: string | null, uiLang: UiLang) : Promise<Result<TopicState[], AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("learn_states", { next, uiLang }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * The welcome flow's three placement problems.
  */
 async placementProblems(uiLang: UiLang) : Promise<Result<ProblemSummary[], AppError>> {
@@ -4101,9 +4113,50 @@ program: string | null;
  */
 problem: string | null }
 /**
+ * How far one topic is.
+ */
+export type TopicProgress = 
+/**
+ * Not watched yet.
+ */
+"to_come" | 
+/**
+ * Watched to the end; none of its problems is solved (or it has none).
+ */
+"watched" | 
+/**
+ * Watched, and at least one of its problems is solved.
+ */
+"solved" | 
+/**
+ * Watched, and one of its solved problems is on the Rusty list.
+ */
+"rusty" | 
+/**
+ * The next topic on the user's path.
+ */
+"next"
+/**
  * Home's "Review a topic": a topic the user watched, and a linked problem not solved yet.
  */
 export type TopicReview = { topic: LearnTopicSummary; problem: ProblemSummary }
+export type TopicState = { topic: string; subject: string; state: TopicProgress; 
+/**
+ * Its place in the order the topics were watched, from 0.
+ */
+order: number | null; 
+/**
+ * The day it was watched (`YYYY-MM-DD`), when it is known.
+ */
+watched_on: string | null; 
+/**
+ * Its linked problems in the catalogue, and how many of them are solved.
+ */
+problems: number; solved: number; 
+/**
+ * The guided lesson's length and number of steps.
+ */
+minutes: number | null; steps: number | null }
 /**
  * How many records of each kind a file holds.
  */

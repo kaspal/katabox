@@ -32,7 +32,12 @@ fn machine_setting(key: &str) -> bool {
 
 /// Learn progress travels with an export (ADR 0029); the Learn page layout and speed
 /// stay on this machine.
-const LEARN_SETTINGS: [&str; 3] = ["learn.viewed", "learn.last", kb_store::LESSONS_SETTING];
+const LEARN_SETTINGS: [&str; 4] = [
+    "learn.viewed",
+    "learn.last",
+    kb_store::LESSONS_SETTING,
+    kb_store::WATCHED_SETTING,
+];
 
 /// Appearance preferences that travel with an export (features-content M11).
 const UI_SETTINGS: [&str; 2] = ["ui.contrast", "ui.motion"];
@@ -474,6 +479,9 @@ fn validate(f: &ExportFile) -> Result<()> {
         if s.key == kb_store::LESSONS_SETTING && !kb_store::lesson::valid_lessons(&s.value) {
             return Err(invalid(format!("{p}: bad lesson progress")));
         }
+        if s.key == kb_store::WATCHED_SETTING && !kb_store::watched::valid_watched(&s.value) {
+            return Err(invalid(format!("{p}: bad days of watched topics")));
+        }
     }
     for (i, s) in d.kata_sessions.iter().enumerate() {
         let p = format!("kata_sessions[{i}]");
@@ -749,6 +757,7 @@ mod tests {
             "learn.viewed",
             "learn.last",
             "learn.lessons",
+            "learn.watched_on",
             "ui.contrast",
             "ui.motion",
         ] {

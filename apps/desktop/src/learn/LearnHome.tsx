@@ -1,269 +1,298 @@
-// Learn home (ADR 0029, mockup "LearnHome"): search, Continue, and every subject with its
-// progress. Subjects with no topics yet say "Coming soon" and are not links.
+// The start of Learn (ADR 0029, 0052; mockup N1): the large picture with the next topic, the
+// chosen path beside it, and every subject with its progress. Choosing a step of the path
+// changes the picture and stays here. Subjects with no topics yet say "Coming soon".
 import { lazy, Suspense, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { BookCheck, Search } from "lucide-react";
-import type { LearnPath, LearnSubject } from "@/bindings";
-import { Button } from "@/components/ui/button";
+import { BookOpenText, List, Play, Search } from "lucide-react";
+import type { LearnSubject, LearnTopicSummary } from "@/bindings";
+import { Card, Page, Segmented } from "@/components/parts";
 import { ErrorNotice } from "@/components/ErrorNotice";
-import { useLearnCatalog, useLearnPaths, useLearnSearch } from "@/lib/queries";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useLearnCatalog, useLearnSearch, useLearnTopic } from "@/lib/queries";
+import { solvedIn, useReadingAnswers, useReadingSets } from "@/lib/reading";
 import { cn } from "@/lib/utils";
-import { useLastTopic, useLessons, useViewed, type Lessons } from "./engine/progress";
-import { ReadingSection } from "./reading/ReadingSection";
-import TopicThumb from "./thumb/TopicThumb";
+import { useHomePath, type PathProgress } from "@/practice/home/path";
+import { blurbOf } from "./blurb";
+import { useLastTopic, useLessons } from "./engine/progress";
+import { goOnOf, StateLegend, StateStrip, TopicLink, useFacts, useGoOnLabel, type GoOn } from "./parts";
+import { isWatched, useTopicStates, watchedOf, type States } from "./states";
+import Showcase from "./thumb/Showcase";
 
 /** The pictures come after the page itself, so the index opens as fast without them. */
 const SubjectArt = lazy(() => import("./thumb/SubjectArt").then((m) => ({ default: m.SubjectArt })));
 
-/** Stage segment strip: one segment per topic, done in "ok", the next one in the accent. */
-function SegmentStrip({ done, next }: { done: boolean[]; next: number }) {
-  return (
-    <span aria-hidden className="flex gap-[3px]" data-testid="segment-strip">
-      {done.map((d, k) => (
-        <i key={k} className={cn("block h-[7px] flex-1 rounded", d ? "bg-ok" : k === next ? "bg-primary" : "bg-border")} />
-      ))}
-    </span>
-  );
-}
+/** How many steps of the path are listed. */
+const PATH_ROWS = 5;
 
-/** "✓ 3 lessons done" on a subject or path card; nothing before the first one. */
-function LessonsDone({ topics, lessons }: { topics: string[]; lessons: Lessons }) {
+function SearchBox({ subjects }: { subjects: LearnSubject[] }) {
   const { t } = useTranslation();
-  const count = topics.filter((id) => lessons[id]?.done).length;
-  if (count === 0) return null;
+  const navigate = useNavigate();
+  const [q, setQ] = useState("");
+  const search = useLearnSearch(q);
   return (
-    <span className="inline-flex items-center gap-1" data-testid="lessons-done">
-      <BookCheck aria-hidden className="size-3.5 flex-none text-verdict-accepted" />
-      {t("learn.home.lessons", { count })}
-    </span>
-  );
-}
-
-function SubjectCard({ s, viewed, lessons }: { s: LearnSubject; viewed: string[]; lessons: Lessons }) {
-  const { t } = useTranslation();
-  // The picture moves while the pointer is on the card, so at most one does.
-  const [playing, setPlaying] = useState(false);
-  const first = s.topics[0];
-  const seen = s.topics.filter((tp) => viewed.includes(tp.id)).length;
-  const body = (
-    <>
-      <div className="flex items-center gap-3">
-        <div className="h-[72px] w-24 flex-none overflow-hidden rounded-lg bg-panel2">
-          <Suspense>
-            <SubjectArt subject={s.id} playing={playing} className="size-full" />
-          </Suspense>
-        </div>
-        <div className="min-w-0">
-          <h3 className="text-[15px] font-semibold">{s.name}</h3>
-          <p className="text-xs text-muted-foreground">
-            {first
-              ? `${t("learn.home.topics", { count: s.topics.length })} · ${t("learn.home.viewed", { count: seen })}`
-              : t("learn.home.coming_soon")}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            <LessonsDone topics={s.topics.map((tp) => tp.id)} lessons={lessons} />
-          </p>
-        </div>
-      </div>
-      <p className="text-[13px] leading-snug text-muted-foreground">{s.blurb}</p>
-      {first && (
-        <div
-          role="progressbar"
-          aria-label={t("learn.home.progress", { viewed: seen, total: s.topics.length })}
-          aria-valuemin={0}
-          aria-valuemax={s.topics.length}
-          aria-valuenow={seen}
-        >
-          <SegmentStrip
-            done={s.topics.map((tp) => viewed.includes(tp.id))}
-            next={s.topics.findIndex((tp) => !viewed.includes(tp.id))}
-          />
-        </div>
-      )}
-    </>
-  );
-  const cls = "flex flex-col gap-2.5 rounded-xl border bg-card p-4";
-  return first ? (
-    <Link
-      to="/learn/$subject/$topic"
-      params={{ subject: s.id, topic: first.id }}
-      className={cn(cls, "transition-colors hover:border-primary")}
-      onPointerEnter={() => setPlaying(true)}
-      onPointerLeave={() => setPlaying(false)}
-      data-subject={s.id}
+    <div
+      className="relative w-[380px] max-w-full"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && q) setQ("");
+      }}
     >
-      {body}
-    </Link>
-  ) : (
-    <div className={cn(cls, "opacity-75")} data-subject={s.id} data-coming-soon>
-      {body}
+      <form
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (q.trim()) void navigate({ to: "/learn/topics", search: { q: q.trim() } });
+        }}
+        className="flex h-[46px] items-center gap-2.5 rounded-lg border border-card-line bg-card px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring"
+      >
+        <Search aria-hidden className="size-[18px] flex-none" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("learn.home.search_label")} placeholder={t("learn.home.search_placeholder")} className="h-full min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground" />
+      </form>
+      {q.trim() !== "" && (
+        <Card aria-label={t("learn.home.results")} className="absolute inset-x-0 top-[54px] z-30 max-h-[min(420px,70vh)] overflow-auto rounded-xl border-border bg-popover p-2 shadow-lg">
+          {search.data?.length === 0 && <p className="p-3 text-muted-foreground">{t("learn.home.no_results", { q: q.trim() })}</p>}
+          <ul className="flex flex-col gap-0.5" data-testid="learn-results">
+            {search.data?.map((tp) => (
+              <li key={tp.id}>
+                <TopicLink topic={tp} className="flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 py-1.5 hover:bg-accent">
+                  <span className="font-semibold">{tp.title}</span>
+                  <span className="text-right text-sm text-muted-foreground">{subjects.find((s) => s.id === tp.subject)?.name}</span>
+                </TopicLink>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
     </div>
   );
 }
 
-/** A learning path: its progress and a link to the first topic not viewed yet. */
-function PathCard({ path, subjects, viewed, lessons }: { path: LearnPath; subjects: LearnSubject[]; viewed: string[]; lessons: Lessons }) {
+/** The large picture and what it shows. */
+function Hero({ topic, subject, kind, go, input, hold, states }: { topic: LearnTopicSummary; subject: LearnSubject; kind: string; go: GoOn; input?: number[]; hold: boolean; states: States }) {
   const { t } = useTranslation();
-  const subjectOf = (id: string) => subjects.find((s) => s.topics.some((tp) => tp.id === id));
-  const titleOf = (id: string) => subjectOf(id)?.topics.find((tp) => tp.id === id)?.title ?? id;
-  const topics = path.topics.filter((id) => subjectOf(id));
-  const seen = topics.filter((id) => viewed.includes(id)).length;
-  const next = topics.find((id) => !viewed.includes(id)) ?? topics[0];
-  const subject = next ? subjectOf(next) : undefined;
+  const label = useGoOnLabel(), facts = useFacts();
+  const view = useLearnTopic(topic.id);
+  const full = view.data?.topic;
   return (
-    <article className="flex flex-col gap-2.5 rounded-xl border bg-card p-4" data-path={path.id}>
-      <h3 className="text-[15px] font-semibold">{path.title}</h3>
-      <p className="text-[13px] leading-snug text-muted-foreground">{path.blurb}</p>
-      <p className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-        {t("learn.home.path_progress", { viewed: seen, total: topics.length })}
-        <LessonsDone topics={topics} lessons={lessons} />
-      </p>
-      <div
-        role="progressbar"
-        aria-label={t("learn.home.progress", { viewed: seen, total: topics.length })}
-        aria-valuemin={0}
-        aria-valuemax={topics.length}
-        aria-valuenow={seen}
-      >
-        <SegmentStrip done={topics.map((id) => viewed.includes(id))} next={next ? topics.indexOf(next) : -1} />
+    <Card aria-label={topic.title} className="relative min-h-[380px] flex-1 overflow-hidden rounded-[30px]" data-testid="learn-continue" data-topic={topic.id}>
+      <Showcase topic={topic.id} input={input} frame={go.tab === "code" ? go.step - 1 : undefined} hold={hold} className="absolute inset-0">
+        <div data-keep className="absolute bottom-[34px] left-[38px] flex w-[min(410px,44%)] flex-col items-start low:bottom-6 low:left-6">
+          <p className="mb-2 text-[15.5px] font-semibold text-link">{kind}</p>
+          <h2 className="text-[clamp(26px,2.6vw,41px)] leading-[1.06] font-[780] tracking-[-0.028em]">{topic.title}</h2>
+          <p className="mt-3 text-[16.5px] leading-normal text-muted-foreground low:text-[15px]">{full ? blurbOf(full.theory) : "\u00a0"}</p>
+          <p className="mt-3 mb-5 font-mono text-sm">{facts({ cost: full?.complexity.average, problems: topic.problems.length, minutes: states.get(topic.id)?.minutes }) || "\u00a0"}</p>
+          <div className="flex flex-wrap gap-2.5">
+            <Button asChild size="lg" className="h-[54px] px-7 text-base">
+              <TopicLink topic={topic} tab={go.tab}>
+                <Play aria-hidden className="size-[18px]" />
+                {label(go)}
+              </TopicLink>
+            </Button>
+            <Button asChild variant="secondary" size="lg" className="h-[54px]">
+              <Link to="/learn/topics" search={{ subject: subject.id }}>
+                {t("learn.home.more", { subject: subject.name })}
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </Showcase>
+    </Card>
+  );
+}
+
+type Chosen = { topic: string; subject: string };
+
+function PathBox({ progress, paths, onPath, states, subjectOf, chosen, onChoose, goOn }: { progress: PathProgress; paths: { id: string; title: string }[]; onPath: (id: string) => void; states: States; subjectOf: (id: string) => LearnSubject | undefined; chosen: string | undefined; onChoose: (c: Chosen) => void; goOn: (topic: string) => GoOn }) {
+  const { t } = useTranslation();
+  const topics = progress.steps.map((s) => s.topic);
+  const ids = topics.map((x) => x.id);
+  const done = watchedOf(states, ids);
+  const first = ids.findIndex((id) => !isWatched(states, id));
+  const from = first === -1 ? 0 : Math.max(0, Math.min(first, ids.length - PATH_ROWS));
+  return (
+    <Card as="aside" aria-label={t("learn.home.path")} className="flex w-[424px] flex-none flex-col gap-3.5 p-[18px] pb-4 max-xl:w-[360px] narrow:w-full" data-testid="paths" data-path={progress.path.id}>
+      <Segmented label={t("learn.home.paths")} value={progress.path.id} options={paths.map((p) => ({ value: p.id, label: p.title }))} onChange={onPath} className="w-full [&>button]:h-[42px] [&>button]:px-1.5 [&>button]:text-[13.5px]" />
+      <div className="px-1.5">
+        <StateStrip topics={ids} states={states} next={ids[first]} label={t("learn.home.progress", { viewed: done, total: ids.length })} />
+        <p className="mt-2 text-[13.5px] text-muted-foreground">
+          {t("learn.home.path_progress", { viewed: done, total: ids.length })}. {first === -1 ? t("learn.home.path_finished") : progress.path.blurb}
+        </p>
       </div>
-      {next && subject && (
-        <Button asChild variant={seen === 0 ? "default" : "outline"} size="sm" className="h-auto max-w-full self-start whitespace-normal py-1.5 text-left">
-          <Link to="/learn/$subject/$topic" params={{ subject: subject.id, topic: next }}>
-            {seen === topics.length
-              ? t("learn.home.path_again", { topic: titleOf(next) })
-              : seen === 0
-                ? t("learn.home.path_start", { topic: titleOf(next) })
-                : t("learn.home.path_next", { topic: titleOf(next) })}
-          </Link>
-        </Button>
-      )}
-    </article>
+      <ol aria-label={t("learn.home.path_next")} className="flex flex-col gap-1.5">
+        {topics.slice(from, from + PATH_ROWS).map((tp, k) => {
+          const on = tp.id === chosen, go = goOn(tp.id), step = progress.steps[from + k]!;
+          const problem = step.nextUnsolved?.title;
+          const subject = subjectOf(tp.id)?.name ?? "";
+          return (
+            <li key={tp.id}>
+              <button type="button" aria-pressed={on} onClick={() => onChoose({ topic: tp.id, subject: tp.subject })} className={cn("flex min-h-[54px] w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors", on ? "bg-accent-soft" : "hover:bg-accent")} data-step-topic={tp.id}>
+                <span className={cn("flex size-10 flex-none items-center justify-center rounded-lg text-sm font-bold", on ? "bg-primary text-primary-foreground" : "bg-chip")}>{from + k + 1}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] leading-snug font-semibold">{tp.title}</span>
+                  <span className="block text-[13.5px] text-muted-foreground">{go.kind === "step" ? t("learn.home.stopped", { step: go.step, total: go.total }) : problem ? t("learn.home.then", { subject, problem }) : subject}</span>
+                </span>
+                {states.get(tp.id)?.minutes && <span className="flex-none font-mono text-[13px] text-muted-foreground">{t("learn.facts.minutes", { count: states.get(tp.id)!.minutes! })}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <Link to="/learn/topics" search={{ path: progress.path.id }} className="mt-auto flex min-h-8 items-center self-start px-1.5 font-semibold text-link hover:underline">
+        {t("learn.home.all_steps", { count: ids.length })}
+      </Link>
+    </Card>
+  );
+}
+
+function SubjectCard({ s, states, playing, onHover }: { s: LearnSubject; states: States; playing: boolean; onHover: (on: boolean) => void }) {
+  const { t } = useTranslation();
+  const ids = s.topics.map((x) => x.id), seen = watchedOf(states, ids);
+  const body = (
+    <>
+      <span className="block min-h-[104px] flex-1">
+        <Suspense>
+          <SubjectArt subject={s.id} playing={playing} className="size-full" />
+        </Suspense>
+      </span>
+      <span className="flex items-baseline gap-2 px-3.5 pb-2">
+        <span className="min-w-0 flex-1 text-[15px] leading-snug font-semibold">{s.name}</span>
+        <span className="flex-none font-mono text-[13px] text-muted-foreground">{ids.length > 0 ? `${seen}/${ids.length}` : ""}</span>
+      </span>
+      <span className="block px-3.5 pb-3.5">
+        {ids.length > 0 ? <StateStrip topics={ids} states={states} label={t("learn.home.progress", { viewed: seen, total: ids.length })} /> : <span className="block text-[13px] text-muted-foreground">{t("learn.home.coming_soon")}</span>}
+      </span>
+    </>
+  );
+  const cls = "flex h-full min-h-[168px] flex-col overflow-hidden rounded-card border border-card-line bg-card shadow-card";
+  if (ids.length === 0)
+    return (
+      <div className={cn(cls, "opacity-75")} data-subject={s.id} data-coming-soon>
+        {body}
+      </div>
+    );
+  return (
+    <Link to="/learn/topics" search={{ subject: s.id }} className={cn(cls, "transition-colors hover:bg-accent")} onPointerEnter={() => onHover(true)} onPointerLeave={() => onHover(false)} onFocus={() => onHover(true)} onBlur={() => onHover(false)} data-subject={s.id}>
+      {body}
+    </Link>
+  );
+}
+
+/** One line for the reading exercises; the sets themselves are a group of All topics. */
+function ReadLine() {
+  const { t } = useTranslation();
+  const sets = useReadingSets(), answers = useReadingAnswers();
+  if (!sets.data?.length) return null;
+  const total = sets.data.reduce((n, s) => n + s.items, 0), solved = sets.data.reduce((n, s) => n + solvedIn(s.id, answers.data), 0);
+  return (
+    <span className="flex items-center gap-3 text-sm text-muted-foreground" data-testid="read-line">
+      {t("learn.home.read_line", { solved, total })}
+      <Button asChild variant="secondary" size="sm">
+        <Link to="/learn/topics" search={{ read: true }}>
+          <BookOpenText aria-hidden className="size-4" />
+          {t("reading.heading")}
+        </Link>
+      </Button>
+    </span>
   );
 }
 
 export function LearnHome() {
   const { t } = useTranslation();
   const catalog = useLearnCatalog();
-  const paths = useLearnPaths();
-  const { viewed } = useViewed();
+  const path = useHomePath();
+  const { states, error } = useTopicStates();
   const { lessons } = useLessons();
   const [last] = useLastTopic();
-  const [playing, setPlaying] = useState(false);
-  const [q, setQ] = useState("");
-  const search = useLearnSearch(q);
+  const [picked, setPicked] = useState<Chosen | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
   const subjects = catalog.data ?? [];
-  const lastSubject = last ? subjects.find((s) => s.id === last.subject) : undefined;
-  const lastTopic = lastSubject?.topics.find((tp) => tp.id === last?.topic);
+  const all = subjects.flatMap((s) => s.topics);
+  const byId = new Map(all.map((x) => [x.id, x]));
+  const subjectOf = (id: string) => subjects.find((s) => s.topics.some((x) => x.id === id));
+  const goOn = (id: string) => goOnOf(id, last, lessons, states);
+  const progress = path.progress ?? undefined;
+  const ready = catalog.data && states.size > 0 && progress;
+
+  // What the picture shows: the choice, else a topic left half way, else the path's next one.
+  const nextOf = (p: PathProgress) => (p.steps.find((s) => !isWatched(states, s.topic.id)) ?? p.steps[0])?.topic;
+  const open = last && byId.has(last.topic) && goOn(last.topic).kind !== "again" ? byId.get(last.topic) : undefined;
+  const shown = (picked ? byId.get(picked.topic) : undefined) ?? open ?? (progress && nextOf(progress));
+  const place = shown && progress ? progress.steps.findIndex((s) => s.topic.id === shown.id) : -1;
+  const subject = shown && subjectOf(shown.id);
+  const failed = catalog.error ?? path.error ?? error;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-7 p-7">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="mb-1.5 text-3xl font-bold tracking-tight">{t("learn.home.heading")}</h1>
-          <p className="text-muted-foreground">{t("learn.home.intro")}</p>
-        </div>
-        <label className="flex h-10 w-80 max-w-full items-center gap-2 rounded-lg border bg-card px-3 text-muted-foreground">
-          <Search aria-hidden className="size-4 flex-none" />
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            aria-label={t("learn.home.search_label")}
-            placeholder={t("learn.home.search_placeholder")}
-            className="w-full bg-transparent text-sm text-foreground outline-none"
+    <Page
+      title={t("learn.title")}
+      actions={
+        <>
+          <SearchBox subjects={subjects} />
+          <Button asChild variant="secondary" size="lg" className="h-[46px]">
+            <Link to="/learn/topics" search={{}}>
+              <List aria-hidden className="size-[18px]" />
+              {t("learn.home.all", { count: all.length })}
+            </Link>
+          </Button>
+        </>
+      }
+    >
+      {failed && (
+        <ErrorNotice
+          error={failed}
+          onRetry={() => {
+            void catalog.refetch();
+            path.refetch();
+          }}
+        />
+      )}
+      {ready && shown && subject ? (
+        <div className="flex min-h-[482px] flex-none gap-[18px] narrow:min-h-0 narrow:flex-col min-[2200px]:min-h-[640px]">
+          <Hero
+            topic={shown}
+            subject={subject}
+            go={goOn(shown.id)}
+            input={last?.topic === shown.id ? last.input : undefined}
+            hold={hover !== null}
+            states={states}
+            kind={place >= 0 ? t("learn.home.path_step", { path: progress.path.title, step: place + 1, total: progress.steps.length }) : t("learn.home.continue_in", { subject: subject.name })}
           />
-        </label>
-      </div>
-
-      {q.trim() !== "" && (
-        <section aria-label={t("learn.home.results")} className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">{t("learn.home.results")}</h2>
-          {search.data?.length === 0 && (
-            <p className="text-muted-foreground">{t("learn.home.no_results", { q: q.trim() })}</p>
-          )}
-          <ul className="flex flex-col gap-1.5" data-testid="learn-results">
-            {search.data?.map((tp) => (
-              <li key={tp.id}>
-                <Link
-                  to="/learn/$subject/$topic"
-                  params={{ subject: tp.subject, topic: tp.id }}
-                  className="flex items-center justify-between rounded-lg border bg-card px-3 py-2.5 hover:bg-accent"
-                >
-                  <span className="font-medium">{tp.title}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {subjects.find((s) => s.id === tp.subject)?.name}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+          <PathBox
+            progress={progress}
+            paths={path.paths}
+            onPath={(id) => {
+              path.setHomePath(id);
+              const to = path.paths.find((p) => p.id === id);
+              const first = to?.topics.find((x) => byId.has(x) && !isWatched(states, x)) ?? to?.topics.find((x) => byId.has(x));
+              if (first) setPicked({ topic: first, subject: byId.get(first)!.subject });
+            }}
+            states={states}
+            subjectOf={subjectOf}
+            chosen={shown.id}
+            onChoose={setPicked}
+            goOn={goOn}
+          />
+        </div>
+      ) : (
+        !failed && <Skeleton className="h-[482px] flex-none rounded-[30px]" />
       )}
 
-      {last && lastSubject && lastTopic && (
-        <section
-          aria-label={t("learn.home.continue")}
-          className="flex flex-wrap items-center gap-5 rounded-2xl border bg-card p-5"
-          data-testid="learn-continue"
-        >
-          {/* The topic's real scene frozen on your step; it plays while hovered (Stage K4). */}
-          <div
-            className="w-[220px] flex-none overflow-hidden rounded-xl border-[1.5px] border-border"
-            onPointerEnter={() => setPlaying(true)}
-            onPointerLeave={() => setPlaying(false)}
-          >
-            <TopicThumb topic={last.topic} frame={last.step} input={last.input} playing={playing} height={110} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {t("learn.home.continue")}
-            </div>
-            <div className="my-1 text-xl font-bold">{lastTopic.title}</div>
-            <div className="mb-3 text-sm text-muted-foreground">
-              {t("learn.home.continue_detail", {
-                subject: lastSubject.name,
-                step: last.step + 1,
-                total: Math.max(last.total, last.step + 1),
-              })}
-            </div>
-            <Button asChild>
-              <Link to="/learn/$subject/$topic" params={{ subject: last.subject, topic: last.topic }}>
-                {t("learn.home.resume")}
-              </Link>
-            </Button>
-          </div>
-        </section>
-      )}
-
-      {(paths.data?.length ?? 0) > 0 && subjects.length > 0 && (
-        <section aria-labelledby="learn-paths">
-          <h2 id="learn-paths" className="mb-3.5 text-lg font-semibold">
-            {t("learn.home.paths")}
+      <section aria-labelledby="learn-subjects" className="flex flex-1 flex-col gap-3.5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h2 id="learn-subjects" className="text-[19px] font-bold">
+            {t("learn.home.subjects")}
           </h2>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3.5" data-testid="paths">
-            {paths.data!.map((p) => (
-              <PathCard key={p.id} path={p} subjects={subjects} viewed={viewed} lessons={lessons} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section aria-labelledby="learn-subjects">
-        <h2 id="learn-subjects" className="mb-3.5 text-lg font-semibold">
-          {t("learn.home.subjects")}
-        </h2>
-        {catalog.isError && <ErrorNotice error={catalog.error} onRetry={() => void catalog.refetch()} />}
+          <p className="text-muted-foreground">{t("learn.home.watched", { count: watchedOf(states, all.map((x) => x.id)), total: all.length })}</p>
+          <ReadLine />
+          <StateLegend className="ml-auto" />
+        </div>
         {catalog.isPending && <p className="text-muted-foreground">{t("learn.home.loading")}</p>}
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3.5" data-testid="subjects">
+        <div className="grid flex-1 auto-rows-fr grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3" data-testid="subjects">
           {subjects.map((s) => (
-            <SubjectCard key={s.id} s={s} viewed={viewed} lessons={lessons} />
+            <SubjectCard key={s.id} s={s} states={states} playing={hover === s.id} onHover={(on) => setHover(on ? s.id : null)} />
           ))}
         </div>
       </section>
-
-      <ReadingSection />
-    </div>
+    </Page>
   );
 }

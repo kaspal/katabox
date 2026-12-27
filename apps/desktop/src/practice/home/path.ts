@@ -14,6 +14,8 @@ export type PathStep = {
   /** Linked problems solved, out of `total` linked problems in the catalogue. */
   solved: number;
   total: number;
+  /** The first linked problem still to solve. */
+  nextUnsolved: ProblemSummary | null;
   state: StepState;
 };
 
@@ -70,6 +72,7 @@ export function buildPathProgress(
     viewed: s.viewed,
     solved: s.solved,
     total: s.total,
+    nextUnsolved: s.linked.find((p) => p.status !== "solved") ?? null,
     state: s.done ? "done" : i === current ? "current" : "todo",
   }));
   const anchor = Math.min(current, Math.max(0, steps.length - 1));

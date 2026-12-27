@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { initI18n } from "@/i18n";
 import { useFakeApi } from "@/test/mockApi";
 import { CanvasLesson } from "../canvas/CanvasStage";
@@ -27,8 +28,8 @@ function Lesson({ topic, file, lang, onEnd }: (typeof LESSONS)[number] & { lang:
   const player = useLesson(lesson, stretches, { active: true, start: 0, still: false, speed: 4, onStep: () => {}, onEnd });
   return (
     <>
-      <CanvasLesson def={def} run={stretches[player.step]!.run} player={player} still={false} theme="paper" view="iso" onView={() => {}} narrow={false} />
-      <LessonTab lesson={lesson} player={player} onFullRun={() => {}} onQuiz={() => {}} />
+      <CanvasLesson def={def} run={stretches[player.step]!.run} player={player} still={false} theme="paper" view="iso" onView={() => {}} narrow={false} header={() => null} speed={4} onSpeed={() => {}} onInput={() => {}} />
+      <LessonTab lesson={lesson} player={player} reached={0} problems={[]} onFullRun={() => {}} onQuiz={() => {}} />
     </>
   );
 }
@@ -47,7 +48,9 @@ describe("every lesson plays to its end", () => {
     const stretches = stretchesOf({ steps }, TRACERS[l.topic]!)!;
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <Lesson {...l} onEnd={onEnd} />
+        <TooltipProvider>
+          <Lesson {...l} onEnd={onEnd} />
+        </TooltipProvider>
       </QueryClientProvider>,
     );
     const frame = () => Number(screen.getByTestId("canvas-lesson").dataset.frame);

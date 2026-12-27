@@ -1,11 +1,13 @@
-// A Learn topic (ADR 0029, mockup "Main"): the picker, the stage and the Theory / Code /
-// Practice tabs (and Lesson first, ADR 0050), in resizable panels (stacked in narrow
-// windows). Lazy-loaded with the engine, the scenes and the tracers.
+// A Learn topic (ADR 0029, 0052; mockups N3 and N4): the scene with the topic's name and the
+// player on it, and the Lesson / Theory / Code / Practice tabs beside it, in resizable panels
+// (stacked in very narrow windows). The name opens the topic chooser; the topic list can stay
+// open at the side. Lazy-loaded with the engine, the scenes and the tracers.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { GitCompare, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { GitCompare } from "lucide-react";
 import type { JsonValue, LearnTopicView } from "@/bindings";
+import { Card } from "@/components/parts";
 import { Button } from "@/components/ui/button";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
@@ -21,7 +23,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { isAppError } from "@/lib/errors";
 import { useLearnCatalog, useLearnTopic } from "@/lib/queries";
 import { useReadingLinks } from "@/lib/reading";
+import { MENU_ICONS } from "@/lib/media";
 import { useSetting } from "@/lib/settings";
+import { cn } from "@/lib/utils";
 import { canCompare, comparePartners } from "./engine/compare";
 import { playerKeyAction } from "./engine/keys";
 import { useMedia, useReducedMotion } from "./engine/media";
@@ -40,13 +44,20 @@ import { CompareView } from "./CompareView";
 import { CanvasLesson, CanvasStage } from "./canvas/CanvasStage";
 import { useCanvasTheme } from "./canvas/useCanvasTheme";
 import { useTopicView } from "./canvas/useTopicView";
+import { FLOAT } from "./canvas/look";
+import { TopicTraits, UseItHere } from "./parts";
+import { useTopicStates } from "./states";
+import { TopicName } from "./TopicChooser";
 import { TopicPicker } from "./TopicPicker";
+import type { TopicTab } from "./topicsSearch";
 import { TRACERS } from "./tracers";
 
 const route = getRouteApi("/learn/$subject/$topic");
-const NARROW = "(max-width: 999px)";
+const NARROW = "(max-width: 899px)";
 
-type Layouts = { main?: Record<string, number> };
+/** `main`: the panel sizes with the topic list open; `two`: without it; `list`: whether it
+ * is. It starts closed. */
+type Layouts = { main?: Record<string, number>; two?: Record<string, number>; list?: boolean };
 const parseLayouts = (v: JsonValue | null): Layouts | undefined =>
   typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Layouts) : undefined;
 
@@ -56,8 +67,11 @@ export function TopicPage() {
   const catalog = useLearnCatalog();
   const view = useLearnTopic(topic);
   const def = TRACERS[topic];
-  const { viewed, markViewed } = useViewed();
+  const { markViewed } = useViewed();
   const { lessons, ready, reached } = useLessons();
+  const { states } = useTopicStates();
+  const { tab } = route.useSearch();
+  const [last] = useLastTopic();
 
   const missing =
     (view.isError && isAppError(view.error) && view.error.code === "not_found") ||
@@ -82,9 +96,18 @@ export function TopicPage() {
       data={view.data}
       def={def}
       titles={Object.fromEntries((catalog.data ?? []).flatMap((s) => s.topics.map((x) => [x.id, x.title])))}
-      picker={
-        <TopicPicker subjects={catalog.data ?? []} current={{ subject, topic }} viewed={viewed} lessons={lessons} />
-      }
+      openOn={tab}
+      picker={(onHide) => <TopicPicker subjects={catalog.data ?? []} current={{ subject, topic }} states={states} lessons={lessons} onHide={onHide} />}
+      name={(onPin) => (
+        <TopicName
+          subjects={catalog.data ?? []}
+          current={{ subject, topic, title: view.data.topic.title, subjectName: view.data.topic.subject_name }}
+          states={states}
+          lessons={lessons}
+          last={last}
+          onPin={onPin}
+        />
+      )}
       lessonProgress={lessons[topic]}
       onLesson={(step, done) => reached(topic, step, done)}
       onViewed={() => markViewed(topic)}
@@ -96,7 +119,9 @@ function TopicView({
   data,
   def,
   titles,
+  openOn,
   picker,
+  name,
   lessonProgress,
   onLesson,
   onViewed,
@@ -105,7 +130,12 @@ function TopicView({
   def: TracerDef;
   /** Topic titles by id (compare mode names both topics). */
   titles: Record<string, string>;
-  picker: React.ReactNode;
+  /** The tab asked for in the address. */
+  openOn: TopicTab | undefined;
+  /** The topic list at the side. */
+  picker: (onHide: () => void) => React.ReactNode;
+  /** The topic's name, with the chooser and the topics beside it. */
+  name: (onPin: (() => void) | undefined) => React.ReactNode;
   /** How far this topic's guided lesson was read. */
   lessonProgress: LessonProgress | undefined;
   onLesson: (step: number, done?: boolean) => void;
@@ -115,14 +145,20 @@ function TopicView({
   const { topic, problems } = data;
   const readingLinks = useReadingLinks(topic.id);
   const narrow = useMedia(NARROW);
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const roomForList = !useMedia(MENU_ICONS);
   // The guided lesson, unless it is finished or the topic has none; then Code.
   const stretches = useMemo(() => (topic.lesson ? stretchesOf(topic.lesson, def) : null), [topic.lesson, def]);
   const lesson = stretches ? topic.lesson : null;
-  const [tab, openTab] = useState(lesson && !lessonProgress?.done ? "lesson" : "code");
+  const own = lesson && !lessonProgress?.done ? "lesson" : "code";
+  const [tab, openTab] = useState<string>(openOn && (openOn !== "lesson" || lesson) ? openOn : own);
+  const [askInput, setAskInput] = useState(false);
   const [lang, setLang] = useState<SampleLang>("python");
   const [layouts, setLayouts] = useSetting<Layouts>("learn.layout", {}, parseLayouts, { mirror: true });
   const layoutTimer = useRef<number | undefined>(undefined);
+  const layoutsRef = useRef(layouts);
+  layoutsRef.current = layouts;
+  const list = roomForList && layouts.list === true;
+  const setList = (on: boolean) => setLayouts({ ...layouts, list: on });
   const [speed, setSpeed] = useLearnSpeed();
   const [last, setLast] = useLastTopic();
   const trace = useTrace(def, topic.default_input);
@@ -210,90 +246,57 @@ function TopicView({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const asked = useCallback(() => setAskInput(false), []);
   const values = trace.values;
   if (!step) return null;
 
-  const header = (
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div className="flex flex-col gap-2">
-        <nav aria-label="breadcrumb" className="text-sm text-muted-foreground">
-          <Link to="/learn" className="hover:text-foreground">
-            {t("learn.title")}
-          </Link>
-          <span aria-hidden> / </span>
-          <span>{topic.subject_name}</span>
-        </nav>
-        <h1 className="text-2xl font-bold tracking-tight">{topic.title}</h1>
-        <ul className="flex flex-wrap gap-1.5 text-xs" aria-label={t("learn.tabs.label")}>
-          {topic.tags.map((tag) => (
-            <li key={tag} className="rounded-full bg-accent px-2 py-1 font-medium">
-              {t(`learn.tags.${tag}` as "learn.title")}
-            </li>
-          ))}
-          {/* A topic about cost itself (Big-O growth) writes "—": no chip. */}
-          {topic.complexity.average !== "—" && (
-            <li className="rounded-full bg-muted px-2 py-1 font-mono">
-              {topic.subject === "sorting"
-                ? t("learn.topic.average", { cost: topic.complexity.average })
-                : t("learn.topic.cost", { cost: topic.complexity.average })}
-            </li>
-          )}
-          {/* Stability and in-place are sorting traits; other subjects leave them out. */}
-          {topic.subject === "sorting" && (
-            <>
-              <li className="rounded-full bg-muted px-2 py-1">
-                {topic.complexity.in_place ? t("learn.topic.in_place") : t("learn.topic.not_in_place")}
-              </li>
-              <li className="rounded-full bg-muted px-2 py-1">
-                {topic.complexity.stable ? t("learn.topic.stable") : t("learn.topic.not_stable")}
-              </li>
-            </>
-          )}
-        </ul>
-      </div>
-      <div className="flex gap-2">
-        {canCompare(def, Object.values(TRACERS)) ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" data-testid="compare-button">
-                <GitCompare aria-hidden className="size-4" />
-                {t("learn.topic.compare")}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{t("learn.compare.pick")}</DropdownMenuLabel>
-              {partners.length === 0 && (
-                <DropdownMenuItem disabled>{t("learn.compare.none_fit")}</DropdownMenuItem>
-              )}
-              {partners.map((p) => (
-                <DropdownMenuItem key={p.id} onSelect={() => {
-                    // Comparing closes the lesson player; its progress stays.
-                    if (tab === "lesson") openTab("code");
-                    setCompare(p);
-                  }} data-partner={p.id}>
-                  {titles[p.id] ?? p.id}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              {/* A disabled button cannot show a tooltip; the wrapper can. */}
-              <span tabIndex={0} className="rounded-md">
-                <Button variant="outline" disabled aria-describedby="compare-none" className="pointer-events-none">
-                  <GitCompare aria-hidden className="size-4" />
-                  {t("learn.topic.compare")}
-                </Button>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent id="compare-none">{t("learn.compare.none")}</TooltipContent>
-          </Tooltip>
-        )}
-        {/* No linked problems: no button (the Practice tab still has the quiz). */}
-        {problems.length > 0 && (
-          <Button onClick={() => setTab("practice")}>{t("learn.topic.practice", { count: problems.length })}</Button>
-        )}
+  const compareButton = canCompare(def, Object.values(TRACERS)) ? (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" aria-label={t("learn.topic.compare")} className={FLOATING} data-testid="compare-button">
+          <GitCompare aria-hidden className="size-[18px]" />
+          <span className="hidden @[46rem]:inline">{t("learn.topic.compare")}</span>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>{t("learn.compare.pick")}</DropdownMenuLabel>
+        {partners.length === 0 && <DropdownMenuItem disabled>{t("learn.compare.none_fit")}</DropdownMenuItem>}
+        {partners.map((p) => (
+          <DropdownMenuItem
+            key={p.id}
+            onSelect={() => {
+              // Comparing closes the lesson player; its progress stays.
+              if (tab === "lesson") openTab("code");
+              setCompare(p);
+            }}
+            data-partner={p.id}
+          >
+            {titles[p.id] ?? p.id}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ) : (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        {/* A disabled button cannot show a tooltip; the wrapper can. */}
+        <span tabIndex={0} className="rounded-lg">
+          <button type="button" disabled aria-label={t("learn.topic.compare")} aria-describedby="compare-none" className={cn(FLOATING, "pointer-events-none text-muted-foreground")}>
+            <GitCompare aria-hidden className="size-[18px]" />
+            <span className="hidden @[46rem]:inline">{t("learn.topic.compare")}</span>
+          </button>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent id="compare-none">{t("learn.compare.none")}</TooltipContent>
+    </Tooltip>
+  );
+  const header = (viewSwitch: React.ReactNode) => (
+    <div className="@container px-5 pt-[18px] low:px-3 low:pt-3">
+      <div className="flex items-center gap-2">
+        {name(roomForList && !list ? () => setList(true) : undefined)}
+        <span className="flex-1" />
+        {compareButton}
+        {viewSwitch}
       </div>
     </div>
   );
@@ -307,7 +310,7 @@ function TopicView({
     onCustom: trace.applyCustom,
     onClearError: trace.clearError,
   };
-  const look = { theme, view, onView: setView, narrow };
+  const look = { theme, view, onView: setView, narrow, header };
   const stage = compare ? (
     <CompareView
       key={compare.id}
@@ -323,86 +326,95 @@ function TopicView({
       {...look}
     />
   ) : learning && stretches ? (
-    <CanvasLesson def={def} run={stretches[teacher.step]!.run} player={teacher} still={still} {...look} />
+    <CanvasLesson def={def} run={stretches[teacher.step]!.run} player={teacher} still={still} speed={speed} onSpeed={(s) => player.setSpeed(s)} onInput={() => {
+        // The lesson brings its own inputs; one of yours is for the full run.
+        setAskInput(true);
+        setTab("code");
+      }} {...look} />
   ) : (
-    <CanvasStage def={def} steps={trace.steps} player={player} {...look} {...inputProps} />
+    <CanvasStage def={def} steps={trace.steps} player={player} askInput={askInput} onAsked={asked} {...look} {...inputProps} />
   );
 
   const tabs = (
     <Tabs value={tab} onValueChange={setTab} className="flex h-full min-h-0 flex-col gap-0">
-      <TabsList aria-label={t("learn.tabs.label")} className="w-full justify-start border-b px-3">
-        {lesson && <TabsTrigger value="lesson">{t("learn.tabs.lesson")}</TabsTrigger>}
-        <TabsTrigger value="theory">{t("learn.tabs.theory")}</TabsTrigger>
-        <TabsTrigger value="code">{t("learn.tabs.code")}</TabsTrigger>
-        <TabsTrigger value="practice">{t("learn.tabs.practice")}</TabsTrigger>
+      <TabsList aria-label={t("learn.tabs.label")} className="w-full flex-none px-3 pt-3.5 pb-3 low:pt-2 low:pb-2">
+        {lesson && <PaneTab value="lesson">{t("learn.tabs.lesson")}</PaneTab>}
+        <PaneTab value="theory">{t("learn.tabs.theory")}</PaneTab>
+        <PaneTab value="code">{t("learn.tabs.code")}</PaneTab>
+        <PaneTab value="practice">{t("learn.tabs.practice")}</PaneTab>
       </TabsList>
-      <div className="min-h-0 flex-1 overflow-auto">
-        {lesson && (
-          <TabsContent value="lesson" className="min-h-full">
-            <LessonTab lesson={lesson} player={teacher} onFullRun={() => setTab("code")} onQuiz={() => setTab("practice")} />
-          </TabsContent>
-        )}
-        <TabsContent value="theory">
-          <TheoryTab theory={topic.theory} />
+      {lesson && (
+        <TabsContent value="lesson" className="min-h-0 flex-1">
+          <LessonTab
+            lesson={lesson}
+            player={teacher}
+            reached={lessonProgress?.done ? lesson.steps.length - 1 : (lessonProgress?.step ?? 0)}
+            problems={problems}
+            onFullRun={() => setTab("code")}
+            onQuiz={() => setTab("practice")}
+          />
         </TabsContent>
-        <TabsContent value="code">
-          <CodeTab samples={topic.samples} step={step} def={def} lang={lang} onLang={setLang} />
-        </TabsContent>
-        <TabsContent value="practice">
-          <PracticeTab quiz={topic.quiz} problems={problems} reading={readingLinks.data ?? []} topic={topic.id} input={topic.default_input} view={view} />
-        </TabsContent>
-      </div>
+      )}
+      <TabsContent value="theory" className="min-h-0 flex-1 overflow-auto">
+        <TopicTraits topic={topic} className="px-5 pt-1" />
+        <TheoryTab theory={topic.theory} />
+      </TabsContent>
+      <TabsContent value="code" className="min-h-0 flex-1 overflow-auto">
+        <CodeTab samples={topic.samples} step={step} def={def} lang={lang} onLang={setLang} />
+        <UseItHere problems={problems} className="px-4 pb-4" />
+      </TabsContent>
+      <TabsContent value="practice" className="min-h-0 flex-1 overflow-auto">
+        <PracticeTab quiz={topic.quiz} problems={problems} reading={readingLinks.data ?? []} topic={topic.id} input={topic.default_input} view={view} />
+      </TabsContent>
     </Tabs>
   );
 
   if (narrow) {
     return (
       <div className="flex flex-col gap-4 p-4" data-testid="learn-narrow">
-        <div className="rounded-xl border bg-card">
-          <Button
-            variant="ghost"
-            className="w-full justify-start"
-            aria-expanded={pickerOpen}
-            onClick={() => setPickerOpen((o) => !o)}
-          >
-            {pickerOpen ? <PanelLeftClose aria-hidden className="size-4" /> : <PanelLeftOpen aria-hidden className="size-4" />}
-            {pickerOpen ? t("learn.picker.hide") : t("learn.picker.show")}
-          </Button>
-          {pickerOpen && <div className="max-h-80 border-t">{picker}</div>}
-        </div>
-        {header}
         {stage}
-        <div className="rounded-xl border bg-card">{tabs}</div>
+        <Card className={tab === "lesson" ? "h-[560px]" : undefined}>{tabs}</Card>
       </div>
     );
   }
 
   return (
     <ResizablePanelGroup
+      // Another number of panels is another group; the players live above it and go on.
+      key={list ? "main" : "two"}
       orientation="horizontal"
       className="h-full min-h-0"
-      defaultLayout={layouts.main}
+      defaultLayout={list ? layouts.main : layouts.two}
       onLayoutChanged={(l) => {
         window.clearTimeout(layoutTimer.current);
-        layoutTimer.current = window.setTimeout(() => setLayouts({ ...layouts, main: l }), 400);
+        layoutTimer.current = window.setTimeout(() => setLayouts({ ...layoutsRef.current, [list ? "main" : "two"]: l }), 400);
       }}
       data-testid="learn-panels"
     >
-      <ResizablePanel id="topics" defaultSize="18" minSize="12" collapsible collapsedSize="0">
-        <aside className="h-full border-r bg-card">{picker}</aside>
+      {list && (
+        <>
+          <ResizablePanel id="topics" defaultSize="19" minSize="14">
+            <aside className="h-full py-[18px] pl-[18px] low:py-3 low:pl-3">{picker(() => setList(false))}</aside>
+          </ResizablePanel>
+          <ResizableHandle withHandle aria-label={t("learn.topic.resize")} />
+        </>
+      )}
+      <ResizablePanel id="stage" defaultSize={list ? "51" : "70"} minSize="35">
+        {stage}
       </ResizablePanel>
       <ResizableHandle withHandle aria-label={t("learn.topic.resize")} />
-      <ResizablePanel id="stage" defaultSize="52" minSize="35">
-        {/* The scene fills the pane down to the narration; a low pane scrolls. */}
-        <div className="flex h-full min-h-0 flex-col overflow-auto">
-          <div className="flex-none px-6 pt-3.5 pb-3">{header}</div>
-          {stage}
-        </div>
-      </ResizablePanel>
-      <ResizableHandle withHandle aria-label={t("learn.topic.resize")} />
-      <ResizablePanel id="details" defaultSize="30" minSize="20">
-        <aside className="h-full border-l bg-card">{tabs}</aside>
+      <ResizablePanel id="details" defaultSize="30" minSize="22">
+        <aside className="h-full py-[18px] pr-5 low:py-3 low:pr-3">
+          <Card as="div" className="h-full overflow-hidden">
+            {tabs}
+          </Card>
+        </aside>
       </ResizablePanel>
     </ResizablePanelGroup>
   );
 }
+
+const FLOATING = cn("inline-flex h-[46px] flex-none items-center gap-2 rounded-lg px-4 text-sm font-semibold hover:bg-chip low:h-10 low:px-3", FLOAT);
+
+/** Four equal tabs across the card. */
+const PaneTab = (p: { value: string; children: React.ReactNode }) => <TabsTrigger {...p} className="h-[42px] min-w-0 flex-1 rounded-lg px-1.5 low:h-9" />;

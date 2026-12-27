@@ -5,17 +5,12 @@
 //  - motion "off" or reduced motion: a still picture (`frame`, else the last step);
 //  - the caller makes sure that at most one thumbnail plays at a time.
 // Lazy: the Learn engine stays out of the pages' first chunk.
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import { lessonPace } from "../canvas/pace";
-import { wordsOf } from "../canvas/words";
-import { caseInputs } from "../engine/cases";
 import { useReducedMotion } from "../engine/media";
-import { runTrace } from "../engine/useTrace";
-import { sceneOf } from "../poses";
-import { TRACERS } from "../tracers";
 import { Picture } from "./Picture";
-import { plain } from "./bitmaps";
+import { useRun } from "./useRun";
 import { useSeen, useVisible } from "./useSeen";
 
 /** Milliseconds per looped step. */
@@ -27,35 +22,21 @@ export default function TopicThumb({
   frame,
   height = 120,
   input,
+  className,
 }: {
   topic: string;
   /** Loop the steps (only one thumbnail in view should). */
   playing?: boolean;
   /** The step to show when still (a saved place); defaults to the last step. */
   frame?: number;
-  height?: number;
+  height?: number | string;
   /** The input to trace (Continue: the one you watched); else the topic's first case input. */
   input?: number[];
+  className?: string;
 }) {
-  const { t } = useTranslation();
   const box = useRef<HTMLDivElement>(null);
   const visible = useVisible(box), seen = useSeen(box), still = useReducedMotion();
-  const def = TRACERS[topic], own = input?.join();
-  const run = useMemo(() => {
-    if (!seen || !def) return null;
-    const tryTrace = (values: readonly number[]) => {
-      const r = runTrace(def, values);
-      return "steps" in r ? { key: `${topic}:${values.join()}`, steps: r.steps } : null;
-    };
-    try {
-      const r = (input && tryTrace(input)) || tryTrace(caseInputs(def)[0]!.input);
-      return r && { ...r, scene: plain(sceneOf(def, r.steps, wordsOf(t, def))) };
-    } catch {
-      return null;
-    }
-    // The input's contents, not its identity, decide the trace.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seen, def, own, t]);
+  const run = useRun(topic, input, seen, false);
   const n = run?.steps.length ?? 0;
   const rest = Math.min(Math.max(0, frame ?? n - 1), Math.max(0, n - 1));
   const [k, setK] = useState(0);
@@ -66,10 +47,10 @@ export default function TopicThumb({
     return () => window.clearInterval(id);
   }, [loop, n]);
   // Big-O's six shapes stand in a wide row: from the corner they would be specks.
-  const view = run?.scene.shot.only2d || def?.scene === "growth" ? "2d" : "iso";
+  const view = run?.scene.shot.only2d || run?.def.scene === "growth" ? "2d" : "iso";
   const index = loop ? Math.min(k, n - 1) : rest;
   return (
-    <div ref={box} className="overflow-hidden bg-panel2" style={{ height }} aria-hidden data-testid="topic-thumb" data-topic={topic} data-playing={loop || undefined} data-step={run ? index : undefined}>
+    <div ref={box} className={cn("overflow-hidden bg-panel2", className)} style={{ height }} aria-hidden data-testid="topic-thumb" data-topic={topic} data-playing={loop || undefined} data-step={run ? index : undefined}>
       <Picture
         className="size-full"
         of={run && { key: run.key, scene: () => run.scene, index: rest, view }}

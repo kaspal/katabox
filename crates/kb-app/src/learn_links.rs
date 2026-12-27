@@ -81,7 +81,7 @@ pub fn topic_to_review(
 }
 
 impl App {
-    async fn learn_link_data(
+    pub(crate) async fn learn_link_data(
         &self,
         lang: UiLang,
     ) -> Result<(Vec<LearnTopicSummary>, Vec<ProblemSummary>)> {

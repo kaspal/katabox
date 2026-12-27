@@ -117,7 +117,7 @@ export function useEditorPrefs() {
 
 /** How Learn scenes open: from above, from a corner (kinds drawn from above only stay so),
  * or the view last chosen on each topic. Stored under `practice.` so it travels with an
- * export without a new allow-list entry. */
+ * export without a new allow-list entry. Who never chose sees Iso (ADR 0052). */
 export const VIZ_MODES = ["2d", "iso", "remember"] as const;
 export type VizMode = (typeof VIZ_MODES)[number];
 export const SETTING_VIZ = "practice.visualizations";
@@ -128,5 +128,5 @@ export const parseVizMode = (v: JsonValue | null): VizMode | undefined =>
   typeof v === "string" && (VIZ_MODES as readonly string[]).includes(v) ? (v as VizMode) : undefined;
 
 export function useVisualizationsPref() {
-  return useSetting<VizMode>(SETTING_VIZ, "2d", parseVizMode, { mirror: true });
+  return useSetting<VizMode>(SETTING_VIZ, "iso", parseVizMode, { mirror: true });
 }
