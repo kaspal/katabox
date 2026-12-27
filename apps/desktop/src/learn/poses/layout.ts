@@ -1,6 +1,6 @@
 // The layout check (ADR 0049): every step of every run, in both views and three languages,
-// on the stage sizes measured in the app (`spaces.json`: window size → stage size and the
-// rectangles of the controls that lie on it). Split over `layout-<n>.test.ts` to run in
+// on the stage sizes measured in the app (`spaces.json`: window size → stage size, the
+// padding the bars along its edges take, and the rectangles of the controls that lie on it). Split over `layout-<n>.test.ts` to run in
 // parallel. The whole matrix takes minutes, so `pnpm test` checks each topic's own input on
 // two sizes and its lesson on the smallest; `KB_LAYOUT_FULL=1` adds every preset and every
 // size. `KB_LAYOUT_TOPICS=a,b` checks only those.
@@ -10,9 +10,8 @@ import spaces from "./spaces.json";
 import { sceneFor } from ".";
 import { LANGS, POSED, lessonRunsOf, runsOf, sceneIn, type Lang } from "./testing";
 
-type Space = { w: number; h: number; keepOut: Rect[] };
+type Space = { w: number; h: number; pad: Viewport["pad"]; keepOut: Rect[] };
 const SPACES = spaces as unknown as Record<string, Record<Lang, Record<string, Space>>>;
-const PAD: Viewport["pad"] = [24, 24, 24, 24];
 
 const FULL = process.env.KB_LAYOUT_FULL === "1";
 const QUICK = ["1280x720", "1920x1080", "1280x720 lesson"];
@@ -40,8 +39,8 @@ export function layoutProblems(id: string): { checked: number; found: Found[]; z
       const scene = sceneIn(lang, def, steps);
       for (const [size, s] of Object.entries(SPACES[id]![lang])) {
         if (size.endsWith("lesson") !== lesson || (!FULL && !QUICK.includes(size))) continue;
-        const view: Viewport = { w: s.w, h: s.h, pad: PAD }, shown = sceneFor(scene, view, s.keepOut);
-        const place = `${s.w},${s.h},${JSON.stringify(s.keepOut)}`;
+        const view: Viewport = { w: s.w, h: s.h, pad: s.pad }, shown = sceneFor(scene, view, s.keepOut);
+        const place = `${s.w},${s.h},${s.pad},${JSON.stringify(s.keepOut)}`;
         steps.forEach((_, k) => {
           const pose = shown.pose(k), key = JSON.stringify(pose) + place;
           if (seen.has(key)) return;

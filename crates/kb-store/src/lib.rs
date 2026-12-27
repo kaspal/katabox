@@ -35,6 +35,7 @@ pub mod snippets;
 pub mod stress;
 pub mod transfer;
 pub mod user;
+pub mod watched;
 
 use std::path::Path;
 
@@ -66,6 +67,7 @@ pub use user::{
     BACKUPS_KEPT, Draft, DraftRef, ProblemStatus, SNAPSHOT_CAP, Snapshot, SnapshotSource,
     StatusInfo, Submission, SubmissionSummary, UserDb,
 };
+pub use watched::WATCHED_SETTING;
 
 #[derive(Debug, thiserror::Error)]
 pub enum StoreError {

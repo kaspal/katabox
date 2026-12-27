@@ -1,17 +1,17 @@
-// The stage area of a topic page (ADR 0049): the scene fills the pane with its controls on
-// it, then the narration and one player row. Its parts also make up the Lesson tab's stage
-// and Compare.
-import { useId, useMemo, useState, type ReactNode } from "react";
+// The stage area of a topic page (ADR 0049, 0052): the scene fills the pane; the topic's name
+// lies along its top, the counters, the narration and the player's bar along its bottom. Its
+// parts also make up the Lesson tab's stage and Compare.
+import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { Pause, PencilLine, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
+import { Palette, Pause, PencilLine, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import { Popover } from "radix-ui";
 import { css, MARKS, THEMES, type ThemeName } from "@katabox/stage/canvas";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "../engine/media";
 import type { Step, TracerDef } from "../engine/types";
-import { SPEEDS, type Player } from "../engine/usePlayer";
+import { SPEEDS, type Player, type Speed } from "../engine/usePlayer";
 import type { TopicView } from "./useTopicView";
 import { sceneOf } from "../poses";
 import { legendOf, type LegendEntry } from "../poses/legend";
@@ -20,7 +20,7 @@ import { InputRow, type InputRowProps } from "./InputRow";
 import { lessonPace, PACE } from "./pace";
 import type { Run } from "../lesson/play";
 import type { LessonPlayer } from "../lesson/useLesson";
-import { CONTROL, SOFT } from "./look";
+import { CONTROL, FLOAT, IN_BAR, SOFT } from "./look";
 import { StageBox } from "./StageBox";
 import { ViewSwitch } from "./ViewSwitch";
 import { wordsOf } from "./words";
@@ -49,18 +49,19 @@ function Swatch({ entry, theme }: { entry: LegendEntry; theme: ThemeName }) {
 }
 
 /** The Colours button; the legend opens above it. */
-function Colours({ def, theme, compare }: { def: TracerDef; theme: ThemeName; compare?: boolean }) {
+export function Colours({ def, theme, compare, bar = false }: { def: TracerDef; theme: ThemeName; compare?: boolean; /** In the player's bar: an icon where room is short, and the legend opens to the left. */ bar?: boolean }) {
   const { t } = useTranslation(), id = useId();
   const [open, setOpen] = useState(false);
+  if (legendOf(def, compare).length === 0) return null;
   return (
     <div
-      className="flex flex-col items-start gap-2"
+      className={bar ? "relative flex-none" : "flex flex-col items-start gap-2"}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) setOpen(false);
       }}
     >
       {open && (
-        <ul id={id} aria-label={t("learn.stage.legend")} className={cn("grid gap-1.5 rounded-2xl bg-popover px-4 py-3 text-[13px]", SOFT)}>
+        <ul id={id} aria-label={t("learn.stage.legend")} className={cn("grid gap-1.5 rounded-2xl bg-popover px-4 py-3 text-[13px]", bar && "absolute right-0 bottom-[calc(100%+18px)] z-20 w-max max-w-[min(320px,70vw)]", SOFT)}>
           {legendOf(def, compare).map((e) => (
             <li key={e.name} className="flex items-center gap-2">
               <Swatch entry={e} theme={theme} />
@@ -69,8 +70,9 @@ function Colours({ def, theme, compare }: { def: TracerDef; theme: ThemeName; co
           ))}
         </ul>
       )}
-      <button type="button" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((o) => !o)} className={cn(CONTROL, "h-10 bg-popover px-3.5 text-sm")}>
-        {t("learn.stage.colours")}
+      <button type="button" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((o) => !o)} aria-label={t("learn.stage.colours")} title={t("learn.stage.colours")} className={cn(bar ? cn(IN_BAR, "min-w-11 px-3 @2xl:px-4") : cn(CONTROL, "h-10 bg-popover px-3.5 text-sm"))}>
+        {bar && <Palette aria-hidden className="size-4.5 @2xl:hidden" />}
+        <span className={bar ? "hidden @2xl:inline" : undefined}>{t("learn.stage.colours")}</span>
       </button>
     </div>
   );
@@ -98,12 +100,12 @@ export function Narration({ steps, step, live = true, beside }: { steps: readonl
   );
 }
 
-function Control({ label, keys, className, onClick, children }: { label: string; keys: string; className?: string; onClick: () => void; children: ReactNode }) {
+function Control({ label, keys, className, onClick, disabled, children, ...rest }: { label: string; keys: string; className?: string; onClick: () => void; disabled?: boolean; children: ReactNode; "data-testid"?: string }) {
   const { t } = useTranslation();
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button type="button" aria-label={label} aria-keyshortcuts={keys} onClick={onClick} className={cn(CONTROL, "w-11", className)}>
+        <button type="button" aria-label={label} aria-keyshortcuts={keys} disabled={disabled} onClick={onClick} className={cn(IN_BAR, "w-10", className)} {...rest}>
           {children}
         </button>
       </TooltipTrigger>
@@ -115,65 +117,82 @@ function Control({ label, keys, className, onClick, children }: { label: string;
   );
 }
 
+/** The large cream button at the start of the bar. */
+const PLAY = "size-12 rounded-2xl bg-pick text-pick-foreground hover:bg-pick/90";
+
+function SpeedButton({ speed, onSpeed }: { speed: Speed; onSpeed: (s: Speed) => void }) {
+  const { t } = useTranslation();
+  const label = t("learn.controls.speed");
+  return (
+    <button type="button" aria-label={`${label}: ${speed}×`} title={label} onClick={() => onSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]!)} className={cn(IN_BAR, "min-w-13 px-2 font-mono text-sm")}>
+      {speed}×
+    </button>
+  );
+}
+
+/** The bar with everything that moves the picture. In a narrow pane the timeline gets a line
+ * of its own. */
+function Bar({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className={cn("@container rounded-[22px]", FLOAT)}>
+      <div className="flex min-h-[64px] flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-2 @[36rem]:flex-nowrap">{children}</div>
+    </div>
+  );
+}
+const LINE = "flex min-w-0 basis-full items-center gap-3 px-1 -order-1 @[36rem]:order-none @[36rem]:flex-1 @[36rem]:basis-0";
+
 export function PlayerRow({ player, total, children }: { player: Player; total: number; children: ReactNode }) {
   const { t } = useTranslation();
   const playing = player.playing;
-  const speed = t("learn.controls.speed");
   const play = playing ? t("learn.controls.pause") : t("learn.controls.play");
-  // One row from a pane of 560 px (32rem inside its padding): first Play gets narrower, then
-  // "Your input" is an icon. Smaller panes wrap.
   return (
-    <div role="group" aria-label={t("learn.controls.label")} className="@container">
-      <div className="flex flex-wrap items-center gap-2 @[32rem]:flex-nowrap @2xl:gap-2.5">
-      <button
-        type="button"
-        aria-label={`${speed}: ${player.speed}×`}
-        title={speed}
-        onClick={() => player.setSpeed(SPEEDS[(SPEEDS.indexOf(player.speed) + 1) % SPEEDS.length]!)}
-        className={cn(CONTROL, "w-13 font-mono text-sm")}
-      >
-        {player.speed}×
-      </button>
+    <Bar label={t("learn.controls.label")}>
+      <Control label={play} keys="Space" onClick={player.toggle} className={PLAY}>
+        {playing ? <Pause aria-hidden className="size-5 fill-current" /> : <Play aria-hidden className="size-5 fill-current" />}
+      </Control>
       <Control label={t("learn.controls.restart")} keys="Home" onClick={player.restart}>
         <RotateCcw aria-hidden className="size-4" />
       </Control>
       <Control label={t("learn.controls.back")} keys="ArrowLeft" onClick={player.back}>
         <SkipBack aria-hidden className="size-4" />
       </Control>
-      <Control label={play} keys="Space" onClick={player.toggle} className="w-29 gap-2 bg-primary @2xl:w-33 text-sm @2xl:text-base text-primary-foreground shadow-none hover:bg-primary/90 dark:shadow-none">
-        {playing ? <Pause aria-hidden className="size-4" /> : <Play aria-hidden className="size-4" />}
-        {play}
-      </Control>
       <Control label={t("learn.controls.forward")} keys="ArrowRight" onClick={player.forward}>
         <SkipForward aria-hidden className="size-4" />
       </Control>
-      <input
-        type="range"
-        min={0}
-        max={Math.max(0, total - 1)}
-        value={player.step}
-        aria-label={t("learn.controls.timeline")}
-        aria-valuetext={t("learn.controls.step", { step: player.step + 1, total })}
-        onChange={(e) => player.seek(Number(e.target.value), { drag: true })}
-        onPointerUp={player.endDrag}
-        onKeyUp={player.endDrag}
-        onBlur={player.endDrag}
-        className="h-7 min-w-10 flex-[1_1_6rem] cursor-pointer accent-primary"
-      />
-      <span className="flex-none text-right font-mono text-[13px] whitespace-nowrap text-muted-foreground tabular-nums" style={{ minWidth: `${2 * String(total).length + 3}ch` }} data-testid="step-label">
-        {player.step + 1} / {total}
+      <span className={LINE}>
+        <input
+          type="range"
+          min={0}
+          max={Math.max(0, total - 1)}
+          value={player.step}
+          aria-label={t("learn.controls.timeline")}
+          aria-valuetext={t("learn.controls.step", { step: player.step + 1, total })}
+          onChange={(e) => player.seek(Number(e.target.value), { drag: true })}
+          onPointerUp={player.endDrag}
+          onKeyUp={player.endDrag}
+          onBlur={player.endDrag}
+          className="h-7 min-w-10 flex-1 cursor-pointer accent-primary"
+        />
+        <span className="flex-none text-right font-mono text-[13px] whitespace-nowrap text-muted-foreground tabular-nums" style={{ minWidth: `${2 * String(total).length + 3}ch` }} data-testid="step-label">
+          {player.step + 1} / {total}
+        </span>
       </span>
+      <SpeedButton speed={player.speed} onSpeed={player.setSpeed} />
       {children}
-      </div>
-    </div>
+    </Bar>
   );
 }
 
 /** "Your input": the presets and the fields of today's input row, in a popover. It closes
  * once an input is accepted, so the new run is in view; an error keeps it open. */
-export function YourInput(props: InputRowProps) {
+export function YourInput({ startOpen = false, onOpened, ...props }: InputRowProps & { /** Opened from the lesson, which has inputs of its own. */ startOpen?: boolean; onOpened?: () => void }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!startOpen) return;
+    setOpen(true);
+    onOpened?.();
+  }, [startOpen, onOpened]);
   const label = t("learn.input.own");
   return (
     <Popover.Root
@@ -185,7 +204,7 @@ export function YourInput(props: InputRowProps) {
     >
       <Tooltip>
         <TooltipTrigger asChild>
-          <Popover.Trigger aria-label={label} className={cn(CONTROL, "w-11 text-sm @2xl:w-auto @2xl:px-4")}>
+          <Popover.Trigger aria-label={label} className={cn(IN_BAR, "w-11 @2xl:w-auto @2xl:px-4")}>
             <PencilLine aria-hidden className="size-4 @2xl:hidden" />
             <span className="hidden @2xl:inline">{label}</span>
           </Popover.Trigger>
@@ -224,7 +243,10 @@ type SceneProps = {
   pace: number;
   quick?: boolean;
   className?: string;
-  bottomRight?: ReactNode;
+  /** Along the top, with the view switch where the topic has one. */
+  top?: (viewSwitch: ReactNode) => ReactNode;
+  /** Along the bottom: the narration and the bar. */
+  bottom?: ReactNode;
   /** Beside another topic: simpler pictures, and one view switch for both, elsewhere. */
   compare?: boolean;
   /** Room for this many counters: beside another topic both keep the same, for equal scenes. */
@@ -233,7 +255,7 @@ type SceneProps = {
 
 /** The scene of a run with its counters, the view switch and the colours on it, and the same
  * picture as text. */
-export function TopicScene({ def, steps, index, theme, view, onView, pace, quick, className, bottomRight, compare = false, counterRows }: SceneProps) {
+export function TopicScene({ def, steps, index, theme, view, onView, pace, quick, className, top, bottom, compare = false, counterRows }: SceneProps) {
   const { t } = useTranslation();
   const still = useReducedMotion();
   const scene = useMemo(() => sceneOf(def, steps, wordsOf(t, def), compare), [def, steps, t, compare]);
@@ -255,8 +277,10 @@ export function TopicScene({ def, steps, index, theme, view, onView, pace, quick
         pace={pace}
         quick={quick}
         label={sceneSummary(t, step)}
+        top={top?.(!flat && <ViewSwitch view={view} onView={onView} />)}
+        bottom={bottom}
         topLeft={
-          def.counters.length > 0 && (
+          compare && def.counters.length > 0 && (
             <dl className="grid grid-cols-[auto_auto] gap-x-2.5 content-start gap-y-0.5 font-mono text-[13px]" style={counterRows ? { minHeight: `calc(${counterRows} * 1.5em + ${counterRows - 1} * 2px)` } : undefined} data-testid="counters">
               {def.counters.map((c) => (
                 <div key={c.label} className="contents">
@@ -267,67 +291,98 @@ export function TopicScene({ def, steps, index, theme, view, onView, pace, quick
             </dl>
           )
         }
-        topRight={!flat && !compare && <ViewSwitch view={view} onView={onView} />}
-        bottomLeft={legendOf(def, compare).length > 0 && <Colours def={def} theme={theme} compare={compare} />}
-        bottomRight={bottomRight}
+        bottomLeft={
+          compare
+            ? legendOf(def, compare).length > 0 && <Colours def={def} theme={theme} compare />
+            : def.counters.length > 0 && (
+                <dl className="flex flex-wrap gap-2.5 low:gap-1.5" data-testid="counters">
+                  {def.counters.map((c) => (
+                    <div key={c.label} className={cn("min-w-24 rounded-xl px-[18px] pt-2 pb-2.5 low:min-w-0 low:px-3 low:py-1", FLOAT)}>
+                      <dt className="text-[13px] text-muted-foreground first-letter:uppercase">{t(`learn.stage.counter.${c.label}`)}</dt>
+                      <dd className="font-mono text-[23px] leading-tight font-bold tabular-nums low:text-lg" style={{ minWidth: `${digits}ch` }}>{step.counters[c.slot]}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )
+        }
       />
       <SceneFallback t={t} step={step} def={def} />
     </>
   );
 }
 
-const FRAME = { narrow: "flex flex-col overflow-hidden rounded-2xl border bg-card", wide: "flex flex-[1_0_auto] flex-col" };
-const HIGH = { narrow: "h-[clamp(322px,56vh,562px)]", wide: "min-h-[322px] flex-[1_0_322px] border-t" };
+/** Narrow page: the scene gets a height of its own; else it fills the pane. */
+const FRAME = (narrow: boolean) => cn("relative flex flex-col overflow-hidden", narrow ? "h-[clamp(480px,78vh,720px)] rounded-card border border-card-line bg-card" : "h-full min-h-0");
+/** The bars keep clear of the pane's edges. */
+const AT_BOTTOM = "flex flex-col gap-2.5 px-5 pt-1 pb-5 low:gap-1.5 low:px-3 low:pb-3";
 
+type Look = {
+  theme: ThemeName;
+  view: TopicView;
+  onView: (v: TopicView) => void;
+  /** Stacked page (narrow window). */
+  narrow: boolean;
+  /** The topic's name and what stands beside it. */
+  header: (viewSwitch: ReactNode) => ReactNode;
+};
 export type CanvasStageProps = {
   def: TracerDef;
   steps: readonly Step[];
   player: Player;
-  theme: ThemeName;
-  view: TopicView;
-  onView: (v: TopicView) => void;
-  /** Stacked page (narrow window): the scene gets a height of its own. */
-  narrow: boolean;
-} & Omit<InputRowProps, "def">;
+  /** "Your input" was asked for in the lesson: open it here. */
+  askInput?: boolean;
+  onAsked?: () => void;
+} & Look & Omit<InputRowProps, "def">;
 
-export function CanvasStage({ def, steps, player, theme, view, onView, narrow, ...input }: CanvasStageProps) {
+export function CanvasStage({ def, steps, player, theme, view, onView, narrow, header, askInput, onAsked, ...input }: CanvasStageProps) {
   const { t } = useTranslation();
-  const index = Math.min(player.step, steps.length - 1), mode = narrow ? "narrow" : "wide";
+  const index = Math.min(player.step, steps.length - 1);
   return (
-    <section aria-label={t("learn.stage.label")} className={FRAME[mode]} data-testid="canvas-stage">
-      <TopicScene def={def} steps={steps} index={index} theme={theme} view={view} onView={onView} pace={PACE[player.speed]} quick={player.dragging} className={cn("border-b", HIGH[mode])} />
-      <div className="flex flex-col gap-3 px-6 pt-3.5 pb-4.5">
-        <Narration steps={steps} step={steps[index]!} />
-        <PlayerRow player={player} total={steps.length}>
-          <YourInput def={def} {...input} />
-        </PlayerRow>
-      </div>
+    <section aria-label={t("learn.stage.label")} className={FRAME(narrow)} data-testid="canvas-stage">
+      <TopicScene
+        def={def}
+        steps={steps}
+        index={index}
+        theme={theme}
+        view={view}
+        onView={onView}
+        pace={PACE[player.speed]}
+        quick={player.dragging}
+        className="min-h-0 flex-1"
+        top={header}
+        bottom={
+          <div className={AT_BOTTOM}>
+            <div className={cn("rounded-[18px] px-5 py-2.5 low:py-1.5", FLOAT)}>
+              <Narration steps={steps} step={steps[index]!} />
+            </div>
+            <PlayerRow player={player} total={steps.length}>
+              <Colours bar def={def} theme={theme} />
+              <YourInput def={def} startOpen={askInput} onOpened={onAsked} {...input} />
+            </PlayerRow>
+          </div>
+        }
+      />
     </section>
   );
 }
 
-/** The scene while the Lesson tab is open (ADR 0050): it fills the pane and plays the step's
- * stretch once. No narration, timeline or input, so the lesson's text is the only one. */
-export function CanvasLesson({ def, run, player, theme, view, onView, still, narrow }: { def: TracerDef; run: Run; player: LessonPlayer; still: boolean } & Pick<CanvasStageProps, "theme" | "view" | "onView" | "narrow">) {
+/** The scene while the Lesson tab is open (ADR 0050): it plays the step's stretch once. No
+ * narration, timeline or input, so the lesson's text is the only one; "Your input" leads to
+ * the full run. */
+export function CanvasLesson({ def, run, player, theme, view, onView, still, narrow, header, speed, onSpeed, onInput }: { def: TracerDef; run: Run; player: LessonPlayer; still: boolean; speed: Speed; onSpeed: (s: Speed) => void; onInput: () => void } & Look) {
   const { t } = useTranslation();
-  const mode = narrow ? "narrow" : "wide", again = player.ended && !still, many = player.count > 1;
+  const again = player.ended && !still, many = player.count > 1;
   const label = again ? t("learn.lesson.again") : player.playing ? t("learn.controls.pause") : t("learn.controls.play");
   const Icon = again ? RotateCcw : player.playing ? Pause : Play;
+  const own = t("learn.input.own");
   // The buttons keep their places from step to step, so the scene never moves for them.
   const by = (action: "back" | "forward", off: boolean) => (
-    <button
-      type="button"
-      aria-label={t(`learn.controls.${action}`)}
-      aria-keyshortcuts={action === "back" ? "ArrowLeft" : "ArrowRight"}
-      disabled={player.asking || off}
-      onClick={() => player.act(action)}
-      className={cn(CONTROL, "h-10 w-10 bg-popover disabled:opacity-50")}
-    >
+    <Control label={t(`learn.controls.${action}`)} keys={action === "back" ? "ArrowLeft" : "ArrowRight"} disabled={player.asking || off} onClick={() => player.act(action)}>
       {action === "back" ? <SkipBack aria-hidden className="size-4" /> : <SkipForward aria-hidden className="size-4" />}
-    </button>
+    </Control>
   );
   return (
-    <section aria-label={t("learn.stage.label")} className={FRAME[mode]} data-testid="canvas-lesson" data-frame={player.frame}>
+    <section aria-label={t("learn.stage.label")} className={FRAME(narrow)} data-testid="canvas-lesson" data-frame={player.frame}>
       <TopicScene
         def={def}
         steps={run.steps}
@@ -336,20 +391,34 @@ export function CanvasLesson({ def, run, player, theme, view, onView, still, nar
         view={view}
         onView={onView}
         pace={lessonPace(player.every)}
-        className={HIGH[mode]}
-        bottomRight={
-          <div role="group" aria-label={t("learn.lesson.controls")} className="flex items-center gap-2">
-            <span className="min-w-14 text-right font-mono text-xs text-muted-foreground tabular-nums" data-testid="lesson-picture">
-              {many && !player.asking && t("learn.lesson.picture", { at: player.at + 1, total: player.count })}
-            </span>
-            {by("back", player.at === 0)}
-            {!still && (
-              <button type="button" aria-keyshortcuts="Space" disabled={player.asking} onClick={() => player.act("toggle")} className={cn(CONTROL, "h-10 min-w-34 gap-2 bg-popover px-3.5 text-sm disabled:opacity-50")} data-testid="lesson-play">
-                <Icon aria-hidden className="size-4" />
-                {label}
+        className="min-h-0 flex-1"
+        top={header}
+        bottom={
+          <div className={AT_BOTTOM}>
+            <Bar label={t("learn.lesson.controls")}>
+              {!still && (
+                <Control label={label} keys="Space" disabled={player.asking} onClick={() => player.act("toggle")} className={PLAY} data-testid="lesson-play">
+                  <Icon aria-hidden className={cn("size-5", !again && "fill-current")} />
+                  <span className="sr-only">{label}</span>
+                </Control>
+              )}
+              {by("back", player.at === 0)}
+              {by("forward", player.at >= player.count - 1)}
+              <span className={LINE}>
+                <span aria-hidden className="h-1.5 min-w-10 flex-1 overflow-hidden rounded-full bg-chip hc:outline-1 hc:outline-border">
+                  <span className="block h-full rounded-full bg-primary transition-[width]" style={{ width: player.asking ? 0 : `${((player.at + 1) / player.count) * 100}%` }} />
+                </span>
+                <span className="min-w-[7.5rem] flex-none text-right font-mono text-[13px] whitespace-nowrap text-muted-foreground tabular-nums" data-testid="lesson-picture">
+                  {many && !player.asking && t("learn.lesson.picture", { at: player.at + 1, total: player.count })}
+                </span>
+              </span>
+              <SpeedButton speed={speed} onSpeed={onSpeed} />
+              <Colours bar def={def} theme={theme} />
+              <button type="button" aria-label={own} title={own} onClick={onInput} className={cn(IN_BAR, "w-11 @2xl:w-auto @2xl:px-4")}>
+                <PencilLine aria-hidden className="size-4 @2xl:hidden" />
+                <span className="hidden @2xl:inline">{own}</span>
               </button>
-            )}
-            {by("forward", player.at >= player.count - 1)}
+            </Bar>
           </div>
         }
       />

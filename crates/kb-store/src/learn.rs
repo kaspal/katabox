@@ -2,7 +2,7 @@
 //! quiz, built into content.db by kb-pack and read by the app. The tracers that animate
 //! the topics are TypeScript in the app, never content.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::str::FromStr;
 
 use kb_core::Language;
@@ -395,6 +395,25 @@ impl ContentDb {
                     blurb: pick(lang, r.try_get("blurb_en")?, r.try_get("blurb_es")?),
                     topics: json(r, "topics")?,
                 })
+            })
+            .collect()
+    }
+
+    /// Each guided lesson's minutes and number of steps, by topic.
+    pub async fn lesson_sizes(&self) -> Result<HashMap<String, (u32, u32)>> {
+        let rows = sqlx::query(
+            "SELECT topic_id, json_extract(json, '$.minutes') AS minutes,
+                    json_array_length(json, '$.steps') AS steps
+             FROM learn_lessons",
+        )
+        .fetch_all(self.pool())
+        .await?;
+        rows.iter()
+            .map(|r| {
+                Ok((
+                    r.try_get("topic_id")?,
+                    (r.try_get("minutes")?, r.try_get("steps")?),
+                ))
             })
             .collect()
     }

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { LearnSample } from "@/bindings";
 import { highlightWith, type Highlighted } from "@/workspace/editor/syntax";
 import { loadFenceParser } from "@/workspace/editor/languages";
+import { Segmented } from "@/components/parts";
 import { cn } from "@/lib/utils";
 import { parseSample } from "../engine/markers";
 import type { Step, TracerDef, VarValue } from "../engine/types";
@@ -66,25 +67,10 @@ export function CodeTab({
   return (
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-center justify-between gap-2">
-        <div role="group" aria-label={t("learn.code.language")} className="flex rounded-lg bg-muted p-0.5">
-          {SAMPLE_LANGS.map((l) => (
-            <button
-              key={l}
-              type="button"
-              aria-pressed={lang === l}
-              onClick={() => onLang(l)}
-              className={cn(
-                "h-7 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors",
-                lang === l && "bg-card text-foreground shadow-sm",
-              )}
-            >
-              {t(`languages.${l}`)}
-            </button>
-          ))}
-        </div>
+        <Segmented label={t("learn.code.language")} value={lang} options={SAMPLE_LANGS.map((l) => ({ value: l, label: t(`languages.${l}`) }))} onChange={onLang} />
       </div>
       <div
-        className="overflow-x-auto rounded-lg border bg-muted/30 py-2 [font-variant-ligatures:none]"
+        className="overflow-x-auto rounded-xl border border-card-line bg-accent py-2.5 [font-variant-ligatures:none]"
         data-testid="sample-code"
       >
         {view.lines.map((text, k) => {
@@ -123,7 +109,7 @@ export function CodeTab({
         })}
       </div>
       <div>
-        <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <div className="mb-2 text-sm font-semibold text-muted-foreground">
           {t("learn.code.variables")}
         </div>
         {/* Up to five variables share one row, even at the narrowest panel (values truncate,
@@ -136,8 +122,8 @@ export function CodeTab({
           {def.vars.map((name) => {
             const value = formatVar(step.vars[name], lang, t("learn.code.none"));
             return (
-              <div key={name} className="min-w-0 rounded-xl border-[1.5px] bg-chip px-2 py-1 font-mono" title={`${name} = ${value}`}>
-                <dt className="truncate text-[11px] text-muted-foreground">{name}</dt>
+              <div key={name} className="min-w-0 rounded-lg border border-card-line bg-accent px-2 py-1 font-mono" title={`${name} = ${value}`}>
+                <dt className="truncate text-[13px] text-muted-foreground">{name}</dt>
                 {/* Keyed by the value: a change remounts it and it flashes once (stage). */}
                 <dd key={value} className="kb-flash truncate rounded text-[15px] font-extrabold">
                   {value}

@@ -7,18 +7,18 @@ import { wordsOf } from "../canvas/words";
 import { canCompare } from "../engine/compare";
 import { sceneFor, sceneOf } from ".";
 import { legendOf } from "./legend";
-import spaces from "./spaces.json";
+import beside from "./beside.json";
 import { defaultInput, LANGS, POSED, runsOf } from "./testing";
 
 const TOPICS = POSED.filter((d) => canCompare(d, POSED));
 /** Half of the stage pane at 1280×720, 1600×970 and 3440×1440. */
 const PANES = [[317, 260], [400, 340], [880, 760]] as const;
 const PAD: Viewport["pad"] = [24, 24, 24, 24];
-const whole = spaces as unknown as Record<string, Record<string, Record<string, { h: number; keepOut: Rect[] }>>>;
-/** The counters and the Colours button, as measured; the view switch is elsewhere. */
+const measured = beside as unknown as Record<string, Record<string, Rect[]>>;
+/** The counters and the Colours button, as measured (`beside.json`: a y below 0 counts from the
+ * pane's bottom); the view switch is elsewhere. */
 function controls(id: string, lang: string, w: number, h: number): Rect[] {
-  const from = whole[id]![lang]!["1280x720"]!;
-  return from.keepOut.filter((r) => r.x < 100).map((r) => (r.y > from.h / 2 ? { ...r, y: h - (from.h - r.y) } : r)).filter((r) => r.x + r.w < w);
+  return measured[id]![lang]!.map((r) => (r.y < 0 ? { ...r, y: h + r.y } : r)).filter((r) => r.x + r.w < w);
 }
 const sceneBeside = (def: (typeof TOPICS)[number], steps: ReturnType<typeof def.trace>, lang: string) => sceneOf(def, steps, wordsOf(i18n.getFixedT(lang), def), true);
 

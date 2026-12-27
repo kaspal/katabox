@@ -38,6 +38,7 @@ mod root;
 pub mod shrink;
 pub mod splash;
 pub mod stress;
+pub mod topic_states;
 pub mod transfer;
 pub mod uninstall;
 pub mod window;
@@ -85,6 +86,7 @@ pub use error::{AppError, AppErrorCode};
 pub use learn_links::{PatternTopics, TopicReview};
 pub use root::{RootSource, SANDBOX_ROOT_ENV, SANDBOX_ROOT_SETTING};
 pub use shrink::{ShrinkEvent, ShrinkResult, ShrinkStop};
+pub use topic_states::{TopicProgress, TopicState};
 
 pub type Result<T, E = AppError> = std::result::Result<T, E>;
 

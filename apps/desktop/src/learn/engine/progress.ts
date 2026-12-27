@@ -1,11 +1,12 @@
 // Learn progress in user.db settings (ADR 0029): `learn.viewed` (topic ids whose animation
-// was watched to the end by playing or stepping), `learn.last` (for Continue) and
-// `learn.speed`, and the guided lessons' `learn.lessons` (ADR 0050). viewed, last and lessons
+// was watched to the end by playing or stepping), `learn.watched_on` (the day it was), `learn.last` (for Continue) and
+// `learn.speed`, and the guided lessons' `learn.lessons` (ADR 0050). viewed, days, last and lessons
 // travel with an export; speed and layout stay home.
 import { useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { JsonValue } from "@/bindings";
 import { api } from "@/lib/api";
+import { localToday } from "@/lib/today";
 import { settingKey, useSetting } from "@/lib/settings";
 import { isSpeed, type Speed } from "./usePlayer";
 
@@ -36,13 +37,24 @@ export const parseLast = (v: JsonValue | null): LastTopic | undefined => {
 
 export const parseSpeed = (v: JsonValue | null): Speed | undefined => (isSpeed(v) ? v : undefined);
 
+/** The day each topic was watched, saved since ADR 0052; earlier ones have no day, and none
+ * is made up. */
+export type WatchedOn = Record<string, string>;
+export const parseWatchedOn = (v: JsonValue | null): WatchedOn | undefined =>
+  typeof v === "object" && v !== null && !Array.isArray(v)
+    ? Object.fromEntries(Object.entries(v).filter((e): e is [string, string] => typeof e[1] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e[1])))
+    : undefined;
+
 export function useViewed() {
   const [viewed, setViewed] = useSetting<string[]>("learn.viewed", [], parseViewed);
+  const [days, setDays] = useSetting<WatchedOn>("learn.watched_on", {}, parseWatchedOn);
   const markViewed = useCallback(
     (topic: string) => {
-      if (!viewed.includes(topic)) setViewed([...viewed, topic]);
+      if (viewed.includes(topic)) return;
+      setViewed([...viewed, topic]);
+      if (!days[topic]) setDays({ ...days, [topic]: localToday() });
     },
-    [viewed, setViewed],
+    [viewed, setViewed, days, setDays],
   );
   return { viewed, markViewed };
 }

@@ -325,6 +325,8 @@ export function createFakeApi(
     calibration?: CalibrationInfo | null;
     /** Practice (ADR 0019): problems due for review today, and the daily problem. */
     reviewsDue?: string[];
+    /** Topics whose solved problems are on the Rusty list. */
+    rustyTopics?: string[];
     daily?: { id: string; solved?: boolean } | null;
     streak?: number;
     /** Personal lists: name and problem ids (ids not in PROBLEMS are unavailable). */
@@ -610,6 +612,29 @@ export function createFakeApi(
         if (topic && problem) return { topic, problem: { ...problem, title: problem.title[lang] } };
       }
       return null;
+    }),
+    learnStates: vi.fn(async (next: string | null, lang: "en" | "es") => {
+      const viewed = (settings.get("learn.viewed") ?? []) as string[];
+      const days = (settings.get("learn.watched_on") ?? {}) as Record<string, string>;
+      return fakeCatalog(lang)
+        .flatMap((s) => s.topics)
+        .map((topic) => {
+          const order = viewed.indexOf(topic.id);
+          const linked = PROBLEMS.filter((p) => topic.problems.includes(p.id));
+          const solved = linked.filter((p) => p.status === "solved").length;
+          const rusty = (opts.rustyTopics ?? []).includes(topic.id);
+          return {
+            topic: topic.id,
+            subject: topic.subject,
+            state: order >= 0 && solved > 0 ? (rusty ? ("rusty" as const) : ("solved" as const)) : topic.id === next ? ("next" as const) : order >= 0 ? ("watched" as const) : ("to_come" as const),
+            order: order >= 0 ? order : null,
+            watched_on: order >= 0 ? (days[topic.id] ?? null) : null,
+            problems: linked.length,
+            solved,
+            minutes: 4,
+            steps: fakeTopic(topic.id, lang)?.lesson?.steps.length ?? null,
+          };
+        });
     }),
     learnPaths: vi.fn(async (lang: "en" | "es") => [
       {

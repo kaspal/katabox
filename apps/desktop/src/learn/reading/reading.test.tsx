@@ -9,11 +9,11 @@ vi.mock("@/lib/api", async () => (await import("@/test/mockApi")).apiModule);
 describe("Reading exercises (expansion M7)", () => {
   useFakeApi();
 
-  it("lists the sets on Learn home with their progress", async () => {
+  it("All topics lists the sets with their progress", async () => {
     setFakeApi();
-    renderApp("/learn");
+    renderApp("/learn/topics?read=true");
     const sets = await screen.findByTestId("reading-sets");
-    expect(within(sets).getByText("Print basics")).toBeInTheDocument();
+    expect(await within(sets).findByText("Print basics")).toBeInTheDocument();
     expect(within(sets).getAllByText("0 of 2 answered correctly").length).toBeGreaterThan(0);
   });
 

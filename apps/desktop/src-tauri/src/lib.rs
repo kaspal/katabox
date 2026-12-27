@@ -77,6 +77,18 @@ async fn learn_by_pattern(
     state.app()?.learn_by_pattern(ui_lang).await
 }
 
+/// Every Learn topic's state (to come, watched, solved, rusty, next), for the map and the
+/// topic lists (ADR 0052). `next` is the next topic of the user's path.
+#[tauri::command]
+#[specta::specta]
+async fn learn_states(
+    state: State<'_, AppState>,
+    next: Option<String>,
+    ui_lang: UiLang,
+) -> Res<Vec<kb_app::TopicState>> {
+    state.app()?.learn_states(next.as_deref(), ui_lang).await
+}
+
 /// Home's "Review a topic": a viewed topic (`learn.viewed`, in order) with an unsolved
 /// linked problem.
 #[tauri::command]
@@ -1810,6 +1822,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         learn_catalog,
         learn_paths,
         learn_by_pattern,
+        learn_states,
         placement_problems,
         finish_onboarding,
         topic_to_review,

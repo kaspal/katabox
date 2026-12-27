@@ -173,6 +173,8 @@
   --card-shadow: 0 10px 26px rgb(90 66 28 / 0.14);
   --card-radius: 1.5rem;
   --chip-hover: #e7dac3;
+  /* What floats on a scene: the topic's name, the player's bar. */
+  --float: var(--card);
 }
 
 /* Ink: the dark twin of Paper (the default dark theme). */
@@ -290,6 +292,7 @@
   --fire: #ffb066;
   --card-shadow: 0 10px 26px rgb(0 0 0 / 0.28);
   --chip-hover: #353943;
+  --float: #1f2126;
 }
 
 /* Blueprint: the optional drafting-table dark theme. */

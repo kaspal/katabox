@@ -11,6 +11,9 @@ import { wholeScene } from "./zoom";
 
 const PAD: Space["pad"] = [24, 24, 24, 24], SMALL_PAD: Space["pad"] = [10, 12, 10, 12];
 
+/** Air between the scene and what lies along an edge. */
+const EDGE = 10;
+
 /** Where the controls lie, in px from the box's corner. */
 export function measureKeepOut(box: HTMLElement): Rect[] {
   const o = box.getBoundingClientRect();
@@ -23,9 +26,9 @@ export function measureKeepOut(box: HTMLElement): Rect[] {
     .filter((r) => r.w > 0 && r.h > 0);
 }
 
-type Props = CanvasSceneProps & { topLeft?: ReactNode; topRight?: ReactNode; bottomLeft?: ReactNode; bottomRight?: ReactNode; className?: string; /** A little picture: less air around it, and the "whole scene" button is an icon. */ small?: boolean };
+type Props = CanvasSceneProps & { /** Along the whole top or bottom: the scene stays between them, its floor goes on under them. */ top?: ReactNode; bottom?: ReactNode; topLeft?: ReactNode; topRight?: ReactNode; bottomLeft?: ReactNode; bottomRight?: ReactNode; className?: string; /** A little picture: less air around it, and the "whole scene" button is an icon. */ small?: boolean };
 
-export function StageBox({ topLeft, topRight, bottomLeft, bottomRight, className, small = false, ...scene }: Props) {
+export function StageBox({ top, bottom, topLeft, topRight, bottomLeft, bottomRight, className, small = false, ...scene }: Props) {
   const { t } = useTranslation();
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
@@ -46,29 +49,41 @@ export function StageBox({ topLeft, topRight, bottomLeft, bottomRight, className
     setReach((was) => (was.whole === r.whole && was.moved === r.moved && was.fits === r.fits ? was : r));
   };
   const [keepOut, setKeepOut] = useState<Rect[]>([]);
+  // How much of the box the bars along its edges take.
+  const [edges, setEdges] = useState<[number, number]>([0, 0]);
+  const topRef = useRef<HTMLDivElement>(null), bottomRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = box.current!;
     const read = () => {
       if (!el.getBoundingClientRect().width) return;
       setSize(sizeOf(el));
+      const above = Math.ceil(topRef.current?.getBoundingClientRect().height ?? 0), below = Math.ceil(bottomRef.current?.getBoundingClientRect().height ?? 0);
+      setEdges((was) => (was[0] === above && was[1] === below ? was : [above, below]));
       const next = measureKeepOut(el);
       setKeepOut((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
     };
     read();
     const ro = new ResizeObserver(read);
     ro.observe(el);
-    el.querySelectorAll("[data-keep]").forEach((k) => ro.observe(k));
+    el.querySelectorAll("[data-keep], [data-edge]").forEach((k) => ro.observe(k));
     return () => ro.disconnect();
-  }, [!!topLeft, !!topRight, !!bottomLeft, !!bottomRight, reach.whole, shown, reserved]);
+  }, [!!top, !!bottom, edges, !!topLeft, !!topRight, !!bottomLeft, !!bottomRight, reach.whole, shown, reserved]);
+  const pad: Space["pad"] = small ? SMALL_PAD : [edges[0] ? edges[0] + EDGE : PAD[0], PAD[1], edges[1] ? edges[1] + EDGE : PAD[2], PAD[3]];
+  const under = edges[0] ? edges[0] + 8 : undefined, over = edges[1] ? edges[1] + 8 : undefined;
   return (
     <div ref={box} className={cn("relative overflow-hidden", className)} data-testid="stage-box">
-      <CanvasScene {...scene} stage={stage} onReach={onReach} pad={small ? SMALL_PAD : PAD} keepOut={keepOut} />
+      <CanvasScene {...scene} stage={stage} onReach={onReach} pad={pad} keepOut={keepOut} />
+      {top && (
+        <div ref={topRef} data-edge="top" className="pointer-events-none absolute inset-x-0 top-0 z-10 [&_:is(button,a,span,[role=radiogroup])]:pointer-events-auto">
+          {top}
+        </div>
+      )}
       {topLeft && (
         <div data-keep className="pointer-events-none absolute top-4 left-6">
           {topLeft}
         </div>
       )}
-      <div className={cn("absolute flex items-center gap-2", small ? "top-1.5 right-1.5" : "top-3.5 right-5")}>
+      <div style={{ top: under }} className={cn("absolute flex items-center gap-2", small ? "top-1.5 right-1.5" : "top-3.5 right-5")}>
         {/* Only the scene that never fits has to keep clear of it: for the others it comes and
             goes with the zoom, and the scene must not move for it. */}
         {(shown || reserved) && (
@@ -80,13 +95,18 @@ export function StageBox({ topLeft, topRight, bottomLeft, bottomRight, className
         {topRight && <div data-keep>{topRight}</div>}
       </div>
       {bottomRight && (
-        <div data-keep className="absolute right-5 bottom-4">
+        <div data-keep style={{ bottom: over }} className="absolute right-5 bottom-4">
           {bottomRight}
         </div>
       )}
       {bottomLeft && (
-        <div data-keep className="absolute bottom-4 left-5">
+        <div data-keep style={{ bottom: over }} className="absolute bottom-4 left-5">
           {bottomLeft}
+        </div>
+      )}
+      {bottom && (
+        <div ref={bottomRef} data-edge="bottom" className="absolute inset-x-0 bottom-0 z-10">
+          {bottom}
         </div>
       )}
     </div>

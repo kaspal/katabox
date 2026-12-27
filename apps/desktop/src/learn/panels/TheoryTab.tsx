@@ -5,7 +5,7 @@ import { Markdown } from "@/workspace/problem/Markdown";
 
 export function TheoryTab({ theory }: { theory: string }) {
   return (
-    <div className="kb-theory p-5 text-sm leading-relaxed" data-testid="theory">
+    <div className="kb-theory p-5 text-[15px] leading-relaxed [&>*>:first-child]:mt-0" data-testid="theory">
       <Markdown
         text={theory}
         internalLink={(href, children) => {
@@ -14,7 +14,7 @@ export function TheoryTab({ theory }: { theory: string }) {
             <Link
               to="/learn/$subject/$topic"
               params={{ subject: subject ?? "", topic: topic ?? "" }}
-              className="text-primary underline underline-offset-2"
+              className="text-link underline underline-offset-2"
             >
               {children}
             </Link>

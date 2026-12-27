@@ -45,6 +45,11 @@ pub fn rusty_score(now_ms: i64, last_success_ms: Option<i64>, recent_failures: u
     (decay + RUSTY_FAILURE * f64::from(recent_failures.min(3))).min(1.0)
 }
 
+/// Whether a problem with this score is on the Rusty list.
+pub fn is_rusty(score: f64) -> bool {
+    score >= 0.5
+}
+
 /// The rusty score of each problem in `ids`. `running` is the running session (its
 /// unfinished attempts are not failures yet).
 pub fn rusty_scores(
@@ -335,7 +340,11 @@ impl App {
             .is_some_and(|s| s.problem_ids.iter().any(|p| p == problem)))
     }
 
-    async fn rusty_of(&self, ids: &[&str], running: Option<i64>) -> Result<HashMap<String, f64>> {
+    pub(crate) async fn rusty_of(
+        &self,
+        ids: &[&str],
+        running: Option<i64>,
+    ) -> Result<HashMap<String, f64>> {
         let last = self.store.user.last_accepts().await?;
         let attempts = self.store.user.kata_attempts().await?;
         Ok(rusty_scores(ids, &last, &attempts, running, self.now_ms()))
@@ -630,7 +639,7 @@ impl App {
             .iter()
             .filter_map(|p| {
                 let score = *rusty.get(&p.id)?;
-                (score >= 0.5).then(|| {
+                is_rusty(score).then(|| {
                     let kata_last = attempts
                         .iter()
                         .filter(|a| a.problem_id == p.id)

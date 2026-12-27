@@ -112,7 +112,9 @@ describe("Lesson tab", () => {
     await still(async () => {
       const { user } = await open({ "quick-sort": { step: LAST, done: false } });
       await waitFor(() => expect(saved()).toEqual({ "quick-sort": { step: LAST, done: true } }));
-      expect(await screen.findAllByRole("img", { name: "Lesson done" })).not.toHaveLength(0);
+      await user.click(screen.getByTestId("topic-name"));
+      expect(within(await screen.findByRole("option", { name: /Quick Sort/ })).getByRole("img", { name: "Lesson done" })).toBeInTheDocument();
+      await user.keyboard("{Escape}");
       expect(screen.getByRole("tab", { name: "Lesson" })).toHaveAttribute("aria-selected", "true");
       await user.click(screen.getByTestId("lesson-quiz"));
       expect(await screen.findAllByTestId("quiz-question")).not.toHaveLength(0);
@@ -151,7 +153,7 @@ describe("Lesson tab", () => {
   it("comparing closes the lesson player, not its progress; the tab ends the comparison", async () => {
     await still(async () => {
       const { user } = await open({ "quick-sort": { step: 2, done: false } });
-      await user.click(screen.getByRole("button", { name: "Compare with…" }));
+      await user.click(screen.getByRole("button", { name: "Compare with" }));
       await user.click(await screen.findByRole("menuitem", { name: "Bubble Sort" }));
       expect(await screen.findByTestId("compare")).toBeInTheDocument();
       expect(screen.queryByTestId("lesson")).toBeNull();
@@ -181,5 +183,48 @@ describe("Lesson tab", () => {
     expect(await screen.findByRole("tab", { name: "Lição" })).toBeInTheDocument();
     expect(title()).toHaveTextContent(LESSON.steps[0]!.title.es);
     expect(screen.getByTestId("lesson-next")).toHaveTextContent(`Próximo: ${LESSON.steps[1]!.short.es}`);
+  });
+});
+
+describe("the list of steps (ADR 0052)", () => {
+  const fake = useFakeApi();
+  const open = async (lesson?: { step: number; done: boolean }) => {
+    if (lesson) await fake().api.setSetting("learn.lessons", { "quick-sort": lesson });
+    const app = renderApp("/learn/sorting/quick-sort?tab=lesson");
+    await screen.findByTestId("lesson");
+    return app;
+  };
+  const step = (k: number) => document.querySelector<HTMLButtonElement>(`[data-lesson-step="${k}"]`)!;
+
+  it("lists every step; one opens directly once it was reached, or when Next would open it", async () => {
+    const { user } = await open({ step: 1, done: false });
+    const list = screen.getByRole("list", { name: "Steps of the lesson" });
+    for (const s of LESSON.steps) expect(within(list).getByText(s.title.en)).toBeInTheDocument();
+    expect(title()).toHaveTextContent(LESSON.steps[1]!.title.en);
+    const asks = LESSON.steps[1]!.predict !== undefined;
+    expect(step(2).disabled).toBe(asks);
+    expect(step(3)).toBeDisabled();
+    await user.click(step(0));
+    expect(title()).toHaveTextContent(LESSON.steps[0]!.title.en);
+    expect(title()).toHaveFocus();
+    expect(step(1)).toBeEnabled();
+    expect(step(2)).toBeDisabled();
+  });
+
+  it("an unanswered question holds the later steps back, as it holds Next", async () => {
+    const { user } = await open({ step: LAST, done: true });
+    await user.click(step(ASK));
+    for (let k = ASK + 1; k <= LAST; k++) expect(step(k)).toBeDisabled();
+    await user.keyboard("1");
+    for (let k = ASK + 1; k <= LAST; k++) expect(step(k)).toBeEnabled();
+  });
+
+  it("the speed and your own input are in the lesson's bar; the input leads to the full run", async () => {
+    const { user } = await open();
+    await user.click(screen.getByRole("button", { name: "Speed: 1×" }));
+    expect(screen.getByRole("button", { name: "Speed: 2×" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Your input" }));
+    expect(await screen.findByRole("dialog", { name: "Your input" })).toBeInTheDocument();
+    expect(screen.getByTestId("canvas-stage")).toBeInTheDocument();
   });
 });

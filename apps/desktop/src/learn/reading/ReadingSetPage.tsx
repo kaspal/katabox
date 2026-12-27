@@ -36,7 +36,7 @@ function Snippet({ code, mark, label }: { code: string; mark: number | null; lab
     <pre
       aria-label={label}
       tabIndex={0}
-      className="overflow-x-auto rounded-md border bg-muted/40 py-2 font-mono text-[13px] leading-6"
+      className="overflow-x-auto rounded-xl border border-card-line bg-accent py-3 font-mono text-sm leading-6"
       data-testid="reading-code"
     >
       {lines.map((l, k) => (
@@ -170,7 +170,7 @@ function Item({
             correct={result.correct}
             action={
               onNext ? (
-                <Button size="sm" onClick={onNext} data-testid="reading-next">
+                <Button onClick={onNext} data-testid="reading-next">
                   {t("reading.next")}
                 </Button>
               ) : (
@@ -181,7 +181,7 @@ function Item({
             {result.output !== null && (
               <div className="mb-1">
                 {t("reading.expectedOutput")}
-                <pre className="mt-1 whitespace-pre-wrap rounded border bg-muted/40 px-2 py-1 font-mono text-[13px] text-foreground">
+                <pre className="mt-1 whitespace-pre-wrap rounded-lg border border-card-line bg-accent px-3 py-2 font-mono text-[13px] text-foreground">
                   {result.output}
                 </pre>
               </div>
@@ -197,11 +197,11 @@ function Item({
         )
       }
     >
-      <p className="text-sm">{item.prompt}</p>
+      <div className="flex flex-col gap-3">
+      <p className="text-[15px]">{item.prompt}</p>
       <ToggleGroup
         type="single"
         variant="outline"
-        size="sm"
         aria-label={t("reading.language")}
         value={lang}
         onValueChange={(v) => v && !done && setLang(v as CodeLang)}
@@ -219,6 +219,7 @@ function Item({
         mark={done ? result.dominant_line : null}
         label={t("reading.codeLabel", { language: t(`languages.${lang}`) })}
       />
+      </div>
     </ExerciseShell>
   );
 }
@@ -240,23 +241,23 @@ export function ReadingSetPage() {
     void navigate({ to: "/learn/reading/$set", params: { set }, search: { item: n }, replace: true });
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-7">
-      <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon" aria-label={t("reading.back")}>
-          <Link to="/learn">
-            <ArrowLeft aria-hidden />
+    <div className="mx-auto flex w-full max-w-[920px] flex-col gap-5 px-8 pt-[22px] pb-7 narrow:px-5 low:gap-3 low:pt-3">
+      <header className="flex items-start gap-4">
+        <Button asChild variant="secondary" size="icon" className="size-[46px]">
+          <Link to="/learn/topics" search={{ read: true }} aria-label={t("reading.back")} title={t("reading.back")}>
+            <ArrowLeft aria-hidden className="size-5" />
           </Link>
         </Button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold">{view.data?.title ?? t("reading.title")}</h1>
+          <h1 className="text-[30px] leading-[1.15] font-[750] tracking-[-0.02em]">{view.data?.title ?? t("reading.title")}</h1>
           {view.data && (
-            <p className="text-sm text-muted-foreground">
-              {view.data.blurb} ·{" "}
-              {t("reading.progress", { solved: solvedIn(set, answers.data), total: items.length })}
-            </p>
+            <>
+              <p className="mt-1.5 text-base text-muted-foreground">{view.data.blurb}</p>
+              <p className="mt-0.5 text-sm text-muted-foreground">{t("reading.progress", { solved: solvedIn(set, answers.data), total: items.length })}</p>
+            </>
           )}
         </div>
-      </div>
+      </header>
       {view.isError && <ErrorNotice error={view.error} onRetry={() => void view.refetch()} />}
       {view.data && items.length > 0 && (
         <Item
@@ -276,11 +277,10 @@ export function ReadingSetPage() {
             return (
               <Button
                 key={it.id}
-                size="sm"
-                variant={k + 1 === index ? "default" : "outline"}
+                variant={k + 1 === index ? "default" : "secondary"}
                 aria-current={k + 1 === index ? "step" : undefined}
                 aria-label={t(solved ? "reading.itemSolved" : "reading.item", { n: k + 1 })}
-                className="h-8 w-8 p-0"
+                className="size-10 p-0"
                 onClick={() => go(k + 1)}
               >
                 {solved ? "✓" : k + 1}

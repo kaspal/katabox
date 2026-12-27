@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderApp } from "@/test/renderApp";
+import { localToday } from "@/lib/today";
 import { apiModule, setFakeApi, useFakeApi } from "@/test/mockApi";
 
 vi.mock("@/lib/api", async () => (await import("@/test/mockApi")).apiModule);
@@ -51,8 +52,9 @@ describe("Learn navigation and home", () => {
     }
     const sorting = grid.querySelector('[data-subject="sorting"]')!;
     expect(sorting.tagName).toBe("A");
-    expect(sorting.getAttribute("href")).toBe("/learn/sorting/bubble-sort");
-    expect(within(sorting as HTMLElement).getByText("3 topics · 0 viewed")).toBeInTheDocument();
+    expect(sorting.getAttribute("href")).toBe("/learn/topics?subject=sorting");
+    expect(within(sorting as HTMLElement).getByText("0/3")).toBeInTheDocument();
+    expect(within(sorting as HTMLElement).getByRole("progressbar", { name: "0 of 3 topics viewed" })).toHaveAttribute("aria-valuemax", "3");
   });
 
   it("searches topics", async () => {
@@ -70,23 +72,29 @@ describe("Learn navigation and home", () => {
     renderApp("/learn");
     const card = await screen.findByTestId("learn-continue");
     expect(within(card).getByText("Quick Sort")).toBeInTheDocument();
-    expect(within(card).getByText("Sorting · step 14 of 41")).toBeInTheDocument();
-    expect(within(card).getByRole("link", { name: "Resume" })).toHaveAttribute("href", "/learn/sorting/quick-sort");
+    // The step of the full run, which is on the Code tab, and its row in the path says it too.
+    expect(within(card).getByRole("link", { name: "Go on from step 14" })).toHaveAttribute("href", "/learn/sorting/quick-sort?tab=code");
+    expect(within(screen.getByTestId("paths")).getByText("You stopped at step 14 of 41")).toBeInTheDocument();
+    await waitFor(() => expect(within(card).getByTestId("showcase")).toHaveAttribute("data-step"));
   });
 
   it("shows learning paths with progress and a link to the next unviewed topic", async () => {
     const fake = setFakeApi();
     await fake.api.setSetting("learn.viewed", ["bubble-sort"]);
-    renderApp("/learn");
+    const { user, history } = renderApp("/learn");
     const paths = await screen.findByTestId("paths");
-    const card = await within(paths).findByText("Start here");
-    const article = card.closest("article")!;
-    expect(within(article).getByText("1 of 3 topics viewed")).toBeInTheDocument();
-    expect(within(article).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
-    expect(within(article).getByRole("link", { name: "Next: Insertion Sort" })).toHaveAttribute(
-      "href",
-      "/learn/sorting/insertion-sort",
-    );
+    expect(within(paths).getByRole("radio", { name: "Start here" })).toBeChecked();
+    expect(within(paths).getByText(/^1 of 3 watched/)).toBeInTheDocument();
+    expect(within(paths).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+    // The next topic not watched yet is in the picture.
+    expect(within(paths).getByRole("button", { name: /Insertion Sort/ })).toHaveAttribute("aria-pressed", "true");
+    const hero = screen.getByTestId("learn-continue");
+    expect(within(hero).getByText("Start here, step 2 of 3")).toBeInTheDocument();
+    expect(within(hero).getByRole("link", { name: "Start the lesson" })).toHaveAttribute("href", "/learn/sorting/insertion-sort");
+    // Another step changes the picture and stays on the page.
+    await user.click(within(paths).getByRole("button", { name: /Quick Sort/ }));
+    expect(screen.getByTestId("learn-continue")).toHaveAttribute("data-topic", "quick-sort");
+    expect(history.location.pathname).toBe("/learn");
   });
 
   it("lists topics in the command palette", async () => {
@@ -113,8 +121,9 @@ describe("Learn topic page", () => {
     const scene = within(screen.getByTestId("canvas-stage")).getByRole("img", { name: /^Values in order: 38, 27, 43/ });
     expect(scene).toBeInTheDocument();
     expect(within(screen.getByTestId("scene-fallback")).getAllByRole("listitem")).toHaveLength(10);
-    expect(screen.getByRole("link", { name: /^Quick Sort/ })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByText("Not stable")).toBeInTheDocument();
+    expect(screen.getByTestId("topic-name")).toHaveTextContent("Sorting, 3 of 3");
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Theory" }));
+    expect(within(await screen.findByTestId("topic-traits")).getByText("Not stable")).toBeInTheDocument();
   });
 
   it("steps forward and back, moving the narration, counters and highlighted line", async () => {
@@ -128,7 +137,7 @@ describe("Learn topic page", () => {
     expect(within(screen.getByTestId("counters")).getByText("comparisons").nextSibling?.textContent).toBe("1");
     current = screen.getByTestId("sample-code").querySelector('[aria-current="step"]')!;
     expect(current.getAttribute("data-line")).toBe("13");
-    await user.click(screen.getByRole("button", { name: "TypeScript" }));
+    await user.click(screen.getByRole("radio", { name: "TypeScript" }));
     current = screen.getByTestId("sample-code").querySelector('[aria-current="step"]')!;
     expect(current.getAttribute("data-line")).toBe("12");
     await user.click(screen.getByRole("button", { name: "Step back" }));
@@ -207,7 +216,11 @@ describe("Learn topic page", () => {
     await user.click(screen.getByRole("button", { name: "Step back" }));
     await user.click(screen.getByRole("button", { name: "Step forward" }));
     await waitFor(() => expect(viewedCalls().at(-1)?.[1]).toEqual(["quick-sort"]));
-    expect(screen.getByRole("img", { name: "Viewed" })).toBeInTheDocument();
+    const days = vi.mocked(fake().api.setSetting).mock.calls.filter(([k]) => k === "learn.watched_on");
+    expect(days.map((c) => c[1])).toEqual([{ "quick-sort": localToday() }]);
+    await user.click(screen.getByTestId("topic-name"));
+    const row = await screen.findByRole("option", { name: /Quick Sort/ });
+    await waitFor(() => expect(within(row).getAllByRole("img")[0]).toHaveAccessibleName("You are here, Watched and solved"));
   });
 
   it("remembers the step when leaving, for Continue", async () => {
@@ -236,7 +249,9 @@ describe("Learn topic page", () => {
 
   it("the Practice tab has the quiz and the linked problems", async () => {
     const { user } = await openQuickSort();
-    await user.click(screen.getByRole("button", { name: "Practice: 2 problems" }));
+    const use = screen.getByTestId("use-it-here");
+    expect(within(use).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/problems/two-sum", "/problems/valid-brackets"]);
+    await user.click(screen.getByRole("tab", { name: "Practice" }));
     const questions = await screen.findAllByTestId("quiz-question");
     expect(questions).toHaveLength(3);
     await user.click(within(questions[0]!).getByRole("button", { name: "21 stays where it is" }));
@@ -251,16 +266,16 @@ describe("Learn topic page", () => {
     ]);
   });
 
-  it("hides the Practice button when a topic has no linked problems, but keeps the quiz tab", async () => {
+  it("leaves out the use-it-here list when a topic has no linked problems, but keeps the quiz tab", async () => {
     renderApp("/learn/sorting/insertion-sort");
     await screen.findByRole("heading", { level: 1, name: "Insertion Sort" });
-    expect(screen.queryByRole("button", { name: /^Practice:/ })).toBeNull();
+    expect(screen.queryByTestId("use-it-here")).toBeNull();
     expect(screen.getByRole("tab", { name: "Practice" })).toBeInTheDocument();
   });
 
   it("compares two sorts side by side on one input, with one player, and never counts as viewing", async () => {
     const { user } = await openQuickSort();
-    await user.click(screen.getByRole("button", { name: "Compare with…" }));
+    await user.click(screen.getByRole("button", { name: "Compare with" }));
     await user.click(await screen.findByRole("menuitem", { name: "Bubble Sort" }));
     const cmp = await screen.findByTestId("compare");
     expect(within(cmp).getByRole("heading", { level: 3, name: "Quick Sort" })).toBeInTheDocument();
@@ -322,15 +337,17 @@ describe("Learn topic page", () => {
 describe("Learn narrow layout", () => {
   useFakeApi();
 
-  it("stacks the panels and folds the picker away", async () => {
+  it("stacks the panels, and the topics open from the name", async () => {
     const original = window.matchMedia;
     window.matchMedia = ((q: string) => ({ ...original(q), matches: q.includes("max-width") })) as typeof window.matchMedia;
     try {
       const { user } = await openQuickSort();
       expect(screen.getByTestId("learn-narrow")).toBeInTheDocument();
       expect(screen.queryByRole("navigation", { name: "Topics" })).toBeNull();
-      await user.click(screen.getByRole("button", { name: "Show topics" }));
-      expect(screen.getByRole("navigation", { name: "Topics" })).toBeInTheDocument();
+      await user.click(screen.getByTestId("topic-name"));
+      expect(within(await screen.findByRole("dialog")).getAllByRole("option")).toHaveLength(3);
+      // No room to keep the list open.
+      expect(screen.queryByRole("button", { name: "Keep the list open" })).toBeNull();
     } finally {
       window.matchMedia = original;
     }

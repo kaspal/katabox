@@ -144,7 +144,7 @@ describe("the stage area", () => {
   it("the Iso / 2D switch turns the camera, also in the middle of a move, and is remembered per topic", async () => {
     await fake().api.setSetting("practice.visualizations", "remember");
     const { user } = await open();
-    expect(stage().view).toBe("2d");
+    await waitFor(() => expect(stage().view).toBe("2d"));
     await user.click(button("Step forward"));
     expect(stage().busy).toBe(true);
     const before = stage();
@@ -248,7 +248,7 @@ describe("the look of the stage", () => {
   it("there is one way to draw: no switch, and no scene is an SVG", async () => {
     await open();
     expect(screen.queryByRole("switch", { name: /graphics/i })).toBeNull();
-    for (const svg of screen.getByTestId("canvas-stage").querySelectorAll("svg")) expect(svg.closest("button, ul")).not.toBeNull();
+    for (const svg of screen.getByTestId("canvas-stage").querySelectorAll("svg")) expect(svg.closest("button, a, ul")).not.toBeNull();
   });
 
   it.each([["theme", "blueprint", "blueprint"], ["ui.contrast", "high", "paper-hc"]])("%s = %s has its own canvas theme", async (key, value, theme) => {
@@ -269,7 +269,7 @@ describe("the look of the stage", () => {
     await fake().api.setSetting("practice.visualizations", "remember");
     const { user } = await open();
     await user.click(button("Step forward"));
-    await user.click(button("Compare with…"));
+    await user.click(button("Compare with"));
     await user.click(await screen.findByRole("menuitem", { name: "Bubble Sort" }));
     const both = within(await screen.findByTestId("compare"));
     expect(screen.queryByTestId("canvas-stage")).toBeNull();

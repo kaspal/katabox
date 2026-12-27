@@ -1431,6 +1431,94 @@ async fn import_rejects_bad_files_and_imports_nothing() {
     b.close().await;
 }
 
+/// The day a topic was watched (`learn.watched_on`): the earlier one stays, a file without it
+/// still imports, and a value of another shape is refused (ADR 0052).
+#[tokio::test]
+async fn import_keeps_the_earlier_day_of_a_watched_topic() {
+    let a = app("watched-a").await;
+    let key = "learn.watched_on";
+    a.set_setting(key, &json!({"lcs": "2026-12-10", "trie": "2026-12-20"}))
+        .await
+        .unwrap();
+    let dir = crate::testutil::temp_dir("watched-file");
+    let file = dir.join("a.kbx.json");
+    a.export_to(&file).await.unwrap();
+    let b = app("watched-b").await;
+    tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+    b.set_setting(key, &json!({"lcs": "2026-12-12", "trie": "2026-12-01"}))
+        .await
+        .unwrap();
+    let p = b.import_preview_from(&file).await.unwrap();
+    assert_eq!(b.import_apply(p.id).await.unwrap().updated, 1);
+    let both = json!({"lcs": "2026-12-10", "trie": "2026-12-01"});
+    assert_eq!(b.get_setting(key).await.unwrap(), Some(both.clone()));
+
+    // An older file knows no days: it imports, and the days stay.
+    let older = app("watched-older").await;
+    older
+        .set_setting("learn.viewed", &json!(["lcs"]))
+        .await
+        .unwrap();
+    let old_file = dir.join("old.kbx.json");
+    older.export_to(&old_file).await.unwrap();
+    assert!(!std::fs::read_to_string(&old_file).unwrap().contains(key));
+    let p = b.import_preview_from(&old_file).await.unwrap();
+    b.import_apply(p.id).await.unwrap();
+    assert_eq!(b.get_setting(key).await.unwrap(), Some(both));
+
+    let bad = std::fs::read_to_string(&file)
+        .unwrap()
+        .replace("2026-12-10", "2026-13-10");
+    std::fs::write(&file, bad).unwrap();
+    assert_eq!(
+        b.import_preview_from(&file).await.unwrap_err().code,
+        AppErrorCode::ImportInvalid
+    );
+    a.close().await;
+    b.close().await;
+    older.close().await;
+}
+
+/// The topics' states over the bundled catalogue: order, day, lesson size, and the path.
+#[tokio::test]
+async fn learn_states_cover_every_topic() {
+    let a = app("states").await;
+    a.set_setting("learn.viewed", &json!(["quick-sort", "bubble-sort"]))
+        .await
+        .unwrap();
+    a.set_setting(
+        "learn.watched_on",
+        &json!({"bubble-sort": "2026-12-26", "lcs": "2026-12-01"}),
+    )
+    .await
+    .unwrap();
+    let states = a.learn_states(Some("stack"), UiLang::En).await.unwrap();
+    let catalog = a.learn_catalog(UiLang::En).await.unwrap();
+    let topics: Vec<_> = catalog.iter().flat_map(|s| &s.topics).collect();
+    assert_eq!(states.len(), topics.len());
+    assert!(states.iter().zip(&topics).all(|(s, t)| s.topic == t.id));
+    assert!(
+        states
+            .iter()
+            .all(|s| s.minutes.is_some() && s.steps > Some(2)),
+        "every topic has a lesson"
+    );
+    let of = |id: &str| states.iter().find(|s| s.topic == id).unwrap();
+    assert_eq!(of("quick-sort").state, TopicProgress::Watched);
+    assert_eq!(
+        (of("quick-sort").order, of("quick-sort").watched_on.clone()),
+        (Some(0), None)
+    );
+    assert_eq!(of("bubble-sort").watched_on.as_deref(), Some("2026-12-26"));
+    // A day without the topic in `learn.viewed` says nothing.
+    assert_eq!(
+        (of("lcs").state, of("lcs").watched_on.clone()),
+        (TopicProgress::ToCome, None)
+    );
+    assert_eq!(of("stack").state, TopicProgress::Next);
+    a.close().await;
+}
+
 #[tokio::test]
 async fn learn_commands_read_the_bundled_topics() {
     let a = app("learn").await;

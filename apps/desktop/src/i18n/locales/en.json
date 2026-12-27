@@ -1317,52 +1317,62 @@
   "learn": {
     "title": "Learn",
     "home": {
-      "heading": "Learn algorithms by watching them work",
-      "intro": "Each topic has the theory, a tested sample in Python and TypeScript, and an animation you can step through.",
       "search_label": "Search topics",
-      "search_placeholder": "Search topics: quick sort, pivot, stable…",
+      "search_placeholder": "Search topics: pivot, shortest path, heap",
       "results": "Search results",
       "no_results": "No topic matches “{{q}}”.",
-      "continue": "Continue",
-      "continue_detail": "{{subject}} · step {{step}} of {{total}}",
-      "resume": "Resume",
-      "subjects": "Subjects",
+      "subjects": "Or pick a subject",
       "topics_one": "{{count}} topic",
       "topics_other": "{{count}} topics",
-      "viewed": "{{count}} viewed",
       "lessons_one": "{{count}} lesson done",
       "lessons_other": "{{count}} lessons done",
       "coming_soon": "Coming soon",
       "progress": "{{viewed}} of {{total}} topics viewed",
       "loading": "Loading topics…",
       "paths": "Learning paths",
-      "path_progress": "{{viewed}} of {{total}} topics viewed",
-      "path_start": "Start: {{topic}}",
-      "path_next": "Next: {{topic}}",
-      "path_again": "Review: {{topic}}"
+      "path_progress": "{{viewed}} of {{total}} watched",
+      "path_next": "Next on this path",
+      "all": "All {{count}} topics",
+      "watched": "{{count}} of {{total}} topics watched",
+      "path": "Your path",
+      "path_step": "{{path}}, step {{step}} of {{total}}",
+      "path_finished": "You watched every topic of this path. Go back to any of them.",
+      "continue_in": "Continue in {{subject}}",
+      "more": "More in {{subject}}",
+      "stopped": "You stopped at step {{step}} of {{total}}",
+      "then": "{{subject}}, then {{problem}}",
+      "all_steps": "All {{count}} steps",
+      "read_line": "{{solved}} of {{total}} reading exercises answered"
     },
     "picker": {
       "label": "Topics",
       "filter": "Filter topics",
-      "viewed": "Viewed",
       "coming_soon": "Coming soon",
-      "show": "Show topics",
-      "hide": "Hide topics"
+      "hide": "Hide",
+      "here": "You are here",
+      "search_all": "Search all {{count}}",
+      "keep": "Keep the list open",
+      "open": "Open this lesson"
     },
     "topic": {
       "not_found": "Topic not found",
       "not_found_body": "This topic is not in the catalogue.",
       "back": "Back to Learn",
-      "practice_one": "Practice: {{count}} problem",
-      "practice_other": "Practice: {{count}} problems",
-      "compare": "Compare with…",
+      "compare": "Compare with",
       "average": "{{cost}} average",
       "stable": "Stable",
       "not_stable": "Not stable",
       "in_place": "In place",
       "not_in_place": "Uses extra space",
       "resize": "Resize panels",
-      "cost": "Cost: {{cost}}"
+      "cost": "Cost: {{cost}}",
+      "traits": "About this topic",
+      "choose": "Choose another topic",
+      "place": "{{subject}}, {{n}} of {{total}}",
+      "prev": "Previous: {{title}}",
+      "next": "Next: {{title}}",
+      "no_prev": "This is the first topic of the subject",
+      "no_next": "This is the last topic of the subject"
     },
     "stage": {
       "label": "Animation",
@@ -2069,7 +2079,9 @@
         "trap": "Trap",
         "cost": "Cost",
         "try": "Your turn"
-      }
+      },
+      "steps": "Steps of the lesson",
+      "read": "Read"
     },
     "code": {
       "language": "Sample language",
@@ -3405,6 +3417,53 @@
       "prefix": "Learn:",
       "more_one": "and {{count}} more",
       "more_other": "and {{count}} more"
+    },
+    "state": {
+      "watched": "Watched",
+      "solved": "Watched and solved",
+      "rusty": "Getting rusty",
+      "next": "Next on your path",
+      "to_come": "Not watched yet",
+      "started": "Started"
+    },
+    "facts": {
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps",
+      "minutes": "{{count}} min",
+      "problems_one": "{{count}} problem uses it",
+      "problems_other": "{{count}} problems use it"
+    },
+    "use": "Then use it here",
+    "go": {
+      "step": "Go on from step {{step}}",
+      "start": "Start the lesson",
+      "again": "Open it again"
+    },
+    "topics": {
+      "title": "All topics",
+      "placeholder": "Type a name, or what it does",
+      "show": "Show",
+      "filter": {
+        "all": "All",
+        "new": "Not watched",
+        "rusty": "Getting rusty",
+        "problems": "With problems"
+      },
+      "empty": {
+        "new": "You watched every topic here.",
+        "rusty": "Nothing here is getting rusty.",
+        "problems": "No topic here has problems yet."
+      },
+      "show_all": "Show all topics here",
+      "groups": "Subjects and paths",
+      "subjects": "Subjects",
+      "read": "Reading exercises",
+      "found": "Results for “{{q}}”",
+      "preview": "Preview",
+      "started": "Started, step {{step}} of {{total}}",
+      "problems_one": "{{count}} problem",
+      "problems_other": "{{count}} problems",
+      "quiz": "Quiz"
     }
   },
   "welcome": {
@@ -3813,7 +3872,7 @@
     }
   },
   "reading": {
-    "heading": "Reading code",
+    "heading": "Read the code",
     "intro": "Short snippets in Python and TypeScript: predict what they print, or how fast they grow.",
     "title": "Reading exercise",
     "back": "Back to Learn",

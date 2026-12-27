@@ -108,7 +108,7 @@ export function InputRow({ def, input, presets, values, error, onPreset, onCusto
                   aria-describedby={error ? errorId : undefined}
                   placeholder={f.text}
                   className={cn(
-                    "h-8 rounded-md border bg-card px-2.5 font-mono text-xs aria-invalid:border-destructive",
+                    "h-9 rounded-md border bg-card px-2.5 font-mono text-[13px] aria-invalid:border-destructive",
                     short ? "w-16" : "w-56",
                   )}
                   data-field={f.key}

@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "KataBox",
-    "devData": "DADOS DE DESENVOLVIMENTO",
+    "devData": "DEV",
     "devDataHint": "Versão de desenvolvimento: o progresso é salvo em uma pasta separada, não nos seus dados reais.",
     "skipToContent": "Pular para o conteúdo principal"
   },
@@ -1317,52 +1317,62 @@
   "learn": {
     "title": "Aprender",
     "home": {
-      "heading": "Aprenda algoritmos vendo-os funcionar",
-      "intro": "Cada tópico tem a teoria, um exemplo testado em Python e TypeScript e uma animação que você pode percorrer passo a passo.",
       "search_label": "Buscar tópicos",
-      "search_placeholder": "Buscar tópicos: quick sort, pivô, estável…",
+      "search_placeholder": "Buscar tópicos: pivô, caminho mais curto",
       "results": "Resultados da busca",
       "no_results": "Nenhum tópico corresponde a “{{q}}”.",
-      "continue": "Continuar",
-      "continue_detail": "{{subject}} · passo {{step}} de {{total}}",
-      "resume": "Retomar",
-      "subjects": "Matérias",
+      "subjects": "Ou escolha uma matéria",
       "topics_one": "{{count}} tópico",
       "topics_other": "{{count}} tópicos",
-      "viewed": "{{count}} vistos",
       "lessons_one": "{{count}} lição concluída",
       "lessons_other": "{{count}} lições concluídas",
       "coming_soon": "Em breve",
       "progress": "{{viewed}} de {{total}} tópicos vistos",
       "loading": "Carregando tópicos…",
       "paths": "Trilhas de aprendizagem",
-      "path_progress": "{{viewed}} de {{total}} tópicos vistos",
-      "path_start": "Começar: {{topic}}",
-      "path_next": "Próximo: {{topic}}",
-      "path_again": "Revisar: {{topic}}"
+      "path_progress": "{{viewed}} de {{total}} vistos",
+      "path_next": "A seguir nesta trilha",
+      "all": "Todos os {{count}} tópicos",
+      "watched": "{{count}} de {{total}} tópicos vistos",
+      "path": "Sua trilha",
+      "path_step": "{{path}}, passo {{step}} de {{total}}",
+      "path_finished": "Você viu todos os tópicos desta trilha. Volte a qualquer um.",
+      "continue_in": "Continue em {{subject}}",
+      "more": "Mais de {{subject}}",
+      "stopped": "Você parou no passo {{step}} de {{total}}",
+      "then": "{{subject}}, depois {{problem}}",
+      "all_steps": "Todos os {{count}} passos",
+      "read_line": "{{solved}} de {{total}} exercícios de leitura respondidos"
     },
     "picker": {
       "label": "Tópicos",
       "filter": "Filtrar tópicos",
-      "viewed": "Visto",
       "coming_soon": "Em breve",
-      "show": "Mostrar tópicos",
-      "hide": "Ocultar tópicos"
+      "hide": "Ocultar",
+      "here": "Você está aqui",
+      "search_all": "Buscar em todos os {{count}}",
+      "keep": "Manter a lista aberta",
+      "open": "Abrir esta lição"
     },
     "topic": {
       "not_found": "Tópico não encontrado",
       "not_found_body": "Este tópico não está no catálogo.",
       "back": "Voltar para Aprender",
-      "practice_one": "Praticar: {{count}} problema",
-      "practice_other": "Praticar: {{count}} problemas",
-      "compare": "Comparar com…",
+      "compare": "Comparar com",
       "average": "{{cost}} em média",
       "stable": "Estável",
       "not_stable": "Não estável",
       "in_place": "No próprio lugar",
       "not_in_place": "Usa espaço extra",
       "resize": "Redimensionar painéis",
-      "cost": "Custo: {{cost}}"
+      "cost": "Custo: {{cost}}",
+      "traits": "Sobre este tópico",
+      "choose": "Escolher outro tópico",
+      "place": "{{subject}}, {{n}} de {{total}}",
+      "prev": "Anterior: {{title}}",
+      "next": "Próximo: {{title}}",
+      "no_prev": "Este é o primeiro tópico da matéria",
+      "no_next": "Este é o último tópico da matéria"
     },
     "stage": {
       "label": "Animação",
@@ -2069,7 +2079,9 @@
         "trap": "Armadilha",
         "cost": "Custo",
         "try": "Sua vez"
-      }
+      },
+      "steps": "Passos da lição",
+      "read": "Lido"
     },
     "code": {
       "language": "Linguagem do exemplo",
@@ -3405,6 +3417,53 @@
       "prefix": "Aprender:",
       "more_one": "e mais {{count}}",
       "more_other": "e mais {{count}}"
+    },
+    "state": {
+      "watched": "Visto",
+      "solved": "Visto e resolvido",
+      "rusty": "Enferrujando",
+      "next": "Próximo na sua trilha",
+      "to_come": "Ainda não visto",
+      "started": "Começado"
+    },
+    "facts": {
+      "steps_one": "{{count}} passo",
+      "steps_other": "{{count}} passos",
+      "minutes": "{{count}} min",
+      "problems_one": "{{count}} problema usa isto",
+      "problems_other": "{{count}} problemas usam isto"
+    },
+    "use": "Depois, use aqui",
+    "go": {
+      "step": "Continue no passo {{step}}",
+      "start": "Começar a lição",
+      "again": "Abrir de novo"
+    },
+    "topics": {
+      "title": "Todos os tópicos",
+      "placeholder": "Digite um nome ou o que faz",
+      "show": "Mostrar",
+      "filter": {
+        "all": "Todos",
+        "new": "Não vistos",
+        "rusty": "Enferrujando",
+        "problems": "Com problemas"
+      },
+      "empty": {
+        "new": "Você já viu todos estes tópicos.",
+        "rusty": "Nada aqui está enferrujando.",
+        "problems": "Nenhum tópico aqui tem problemas ainda."
+      },
+      "show_all": "Mostrar todos estes tópicos",
+      "groups": "Matérias e trilhas",
+      "subjects": "Matérias",
+      "read": "Exercícios de leitura",
+      "found": "Resultados para “{{q}}”",
+      "preview": "Prévia",
+      "started": "Começado, passo {{step}} de {{total}}",
+      "problems_one": "{{count}} problema",
+      "problems_other": "{{count}} problemas",
+      "quiz": "Perguntas"
     }
   },
   "welcome": {
@@ -3813,7 +3872,7 @@
     }
   },
   "reading": {
-    "heading": "Leitura de código",
+    "heading": "Ler código",
     "intro": "Trechos curtos em Python e TypeScript: preveja o que imprimem ou quão rápido crescem.",
     "title": "Exercício de leitura de código",
     "back": "Voltar para Aprender",

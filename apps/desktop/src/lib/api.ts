@@ -98,7 +98,7 @@ import {
   type LanguagesInfo,
   type LearnPath,
   type PatternTopics,
-  type TopicReview,
+  type TopicReview, TopicState,
   LearnSubject,
   type LearnTopicSummary,
   type LearnTopicView,
@@ -153,6 +153,8 @@ export const api = {
     call(commands.getProblem(id, lang)),
   // Learn (ADR 0029)
   learnCatalog: (lang: UiLang): Promise<LearnSubject[]> => call(commands.learnCatalog(lang)),
+  /** Every topic's state (to come, watched, solved, rusty, next), its size and problems. */
+  learnStates: (next: string | null, lang: UiLang): Promise<TopicState[]> => call(commands.learnStates(next, lang)),
   learnPaths: (lang: UiLang): Promise<LearnPath[]> => call(commands.learnPaths(lang)),
   placementProblems: (lang: UiLang): Promise<ProblemSummary[]> => call(commands.placementProblems(lang)),
   finishOnboarding: (placement: string[] | null, lang: UiLang): Promise<ProblemSummary | null> =>
