@@ -29,6 +29,17 @@ export function useDayLabel() {
   };
 }
 
+/** Weeks a month's name needs over the grid. */
+const NAME_WEEKS = 4;
+/** The day whose month is named over each week: where a month starts, and over the first week,
+ * unless the next month starts too soon after it for both names. */
+export function monthWeeks(days: string[]): (string | null)[] {
+  const starts = Array.from({ length: Math.ceil(days.length / 7) }, (_, w) => days.slice(w * 7, w * 7 + 7).find((d) => d.endsWith("-01")) ?? null);
+  if (!starts.slice(0, NAME_WEEKS).some(Boolean)) starts[0] = days[0] ?? null;
+  // The last weeks have no room for a name either.
+  return starts.map((d, w) => (w > starts.length - 2 ? null : d));
+}
+
 export function Heatmap({ days, data }: { days: string[]; data: Map<string, DayActivity> }) {
   const { t, i18n } = useTranslation();
   const label = useDayLabel();
@@ -65,36 +76,31 @@ export function Heatmap({ days, data }: { days: string[]; data: Map<string, DayA
     e.preventDefault();
   };
 
-  // A month label above the week in which that month starts (and the first week).
-  const months = Array.from({ length: weeks }, (_, w) => {
-    const week = days.slice(w * 7, w * 7 + 7);
-    const start = week.find((d) => d.endsWith("-01")) ?? (w === 0 ? week[0] : undefined);
-    return start ? monthFmt.format(dayDate(start)) : null;
-  });
+  const months = monthWeeks(days).map((day) => day && monthFmt.format(dayDate(day)));
 
   return (
-    <div className="space-y-2" data-testid="heatmap">
-      <div className="overflow-x-auto pb-1">
+    <div className="flex flex-1 flex-col gap-2" data-testid="heatmap">
+      <div className="flex flex-1 flex-col">
         <div
           role="grid"
           aria-label={t("progress.heatmap.label")}
           aria-describedby="heatmap-help"
-          className="inline-grid gap-[3px] text-[10px] text-muted-foreground"
-          style={{ gridTemplateColumns: `auto repeat(${weeks}, 11px)`, gridTemplateRows: "auto repeat(7, 11px)" }}
+          className="grid flex-1 gap-[3px] text-[13px] text-muted-foreground"
+          style={{ gridTemplateColumns: `auto repeat(${weeks}, minmax(0, 1fr))`, gridTemplateRows: "auto repeat(7, minmax(15px, 1fr))" }}
           onKeyDown={onKeyDown}
           onMouseLeave={() => setHover(null)}
         >
           {months.map(
             (m, w) =>
               m && (
-                <span key={`m${w}`} aria-hidden className="whitespace-nowrap" style={{ gridColumn: w + 2, gridRow: 1 }}>
+                <span key={`m${w}`} aria-hidden className="w-0 whitespace-nowrap" style={{ gridColumn: w + 2, gridRow: 1 }}>
                   {m}
                 </span>
               ),
           )}
           {Array.from({ length: 7 }, (_, r) => (
             <div role="row" key={r} className="contents">
-              <span aria-hidden className="pr-1 leading-[11px]" style={{ gridColumn: 1, gridRow: r + 2 }}>
+              <span aria-hidden className="self-center pr-2 leading-none" style={{ gridColumn: 1, gridRow: r + 2 }}>
                 {r === 0 || r === 2 || r === 4 ? weekdayFmt.format(dayDate(days[r] ?? days[0])) : ""}
               </span>
               {Array.from({ length: weeks }, (_, w) => {
@@ -116,7 +122,7 @@ export function Heatmap({ days, data }: { days: string[]; data: Map<string, DayA
                     data-day={day}
                     data-level={heatLevel(a.submissions, max)}
                     className={cn(
-                      "rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+                      "rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                       LEVEL_CLASS[heatLevel(a.submissions, max)],
                     )}
                     style={pos}
@@ -130,8 +136,8 @@ export function Heatmap({ days, data }: { days: string[]; data: Map<string, DayA
           ))}
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <p className="min-h-4 text-sm text-foreground" data-testid="heatmap-detail">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted-foreground">
+        <p className="min-h-4 text-[13px] text-foreground" data-testid="heatmap-detail">
           {label(days[shown], data.get(days[shown]) ?? NONE)}
         </p>
         <span className="inline-flex items-center gap-1" aria-hidden>

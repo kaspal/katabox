@@ -436,9 +436,8 @@
   "progress": {
     "title": "Progreso",
     "stats": {
-      "solved": "Problemas resueltos",
-      "activeDays": "Días activos (12 meses)",
-      "submissions": "Envíos (12 meses)"
+      "active_one": "{{count}} día activo",
+      "active_other": "{{count}} días activos"
     },
     "heatmap": {
       "title": "Actividad",
@@ -486,9 +485,53 @@
       "title": "Temas de Aprender vistos",
       "viewed": "{{viewed}} de {{total}} vistos"
     },
-    "mastery": {
-      "title": "Mapa de dominio",
-      "isoLabel": "Mapa de dominio en Iso: {{done}} de {{total}} temas vistos, un cubo por tema"
+    "map": {
+      "title": "Tu mapa",
+      "of": "{{done}} de {{total}}",
+      "learnedLabel": "temas aprendidos",
+      "then": "temas aprendidos entonces",
+      "learned_one": "{{done}} de {{count}} tema aprendido",
+      "learned_other": "{{done}} de {{count}} temas aprendidos",
+      "lens": {
+        "label": "Colorear el mapa por",
+        "know": "Lo que sé",
+        "rusty": "Lo que se oxida",
+        "path": "Mi ruta"
+      },
+      "key": "Qué significan los colores",
+      "state": {
+        "solved": "resuelto",
+        "rusty": "se oxida",
+        "watched": "visto",
+        "next": "siguiente",
+        "to_come": "por ver"
+      },
+      "here": "Estás aquí",
+      "grow": "Verlo crecer",
+      "pause": "Pausa",
+      "first": "Primer tema",
+      "today": "Hoy",
+      "slider": "Cómo se veía tu mapa con el tiempo",
+      "back": "Volver al mapa completo",
+      "open": "Abrir {{place}} en Aprender",
+      "none": "Cada tema que ves hasta el final levanta un edificio aquí.",
+      "toLearn": "Abrir Aprender"
+    },
+    "side": {
+      "solved": "problemas resueltos",
+      "rating": "nivel, estimado",
+      "streak": "Racha diaria",
+      "kataStreak": "Racha de katas",
+      "focus": "Rondas de foco",
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días",
+      "thisWeek": "{{count}} esta semana",
+      "slips": "Dónde fallas",
+      "allSlips": "Todos los errores",
+      "noSlips": "Aún no hay envíos fallidos.",
+      "times_one": "{{count}} vez",
+      "times_other": "{{count}} veces",
+      "hint": "Haz clic en un lugar del mapa para ver sus temas."
     }
   },
   "settings": {

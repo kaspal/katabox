@@ -173,14 +173,15 @@ export function RustyCard({ compact = false }: { compact?: boolean }) {
  * side of the Kata page. */
 export function KatasTab({ onKataPage = false }: { onKataPage?: boolean }) {
   const { t, i18n } = useTranslation();
+  const box = cn("flex min-w-0 flex-col gap-2.5", !onKataPage && "rounded-card border border-card-line bg-card px-6 py-5 shadow-card");
   const overview = useKataOverview();
   if (overview.isPending) return <Skeleton className="h-40 w-full" />;
   if (overview.isError) return <ErrorNotice error={overview.error} />;
   const o = overview.data;
   const dateFmt = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
   return (
-    <div className="flex flex-col gap-6" data-testid="katas-tab">
-      <div className="flex flex-wrap items-center gap-4">
+    <div className={onKataPage ? "flex flex-col gap-6" : "grid items-start gap-4 min-[1180px]:grid-cols-2"} data-testid="katas-tab">
+      <div className={cn("flex flex-wrap items-center gap-4", !onKataPage && "col-span-full")}>
         <span className="inline-flex items-center gap-2 text-base font-semibold" data-testid="kata-streak">
           <Flame aria-hidden className="size-[18px] text-verdict-error" />
           {t("kata.streak", { count: o.streak })}
@@ -194,7 +195,7 @@ export function KatasTab({ onKataPage = false }: { onKataPage?: boolean }) {
           </Button>
         )}
       </div>
-      <section className="flex flex-col gap-2.5">
+      <section className={box}>
         <h3 className="flex items-center gap-2 text-[15px] font-bold">
           <Trophy aria-hidden className="size-4" />
           {t("kata.bestsTitle")}
@@ -233,7 +234,7 @@ export function KatasTab({ onKataPage = false }: { onKataPage?: boolean }) {
           </div>
         )}
       </section>
-      <section className="flex flex-col gap-2.5">
+      <section className={box}>
         <h3 className="flex items-center gap-2 text-[15px] font-bold">
           <Hourglass aria-hidden className="size-4" />
           {t("practice.hub.rusty.title")}
@@ -256,7 +257,7 @@ export function KatasTab({ onKataPage = false }: { onKataPage?: boolean }) {
           </ul>
         )}
       </section>
-      <section className="flex flex-col gap-2.5">
+      <section className={box}>
         <h3 className="text-[15px] font-bold">{t("kata.sessionsTitle")}</h3>
         {o.sessions.length === 0 ? (
           <p className="text-muted-foreground">{t("kata.noSessions")}</p>

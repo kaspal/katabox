@@ -6,10 +6,10 @@ import { useTranslation } from "react-i18next";
 import { CalendarCheck, CalendarDays, Check, ChevronsRight, Download, SkipForward, Undo2 } from "lucide-react";
 import type { PlanItemView, PlanView } from "@/bindings";
 import { ErrorNotice } from "@/components/ErrorNotice";
+import { Card, ProgressStrip } from "@/components/parts";
 import { DifficultyLabel, usePatternLabel } from "@/components/Semantic";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Progress as Bar } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
@@ -29,8 +29,8 @@ function ItemLabel({ item }: { item: PlanItemView }) {
   const { t } = useTranslation();
   if (item.kind === "problem" && item.reference) {
     return (
-      <span className="flex min-w-0 items-center gap-2">
-        <Link to="/problems/$problemId" params={{ problemId: item.reference }} className="truncate font-medium hover:underline">
+      <span className="flex min-w-0 flex-wrap items-center gap-x-3">
+        <Link to="/problems/$problemId" params={{ problemId: item.reference }} className="inline-flex min-h-8 items-center font-semibold hover:underline">
           {item.title ?? item.reference}
         </Link>
         {item.difficulty && <DifficultyLabel difficulty={item.difficulty} />}
@@ -39,9 +39,9 @@ function ItemLabel({ item }: { item: PlanItemView }) {
   }
   if (item.kind === "topic" && item.reference && item.subject) {
     return (
-      <span className="min-w-0 truncate">
+      <span className="min-w-0">
         {t("plan.kind.topic")}:{" "}
-        <Link to="/learn/$subject/$topic" params={{ subject: item.subject, topic: item.reference }} className="font-medium hover:underline">
+        <Link to="/learn/$subject/$topic" params={{ subject: item.subject, topic: item.reference }} className="inline-flex min-h-8 items-center font-semibold hover:underline">
           {item.title ?? item.reference}
         </Link>
       </span>
@@ -49,14 +49,14 @@ function ItemLabel({ item }: { item: PlanItemView }) {
   }
   if (item.kind === "kata") {
     return (
-      <Link to="/kata" className="font-medium hover:underline">
+      <Link to="/kata" className="inline-flex min-h-8 items-center font-semibold hover:underline">
         {t("plan.kind.kata")}
       </Link>
     );
   }
   if (item.kind === "review") {
     return (
-      <Link to="/" className="font-medium hover:underline">
+      <Link to="/practice" className="inline-flex min-h-8 items-center font-semibold hover:underline">
         {t("plan.kind.review")}
       </Link>
     );
@@ -80,7 +80,7 @@ function ItemRow({ plan, item }: { plan: PlanView; item: PlanItemView }) {
   };
   const pending = item.status === "pending";
   return (
-    <li className="flex flex-wrap items-center gap-2 py-1 text-sm" data-testid="plan-item" data-status={item.status}>
+    <li className="flex flex-wrap items-center gap-2 py-1.5" data-testid="plan-item" data-status={item.status}>
       {item.status === "done" ? (
         <Check aria-hidden className="size-4 text-verdict-accepted" />
       ) : item.status === "skipped" ? (
@@ -91,25 +91,25 @@ function ItemRow({ plan, item }: { plan: PlanView; item: PlanItemView }) {
       <span className={cn("min-w-0 flex-1", !pending && "text-muted-foreground")}>
         <ItemLabel item={item} />
       </span>
-      <span className="text-xs tabular-nums text-muted-foreground">{t("plan.minutes", { count: item.minutes })}</span>
+      <span className="text-[13px] tabular-nums text-muted-foreground">{t("plan.minutes", { count: item.minutes })}</span>
       <span className="sr-only">{t(`plan.status.${item.status}` as "plan.status.pending")}</span>
       {pending ? (
         <>
-          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => void act(() => api.setPlanItem(plan.created_at, item.position, "done"))}>
+          <Button size="xs" variant="ghost" onClick={() => void act(() => api.setPlanItem(plan.created_at, item.position, "done"))}>
             <Check aria-hidden />
             {t("plan.done")}
           </Button>
-          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => void act(() => api.setPlanItem(plan.created_at, item.position, "skipped"))}>
+          <Button size="xs" variant="ghost" onClick={() => void act(() => api.setPlanItem(plan.created_at, item.position, "skipped"))}>
             <SkipForward aria-hidden />
             {t("plan.skip")}
           </Button>
-          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => void act(() => api.reschedulePlanItem(plan.created_at, item.position))}>
+          <Button size="xs" variant="ghost" onClick={() => void act(() => api.reschedulePlanItem(plan.created_at, item.position))}>
             <ChevronsRight aria-hidden />
             {t("plan.later")}
           </Button>
         </>
       ) : (
-        <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => void act(() => api.setPlanItem(plan.created_at, item.position, "pending"))}>
+        <Button size="xs" variant="ghost" onClick={() => void act(() => api.setPlanItem(plan.created_at, item.position, "pending"))}>
           <Undo2 aria-hidden />
           {t("plan.undo")}
         </Button>
@@ -224,26 +224,25 @@ export function PlanTab() {
   const byDay = new Map<string, PlanItemView[]>();
   for (const it of p.items) byDay.set(it.day, [...(byDay.get(it.day) ?? []), it]);
   return (
-    <div className="space-y-4" data-testid="plan-tab">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm">
+    <div className="flex flex-col gap-4" data-testid="plan-tab">
+      <Card className="flex flex-wrap items-center gap-x-5 gap-y-3 px-6 py-4">
+        <span className="text-[17px] font-bold">
           {t("plan.range", { from: formatDay(p.start_day, i18n.language), to: formatDay(p.end_day, i18n.language) })}
         </span>
-        <span className="text-sm tabular-nums" data-testid="plan-progress">
+        <span className="text-muted-foreground tabular-nums" data-testid="plan-progress">
           {t("plan.progress", { done: p.done, total: p.total })}
         </span>
-        <Bar value={p.total === 0 ? 0 : (100 * p.done) / p.total} className="w-40" aria-label={t("plan.progressLabel")} />
-        <div className="ml-auto flex gap-2">
-          <Button size="sm" variant="outline" onClick={() => void exportIcs()}>
+        <ProgressStrip value={p.done} total={p.total} className="w-48" label={t("plan.progressLabel")} />
+        <div className="ml-auto flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => void exportIcs()}>
             <Download aria-hidden />
             {t("plan.ics.export")}
           </Button>
-          <Button size="sm" variant="outline" onClick={() => setMaking(true)}>
+          <Button variant="secondary" onClick={() => setMaking(true)}>
             <CalendarDays aria-hidden />
             {t("plan.new")}
           </Button>
           <Button
-            size="sm"
             variant="ghost"
             onClick={async () => {
               await api.archivePlan(p.created_at);
@@ -253,24 +252,24 @@ export function PlanTab() {
             {t("plan.archive")}
           </Button>
         </div>
-      </div>
-      {p.left_over > 0 && <p className="text-sm text-muted-foreground">{t("plan.leftOver", { count: p.left_over })}</p>}
+      </Card>
+      {p.left_over > 0 && <p className="text-muted-foreground">{t("plan.leftOver", { count: p.left_over })}</p>}
       {error !== null && <ErrorNotice error={error} />}
       {notice && (
-        <p role="status" className="text-sm">
+        <p role="status">
           {notice}
         </p>
       )}
-      <ol className="space-y-3">
+      <ol className="grid gap-4 min-[1180px]:grid-cols-2">
         {[...byDay.entries()].map(([day, items]) => (
-          <li key={day} className="rounded-lg border bg-card px-4 py-2">
-            <h3 className="text-sm font-semibold">
+          <li key={day} className="rounded-card border border-card-line bg-card px-6 py-4 shadow-card">
+            <h3 className="mb-1 text-[15px] font-bold">
               {formatDay(day, i18n.language)}
-              <span className="ml-2 text-xs font-normal text-muted-foreground">
+              <span className="ml-2.5 text-[13px] font-normal text-muted-foreground">
                 {t("plan.minutes", { count: items.reduce((s, i) => s + i.minutes, 0) })}
               </span>
             </h3>
-            <ul className="divide-y">
+            <ul className="divide-y divide-border">
               {items.map((i) => (
                 <ItemRow key={i.position} plan={p} item={i} />
               ))}
@@ -312,13 +311,13 @@ function PlanForm({ onDone, canCancel }: { onDone: () => void; canCancel: boolea
     }
   };
   return (
-    <section className="max-w-2xl space-y-4 rounded-lg border bg-card p-5" data-testid="plan-form">
-      <h2 className="font-semibold">{t("plan.formTitle")}</h2>
-      <p className="text-sm text-muted-foreground">{t("plan.formIntro")}</p>
-      <div className="grid grid-cols-[160px_1fr] items-center gap-3 text-sm">
+    <Card className="flex max-w-3xl flex-col gap-4 px-7 py-6" data-testid="plan-form">
+      <h2 className="text-[20px] font-bold">{t("plan.formTitle")}</h2>
+      <p className="text-muted-foreground">{t("plan.formIntro")}</p>
+      <div className="grid grid-cols-[180px_1fr] items-center gap-3.5">
         <span className="text-muted-foreground">{t("plan.weeks")}</span>
         <Select value={weeks} onValueChange={setWeeks}>
-          <SelectTrigger size="sm" className="w-40" aria-label={t("plan.weeks")}>
+          <SelectTrigger className="h-10 w-48" aria-label={t("plan.weeks")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -331,7 +330,7 @@ function PlanForm({ onDone, canCancel }: { onDone: () => void; canCancel: boolea
         </Select>
         <span className="text-muted-foreground">{t("plan.perDay")}</span>
         <Select value={minutes} onValueChange={setMinutes}>
-          <SelectTrigger size="sm" className="w-40" aria-label={t("plan.perDay")}>
+          <SelectTrigger className="h-10 w-48" aria-label={t("plan.perDay")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -344,14 +343,14 @@ function PlanForm({ onDone, canCancel }: { onDone: () => void; canCancel: boolea
         </Select>
         <span className="self-start text-muted-foreground">{t("plan.goal")}</span>
         <div className="space-y-2">
-          <label className="flex items-center gap-2">
+          <label className="flex min-h-8 items-center gap-2.5" data-small-ok>
             <Checkbox checked={all} onCheckedChange={(on) => setAll(on === true)} aria-label={t("plan.allPatterns")} />
             {t("plan.allPatterns")}
           </label>
           {!all && (
-            <div className="grid max-h-56 grid-cols-2 gap-1 overflow-auto rounded-md border p-2">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 rounded-xl border border-card-line bg-accent px-4 py-2 min-[1000px]:grid-cols-3">
               {(patterns.data ?? []).map((p) => (
-                <label key={p.pattern} className="flex items-center gap-2 text-xs">
+                <label key={p.pattern} className="flex min-h-8 items-center gap-2.5" data-small-ok>
                   <Checkbox
                     aria-label={patternLabel(p.pattern)}
                     checked={picked.includes(p.pattern)}
@@ -377,6 +376,6 @@ function PlanForm({ onDone, canCancel }: { onDone: () => void; canCancel: boolea
           </Button>
         )}
       </div>
-    </section>
+    </Card>
   );
 }

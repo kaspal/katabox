@@ -50,9 +50,8 @@ describe("Study plans and ratings (expansion M2)", () => {
       ],
     };
     renderApp("/progress?tab=overview");
-    const overall = await screen.findByTestId("overall-rating");
-    await waitFor(() => expect(within(overall).getByTestId("rating")).toHaveTextContent("1,312est."));
-    expect(within(overall).getByRole("img", { name: "Rating trend from 1210 to 1312" })).toBeInTheDocument();
+    await waitFor(() => expect(within(screen.getByTestId("overall-rating")).getByTestId("rating")).toHaveTextContent("1,312skill rating, est."));
+    expect(within(screen.getByTestId("overall-rating")).getByRole("img", { name: "Rating trend from 1210 to 1312" })).toBeInTheDocument();
   });
 
   it("speaks Spanish", async () => {
