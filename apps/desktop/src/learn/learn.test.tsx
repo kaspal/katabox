@@ -137,7 +137,7 @@ describe("Learn topic page", () => {
     expect(within(screen.getByTestId("counters")).getByText("comparisons").nextSibling?.textContent).toBe("1");
     current = screen.getByTestId("sample-code").querySelector('[aria-current="step"]')!;
     expect(current.getAttribute("data-line")).toBe("13");
-    await user.click(screen.getByRole("button", { name: "TypeScript" }));
+    await user.click(screen.getByRole("radio", { name: "TypeScript" }));
     current = screen.getByTestId("sample-code").querySelector('[aria-current="step"]')!;
     expect(current.getAttribute("data-line")).toBe("12");
     await user.click(screen.getByRole("button", { name: "Step back" }));

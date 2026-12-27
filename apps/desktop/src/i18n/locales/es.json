@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "KataBox",
-    "devData": "DATOS DE DESARROLLO",
+    "devData": "DEV",
     "devDataHint": "Versión de desarrollo: el progreso se guarda en una carpeta aparte, no en tus datos reales.",
     "skipToContent": "Saltar al contenido principal"
   },
@@ -1481,7 +1481,7 @@
       "rows": {
         "prefix": "Sumas prefijas",
         "buffer": "Búfer de mezcla",
-        "storage": "Almacenamiento nuevo",
+        "storage": "Almacén nuevo",
         "answer": "Siguiente mayor",
         "stack": "Pila",
         "queue": "Cola",

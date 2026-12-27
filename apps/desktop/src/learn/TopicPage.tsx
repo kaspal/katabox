@@ -348,22 +348,22 @@ function TopicView({
           <LessonTab
             lesson={lesson}
             player={teacher}
-            reached={lessonProgress?.done ? lesson.steps.length - 1 : (lessonProgress?.step ?? 0)}
+            reached={lessonProgress?.done ? lesson.steps.length : (lessonProgress?.step ?? 0)}
             problems={problems}
             onFullRun={() => setTab("code")}
             onQuiz={() => setTab("practice")}
           />
         </TabsContent>
       )}
-      <TabsContent value="theory" className="min-h-0 flex-1 overflow-auto">
+      <TabsContent value="theory" className="relative min-h-0 flex-1 overflow-auto">
         <TopicTraits topic={topic} className="px-5 pt-1" />
         <TheoryTab theory={topic.theory} />
       </TabsContent>
-      <TabsContent value="code" className="min-h-0 flex-1 overflow-auto">
+      <TabsContent value="code" className="relative min-h-0 flex-1 overflow-auto">
         <CodeTab samples={topic.samples} step={step} def={def} lang={lang} onLang={setLang} />
         <UseItHere problems={problems} className="px-4 pb-4" />
       </TabsContent>
-      <TabsContent value="practice" className="min-h-0 flex-1 overflow-auto">
+      <TabsContent value="practice" className="relative min-h-0 flex-1 overflow-auto">
         <PracticeTab quiz={topic.quiz} problems={problems} reading={readingLinks.data ?? []} topic={topic.id} input={topic.default_input} view={view} />
       </TabsContent>
     </Tabs>
@@ -417,4 +417,4 @@ function TopicView({
 const FLOATING = cn("inline-flex h-[46px] flex-none items-center gap-2 rounded-lg px-4 text-sm font-semibold hover:bg-chip low:h-10 low:px-3", FLOAT);
 
 /** Four equal tabs across the card. */
-const PaneTab = (p: { value: string; children: React.ReactNode }) => <TabsTrigger {...p} className="h-[42px] min-w-0 flex-1 rounded-lg px-1.5 low:h-9" />;
+const PaneTab = (p: { value: string; children: React.ReactNode }) => <TabsTrigger {...p} className="h-[42px] min-w-0 flex-auto rounded-lg px-1 text-sm narrow:text-[13px] low:h-9" />;

@@ -25,7 +25,7 @@ pub fn parse_watched(v: &Value) -> Option<BTreeMap<String, Day>> {
                 && topic
                     .bytes()
                     .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
-            Some((topic, day.parse::<Day>().ok()?)).filter(|_| slug)
+            slug.then_some((topic, day.parse::<Day>().ok()?))
         })
         .collect()
 }

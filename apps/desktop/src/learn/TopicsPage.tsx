@@ -33,7 +33,7 @@ function Group({ on, name, count, total, bar = true, onClick, soon }: { on: bool
   return (
     <button type="button" aria-pressed={on} onClick={onClick} className={cn("flex min-h-11 w-full flex-none items-center gap-2 rounded-[13px] px-3 py-1 text-left text-sm font-semibold transition-colors low:min-h-9", on ? "bg-accent-soft text-selected-foreground" : "hover:bg-accent")}>
       <span className="min-w-0 flex-1 leading-tight">{name}</span>
-      {bar && <ProgressStrip value={count} total={total} className="h-1.5 w-6 flex-none" />}
+      {bar && <ProgressStrip value={count} total={total} className="h-1.5 w-6 flex-none narrow:hidden" />}
       <span className="min-w-9 flex-none text-right font-mono text-[13px] font-normal text-muted-foreground">
         {count}/{total}
       </span>

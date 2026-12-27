@@ -77,19 +77,19 @@ function Hero({ topic, subject, kind, go, input, hold, states }: { topic: LearnT
   return (
     <Card aria-label={topic.title} className="relative min-h-[380px] flex-1 overflow-hidden rounded-[30px]" data-testid="learn-continue" data-topic={topic.id}>
       <Showcase topic={topic.id} input={input} frame={go.tab === "code" ? go.step - 1 : undefined} hold={hold} className="absolute inset-0">
-        <div data-keep className="absolute bottom-[34px] left-[38px] flex w-[min(410px,44%)] flex-col items-start low:bottom-6 low:left-6">
+        <div data-side className="absolute inset-y-0 left-0 flex w-[min(462px,46%)] flex-col items-start justify-end pb-[34px] pl-[38px] low:pb-6 low:pl-6">
           <p className="mb-2 text-[15.5px] font-semibold text-link">{kind}</p>
           <h2 className="text-[clamp(26px,2.6vw,41px)] leading-[1.06] font-[780] tracking-[-0.028em]">{topic.title}</h2>
-          <p className="mt-3 text-[16.5px] leading-normal text-muted-foreground low:text-[15px]">{full ? blurbOf(full.theory) : "\u00a0"}</p>
+          <p className="mt-3 text-[16.5px] leading-normal text-muted-foreground narrow:text-[15px]">{full ? blurbOf(full.theory) : "\u00a0"}</p>
           <p className="mt-3 mb-5 font-mono text-sm">{facts({ cost: full?.complexity.average, problems: topic.problems.length, minutes: states.get(topic.id)?.minutes }) || "\u00a0"}</p>
           <div className="flex flex-wrap gap-2.5">
-            <Button asChild size="lg" className="h-[54px] px-7 text-base">
+            <Button asChild size="lg" className="h-[54px] px-7 text-base narrow:h-11 narrow:px-4">
               <TopicLink topic={topic} tab={go.tab}>
                 <Play aria-hidden className="size-[18px]" />
                 {label(go)}
               </TopicLink>
             </Button>
-            <Button asChild variant="secondary" size="lg" className="h-[54px]">
+            <Button asChild variant="secondary" size="lg" className="h-[54px] narrow:h-11 narrow:px-4">
               <Link to="/learn/topics" search={{ subject: subject.id }}>
                 {t("learn.home.more", { subject: subject.name })}
               </Link>
@@ -111,22 +111,25 @@ function PathBox({ progress, paths, onPath, states, subjectOf, chosen, onChoose,
   const first = ids.findIndex((id) => !isWatched(states, id));
   const from = first === -1 ? 0 : Math.max(0, Math.min(first, ids.length - PATH_ROWS));
   return (
-    <Card as="aside" aria-label={t("learn.home.path")} className="flex w-[424px] flex-none flex-col gap-3.5 p-[18px] pb-4 max-xl:w-[360px] narrow:w-full" data-testid="paths" data-path={progress.path.id}>
-      <Segmented label={t("learn.home.paths")} value={progress.path.id} options={paths.map((p) => ({ value: p.id, label: p.title }))} onChange={onPath} className="w-full [&>button]:h-[42px] [&>button]:px-1.5 [&>button]:text-[13.5px]" />
+    <Card as="aside" aria-label={t("learn.home.path")} className="flex w-[424px] flex-none flex-col gap-3 p-[18px] pb-4 max-xl:w-[360px] narrow:w-full" data-testid="paths" data-path={progress.path.id}>
+      <Segmented label={t("learn.home.paths")} value={progress.path.id} options={paths.map((p) => ({ value: p.id, label: p.title }))} onChange={onPath} className="w-full [&>button]:h-[42px] [&>button]:px-1.5 [&>button]:text-[13.5px] [&>button]:leading-tight [&>button]:whitespace-normal" />
       <div className="px-1.5">
         <StateStrip topics={ids} states={states} next={ids[first]} label={t("learn.home.progress", { viewed: done, total: ids.length })} />
         <p className="mt-2 text-[13.5px] text-muted-foreground">
-          {t("learn.home.path_progress", { viewed: done, total: ids.length })}. {first === -1 ? t("learn.home.path_finished") : progress.path.blurb}
+          {t("learn.home.path_progress", { viewed: done, total: ids.length })}. {first === -1 ? t("learn.home.path_finished") : progress.path.blurb}{" "}
+          <Link to="/learn/topics" search={{ path: progress.path.id }} className="font-semibold whitespace-nowrap text-link hover:underline">
+            {t("learn.home.all_steps", { count: ids.length })}
+          </Link>
         </p>
       </div>
-      <ol aria-label={t("learn.home.path_next")} className="flex flex-col gap-1.5">
+      <ol aria-label={t("learn.home.path_next")} className="flex flex-col gap-0.5">
         {topics.slice(from, from + PATH_ROWS).map((tp, k) => {
           const on = tp.id === chosen, go = goOn(tp.id), step = progress.steps[from + k]!;
           const problem = step.nextUnsolved?.title;
           const subject = subjectOf(tp.id)?.name ?? "";
           return (
             <li key={tp.id}>
-              <button type="button" aria-pressed={on} onClick={() => onChoose({ topic: tp.id, subject: tp.subject })} className={cn("flex min-h-[54px] w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors", on ? "bg-accent-soft" : "hover:bg-accent")} data-step-topic={tp.id}>
+              <button type="button" aria-pressed={on} onClick={() => onChoose({ topic: tp.id, subject: tp.subject })} className={cn("flex min-h-[54px] w-full items-center gap-3 rounded-xl px-2 py-1 text-left transition-colors", on ? "bg-accent-soft" : "hover:bg-accent")} data-step-topic={tp.id}>
                 <span className={cn("flex size-10 flex-none items-center justify-center rounded-lg text-sm font-bold", on ? "bg-primary text-primary-foreground" : "bg-chip")}>{from + k + 1}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] leading-snug font-semibold">{tp.title}</span>
@@ -138,9 +141,6 @@ function PathBox({ progress, paths, onPath, states, subjectOf, chosen, onChoose,
           );
         })}
       </ol>
-      <Link to="/learn/topics" search={{ path: progress.path.id }} className="mt-auto flex min-h-8 items-center self-start px-1.5 font-semibold text-link hover:underline">
-        {t("learn.home.all_steps", { count: ids.length })}
-      </Link>
     </Card>
   );
 }
@@ -150,7 +150,7 @@ function SubjectCard({ s, states, playing, onHover }: { s: LearnSubject; states:
   const ids = s.topics.map((x) => x.id), seen = watchedOf(states, ids);
   const body = (
     <>
-      <span className="block min-h-[104px] flex-1">
+      <span className="block min-h-[88px] flex-1">
         <Suspense>
           <SubjectArt subject={s.id} playing={playing} className="size-full" />
         </Suspense>
@@ -164,7 +164,7 @@ function SubjectCard({ s, states, playing, onHover }: { s: LearnSubject; states:
       </span>
     </>
   );
-  const cls = "flex h-full min-h-[168px] flex-col overflow-hidden rounded-card border border-card-line bg-card shadow-card";
+  const cls = "flex h-full min-h-[160px] flex-col overflow-hidden rounded-card border border-card-line bg-card shadow-card";
   if (ids.length === 0)
     return (
       <div className={cn(cls, "opacity-75")} data-subject={s.id} data-coming-soon>
@@ -224,6 +224,7 @@ export function LearnHome() {
 
   return (
     <Page
+      className="gap-4 pb-5"
       title={t("learn.title")}
       actions={
         <>
@@ -247,7 +248,7 @@ export function LearnHome() {
         />
       )}
       {ready && shown && subject ? (
-        <div className="flex min-h-[482px] flex-none gap-[18px] narrow:min-h-0 narrow:flex-col min-[2200px]:min-h-[640px]">
+        <div className="flex min-h-[478px] flex-none gap-[18px] narrow:min-h-0 narrow:flex-col min-[2200px]:min-h-[640px]">
           <Hero
             topic={shown}
             subject={subject}

@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "KataBox",
-    "devData": "DADOS DE DESENVOLVIMENTO",
+    "devData": "DEV",
     "devDataHint": "Versão de desenvolvimento: o progresso é salvo em uma pasta separada, não nos seus dados reais.",
     "skipToContent": "Pular para o conteúdo principal"
   },

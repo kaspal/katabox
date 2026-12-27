@@ -43,6 +43,8 @@ describe("path progress", () => {
     // t1's only problem is solved, so it needs the topic viewed: no next problem.
     expect(g.nextProblem).toBeNull();
     expect(g.nextTopic?.id).toBe("t1");
+    // Each step knows its own next problem (Learn's path shows it).
+    expect(g.steps.map((s) => s.nextUnsolved?.id ?? null)).toEqual([null, null, null, "p-t3"]);
     // The session looks further: t3's problem.
     expect(g.upcomingProblem?.id).toBe("p-t3");
   });

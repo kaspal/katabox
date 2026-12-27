@@ -298,7 +298,7 @@ export function TopicScene({ def, steps, index, theme, view, onView, pace, quick
                 <dl className="flex flex-wrap gap-2.5 low:gap-1.5" data-testid="counters">
                   {def.counters.map((c) => (
                     <div key={c.label} className={cn("min-w-24 rounded-xl px-[18px] pt-2 pb-2.5 low:min-w-0 low:px-3 low:py-1", FLOAT)}>
-                      <dt className="text-[13px] text-muted-foreground">{t(`learn.stage.counter.${c.label}`)}</dt>
+                      <dt className="text-[13px] text-muted-foreground first-letter:uppercase">{t(`learn.stage.counter.${c.label}`)}</dt>
                       <dd className="font-mono text-[23px] leading-tight font-bold tabular-nums low:text-lg" style={{ minWidth: `${digits}ch` }}>{step.counters[c.slot]}</dd>
                     </div>
                   ))}

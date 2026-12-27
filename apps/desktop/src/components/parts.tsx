@@ -140,7 +140,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           data-testid={o.testId}
           className={cn(
-            "inline-flex h-9 min-w-10 flex-1 items-center justify-center gap-2 rounded-md px-3 text-sm font-bold whitespace-nowrap transition-colors",
+            "inline-flex h-9 min-w-10 flex-auto items-center justify-center gap-2 rounded-md px-3 text-sm font-bold whitespace-nowrap transition-colors",
             o.value === value ? "bg-pick text-pick-foreground" : "hover:bg-chip",
           )}
         >

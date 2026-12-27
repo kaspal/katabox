@@ -42,20 +42,20 @@ export function ExerciseShell({
       aria-labelledby={titleId}
       data-testid={testId ?? "exercise"}
       data-kind={kind}
-      className="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground"
+      className="flex flex-col gap-4 rounded-card border border-card-line bg-card p-6 text-card-foreground shadow-card narrow:p-4"
     >
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-chip px-2.5 py-1 text-[13px] font-medium text-muted-foreground">
           <span aria-hidden className="[&>svg]:size-3.5">
             {icon}
           </span>
           {t(`exercise.kind.${kind}`)}
         </span>
-        <h2 id={titleId} className="min-w-0 flex-1 truncate text-base font-semibold">
+        <h2 id={titleId} className="min-w-0 flex-1 text-[17px] font-bold">
           {title}
         </h2>
         {position && (
-          <span className="text-xs text-muted-foreground tabular-nums" data-testid="exercise-position">
+          <span className="text-[13px] text-muted-foreground tabular-nums" data-testid="exercise-position">
             {t("exercise.position", { index: position.index, total: position.total })}
           </span>
         )}
@@ -124,8 +124,8 @@ export function ChoiceAnswer({
             onKeyDown={(e) => move(e, i)}
             onClick={() => onPick(i)}
             className={cn(
-              "flex min-h-9 items-center gap-2 rounded-md border px-3 py-1.5 text-left text-sm transition-colors hover:bg-accent disabled:opacity-60 motion-reduce:transition-none",
-              chosen && !marked && "border-primary",
+              "flex min-h-11 items-center gap-2 rounded-lg border bg-accent px-3.5 py-2 text-left text-sm transition-colors hover:bg-chip disabled:opacity-60 motion-reduce:transition-none",
+              chosen && !marked && "border-primary bg-accent-soft",
               right && "border-verdict-accepted",
               marked && !right && "border-verdict-wrong",
             )}
@@ -163,7 +163,7 @@ export function TextAnswer({
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs font-medium text-muted-foreground">
+      <label htmlFor={id} className="text-[13px] font-medium text-muted-foreground">
         {label}
       </label>
       {multiline ? (
@@ -180,7 +180,7 @@ export function TextAnswer({
               onSubmit();
             }
           }}
-          className="rounded-md border bg-background px-3 py-2 font-mono text-sm"
+          className="rounded-lg border bg-background px-3 py-2 font-mono text-sm"
         />
       ) : (
         <Input
@@ -217,7 +217,7 @@ export function ExerciseFeedback({
   const { t } = useTranslation();
   const Icon = correct ? CircleCheck : CircleX;
   return (
-    <div role="status" data-testid="exercise-feedback" data-correct={correct} className="rounded-md border p-3 text-sm">
+    <div role="status" data-testid="exercise-feedback" data-correct={correct} className="rounded-xl border border-card-line bg-accent p-4 text-sm">
       <p className={cn("flex items-center gap-1.5 font-semibold", correct ? "text-verdict-accepted" : "text-verdict-wrong")}>
         <Icon aria-hidden className="size-4" />
         {title ?? (correct ? t("exercise.correct") : t("exercise.incorrect"))}
@@ -232,7 +232,7 @@ export function ExerciseFeedback({
 export function CheckButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
   const { t } = useTranslation();
   return (
-    <Button size="sm" onClick={onClick} disabled={disabled}>
+    <Button onClick={onClick} disabled={disabled}>
       {t("exercise.check")}
     </Button>
   );

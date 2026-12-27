@@ -6,7 +6,41 @@ import type { Scene } from "./common";
 /** The arrangement of a scene for a stage of this size: the wide one where it shows clearly
  * larger. Judged over both views, so switching the view never moves things about. */
 export function sceneFor(scene: Scene, view: Viewport, keepOut: readonly Rect[]): Scene {
-  return readable(arranged(scene, view, keepOut), view, keepOut);
+  return readable(lifted(arranged(scene, view, keepOut), view, keepOut), view, keepOut);
+}
+
+/** The names of rows stand left of a scene and its own name may stand under it, in the room
+ * the scene asks for (`shot.room`). The stage keeps the solids clear of the counters at the
+ * bottom left; this lifts the scene a little more where those names would lie under them. */
+const LIFT = 6, MOST_LIFT = 72;
+function lifted(scene: Scene, view: Viewport, keepOut: readonly Rect[]): Scene {
+  const { shot } = scene, low = keepOut.filter((k) => k.y + k.h / 2 > view.h / 2);
+  if (!view.w || low.length === 0) return scene;
+  // Only where the scene stands square to the reader is its room a rectangle.
+  const views = [0, 1].filter((v) => v === 1 || (!shot.only2d && shot.yaw === 0));
+  const at = (s: Shot, v: number) => fit(s, boxesOf(s), undefined, { ...view, pad: padsFor(s, view, keepOut, v) }, v);
+  const covered = (s: Shot) =>
+    views.some((v) => {
+      const cam = at(s, v);
+      return boxesOf(s).some((b) => {
+        const xs: number[] = [], ys: number[] = [];
+        for (let q = 0; q < 8; q++) {
+          const [x, y] = cam.project(b[q & 1]!, b[2 + ((q >> 1) & 1)]!, b[4 + ((q >> 2) & 1)]!);
+          xs.push(x);
+          ys.push(y);
+        }
+        const x0 = Math.min(...xs) - shot.room[3], x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys) + shot.room[2];
+        return low.some((k) => Math.min(x1, k.x + k.w) - Math.max(x0, k.x) > 1 && Math.min(y1, k.y + k.h) - Math.max(y0, k.y) > 1);
+      });
+    });
+  const whole = (s: Shot) => views.every((v) => at(s, v).whole);
+  if (!covered(shot) || !whole(shot)) return scene;
+  for (let up = LIFT; up <= MOST_LIFT; up += LIFT) {
+    const next: Shot = { ...shot, room: [shot.room[0], shot.room[1], shot.room[2] + up, shot.room[3]] };
+    if (!whole(next)) break;
+    if (!covered(next)) return { ...scene, shot: next };
+  }
+  return scene;
 }
 
 function arranged(scene: Scene, view: Viewport, keepOut: readonly Rect[]): Scene {
