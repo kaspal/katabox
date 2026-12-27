@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { CalendarCheck, CalendarDays, Check, ChevronsRight, Download, SkipForward, Undo2 } from "lucide-react";
+import { CalendarDays, Check, ChevronsRight, Download, SkipForward, Undo2 } from "lucide-react";
 import type { PlanItemView, PlanView } from "@/bindings";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { Card, ProgressStrip } from "@/components/parts";
@@ -18,7 +18,6 @@ import { usePatterns } from "@/lib/practice";
 import { usePrefs } from "@/lib/prefs";
 import { useToday } from "@/lib/today";
 import { cn } from "@/lib/utils";
-import { CompactCard, HomeCard } from "@/practice/HomeCards";
 import { formatDay } from "@/practice/shared";
 
 const WEEKS = [1, 2, 4, 6, 8, 12] as const;
@@ -116,77 +115,6 @@ function ItemRow({ plan, item }: { plan: PlanView; item: PlanItemView }) {
       )}
       {error !== null && <ErrorNotice error={error} />}
     </li>
-  );
-}
-
-/** Home: today's part of the active plan (and anything overdue). */
-export function PlanCard({ compact = false }: { compact?: boolean }) {
-  const { t } = useTranslation();
-  const today = useToday();
-  const plan = usePlan();
-  if (compact) {
-    const items = plan.data ? todayItems(plan.data, today).filter((i) => i.status === "pending") : [];
-    return (
-      <CompactCard
-        title={t("plan.card")}
-        icon={<CalendarCheck aria-hidden className="size-5" />}
-        testId="plan-card"
-        busy={plan.isPending}
-        error={plan.error}
-        line={
-          !plan.data
-            ? t("home.fresh.planNone")
-            : items.length === 0
-              ? t("home.fresh.planNothing")
-              : t("home.fresh.planToday", { count: items.length })
-        }
-        action={
-          <Button asChild size="sm" variant="outline">
-            <Link to="/progress" search={{ tab: "plan" }}>
-              {t("home.fresh.planOpen")}
-            </Link>
-          </Button>
-        }
-      />
-    );
-  }
-  return (
-    <HomeCard title={t("plan.card")} icon={<CalendarCheck aria-hidden className="size-4" />} testId="plan-card">
-      {plan.isPending ? (
-        <Skeleton className="h-16 w-full" />
-      ) : plan.isError ? (
-        <ErrorNotice error={plan.error} />
-      ) : !plan.data ? (
-        <>
-          <p className="text-sm text-muted-foreground">{t("plan.none")}</p>
-          <Button asChild size="sm" variant="outline" className="self-start">
-            <Link to="/progress" search={{ tab: "plan" }}>
-              {t("plan.make")}
-            </Link>
-          </Button>
-        </>
-      ) : (
-        <TodayList plan={plan.data} today={today} />
-      )}
-    </HomeCard>
-  );
-}
-
-/** Today's items, plus earlier ones still pending. */
-function todayItems(plan: PlanView, today: string) {
-  return plan.items.filter((i) => i.day === today || (i.day < today && i.status === "pending"));
-}
-
-function TodayList({ plan, today }: { plan: PlanView; today: string }) {
-  const { t } = useTranslation();
-  const items = todayItems(plan, today);
-  if (items.length === 0) return <p className="text-sm text-muted-foreground">{t("plan.nothingToday")}</p>;
-  return (
-    <ul className="divide-y" data-testid="plan-today">
-      {items.map((i) => (
-        <ItemRow key={i.position} plan={plan} item={i} />
-      ))}
-    </ul>
   );
 }
 

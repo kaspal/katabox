@@ -20,13 +20,14 @@ describe("Home", () => {
   useFakeApi();
   afterEach(() => document.documentElement.classList.remove("reduce-motion"));
 
-  it("shows the solved rings with counts per difficulty", async () => {
+  it("shows what is solved, with counts per difficulty", async () => {
     renderApp("/");
-    expect(await screen.findByTestId("solved-easy")).toHaveTextContent("1 of 2");
-    expect(screen.getByTestId("solved-medium")).toHaveTextContent("0 of 1");
-    expect(screen.getByTestId("solved-hard")).toHaveTextContent("0 of 1");
-    expect(screen.getByRole("img", { name: "Solved: 1 of 4 problems" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Open Progress/ })).toHaveAttribute("href", "/progress");
+    expect(await screen.findByTestId("solved-easy")).toHaveTextContent("1/2");
+    expect(screen.getByTestId("solved-medium")).toHaveTextContent("0/1");
+    expect(screen.getByTestId("solved-hard")).toHaveTextContent("0/1");
+    expect(screen.getByTestId("solved-card")).toHaveTextContent("1 of 4");
+    expect(screen.getByRole("list", { name: "Solved: 1 of 4 problems" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See your progress" })).toHaveAttribute("href", "/progress");
   });
 
   it("orders the session: continue, daily, kata, and starts the first open item", async () => {
@@ -38,13 +39,14 @@ describe("Home", () => {
     expect(kinds()).toEqual(["continue", "daily", "kata"]);
     const cont = screen.getByTestId("session-item-continue");
     expect(cont).toHaveTextContent("Continue: Longest Window");
-    expect(cont).toHaveTextContent("Rust · edited 5 minutes ago");
-    expect(cont).toHaveTextContent("~5 min");
+    expect(cont).toHaveTextContent("Rust, edited 5 minutes ago");
+    expect(cont).toHaveTextContent("5 min");
     expect(screen.getByTestId("session-progress")).toHaveTextContent("0 of 3 done");
+    expect(screen.getByTestId("session-minutes")).toHaveTextContent("about 25 min");
     // 5 + 10 (easy daily) + 10 (kata) = 25 minutes.
     expect(screen.getByTestId("home-greeting")).toHaveTextContent("Ready for 25 minutes?");
     expect(screen.getByTestId("session-start")).toHaveAttribute("href", "/problems/longest-window");
-    expect(screen.getByRole("link", { name: "Customise" })).toHaveAttribute("href", "/settings?section=practice");
+    expect(screen.getByRole("link", { name: "Change" })).toHaveAttribute("href", "/settings?section=practice");
   });
 
   it("merges the daily with the path's next problem and badges it", async () => {
@@ -52,9 +54,10 @@ describe("Home", () => {
     await fake.api.setSetting("learn.viewed", ["bubble-sort", "insertion-sort"]);
     renderApp("/");
     const daily = await screen.findByTestId("session-item-daily");
-    await waitFor(() => expect(within(daily).getByTestId("on-path-badge")).toHaveTextContent("On your path"));
+    await waitFor(() => expect(within(daily).getByTestId("on-path-badge")).toHaveTextContent("on your path"));
     expect(kinds()).toEqual(["daily", "kata"]);
     expect(screen.getAllByTestId("on-path-badge")).toHaveLength(1);
+    expect(daily).toHaveTextContent("Valid BracketsDaily problem, on your path");
     expect(screen.getByTestId("path-node-quick-sort")).toHaveAttribute("data-state", "current");
   });
 
@@ -67,10 +70,12 @@ describe("Home", () => {
     expect(screen.queryByTestId("session-item-kata")).toBeNull();
     expect(screen.queryByTestId("review-card")).toBeNull();
     expect(screen.queryByTestId("rusty-card")).toBeNull();
-    expect(screen.getByTestId("keep-fresh").children).toHaveLength(1);
+    // Neither review nor rusty: no "Keep it fresh" either, and no gap.
+    expect(screen.queryByTestId("keep-fresh")).toBeNull();
+    expect(screen.getByTestId("home-cards").children).toHaveLength(3);
   });
 
-  it("gives a brand-new user a first step: start here, an empty week, empty rings", async () => {
+  it("gives a brand-new user a first step: start here, an empty week, nothing solved", async () => {
     const fake = setFakeApi();
     brandNew(fake);
     renderApp("/");
@@ -79,12 +84,15 @@ describe("Home", () => {
     expect(kinds()[0]).toBe("start");
     expect(screen.getByTestId("session-start")).toHaveAttribute("href", "/problems/two-sum");
     expect(screen.getByText(/Start with the first step of your path/)).toBeInTheDocument();
-    expect(await screen.findByRole("img", { name: "Solved: 0 of 4 problems" })).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Solved: 0 of 4 problems" })).toBeInTheDocument();
     const week = await screen.findByTestId("week-days");
     expect(week.querySelectorAll("[data-active]")).toHaveLength(0);
     expect(week.querySelectorAll("[data-today]")).toHaveLength(1);
     expect(screen.getByTestId("path-node-bubble-sort")).toHaveAttribute("data-state", "current");
-    expect(screen.getByTestId("path-summary")).toHaveTextContent("Start here · 0 of 3 done · you're on Bubble Sort");
+    expect(screen.getByTestId("path-summary")).toHaveTextContent("0 of 3 done");
+    expect(within(screen.getByTestId("path-card")).getByRole("heading", { name: "Start here" })).toBeInTheDocument();
+    expect(screen.getByTestId("home-hero")).toHaveAttribute("data-topic", "bubble-sort");
+    expect(screen.getByTestId("hero-kind")).toHaveTextContent("Next on your path, step 1 of 3");
   });
 
   it("links every path node to its topic, with a label", async () => {
@@ -101,17 +109,76 @@ describe("Home", () => {
     expect(await screen.findByRole("heading", { name: "Insertion Sort" })).toBeInTheDocument();
   });
 
-  it("pulses the current step, but not under reduced motion", async () => {
-    const first = renderApp("/");
-    const node = await screen.findByTestId("path-node-bubble-sort");
-    expect(node.querySelector(".kb-pulse")).not.toBeNull();
-    first.unmount();
+  it("moves at most one picture, and none under reduced motion", async () => {
+    const { user, unmount } = renderApp("/");
+    const hero = within(await screen.findByTestId("home-hero"));
+    await waitFor(() => expect(hero.getByTestId("showcase")).toHaveAttribute("data-playing"));
+    // Over a step of the path its picture moves and the large one waits.
+    await user.hover(screen.getByTestId("path-node-insertion-sort"));
+    await waitFor(() => expect(within(screen.getByTestId("path-node-insertion-sort")).getByTestId("topic-thumb")).toHaveAttribute("data-playing"));
+    await waitFor(() => expect(hero.getByTestId("showcase")).not.toHaveAttribute("data-playing"));
+    expect(document.querySelectorAll("[data-playing]")).toHaveLength(1);
+    unmount();
     // Settings → Appearance → Motion: reduced (the class on <html>).
     setFakeApi({ settings: { "ui.motion": "reduced" } });
-    renderApp("/");
+    const again = renderApp("/");
     await waitFor(() => expect(document.documentElement).toHaveClass("reduce-motion"));
-    const again = await screen.findByTestId("path-node-bubble-sort");
-    expect(again.querySelector(".kb-pulse")).toBeNull();
+    await waitFor(() => expect(Number(screen.getByTestId("showcase").dataset.step)).toBeGreaterThan(1));
+    await again.user.hover(screen.getByTestId("path-node-insertion-sort"));
+    expect(document.querySelectorAll("[data-playing]")).toHaveLength(0);
+  });
+
+  it("the large picture leads to the topic, then to its problem, then to something new", async () => {
+    const fake = setFakeApi();
+    const first = renderApp("/");
+    let hero = within(await screen.findByTestId("home-hero"));
+    expect(await hero.findByRole("link", { name: "Watch, 4 min" })).toHaveAttribute("href", "/learn/sorting/bubble-sort");
+    first.unmount();
+    // Quick Sort is watched; Valid Brackets is still to solve.
+    await fake.api.setSetting("learn.viewed", ["bubble-sort", "insertion-sort", "quick-sort"]);
+    const original = vi.mocked(fake.api.listProblems).getMockImplementation()!;
+    vi.mocked(fake.api.listProblems).mockImplementation(async (f) => (await original(f)).map((p) => (p.id === "two-sum" ? { ...p, status: null } : p)));
+    await fake.api.setSetting("practice.homePath", "start-here");
+    const second = renderApp("/");
+    hero = within(await screen.findByTestId("home-hero"));
+    expect(await hero.findByText(/You watched it\. Now solve Two Sum/)).toBeInTheDocument();
+    expect(hero.getByRole("link", { name: "Go to the problem" })).toHaveAttribute("href", "/problems/two-sum");
+    expect(hero.getByRole("link", { name: "Watch again" })).toBeInTheDocument();
+    second.unmount();
+    vi.mocked(fake.api.listProblems).mockImplementation(original);
+    renderApp("/");
+    await waitFor(() => expect(screen.getByTestId("path-summary")).toHaveTextContent("3 of 3 done, path complete"));
+    expect(await screen.findByTestId("hero-kind")).toHaveTextContent("You finished Start here.");
+  });
+
+  it("says when today is done, and opens Search", async () => {
+    setFakeApi({ settings: { "practice.rusty": false, "learn.viewed": ["bubble-sort", "insertion-sort", "quick-sort"] }, daily: { id: "two-sum", solved: true } });
+    const { user } = renderApp("/");
+    expect(await screen.findByText("Everything for today is done. Nice work.")).toBeInTheDocument();
+    expect(screen.getByTestId("home-greeting")).toHaveTextContent("All done for today.");
+    expect(screen.queryByTestId("session-start")).toBeNull();
+    expect(within(screen.getByTestId("session-item-daily")).getByText("Done")).toBeInTheDocument();
+    await user.click(screen.getByTestId("home-search"));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("puts a review off or takes it out, and follows a changed path", async () => {
+    const fake = setFakeApi({ reviewsDue: ["two-sum", "valid-brackets"] });
+    vi.mocked(fake.api.learnPaths).mockResolvedValue([
+      { id: "start-here", title: "Start here", blurb: "", topics: ["bubble-sort", "quick-sort"] },
+      { id: "other", title: "Other path", blurb: "", topics: ["insertion-sort"] },
+    ]);
+    const { user } = renderApp("/");
+    const card = await screen.findByTestId("review-card");
+    expect(await within(card).findByText("2 reviews due")).toBeInTheDocument();
+    expect(within(card).getByRole("link", { name: "Review now" }).getAttribute("href")).toMatch(/review=true/);
+    await user.click(within(card).getByRole("button", { name: "More review actions" }));
+    await user.click(await screen.findByRole("menuitem", { name: /^Remove.*: Two Sum$/ }));
+    await waitFor(() => expect(fake.state.reviews.has("two-sum")).toBe(false));
+    await user.click(screen.getByTestId("change-path"));
+    await user.click(await screen.findByRole("menuitemradio", { name: "Other path" }));
+    await waitFor(() => expect(screen.getByTestId("home-hero")).toHaveAttribute("data-topic", "insertion-sort"));
+    expect(screen.getByRole("link", { name: "See the whole map" })).toHaveAttribute("href", "/progress?tab=overview");
   });
 
   it("offers an unwatched step without problems in the session, and Watch next does not repeat it", async () => {
@@ -121,8 +188,7 @@ describe("Home", () => {
     await fake.api.setSetting("learn.viewed", ["bubble-sort", "quick-sort"]);
     renderApp("/");
     const watch = await screen.findByTestId("session-item-watch");
-    expect(watch).toHaveTextContent("Watch: Insertion Sort");
-    expect(within(watch).getByTestId("on-path-badge")).toBeInTheDocument();
+    expect(watch).toHaveTextContent("Watch Insertion SortNext on your path");
     expect(within(watch).getByRole("link")).toHaveAttribute("href", "/learn/sorting/insertion-sort");
     const review = await screen.findByTestId("watch-review");
     expect(screen.queryByTestId("watch-path")).toBeNull();

@@ -55,17 +55,17 @@ export function WhatsNewDialog({ open, version, onClose }: { open: boolean; vers
   const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-lg" data-testid="whats-new">
+      <DialogContent className="sm:max-w-xl" data-testid="whats-new">
         <DialogHeader>
           <DialogTitle>{t("whatsNew.title", { version })}</DialogTitle>
           <DialogDescription>{t("whatsNew.intro")}</DialogDescription>
         </DialogHeader>
-        <ul className="list-disc space-y-1.5 pl-5 text-sm">
+        <ul className="list-disc space-y-1.5 pl-5 text-[15px]">
           {WHATS_NEW_ITEMS.map((id) => (
             <li key={id}>{t(`whatsNew.items.${id}`)}</li>
           ))}
         </ul>
-        <p className="text-xs text-muted-foreground">{t("whatsNew.more")}</p>
+        <p className="text-sm text-muted-foreground">{t("whatsNew.more")}</p>
         <DialogFooter>
           <Button onClick={onClose}>{t("whatsNew.close")}</Button>
         </DialogFooter>

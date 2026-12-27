@@ -10,16 +10,16 @@ import { useTourPending } from "@/onboarding/state";
 const STEPS = ["run", "submit", "hints", "results", "learn"] as const;
 type StepId = (typeof STEPS)[number];
 
-const CARD_W = 300;
+const CARD_W = 400;
 
-function placeNear(id: StepId): { top: number; left: number } {
+function placeNear(id: StepId, h: number): { top: number; left: number } {
   const el = document.querySelector(`[data-tour="${id}"]`);
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  if (!el) return { top: vh / 2 - 80, left: vw / 2 - CARD_W / 2 };
+  if (!el) return { top: vh / 2 - h / 2, left: vw / 2 - CARD_W / 2 };
   const r = el.getBoundingClientRect();
   const below = r.bottom + 10;
-  const top = below + 170 < vh ? below : Math.max(8, r.top - 180);
+  const top = below + h + 8 < vh ? below : Math.max(8, r.top - h - 10);
   const left = Math.min(Math.max(8, r.left), vw - CARD_W - 8);
   return { top, left };
 }
@@ -34,7 +34,7 @@ export function Tour() {
 
   useLayoutEffect(() => {
     if (!pending) return;
-    const update = () => setPos(placeNear(step));
+    const update = () => setPos(placeNear(step, card.current?.offsetHeight ?? 200));
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
@@ -55,7 +55,7 @@ export function Tour() {
       el = document.querySelector(`[data-tour="${step}"]`);
       if (el) {
         el.setAttribute("data-tour-active", "");
-        setPos(placeNear(step));
+        setPos(placeNear(step, card.current?.offsetHeight ?? 200));
       } else if (tries++ < 25) {
         timer = window.setTimeout(look, 200);
       }
@@ -92,28 +92,28 @@ export function Tour() {
         }
       }}
       style={{ top: pos.top, left: pos.left, width: CARD_W }}
-      className="fixed z-50 space-y-2 rounded-lg border bg-popover p-4 text-popover-foreground shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="fixed z-50 space-y-2 rounded-card border bg-popover p-5 text-popover-foreground shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
       data-testid="tour"
       data-step={step}
     >
-      <p className="text-xs text-muted-foreground">{t("welcome.tour.count", { k: k + 1, total: STEPS.length })}</p>
-      <h2 id="tour-title" className="text-sm font-semibold">
+      <p className="text-sm text-muted-foreground">{t("welcome.tour.count", { k: k + 1, total: STEPS.length })}</p>
+      <h2 id="tour-title" className="text-[17px] font-bold">
         {t(`welcome.tour.${step}.title`)}
       </h2>
-      <p id="tour-text" className="text-sm text-muted-foreground">
+      <p id="tour-text" className="text-muted-foreground">
         {t(`welcome.tour.${step}.text`)}
       </p>
-      <div className="flex items-center justify-between gap-2 pt-1">
-        <Button variant="ghost" size="sm" onClick={end}>
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <Button variant="ghost" onClick={end}>
           {t("welcome.tour.skip")}
         </Button>
         <div className="flex gap-2">
           {k > 0 && (
-            <Button variant="outline" size="sm" onClick={back}>
+            <Button variant="secondary" onClick={back}>
               {t("welcome.tour.back")}
             </Button>
           )}
-          <Button size="sm" onClick={next}>
+          <Button onClick={next}>
             {k + 1 < STEPS.length ? t("welcome.tour.next") : t("welcome.tour.done")}
           </Button>
         </div>

@@ -55,20 +55,20 @@ export function SnippetsPanel() {
       ) : (list.data ?? []).length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("snippets.none")}</p>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y rounded-xl border border-card-line bg-accent">
           {list.data!.map((s) => (
             <li key={s.uid} className="flex items-center gap-2 px-3 py-2 text-sm" data-testid="snippet-row">
               <ScrollText aria-hidden className="size-4 text-muted-foreground" />
               <span className="min-w-0 flex-1 truncate font-medium">{s.name}</span>
               <span className="text-xs text-muted-foreground">{t(`languages.${s.language}` as "languages.python")}</span>
               {s.tags.length > 0 && <span className="text-xs text-muted-foreground">{s.tags.join(", ")}</span>}
-              <Button size="icon" variant="ghost" className="size-7" aria-label={t("snippets.edit", { name: s.name })} onClick={() => edit(s)}>
+              <Button size="icon" variant="ghost" className="size-9" aria-label={t("snippets.edit", { name: s.name })} onClick={() => edit(s)}>
                 <Pencil aria-hidden />
               </Button>
               <Button
                 size="icon"
                 variant="ghost"
-                className="size-7"
+                className="size-9"
                 aria-label={t("snippets.delete", { name: s.name })}
                 onClick={async () => {
                   await api.deleteSnippet(s.uid);
@@ -82,7 +82,7 @@ export function SnippetsPanel() {
         </ul>
       )}
       {draft ? (
-        <div className="space-y-2 rounded-md border p-3" data-testid="snippet-form">
+        <div className="space-y-2 rounded-xl border border-card-line bg-accent p-4" data-testid="snippet-form">
           <div className="grid grid-cols-[120px_1fr] items-center gap-2 text-sm">
             <label htmlFor="snip-name" className="text-muted-foreground">
               {t("snippets.name")}
@@ -90,7 +90,7 @@ export function SnippetsPanel() {
             <Input id="snip-name" value={draft.name} maxLength={80} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
             <span className="text-muted-foreground">{t("snippets.language")}</span>
             <Select value={draft.language} onValueChange={(v) => setDraft({ ...draft, language: v as Language })}>
-              <SelectTrigger size="sm" className="w-44" aria-label={t("snippets.language")}>
+              <SelectTrigger className="w-44" aria-label={t("snippets.language")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -113,21 +113,21 @@ export function SnippetsPanel() {
               rows={8}
               spellCheck={false}
               onChange={(e) => setDraft({ ...draft, body: e.target.value })}
-              className="rounded-md border bg-background px-2 py-1 font-mono text-sm text-foreground"
+              className="rounded-lg border border-card-line bg-card px-3 py-2 font-mono text-sm text-foreground"
             />
           </label>
           {error !== null && <ErrorNotice error={error} />}
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => void save()} disabled={!draft.name.trim()}>
+            <Button onClick={() => void save()} disabled={!draft.name.trim()}>
               {t("snippets.save")}
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>
+            <Button variant="ghost" onClick={() => setDraft(null)}>
               {t("snippets.cancel")}
             </Button>
           </div>
         </div>
       ) : (
-        <Button size="sm" variant="outline" onClick={() => setDraft({ ...EMPTY })}>
+        <Button variant="secondary" onClick={() => setDraft({ ...EMPTY })}>
           <Plus aria-hidden />
           {t("snippets.add")}
         </Button>

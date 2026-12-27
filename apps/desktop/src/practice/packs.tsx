@@ -62,11 +62,11 @@ export function PacksSection() {
     <div className="space-y-3" data-testid="packs">
       <p className="text-sm text-muted-foreground">{t("packs.intro")}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="outline" onClick={() => open.mutate()} disabled={open.isPending} data-testid="pack-import">
+        <Button variant="secondary" onClick={() => open.mutate()} disabled={open.isPending} data-testid="pack-import">
           <Upload aria-hidden />
           {t("packs.import")}
         </Button>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-10 cursor-pointer items-center gap-2.5" data-small-ok>
           <Checkbox
             checked={includePacks}
             onCheckedChange={(v) => setIncludePacks(v === true)}
@@ -76,7 +76,7 @@ export function PacksSection() {
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-10 cursor-pointer items-center gap-2.5" data-small-ok>
           <Checkbox
             checked={showCreate}
             onCheckedChange={(v) => setShowCreate(v === true)}
@@ -85,7 +85,7 @@ export function PacksSection() {
           {t("packs.showCreate")}
         </label>
         {showCreate && (
-          <Button size="sm" variant="outline" asChild>
+          <Button variant="secondary" asChild>
             <Link to="/create" data-testid="open-create">
               <PencilRuler aria-hidden />
               {t("packs.openCreate")}
@@ -96,9 +96,9 @@ export function PacksSection() {
       {open.error && <ErrorNotice error={open.error} />}
       {remove.error && <ErrorNotice error={remove.error} />}
       {restart && (
-        <p role="status" className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 p-2 text-sm" data-testid="pack-restart">
+        <p role="status" className="flex flex-wrap items-center gap-2 rounded-lg border border-card-line bg-accent p-2 text-sm" data-testid="pack-restart">
           {t("packs.restartNeeded")}
-          <Button size="sm" onClick={() => void api.restartApp()}>
+          <Button onClick={() => void api.restartApp()}>
             <RotateCw aria-hidden />
             {t("packs.restart")}
           </Button>
@@ -107,7 +107,7 @@ export function PacksSection() {
       {(packs.data?.length ?? 0) === 0 ? (
         <p className="text-sm text-muted-foreground">{t("packs.none")}</p>
       ) : (
-        <ul className="divide-y rounded-lg border" data-testid="pack-list">
+        <ul className="divide-y rounded-xl border border-card-line bg-accent" data-testid="pack-list">
           {packs.data!.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm">
               <Package aria-hidden className="size-4 text-muted-foreground" />

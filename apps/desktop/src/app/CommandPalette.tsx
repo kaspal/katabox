@@ -30,7 +30,7 @@ import { useLearnCatalog, useProblems } from "@/lib/queries";
 function CommandFooter({ run }: { run: (action: () => void) => void }) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t px-4 py-2.5">
+    <div className="flex flex-wrap items-center gap-2 border-t border-card-line px-3 py-2.5 hc:border-border">
       <Button variant="ghost" size="sm" onClick={() => run(openSearchEverything)} data-testid="palette-search-all">
         <Search aria-hidden />
         {t("search.title")}
@@ -149,7 +149,7 @@ export function CommandPalette({
             >
               <WORKSPACE_ICON aria-hidden />
               <span className="flex-1">{p.title}</span>
-              <DifficultyLabel difficulty={p.difficulty} className="text-xs" />
+              <DifficultyLabel difficulty={p.difficulty} className="text-sm" />
             </CommandItem>
           ))}
         </CommandGroup>

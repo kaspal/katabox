@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, CheckCircle2, FilePlus2, FlaskConical, PackagePlus, Plus, Trash2, X } from "lucide-react";
 import type { DraftIssue, DraftTest, JsonValue, Language, ProblemDraft, Report } from "@/bindings";
-import { Page } from "@/components/parts";
+import { Card, CardTitle, EmptyState, Page, rowClass } from "@/components/parts";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { usePatternLabel } from "@/components/Semantic";
 import { VerdictBadge } from "@/components/Verdict";
@@ -27,8 +27,8 @@ import { JUDGE_LANGUAGES } from "@/lib/settings";
 import { Markdown } from "@/workspace/problem/Markdown";
 import { ParamBuilder } from "@/workspace/results/builders/Builders";
 
-const SELECT = "h-9 w-full rounded-md border bg-card px-2 text-sm text-foreground";
-const AREA = "w-full rounded-md border bg-card p-2 text-sm text-foreground";
+const SELECT = "h-10 w-full rounded-lg border border-card-line bg-accent px-3 text-foreground hc:border-border";
+const AREA = "block w-full rounded-lg border border-card-line bg-accent px-3 py-2 text-foreground hc:border-border";
 const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const CHECKERS = ["exact", "unordered", "float:1e-6"];
 const SAVE_DELAY_MS = 700;
@@ -49,9 +49,9 @@ export function CreatePage() {
   });
   const idOk = ID_RE.test(newId) && newId.length <= 40;
   return (
-    <Page title={t("authoring.title")}>
-      <div className="flex min-h-0 flex-1 gap-6">
-        <aside className="w-60 flex-none space-y-3" aria-label={t("authoring.drafts")}>
+    <Page title={t("authoring.title")} className="max-w-[1400px]" fill>
+      <div className="flex min-h-0 flex-1 gap-5">
+        <Card as="aside" className="flex w-[300px] flex-none flex-col gap-4 overflow-auto p-5 narrow:w-[250px]" aria-label={t("authoring.drafts")}>
           <form
             className="space-y-2"
             onSubmit={(e) => {
@@ -59,8 +59,8 @@ export function CreatePage() {
               if (idOk) create.mutate(newId);
             }}
           >
-            <label className="block space-y-1 text-sm">
-              <span className="font-medium">{t("authoring.newId")}</span>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-semibold">{t("authoring.newId")}</span>
               <Input
                 value={newId}
                 onChange={(e) => setNewId(e.target.value.trim())}
@@ -68,31 +68,30 @@ export function CreatePage() {
                 data-testid="authoring-new-id"
               />
             </label>
-            <Button type="submit" size="sm" disabled={!idOk || create.isPending} data-testid="authoring-create">
+            <Button type="submit" disabled={!idOk || create.isPending} data-testid="authoring-create">
               <FilePlus2 aria-hidden />
               {t("authoring.create")}
             </Button>
             {create.error && <ErrorNotice error={create.error} />}
           </form>
-          <ul className="space-y-1" data-testid="authoring-list">
+          <ul className="flex flex-col gap-2" data-testid="authoring-list">
             {(drafts.data ?? []).map((d) => (
               <li key={d.id}>
-                <Button
-                  variant={selected === d.id ? "secondary" : "ghost"}
-                  size="sm"
-                  className="h-auto w-full flex-col items-start py-1.5 text-left"
+                <button
+                  type="button"
+                  className={rowClass(selected === d.id, "flex-col items-start gap-0.5")}
                   aria-current={selected === d.id ? "true" : undefined}
                   onClick={() => setSelected(d.id)}
                 >
-                  <span className="font-medium">{d.title || t("authoring.untitled")}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{d.id}</span>
-                </Button>
+                  <span className="font-semibold">{d.title || t("authoring.untitled")}</span>
+                  <span className="font-mono text-sm text-muted-foreground">{d.id}</span>
+                </button>
               </li>
             ))}
           </ul>
-          <p className="text-xs text-muted-foreground">{t("authoring.quality")}</p>
-        </aside>
-        <div className="min-w-0 flex-1 overflow-y-auto pb-6">
+          <p className="text-sm text-muted-foreground">{t("authoring.quality")}</p>
+        </Card>
+        <div className="min-w-0 flex-1 overflow-y-auto pr-2">
           {selected ? (
             <DraftEditor
               key={selected}
@@ -104,7 +103,7 @@ export function CreatePage() {
               }}
             />
           ) : (
-            <p className="text-sm text-muted-foreground">{t("authoring.pick")}</p>
+            <EmptyState title={t("authoring.pick")} />
           )}
         </div>
       </div>
@@ -179,16 +178,15 @@ function DraftEditor({ id, others, onDeleted }: { id: string; others: string[]; 
   const passed = report ? report.tests.filter((x) => x.verdict === "accepted").length : 0;
 
   return (
-    <div className="max-w-3xl space-y-6" data-testid="authoring-editor">
+    <div className="space-y-4" data-testid="authoring-editor">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="font-mono text-lg font-semibold">{id}</h2>
+        <h2 className="font-mono text-xl font-bold">{id}</h2>
         <span className="text-sm text-muted-foreground" role="status" data-testid="authoring-save-state">
           {t(`authoring.save.${saveState}`)}
         </span>
         <span className="ml-auto flex flex-wrap gap-2">
           <Button
-            size="sm"
-            variant="outline"
+            variant="secondary"
             onClick={() => check.mutate()}
             disabled={check.isPending || shown.length > 0}
             data-testid="authoring-check"
@@ -196,17 +194,17 @@ function DraftEditor({ id, others, onDeleted }: { id: string; others: string[]; 
             <FlaskConical aria-hidden />
             {t("authoring.check")}
           </Button>
-          <Button size="sm" variant="outline" onClick={() => setExporting(true)} disabled={shown.length > 0}>
+          <Button variant="secondary" onClick={() => setExporting(true)} disabled={shown.length > 0}>
             <PackagePlus aria-hidden />
             {t("authoring.export.open")}
           </Button>
           {confirmDelete ? (
-            <Button size="sm" variant="destructive" onClick={() => remove.mutate()}>
+            <Button variant="destructive" onClick={() => remove.mutate()}>
               <Trash2 aria-hidden />
               {t("authoring.deleteConfirm")}
             </Button>
           ) : (
-            <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(true)}>
+            <Button variant="ghost" onClick={() => setConfirmDelete(true)}>
               <Trash2 aria-hidden />
               {t("authoring.delete")}
             </Button>
@@ -215,7 +213,7 @@ function DraftEditor({ id, others, onDeleted }: { id: string; others: string[]; 
       </div>
       {saveState === "error" && <ErrorNotice error={saveError} />}
       <div
-        className="flex items-start gap-2 rounded-md border bg-muted/40 p-2 text-sm"
+        className="flex items-start gap-2 rounded-xl border border-card-line bg-accent px-4 py-3"
         data-testid="authoring-issues"
       >
         {shown.length === 0 ? (
@@ -418,7 +416,7 @@ function StarterButton({ draft, onCode }: { draft: ProblemDraft; onCode: (code: 
   const starter = useMutation({ mutationFn: () => api.authoringStarter(draft), onSuccess: onCode });
   return (
     <div className="space-y-1">
-      <Button size="sm" variant="outline" onClick={() => starter.mutate()} disabled={starter.isPending}>
+      <Button variant="secondary" onClick={() => starter.mutate()} disabled={starter.isPending}>
         <FilePlus2 aria-hidden />
         {t(draft.reference.trim() ? "authoring.replaceStarter" : "authoring.insertStarter")}
       </Button>
@@ -434,10 +432,10 @@ function clampInt(text: string, lo: number, hi: number): number {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="space-y-3 rounded-lg border p-4">
-      <legend className="px-1 font-semibold">{title}</legend>
+    <Card as="div" role="group" aria-label={title} className="space-y-4 px-6 py-5">
+      <CardTitle aria-hidden>{title}</CardTitle>
       {children}
-    </fieldset>
+    </Card>
   );
 }
 
@@ -468,11 +466,11 @@ function Field({
 }) {
   return (
     <div className="space-y-1">
-      <label className="block space-y-1 text-sm">
-        <span className="font-medium">{label}</span>
+      <label className="flex flex-col gap-1.5">
+        <span className="font-semibold">{label}</span>
         {children}
       </label>
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
       <Issues list={issues} />
     </div>
   );
@@ -507,20 +505,20 @@ function SignatureEditor({ draft, update }: { draft: ProblemDraft; update: (p: P
           <Input className="font-mono" value={draft.returns} onChange={(e) => update({ returns: e.target.value })} />
         </Field>
       </div>
-      <p className="text-xs text-muted-foreground">{t("authoring.typesHint")}</p>
+      <p className="text-sm text-muted-foreground">{t("authoring.typesHint")}</p>
       <ul className="space-y-2">
         {draft.params.map((p, i) => (
           <li key={i} className="flex flex-wrap items-end gap-2">
-            <label className="space-y-1 text-sm">
-              <span className="font-medium">{t("authoring.field.paramName", { n: i + 1 })}</span>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-semibold">{t("authoring.field.paramName", { n: i + 1 })}</span>
               <Input className="w-40 font-mono" value={p.name} onChange={(e) => setParam(i, { name: e.target.value })} />
             </label>
-            <label className="space-y-1 text-sm">
-              <span className="font-medium">{t("authoring.field.paramType", { n: i + 1 })}</span>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-semibold">{t("authoring.field.paramType", { n: i + 1 })}</span>
               <Input className="w-40 font-mono" value={p.ty} onChange={(e) => setParam(i, { ty: e.target.value })} />
             </label>
             <Button
-              size="sm"
+              size="icon"
               variant="ghost"
               aria-label={t("authoring.removeParam", { name: p.name || i + 1 })}
               onClick={() => update({ params: draft.params.filter((_, n) => n !== i) })}
@@ -531,8 +529,7 @@ function SignatureEditor({ draft, update }: { draft: ProblemDraft; update: (p: P
         ))}
       </ul>
       <Button
-        size="sm"
-        variant="outline"
+        variant="secondary"
         onClick={() => update({ params: [...draft.params, { name: `p${draft.params.length + 1}`, ty: "int" }] })}
       >
         <Plus aria-hidden />
@@ -558,16 +555,16 @@ function TextWithPreview({
   return (
     <div className="space-y-1">
       <div className="flex items-center gap-2">
-        <label className="flex-1 space-y-1 text-sm">
-          <span className="font-medium">{label}</span>
+        <label className="flex flex-1 flex-col gap-1.5">
+          <span className="font-semibold">{label}</span>
           <textarea className={AREA} rows={6} value={value} onChange={(e) => onChange(e.target.value)} />
         </label>
       </div>
-      <Button size="sm" variant="ghost" className="h-7" aria-expanded={preview} onClick={() => setPreview((p) => !p)}>
+      <Button variant="ghost" aria-expanded={preview} onClick={() => setPreview((p) => !p)}>
         {t(preview ? "authoring.hidePreview" : "authoring.showPreview")}
       </Button>
       {preview && (
-        <div className="rounded-md border p-3" data-testid="authoring-preview">
+        <div className="rounded-xl border border-card-line bg-accent p-4" data-testid="authoring-preview">
           <Markdown text={value} trust="pack" />
         </div>
       )}
@@ -591,7 +588,7 @@ function HintsEditor({
   const three = [0, 1, 2].map((i) => hints[i] ?? "");
   return (
     <div className="space-y-1">
-      <p className="text-sm font-medium">{label}</p>
+      <p className="font-semibold">{label}</p>
       {three.map((h, i) => (
         <label key={i} className="relative block text-sm">
           <span className="sr-only">{t("authoring.hintTier", { label, n: i + 1 })}</span>
@@ -629,14 +626,14 @@ function TestsEditor({
   });
   return (
     <div className="space-y-2" data-testid={`tests-${kind}`}>
-      <p className="text-sm font-medium">{t(`authoring.${kind}Tests`, { count: tests.length })}</p>
+      <p className="font-semibold">{t(`authoring.${kind}Tests`, { count: tests.length })}</p>
       <ol className="space-y-3">
         {tests.map((test, i) => (
-          <li key={i} className="space-y-2 rounded-md border p-3">
+          <li key={i} className="space-y-3 rounded-xl border border-card-line bg-accent p-4">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">{t("authoring.testN", { n: i + 1 })}</span>
+              <span className="font-semibold">{t("authoring.testN", { n: i + 1 })}</span>
               <Button
-                size="sm"
+                size="icon"
                 variant="ghost"
                 aria-label={t("authoring.removeTest", { n: i + 1 })}
                 onClick={() => onChange(tests.filter((_, n) => n !== i))}
@@ -663,7 +660,7 @@ function TestsEditor({
           </li>
         ))}
       </ol>
-      <Button size="sm" variant="outline" onClick={() => onChange([...tests, blank()])}>
+      <Button variant="secondary" onClick={() => onChange([...tests, blank()])}>
         <Plus aria-hidden />
         {t(`authoring.add${kind === "public" ? "Public" : "Hidden"}`)}
       </Button>
@@ -710,11 +707,11 @@ function JsonField({
   };
   return (
     <div className="space-y-1">
-      <label className="block space-y-1 text-sm">
-        <span className="font-mono text-xs">{label}</span>
+      <label className="flex flex-col gap-1.5">
+        <span className="font-mono text-sm">{label}</span>
         <Input className="font-mono" value={text} onChange={(e) => edit(e.target.value)} aria-invalid={bad || undefined} />
       </label>
-      {bad && <p className="text-xs">{t("authoring.badJson")}</p>}
+      {bad && <p className="text-sm">{t("authoring.badJson")}</p>}
       {builder && <ParamBuilder name={builder.name} type={builder.type} text={text} onText={edit} />}
     </div>
   );
@@ -735,15 +732,15 @@ function ExportDialog({ current, drafts, onClose }: { current: string; drafts: s
           <DialogDescription>{t("authoring.export.intro")}</DialogDescription>
         </DialogHeader>
         {(["id", "name", "author", "version", "licence"] as const).map((k) => (
-          <label key={k} className="block space-y-1 text-sm">
-            <span className="font-medium">{t(`authoring.export.${k}`)}</span>
+          <label key={k} className="flex flex-col gap-1.5">
+            <span className="font-semibold">{t(`authoring.export.${k}`)}</span>
             <Input value={head[k]} onChange={set(k)} data-testid={`export-${k}`} />
           </label>
         ))}
-        <fieldset className="space-y-1 text-sm">
-          <legend className="font-medium">{t("authoring.export.problems")}</legend>
+        <fieldset className="space-y-1.5">
+          <legend className="font-semibold">{t("authoring.export.problems")}</legend>
           {drafts.map((d) => (
-            <label key={d} className="flex items-center gap-2">
+            <label key={d} className="flex min-h-9 cursor-pointer items-center gap-2.5" data-small-ok>
               <Checkbox
                 checked={ids.includes(d)}
                 onCheckedChange={(v) => setIds(v === true ? [...ids, d] : ids.filter((x) => x !== d))}
