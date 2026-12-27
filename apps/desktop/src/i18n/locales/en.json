@@ -3743,13 +3743,12 @@
     "title": "What's new in KataBox {{version}}",
     "intro": "KataBox was updated. Your progress, drafts and settings are all still here.",
     "items": {
-      "tutor": "An optional AI tutor (off until you set it up in Settings › AI tutor): Give me a nudge, Why is this failing?, Explain my code, Review my solution and Ask about the editorial, with Anthropic or a model on your own computer.",
-      "spoilers": "It sends a request only when you press a button, shows each one in full before it goes, never sends hidden tests, and holds back answers that would give a solution away (“Show anyway” marks the problem With help).",
-      "interviewer": "Mock interviews can be run by an AI interviewer: five timed phases per problem, one question at a time, and a debrief with a 1–5 rubric. Classic stays the default.",
-      "sideBySide": "Side by side: after a failing Run, step through your code and the reference on that test with one scrubber (Visualize tab).",
-      "reference": "See the reference on an example before you run, and Compare to find the first place your code and the reference differ.",
-      "iso": "Iso views for 58 topics: trees, graphs, heaps, linked lists, grids and boards, and recursion as a tower of frames.",
-      "links": "katabox:// links from KataBox Arch open the lesson or problem, even when KataBox is already open."
+      "interface": "A new interface: a side menu with words, one page each for Learn, Problems, Practice and Progress, and three layouts for solving.",
+      "pictures": "Problems show their first example as a picture. When a test fails, a picture compares what was expected with what your code gave.",
+      "map": "Progress opens with your map: every Learn topic is a place, and a click on it takes you there.",
+      "lessons": "Guided lessons for all 118 topics: one idea at a time, with a question on the way. Your place is kept.",
+      "graphics": "New graphics in Learn: solid pieces that glide from step to step, in Iso from a corner or in 2D from above.",
+      "visualize": "Visualize beside your code: press “See what your code did”, or choose the layout Code and picture."
     },
     "more": "The full list is in CHANGELOG.md (Settings → About).",
     "close": "Got it"

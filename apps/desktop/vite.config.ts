@@ -45,6 +45,9 @@ export default defineConfig(() => ({
   },
 
   build: {
+    // Fonts stay files: the CSP (`font-src 'self'`) blocks fonts written into the style sheet as
+    // data: URLs, and KaTeX's large brackets are small enough for that. Else Vite's own rule.
+    assetsInlineLimit: (file: string) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
     // A desktop app loads its bundle from disk; one ~600 kB chunk is fine.
     chunkSizeWarningLimit: 1024,
     // Two pages: the app, and the static startup splash (ADR 0041).
