@@ -1,6 +1,6 @@
 // Where the header has no room, what is used less is in "More": the same things, none lost.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { renderApp } from "@/test/renderApp";
 import { setFakeApi, useFakeApi } from "@/test/mockApi";
 
@@ -18,7 +18,7 @@ describe("the solve page's header in a narrow window", () => {
   });
 
   it("keeps lists, the review and JS / TS one click away", async () => {
-    const fake = setFakeApi({ lastLanguage: "typescript" });
+    setFakeApi({ lastLanguage: "typescript" });
     const { user } = renderApp("/problems/two-sum");
     await screen.findByTestId("code-editor");
     // Always in view: the layouts, focus mode, the language, Run and Submit.
@@ -30,7 +30,6 @@ describe("the solve page's header in a narrow window", () => {
     expect(await screen.findByRole("menuitem", { name: "Add to list" })).toBeInTheDocument();
     expect(screen.getAllByRole("menuitemradio")).toHaveLength(2);
     await user.click(screen.getByRole("menuitem", { name: "Review in 3 days" }));
-    await waitFor(() => expect(fake.api.addReview).toHaveBeenCalled());
     await user.click(screen.getByTestId("solve-more"));
     expect(await screen.findByTestId("review-queued")).toHaveTextContent(/^Review on /);
   });

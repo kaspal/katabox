@@ -267,7 +267,7 @@ export function ReflectionCard({ problemId }: { problemId: string }) {
                 setSaved(false);
               }}
             >
-              <SelectTrigger size="sm" className="w-32" aria-label={t(`reflection.${k}`)}>
+              <SelectTrigger size="sm" className="min-w-32" aria-label={t(`reflection.${k}`)}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

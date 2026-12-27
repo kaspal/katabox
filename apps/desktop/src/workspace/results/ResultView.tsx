@@ -277,14 +277,14 @@ function TestList({ report, chosen, onChoose, note }: { report: Report; chosen: 
                 type="button"
                 aria-pressed={key === chosen}
                 onClick={() => onChoose(key)}
-                className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-1.5 text-left transition-colors hover:bg-accent aria-pressed:bg-chip hc:aria-pressed:ring-2 hc:aria-pressed:ring-ring hc:aria-pressed:ring-inset"
+                className="flex min-h-9 @[700px]:min-h-12 w-full items-center gap-3 rounded-xl px-3 py-1.5 text-left transition-colors hover:bg-accent aria-pressed:bg-chip hc:aria-pressed:ring-2 hc:aria-pressed:ring-ring hc:aria-pressed:ring-inset"
               >
                 <Mark tone={ok ? "ok" : "bad"} className="size-[26px] rounded-lg">
                   {ok ? <Check aria-hidden strokeWidth={3} /> : <X aria-hidden strokeWidth={3} />}
                 </Mark>
                 <span className="min-w-0">
                   <span className="block text-sm font-bold">{testLabel(t, r.kind, r.index)}</span>
-                  <span className="block text-[13px] text-muted-foreground tabular-nums">
+                  <span className="block text-[13px] text-muted-foreground tabular-nums @max-[700px]:sr-only">
                     <span className={ok ? "sr-only" : undefined}>{t(`judge.verdict.${r.verdict}`)}, </span>
                     {ms(r.time_us)} ms
                   </span>
@@ -305,7 +305,7 @@ function TestList({ report, chosen, onChoose, note }: { report: Report; chosen: 
           </span>
         </button>
       )}
-      <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-3 text-[13px] @[700px]:pt-3 text-muted-foreground tabular-nums">
+      <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-3 text-[13px] text-muted-foreground tabular-nums @[700px]:pt-3">
         {report.tests.length > 1 && <p>{t("results.slowest", { ms: ms(slowest) })}</p>}
         <p>
           {t("results.total", { ms: ms(report.time_us), mb: mb(report.memory_kb) })}

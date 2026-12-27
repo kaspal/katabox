@@ -123,7 +123,7 @@ export function StressPanel({
           )}
         </div>
       </section>
-      <div className="flex min-w-0 flex-col gap-3 @[700px]:min-h-0 @[700px]:overflow-auto">
+      <div className="flex min-w-0 flex-col gap-3 @[700px]:min-h-0 @[700px]:overflow-auto @[700px]:pr-2">
         {(running || r) && (
           <div>
             <p className="text-[34px] leading-tight font-[780] tracking-[-0.02em] tabular-nums" data-testid="stress-count">

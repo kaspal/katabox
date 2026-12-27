@@ -115,9 +115,9 @@ export function ProblemPane({
   return (
     <Tabs value={current} onValueChange={setCurrent} className="@container flex h-full min-h-0 flex-col gap-0">
       {/* Whole words always; where they do not fit in one line, they take two. */}
-      <TabsList aria-label={t("workspace.tabs.label")} className="h-auto flex-none flex-wrap justify-start gap-0.5 px-2 pt-3 pb-1 low:pt-1.5" data-testid="problem-tabs">
+      <TabsList aria-label={t("workspace.tabs.label")} className="h-auto flex-none flex-wrap justify-start gap-0 px-2 pt-3 pb-1 low:pt-1.5" data-testid="problem-tabs">
         {tabs.map((tab) => (
-          <TabsTrigger key={tab} value={tab} className={cn(WORK_TAB, "px-[9px] text-[13px] max-[1279px]:px-2")} data-tour={tab === "hints" ? "hints" : undefined}>
+          <TabsTrigger key={tab} value={tab} className={cn(WORK_TAB, "px-[7px] text-[13px]")} data-tour={tab === "hints" ? "hints" : undefined}>
             {t(`workspace.tabs.${tab}`)}
           </TabsTrigger>
         ))}

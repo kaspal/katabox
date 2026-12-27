@@ -37,7 +37,7 @@ import type { WorkLayout } from "./layouts";
 
 export const KEYS = { run: "Ctrl+'", submit: "Ctrl+Enter", focus: "Ctrl+Shift+F" };
 /** Below this the header has no room for everything (the menu's 96 px are not the page's). */
-const TIGHT = "(max-width: 1559px)";
+const TIGHT = "(max-width: 1559px)", TIGHT_LONG = "(max-width: 1799px)";
 const TALL = "h-[46px] rounded-xl low:h-10 max-[1279px]:h-10";
 
 export type SolveHeaderProps = {
@@ -68,8 +68,9 @@ export type SolveHeaderProps = {
 };
 
 export function SolveHeader(p: SolveHeaderProps) {
-  const { t } = useTranslation();
-  const tight = useMedia(TIGHT);
+  const { t, i18n } = useTranslation();
+  // Spanish and Portuguese words are longer.
+  const tight = useMedia(i18n.language === "en" ? TIGHT : TIGHT_LONG);
   const pattern = usePatternLabel()(p.problem.pattern);
   const assisted = useAssistedSet().has(p.problem.id);
   return (

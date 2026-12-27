@@ -19,8 +19,8 @@ describe("workspace.layout", () => {
     for (const v of [null, 3, "text", [], { layout: "wide" }, { text: { main: { problem: "x", work: 1 } } }, { picture: { editor: 90, results: 90 } }, { main: { problem: -5, work: 105 } }]) expect(parseLayouts(v)).toEqual({});
   });
   it("gives the problem room for its tabs, and at most half", () => {
-    expect(problemShare(1468)).toBe(31);
-    expect(problemShare(1148)).toBeCloseTo(37.5, 0);
+    expect(problemShare(1784)).toBe(31);
+    expect(problemShare(1148)).toBeCloseTo(40.6, 0);
     expect(problemShare(600)).toBe(46);
     expect(problemShare(0)).toBe(36);
   });

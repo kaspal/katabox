@@ -59,5 +59,5 @@ function clean(s: SavedLayouts): SavedLayouts {
 /** The problem's share where nothing is saved: as drawn at 1600 px, and never so narrow
  * that the names of its tabs need a second line in English. */
 export function problemShare(width: number): number {
-  return width > 0 ? Math.min(46, Math.max(31, (430 / width) * 100)) : 36;
+  return width > 0 ? Math.min(46, Math.max(31, (466 / width) * 100)) : 36;
 }

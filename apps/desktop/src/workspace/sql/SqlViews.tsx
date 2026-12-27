@@ -6,6 +6,7 @@ import { Columns3 } from "lucide-react";
 import type { Failure, JsonValue } from "@/bindings";
 import { VerdictBadge } from "@/components/Verdict";
 import { describeMessage } from "@/lib/errors";
+import { cn } from "@/lib/utils";
 import { testLabel } from "@/workspace/results/ResultView";
 import { RowsTable } from "@/workspace/sql/RowsTable";
 import { asRows, columnsMatch, firstDifference, parseRowsChecker, tablesOf } from "@/workspace/sql/tables";
@@ -23,7 +24,8 @@ export function NamedInputTables({
   const { t } = useTranslation();
   const tables = Object.entries(tablesOf(input));
   return (
-    <div className="grid gap-2 @[560px]:grid-cols-2" data-testid="sql-input">
+    <div className="@container" data-testid="sql-input">
+    <div className={cn("grid gap-2", tables.length > 1 && "@[560px]:grid-cols-2")}>
       {tables.map(([name, rows]) => (
         <RowsTable
           key={name}
@@ -33,6 +35,7 @@ export function NamedInputTables({
           limit={limit}
         />
       ))}
+    </div>
     </div>
   );
 }

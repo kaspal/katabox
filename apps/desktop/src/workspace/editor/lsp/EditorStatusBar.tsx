@@ -166,10 +166,8 @@ export function EditorStatusBar({
     </span>
   );
   return (
-    <div
-      className="@container shrink-0 bg-panel2">
-      <div className="flex min-h-12 items-center gap-x-4 overflow-hidden whitespace-nowrap pr-2.5 pl-5 text-[13px] text-muted-foreground low:min-h-9 max-[1279px]:gap-x-3 max-[1279px]:pl-4"
-    >
+    <div className="@container shrink-0 bg-panel2">
+      <div className="flex min-h-12 items-center gap-x-4 overflow-hidden whitespace-nowrap pr-2.5 pl-5 text-[13px] text-muted-foreground low:min-h-9 max-[1279px]:gap-x-3 max-[1279px]:pl-4">
       {reason ? (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -202,7 +200,7 @@ export function EditorStatusBar({
       )}
       <span className="ml-auto inline-flex shrink-0 items-center gap-x-3">
         <SaveState save={save} />
-        {status && <span className="tabular-nums">{t("lsp.position", { line: status.line, col: status.col })}</span>}
+        {status && <span className="tabular-nums @max-[430px]:hidden">{t("lsp.position", { line: status.line, col: status.col })}</span>}
         <SnippetsMenu snippets={snippets} disabled={readOnly} />
         <Tooltip>
           <TooltipTrigger asChild>
