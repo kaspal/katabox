@@ -10,8 +10,17 @@ export function usePainted(): boolean {
       const timer = window.setTimeout(show, 0);
       return () => window.clearTimeout(timer);
     }
-    const idle = requestIdleCallback(show, { timeout: 300 });
-    return () => cancelIdleCallback(idle);
+    let idle = 0;
+    // After the first frames: the editor measures itself in them.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        idle = requestIdleCallback(show, { timeout: 300 });
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      cancelIdleCallback(idle);
+    };
   }, []);
   return painted;
 }

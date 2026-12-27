@@ -105,26 +105,28 @@ export function ExamplePicture({ problem, index = 0, hold = false, words = true,
   }, []);
   const painted = usePainted();
   const outName = t("problems.output_name"), pad = label ? LABELLED : PLAIN;
-  const picture = useMemo(() => (example && !example.calls ? pictureOf(example.inputs, example.output, outName, { ...size, pad }) : null), [example, outName, size, pad]);
+  const picture = useMemo(() => (painted && example && !example.calls ? pictureOf(example.inputs, example.output, outName, { ...size, pad }) : null), [painted, example, outName, size, pad]);
+  // Until then the picture's room is kept.
+  const room = !painted && !!example && !example.calls && example.inputs.some((p) => p.model);
   const key = `${problem.id}:${index}`, end = picture?.steps === 2 ? 1 : 0;
   const [step, setStep] = useState(0);
   useEffect(() => setStep(0), [key]);
   useEffect(() => {
-    if (still || hold || !painted || step >= end) return;
+    if (still || hold || step >= end) return;
     const id = window.setTimeout(() => setStep(end), WAIT_MS);
     return () => window.clearTimeout(id);
-  }, [still, hold, painted, step, end, key]);
+  }, [still, hold, step, end, key]);
   const again = () => !still && setStep((s) => (s >= end ? 0 : s));
   const cuts = picture ? [...(example?.inputs ?? []), ...(end ? [example!.output] : [])].filter((p) => p.cut) : [];
   return (
-    <div onPointerEnter={again} className={cn("relative overflow-hidden bg-panel2", picture ? className : "flex-none")} data-testid="example-picture" data-drawn={picture ? "" : undefined} data-step={picture ? (still ? end : step) : undefined}>
+    <div onPointerEnter={again} className={cn("relative overflow-hidden bg-panel2", picture || room ? className : "flex-none")} data-testid="example-picture" data-drawn={picture ? "" : undefined} data-step={picture ? (still ? end : step) : undefined}>
       <div ref={probe} aria-hidden className={cn("invisible absolute inset-x-0 top-0", className)} />
       {picture ? (
         <div aria-hidden inert className="pointer-events-none absolute inset-0">
-          {painted && <CanvasScene key={key} stage={stage} scene={picture.scene} index={still ? end : Math.min(step, end)} theme={theme} view={view} still={still} label="" pad={pad} keepOut={NOTHING} />}
+          <CanvasScene key={key} stage={stage} scene={picture.scene} index={still ? end : Math.min(step, end)} theme={theme} view={view} still={still} label="" pad={pad} keepOut={NOTHING} />
         </div>
       ) : (
-        words && <div className={cn("px-5 pb-5", label ? "pt-[62px]" : "pt-5")} role="group" aria-label={t("problems.example", { n: index + 1 })}>
+        words && !room && <div className={cn("px-5 pb-5", label ? "pt-[62px]" : "pt-5")} role="group" aria-label={t("problems.example", { n: index + 1 })}>
           <InWords problem={problem} index={index} example={example} />
         </div>
       )}
