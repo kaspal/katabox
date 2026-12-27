@@ -247,7 +247,7 @@ export function ComplexityResult({ view }: { view: ProfileView }) {
         </p>
       )}
       {view.stopped?.reason === "compile" && view.stopped.output && (
-        <pre className="max-h-40 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-xs whitespace-pre-wrap">
+        <pre className="max-h-40 overflow-auto rounded-lg bg-accent px-3 py-2 font-mono text-[13px] whitespace-pre-wrap">
           {view.stopped.output}
         </pre>
       )}
@@ -300,7 +300,7 @@ export function ComplexityPanel({
 }) {
   const { t } = useTranslation();
   return (
-    <section className="space-y-3 rounded-lg border p-3" aria-labelledby="complexity-title" data-testid="complexity-panel">
+    <section className="space-y-3 rounded-xl border border-card-line bg-accent px-4 py-3" aria-labelledby="complexity-title" data-testid="complexity-panel">
       <div className="flex flex-wrap items-center gap-2">
         <h4 id="complexity-title" className="text-sm font-semibold">
           {t("complexity.title")}
@@ -308,7 +308,7 @@ export function ComplexityPanel({
         {state.status !== "running" && (
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             className="ml-auto"
             onClick={onMeasure}
             disabled={disabled}

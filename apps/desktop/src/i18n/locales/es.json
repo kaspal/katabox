@@ -336,12 +336,10 @@
   },
   "workspace": {
     "title": "Espacio de trabajo",
-    "back": "Volver a la biblioteca",
+    "back": "Volver a los problemas",
     "language": "Lenguaje",
     "run": "Ejecutar",
     "submit": "Enviar",
-    "toggleProblem": "Mostrar u ocultar el problema",
-    "toggleResults": "Mostrar u ocultar pruebas y resultados",
     "focusEnter": "Modo concentración",
     "focusExit": "Salir del modo concentración",
     "editorLabel": "Editor de código {{language}}",
@@ -366,7 +364,9 @@
       "time": "Tiempo límite",
       "memory": "Memoria límite",
       "timeFor": "Tiempo límite ({{language}})",
-      "scaled": "ajustado ×{{factor}} para este equipo"
+      "scaled": "ajustado ×{{factor}} para este equipo",
+      "seconds": "{{s}} s",
+      "here": "en esta computadora"
     },
     "hints": {
       "none": "Este problema no tiene pistas.",
@@ -419,7 +419,19 @@
     },
     "animated": {
       "label": "Míralo animado"
-    }
+    },
+    "layouts": {
+      "label": "Distribución",
+      "text": "Texto y código",
+      "picture": "Código y dibujo",
+      "code": "Solo código",
+      "divideProblem": "Ancho del problema",
+      "divideResults": "Tamaño de pruebas y resultados",
+      "pictureHint": "Tu código a la izquierda y el dibujo a toda la altura a la derecha"
+    },
+    "editorPane": "Tu código",
+    "more": "Más",
+    "examples": "Ejemplos"
   },
   "progress": {
     "title": "Progreso",
@@ -798,7 +810,7 @@
     },
     "testKind": {
       "example": "Ejemplo",
-      "public": "Pública",
+      "public": "Ejemplo",
       "custom": "Personalizada",
       "hidden": "Oculta"
     },
@@ -820,7 +832,7 @@
     "notRun_other": "{{count}} pruebas no se ejecutaron.",
     "empty": "Ejecuta o envía para ver los resultados aquí.",
     "custom": {
-      "add": "Añadir prueba personalizada",
+      "add": "Añade tu propia prueba",
       "remove": "Quitar la prueba personalizada {{index}}",
       "errors": {
         "empty": "Escribe un valor.",
@@ -860,13 +872,32 @@
       "addToTests": "Añadir a mis pruebas",
       "busy": "Espera a que termine la ejecución o la sesión de depuración actual.",
       "programUnavailable": "Buscar una entrada más pequeña solo funciona en problemas de función: la entrada de un programa tiene recuentos y líneas de estructura que no se pueden recortar sin romperla."
+    },
+    "see": "Ver qué hizo tu código",
+    "tests": "Pruebas",
+    "of": "{{passed}} de {{total}}",
+    "more_one": "{{count}} más",
+    "more_other": "{{count}} más",
+    "allPass": "todas pasan",
+    "slowest": "Prueba más lenta: {{ms}} ms",
+    "total": "En total: {{ms}} ms, {{mb}} MB",
+    "hiddenNote": "Una prueba oculta: sus valores no se muestran.",
+    "customNote": "Tu propia prueba. Esto es lo que devolvió tu código.",
+    "expectedShort": "esperado",
+    "runNote": "Ejecutar revisa estas. Enviar revisa también las pruebas ocultas.",
+    "picture": {
+      "expected": "esperado",
+      "yours": "el tuyo",
+      "shouldBe": "debería ser {{value}}",
+      "extra": "sobra",
+      "missing": "falta"
     }
   },
   "lsp": {
     "status": {
       "off": "Sin servidor de lenguaje",
       "starting": "Servidor de lenguaje de {{language}}: iniciando…",
-      "ready": "Servidor de lenguaje de {{language}}: listo",
+      "ready": "{{language}} listo",
       "restarting": "Servidor de lenguaje de {{language}}: reiniciando (intento {{attempt}})…",
       "stopped": "Servidor de lenguaje de {{language}}: en pausa por inactividad; se reanuda al escribir",
       "unavailable": "Servidor de lenguaje de {{language}}: no disponible",
@@ -963,12 +994,14 @@
       "locked": "Oculto hasta que superes este repaso.",
       "add": "Repasar en 3 días",
       "inQueue": "En tu cola de repaso (toca el {{date}})",
-      "scheduled": "Primer repaso el {{date}}."
+      "scheduled": "Primer repaso el {{date}}.",
+      "on": "Repaso el {{date}}"
     },
     "next": {
-      "title": "Siguiente",
-      "open": "Abrir",
-      "allSolved": "Has resuelto todos los problemas."
+      "open": "Siguiente: {{title}}",
+      "allSolved": "Has resuelto todos los problemas.",
+      "whatIf": "¿Y si…?",
+      "note": "Añadir una nota"
     },
     "patterns": {
       "title": "Patrones",
@@ -1212,7 +1245,8 @@
       "referenceTag": "Solución de referencia",
       "referenceOn": "recorriendo la referencia en {{test}}",
       "seeReference": "Ver la referencia en {{test}}",
-      "example": "Ejemplo {{n}}"
+      "example": "Ejemplo {{n}}",
+      "options": "Opciones de {{name}}"
     },
     "programUnsupported": "Los problemas de programa se pueden depurar en Python y JavaScript/TypeScript.",
     "sqlUnsupported": "El depurador no está disponible en los problemas SQL: una consulta no tiene pasos que reproducir.",
@@ -1221,7 +1255,9 @@
       "play": "Reproducir: avanzar automáticamente",
       "pause": "Pausar el avance automático",
       "speed": "Velocidad de reproducción",
-      "times": "{{speed}}×"
+      "times": "{{speed}}×",
+      "playShort": "Reproducir",
+      "pauseShort": "Pausa"
     },
     "compare": {
       "compare": "Comparar con la referencia",
@@ -1251,12 +1287,6 @@
       "next": "Paso siguiente",
       "truncated": "Los primeros {{n}} pasos; el resto se ejecutó hasta el final.",
       "failed": "Se detuvo antes: {{reason}}"
-    },
-    "wide": {
-      "open": "Vista amplia",
-      "hint": "Código a la izquierda y dibujo a la derecha, en todo el espacio de trabajo",
-      "close": "Volver al espacio de trabajo",
-      "label": "Vista amplia del depurador"
     }
   },
   "complexity": {
@@ -3837,7 +3867,8 @@
     "tagsHint": "grafos, bfs",
     "body": "Código",
     "save": "Guardar fragmento",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "manage": "Administrar fragmentos"
   },
   "followup": {
     "nav": "Problema y sus continuaciones",
@@ -3889,7 +3920,7 @@
     "title": "Prueba de estrés",
     "intro": "Escribe aquí una fuerza bruta lenta pero claramente correcta. La prueba de estrés la ejecuta junto a tu solución sobre muchas entradas pequeñas, en el entorno aislado, hasta que no coincidan.",
     "bruteLabel": "Fuerza bruta en {{language}}",
-    "start": "Iniciar prueba de estrés",
+    "start": "Empezar la prueba de estrés",
     "stop": "Detener",
     "starting": "Generando entradas…",
     "progress": "Ronda {{rounds}} de {{max}}: {{tested}} entradas coinciden por ahora",
@@ -3902,7 +3933,10 @@
       "brute_failed": "Tu fuerza bruta falló con esta entrada",
       "budget": "Ninguna diferencia en {{tested}} entradas ({{rounds}} rondas)",
       "cancelled": "Detenida tras {{tested}} entradas"
-    }
+    },
+    "slow": "Tu versión lenta y segura",
+    "inputs_one": "{{count}} entrada",
+    "inputs_other": "{{count}} entradas"
   },
   "builders": {
     "show": "Construir visualmente",
@@ -4310,7 +4344,9 @@
       "history": "Viste una respuesta retenida del tutor en este problema.",
       "progress_one": "{{count}} problema en el que viste una respuesta retenida del tutor (solo una etiqueta: nada más cambia).",
       "progress_other": "{{count}} problemas en los que viste una respuesta retenida del tutor (solo una etiqueta: nada más cambia)."
-    }
+    },
+    "requests": "Qué preguntar",
+    "answered": "respondida"
   },
   "interviewer": {
     "tab": "Entrevistador",

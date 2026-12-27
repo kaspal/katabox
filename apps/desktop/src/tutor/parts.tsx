@@ -19,11 +19,11 @@ export function TutorMarkdown({ children }: { children: string }) {
 export function TutorSetupNotice() {
   const { t } = useTranslation();
   return (
-    <section className="flex items-start gap-3 rounded-md border border-dashed p-3 text-sm" data-testid="tutor-setup">
+    <section className="flex items-start gap-3 rounded-xl border border-dashed border-input p-3 text-sm" data-testid="tutor-setup">
       <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
       <div className="space-y-2">
         <p>{t("tutor.setup.text")}</p>
-        <Button asChild variant="outline" size="sm" className="gap-2">
+        <Button asChild variant="secondary" size="sm" className="gap-2">
           <Link to="/settings" search={{ section: "tutor" }}>
             <Settings2 aria-hidden className="size-4" />
             {t("tutor.setup.open")}
@@ -38,7 +38,7 @@ export function TutorSetupNotice() {
 export function TutorLockedNotice({ why }: { why: "interview" | "kata" }) {
   const { t } = useTranslation();
   return (
-    <section className="flex items-start gap-3 rounded-md border p-3 text-sm" data-testid="tutor-locked">
+    <section className="flex items-start gap-3 rounded-xl border border-card-line bg-accent px-4 py-3 text-sm" data-testid="tutor-locked">
       <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
       <p>{t(why === "interview" ? "tutor.locked.interview" : "tutor.locked.kata")}</p>
     </section>
@@ -76,7 +76,7 @@ export function TutorError({ code, message, onRetry }: { code: string; message: 
       {code === "ai_invalid_output" && <p className="text-muted-foreground">{t("tutor.strongerModel")}</p>}
       <div className="flex flex-wrap gap-2">
         {SETTINGS_CODES.has(code) && (
-          <Button asChild variant="outline" size="sm" className="gap-2">
+          <Button asChild variant="secondary" size="sm" className="gap-2">
             <Link to="/settings" search={{ section: "tutor" }}>
               <Settings2 aria-hidden className="size-4" />
               {t("tutor.openSettings")}
@@ -84,7 +84,7 @@ export function TutorError({ code, message, onRetry }: { code: string; message: 
           </Button>
         )}
         {retry && (
-          <Button variant="outline" size="sm" className="gap-2" onClick={onRetry}>
+          <Button variant="secondary" size="sm" className="gap-2" onClick={onRetry}>
             <RefreshCw aria-hidden className="size-4" />
             {t("tutor.retry")}
           </Button>
@@ -124,13 +124,13 @@ export function HeldBack({ outcome, onShow }: { outcome: AiOutcome; onShow: () =
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   return (
-    <section className="space-y-2 rounded-md border border-dashed p-3 text-sm" data-testid="tutor-held" data-cut={outcome.filtered ?? ""}>
+    <section className="space-y-2 rounded-xl border border-dashed border-input p-3 text-sm" data-testid="tutor-held" data-cut={outcome.filtered ?? ""}>
       <p className="flex items-start gap-2">
         <EyeOff aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <span>{t(outcome.filtered === "similar" ? "tutor.held.similar" : "tutor.held.codeBlock")}</span>
       </p>
       <p className="text-muted-foreground">{t("tutor.held.next")}</p>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)} data-testid="tutor-show-anyway">
+      <Button variant="secondary" size="sm" onClick={() => setOpen(true)} data-testid="tutor-show-anyway">
         {t("tutor.held.show")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -140,7 +140,7 @@ export function HeldBack({ outcome, onShow }: { outcome: AiOutcome; onShow: () =
             <DialogDescription>{t("tutor.held.confirmText")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>
+            <Button variant="secondary" onClick={() => setOpen(false)}>
               {t("tutor.cancel")}
             </Button>
             <Button
@@ -180,7 +180,7 @@ export function TutorFooter({ outcome, stale, onAgain }: { outcome: AiOutcome; s
           </strong>
         )}
       </span>
-      <Button variant="outline" size="sm" className="gap-1.5" onClick={onAgain}>
+      <Button variant="secondary" size="sm" className="gap-1.5" onClick={onAgain}>
         <RefreshCw aria-hidden className="size-3.5" />
         {t("tutor.again")}
       </Button>

@@ -6,6 +6,7 @@ import { Columns3 } from "lucide-react";
 import type { Failure, JsonValue } from "@/bindings";
 import { VerdictBadge } from "@/components/Verdict";
 import { describeMessage } from "@/lib/errors";
+import { cn } from "@/lib/utils";
 import { testLabel } from "@/workspace/results/ResultView";
 import { RowsTable } from "@/workspace/sql/RowsTable";
 import { asRows, columnsMatch, firstDifference, parseRowsChecker, tablesOf } from "@/workspace/sql/tables";
@@ -23,7 +24,8 @@ export function NamedInputTables({
   const { t } = useTranslation();
   const tables = Object.entries(tablesOf(input));
   return (
-    <div className="grid gap-2 md:grid-cols-2" data-testid="sql-input">
+    <div className="@container" data-testid="sql-input">
+    <div className={cn("grid gap-2", tables.length > 1 && "@[560px]:grid-cols-2")}>
       {tables.map(([name, rows]) => (
         <RowsTable
           key={name}
@@ -34,6 +36,7 @@ export function NamedInputTables({
         />
       ))}
     </div>
+    </div>
   );
 }
 
@@ -41,8 +44,12 @@ export function SqlFailureView({
   failure,
   checker,
   columns,
+  title,
+  testId = "first-failure",
 }: {
   failure: Failure;
+  title?: string;
+  testId?: string;
   checker: string;
   /** Each table's column names (the schema). */
   columns: Record<string, string[]>;
@@ -54,9 +61,9 @@ export function SqlFailureView({
   const columnsDiffer = expected && actual && !columnsMatch(expected.columns, actual.columns);
   const { ordered } = parseRowsChecker(checker);
   return (
-    <section className="space-y-3 rounded-lg border border-verdict-wrong/30 p-3" data-testid="first-failure">
-      <h4 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-        {t("results.firstFailure", { test: testLabel(t, failure.kind, failure.index) })}
+    <section className="space-y-3" data-testid={testId}>
+      <h4 className="flex flex-wrap items-center gap-2 font-semibold">
+        {title ?? t("results.firstFailure", { test: testLabel(t, failure.kind, failure.index) })}
         <VerdictBadge verdict={failure.verdict} />
         <span className="ml-auto text-xs font-normal text-muted-foreground">
           {t(ordered ? "sqlProblem.ordered" : "sqlProblem.unordered")}
@@ -71,7 +78,7 @@ export function SqlFailureView({
           })}
         </p>
       )}
-      <div className="flex flex-col gap-3 md:flex-row">
+      <div className="flex flex-col gap-3 @[560px]:flex-row">
         {expected && (
           <RowsTable
             className="flex-1"
@@ -97,7 +104,7 @@ export function SqlFailureView({
         <div>
           <p className="text-sm">{describeMessage(i18n, failure.message)}</p>
           {failure.message.text && (
-            <pre className="mt-1 max-h-48 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-xs whitespace-pre-wrap">
+            <pre className="mt-1 max-h-48 overflow-auto rounded-lg bg-accent px-3 py-2 font-mono text-[13px] whitespace-pre-wrap">
               {failure.message.text}
             </pre>
           )}

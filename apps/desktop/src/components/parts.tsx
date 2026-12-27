@@ -100,6 +100,7 @@ export function Segmented<T extends string>({
   value,
   options,
   onChange,
+  quiet = false,
   className,
   ...rest
 }: {
@@ -107,6 +108,8 @@ export function Segmented<T extends string>({
   value: T;
   options: readonly SegmentedOption<T>[];
   onChange: (v: T) => void;
+  /** On the page itself, beside the main buttons: the choice in the control fill. */
+  quiet?: boolean;
   className?: string;
   "data-testid"?: string;
 }) {
@@ -125,7 +128,7 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={label}
       onKeyDown={move}
-      className={cn("flex w-fit flex-none gap-1 rounded-xl border border-card-line bg-accent p-1", className)}
+      className={cn("flex w-fit flex-none gap-1 rounded-xl border border-card-line p-1", quiet ? "gap-[3px] bg-card" : "bg-accent", className)}
       {...rest}
     >
       {options.map((o, k) => (
@@ -141,7 +144,8 @@ export function Segmented<T extends string>({
           data-testid={o.testId}
           className={cn(
             "inline-flex h-9 min-w-10 flex-auto items-center justify-center gap-2 rounded-md px-3 text-sm font-bold whitespace-nowrap transition-colors",
-            o.value === value ? "bg-pick text-pick-foreground" : "hover:bg-chip",
+            quiet && "h-[38px] min-w-[46px] px-2 low:h-8 max-[1279px]:h-8 max-[1279px]:min-w-10",
+            o.value === value ? (quiet ? "bg-chip text-foreground hc:ring-2 hc:ring-ring hc:ring-inset" : "bg-pick text-pick-foreground") : cn("hover:bg-chip", quiet && "text-muted-foreground"),
           )}
         >
           {o.label}

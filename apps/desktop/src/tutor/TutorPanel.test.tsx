@@ -219,6 +219,7 @@ describe("Tutor tab: Why is this failing?", () => {
     await screen.findByTestId("first-failure");
     await user.click(screen.getByRole("tab", { name: "Tutor" }));
     await waitFor(() => expect(screen.getByTestId("tutor-why-ask")).toBeEnabled());
+    await user.click(screen.getByTestId("tutor-pick-why"));
     await user.click(screen.getByTestId("tutor-why-ask"));
     const answer = await screen.findByTestId("tutor-why-answer");
     const suspects = within(answer).getByRole("list", { name: "Lines to look at" });

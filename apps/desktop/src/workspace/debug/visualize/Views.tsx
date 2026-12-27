@@ -64,7 +64,7 @@ function Places({ m, changes }: Props<DrawnModel>) {
   const places = placesOf(m, t("debug.visualize.end"));
   if (places.length === 0) return null;
   return (
-    <ul className={namesOutside(m) ? "flex flex-wrap gap-x-3 font-mono text-xs text-viz-pointer" : "sr-only"}>
+    <ul className={namesOutside(m) ? "flex flex-wrap gap-x-3 font-mono text-[13px] text-viz-pointer" : "sr-only"}>
       {places.map((p) => {
         const moved = changes.pointers.has(p.name);
         return (
@@ -85,7 +85,7 @@ export function MapView({ m, changes }: Props<MapModel>) {
   return (
     <div className="space-y-1.5">
       {m.entries.length > 0 && (
-        <div className="max-h-72 w-fit max-w-full overflow-auto rounded-xl border bg-background">
+        <div className="max-h-72 w-fit max-w-full overflow-auto rounded-xl border border-card-line bg-card">
           <table className="border-separate border-spacing-0 font-mono text-[13px]" aria-label={t("debug.visualize.aria.map", { name: m.name, count: m.len })}>
             <thead>
               <tr className="text-left text-xs text-muted-foreground">
@@ -145,7 +145,7 @@ export function ModelCard({ m, changes, fill }: Props<Model> & { fill?: boolean 
       data-testid={`viz-${m.name}`}
       data-kind={m.kind}
     >
-      <div className="flex min-h-6 items-center gap-2">
+      <div className="flex min-h-8 items-center gap-2">
         <figcaption id={titleId} className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 text-xs">
           <span className="font-mono text-[13px] font-bold">{m.name}</span>
           {empty && <span className="text-muted-foreground">{t("debug.visualize.empty_value")}</span>}
@@ -167,7 +167,7 @@ export function ModelCard({ m, changes, fill }: Props<Model> & { fill?: boolean 
           <button
             type="button"
             onClick={() => stage.current && wholeScene(stage.current)}
-            className="flex h-6 flex-none items-center gap-1.5 rounded-lg px-2 text-xs font-semibold hover:bg-accent"
+            className="flex h-8 flex-none items-center gap-1.5 rounded-lg px-2 text-xs font-semibold hover:bg-accent"
             data-testid="whole-scene"
           >
             {reach.whole ? <Minimize2 aria-hidden className="size-3.5" /> : <Maximize2 aria-hidden className="size-3.5" />}

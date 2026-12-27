@@ -11,7 +11,7 @@ export function SeeItAnimated({ problemId }: { problemId: string }) {
   const topics = (catalog.data ?? []).flatMap((s) => s.topics.filter((tp) => tp.problems.includes(problemId)));
   if (topics.length === 0) return null;
   return (
-    <nav aria-label={t("workspace.animated.label")} className="rounded-lg border bg-muted/30 p-3 text-sm" data-testid="see-it-animated">
+    <nav aria-label={t("workspace.animated.label")} className="rounded-xl border border-card-line bg-accent px-4 py-3 text-sm" data-testid="see-it-animated">
       <p className="mb-1.5 flex items-center gap-2 font-medium">
         <Clapperboard aria-hidden className="size-4" />
         {t("workspace.animated.label")}

@@ -32,7 +32,7 @@ function breakpointOn(view: EditorView, line: number) {
 }
 
 async function debugFirstPublic(user: ReturnType<typeof renderApp>["user"]) {
-  const card = screen.getByText("Public 1").closest("section")!;
+  const card = screen.getByText("Example 1").closest("section")!;
   await user.click(within(card).getByRole("button", { name: "Debug this case" }));
   return screen.findByTestId("debug-panel");
 }
@@ -90,15 +90,15 @@ describe("Debugger (ADR 0022)", () => {
     const { fake } = await openTwoSum();
     fireEvent.keyDown(window, { key: "F5" });
     const panel = await screen.findByTestId("debug-panel");
-    await waitFor(() => expect(within(panel).getByTestId("debug-status")).toHaveTextContent("Public 1 · Finished: returned [2,4]"));
+    await waitFor(() => expect(within(panel).getByTestId("debug-status")).toHaveTextContent("Example 1 · Finished: returned [2,4]"));
     expect(fake.api.debugStart).toHaveBeenCalledWith(expect.objectContaining({ breakpoints: [] }));
     expect(within(panel).getByTestId("debug-prints")).toHaveTextContent("starting");
   });
 
   it("F5 never re-debugs another problem's test after the page moves to a new problem", async () => {
     const { user, fake, history } = await openTwoSum();
-    // Debug Public 2 here (F5 would debug it again on this problem), then stop.
-    const card = screen.getByText("Public 2").closest("section")!;
+    // Debug Example 2 here (F5 would debug it again on this problem), then stop.
+    const card = screen.getByText("Example 2").closest("section")!;
     await user.click(within(card).getByRole("button", { name: "Debug this case" }));
     await waitFor(() =>
       expect(fake.api.debugStart).toHaveBeenLastCalledWith(expect.objectContaining({ input: { nums: [7, -3, 10, 5], target: 2 } })),
@@ -171,7 +171,7 @@ describe("Debugger (ADR 0022)", () => {
 
   it("is disabled for languages without a debugger", async () => {
     await openTwoSum("php");
-    const card = screen.getByText("Public 1").closest("section")!;
+    const card = screen.getByText("Example 1").closest("section")!;
     expect(within(card).getByRole("button", { name: "Debug this case" })).toBeDisabled();
     expect(screen.queryByRole("tab", { name: "Debug" })).toBeNull();
   });
@@ -181,7 +181,7 @@ describe("Debugger (ADR 0022)", () => {
     expect(screen.getByRole("tab", { name: "Debug" })).toBeInTheDocument();
     const panel = await debugFirstPublic(user);
     expect(fake.api.debugStart).toHaveBeenCalledWith(expect.objectContaining({ language: "typescript", problem: "two-sum" }));
-    await waitFor(() => expect(within(panel).getByTestId("debug-status")).toHaveTextContent("Public 1 · Finished: returned [2,4]"));
+    await waitFor(() => expect(within(panel).getByTestId("debug-status")).toHaveTextContent("Example 1 · Finished: returned [2,4]"));
   });
 
   it("speaks Spanish", async () => {
@@ -189,7 +189,7 @@ describe("Debugger (ADR 0022)", () => {
     const { user } = renderApp("/problems/two-sum");
     await screen.findByRole("heading", { name: "Suma de dos" });
     await editor();
-    const card = screen.getByText("Pública 1").closest("section")!;
+    const card = screen.getByText("Ejemplo 1").closest("section")!;
     await user.click(within(card).getByRole("button", { name: "Depurar este caso" }));
     const panel = await screen.findByTestId("debug-panel");
     await waitFor(() => expect(within(panel).getByTestId("debug-status")).toHaveTextContent("Terminado: devolvió [2,4]"));

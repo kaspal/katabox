@@ -61,6 +61,7 @@ describe("Review my solution", () => {
     await waitFor(() => expect(fake.api.submit).toHaveBeenCalled());
     await user.click(await screen.findByRole("tab", { name: "Tutor" }));
     await waitFor(() => expect(screen.getByTestId("tutor-review-ask")).toBeEnabled());
+    await user.click(screen.getByTestId("tutor-pick-review"));
     await user.click(screen.getByTestId("tutor-review-ask"));
     const answer = await screen.findByTestId("tutor-review-answer");
 
@@ -99,6 +100,7 @@ describe("Review my solution", () => {
     await screen.findByText("Estimated: O(n)");
     await user.click(screen.getByRole("tab", { name: "Tutor" }));
     await waitFor(() => expect(screen.getByTestId("tutor-review-ask")).toBeEnabled());
+    await user.click(screen.getByTestId("tutor-pick-review"));
     await user.click(screen.getByTestId("tutor-review-ask"));
     await screen.findByTestId("tutor-review-answer");
     expect(fake.ai.calls[0].request.complexity).toBe("linear");
@@ -110,6 +112,7 @@ describe("Review my solution", () => {
     const { user, fake } = await open(true);
     await user.click(await screen.findByRole("tab", { name: "Tutor" }));
     await waitFor(() => expect(screen.getByTestId("tutor-review-ask")).toBeEnabled());
+    await user.click(screen.getByTestId("tutor-pick-review"));
     await user.click(screen.getByTestId("tutor-review-ask"));
     await screen.findByTestId("tutor-review-answer");
     expect(fake.ai.calls[0].request).toMatchObject({ submission_id: 99, code: DRAFT });
@@ -124,6 +127,7 @@ describe("What if… threads", () => {
     const r = await open(true);
     await r.user.click(await screen.findByRole("tab", { name: "Tutor" }));
     await waitFor(() => expect(screen.getByTestId("tutor-review-ask")).toBeEnabled());
+    await r.user.click(screen.getByTestId("tutor-pick-review"));
     await r.user.click(screen.getByTestId("tutor-review-ask"));
     await screen.findByTestId("tutor-review-answer");
     return r;

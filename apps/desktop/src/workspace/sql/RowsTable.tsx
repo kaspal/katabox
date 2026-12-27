@@ -37,13 +37,13 @@ export function RowsTable({
   const shown = Math.min(rows.length, Math.max(limit, mark === null ? 0 : mark + 3));
   return (
     <div className={cn("min-w-0", className)} data-testid={testId}>
-      <div className="max-h-72 overflow-auto rounded-md border" tabIndex={0}>
-        <table className="w-full border-collapse font-mono text-xs">
-          <caption className="bg-muted/40 px-2 py-1 text-left font-sans text-xs font-medium text-muted-foreground">
+      <div className="max-h-72 overflow-auto rounded-lg border border-card-line bg-card" tabIndex={0}>
+        <table className="w-full border-collapse font-mono text-[13px]">
+          <caption className="bg-accent px-2 py-1 text-left font-sans text-xs font-medium text-muted-foreground">
             {caption}
           </caption>
           <thead>
-            <tr className="border-b bg-muted/40">
+            <tr className="border-b bg-accent">
               <th scope="col" className="w-4 px-1" aria-hidden />
               {columns.map((c, i) => (
                 <th key={i} scope="col" className="px-2 py-1 text-left font-semibold whitespace-nowrap">

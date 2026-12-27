@@ -3,13 +3,12 @@
 // the next tick waits for the previous step to come back; play stops when the run ends,
 // fails, or the user pauses. Reduced motion only shortens the scenes' transitions (they
 // already honour it); the stepping itself continues.
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FastForward, Pause } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSetting } from "@/lib/settings";
 import type { Debugger } from "./useDebugger";
-import { WideContext } from "./wide";
 
 export const AUTOPLAY_SPEEDS = [0.5, 1, 2] as const;
 export type AutoplaySpeed = (typeof AUTOPLAY_SPEEDS)[number];
@@ -41,17 +40,10 @@ export function AutoPlay({ dbg }: { dbg: Debugger }) {
   const [speed, setSpeed] = useSetting<AutoplaySpeed>(SETTING_AUTOPLAY_SPEED, 1, (v) => (isSpeed(v) ? v : undefined));
   const { playing, setPlaying } = useAutoPlay(dbg, speed);
   const can = dbg.active && dbg.paused;
-  // The wide view has its own buttons; the ones behind it cannot be reached, so they stop.
-  const wide = useContext(WideContext), hidden = wide.on && !wide.inside;
-  useEffect(() => {
-    if (hidden) setPlaying(false);
-  }, [hidden, setPlaying]);
   return (
-    <div className="ml-1 flex items-center gap-1 border-l pl-1.5" data-testid="autoplay">
+    <div className="flex items-center gap-1" data-testid="autoplay">
       <Button
-        size="icon"
-        variant={playing ? "secondary" : "ghost"}
-        className="size-7"
+        className="h-10 bg-pick px-4 text-pick-foreground hover:bg-pick/90"
         aria-pressed={playing}
         aria-label={t(playing ? "debug.autoplay.pause" : "debug.autoplay.play")}
         title={t(playing ? "debug.autoplay.pause" : "debug.autoplay.play")}
@@ -59,10 +51,11 @@ export function AutoPlay({ dbg }: { dbg: Debugger }) {
         disabled={!playing && !can}
         data-testid="autoplay-toggle"
       >
-        {playing ? <Pause aria-hidden /> : <FastForward aria-hidden />}
+        {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
+        {t(playing ? "debug.autoplay.pauseShort" : "debug.autoplay.playShort")}
       </Button>
       <select
-        className="h-7 rounded-md border bg-card px-1 text-xs text-foreground"
+        className="h-10 rounded-lg border border-card-line bg-chip px-2 text-[13px] font-semibold text-foreground"
         aria-label={t("debug.autoplay.speed")}
         value={speed}
         onChange={(e) => {

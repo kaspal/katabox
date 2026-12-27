@@ -13,6 +13,7 @@ import { ParamBuilder } from "@/workspace/results/builders/Builders";
 import { CheckCustoms } from "@/workspace/results/builders/CheckCustoms";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { isAppError } from "@/lib/errors";
+import { VerdictBadge } from "@/components/Verdict";
 import { cn } from "@/lib/utils";
 import type { Phase } from "@/workspace/hooks";
 import { ResultView } from "@/workspace/results/ResultView";
@@ -50,6 +51,39 @@ function usePhaseText() {
   };
 }
 
+/** A tab of the solve page: its whole name, never cut. */
+export const WORK_TAB =
+  "h-10 flex-none rounded-lg border-0 px-3.5 text-sm font-semibold text-muted-foreground shadow-none hover:bg-accent hover:text-foreground data-[state=active]:bg-chip data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-chip hc:data-[state=active]:ring-2 hc:data-[state=active]:ring-ring hc:data-[state=active]:ring-inset max-[1279px]:px-2.5 low:h-8";
+
+/** "Wrong answer, 1 of 4" beside the tabs. */
+function Outcome({ report, celebrate }: { report: Report; celebrate: boolean }) {
+  const { t } = useTranslation();
+  const passed = report.tests.filter((r) => r.verdict === "accepted").length;
+  return (
+    <span className={cn("flex flex-wrap items-center gap-x-2 rounded-lg", report.verdict === "accepted" && celebrate && "kb-celebrate")} role="status" data-testid="outcome">
+      <VerdictBadge verdict={report.verdict} className="font-bold" />
+      {report.total_tests > 0 && report.verdict !== "compilation_error" && <span className="font-semibold text-muted-foreground tabular-nums">{t("results.of", { passed, total: report.total_tests })}</span>}
+    </span>
+  );
+}
+
+const MONO = "overflow-auto rounded-lg bg-card px-3 py-2 font-mono text-[13px] leading-relaxed";
+const CASE = "flex min-w-0 flex-col gap-2.5 rounded-2xl border border-card-line bg-accent px-4 py-3.5";
+
+/** A test's name with its two actions, the same for all of them. */
+function CaseHead({ children, onRemove, removeLabel }: { children: ReactNode; onRemove?: () => void; removeLabel?: string }) {
+  return (
+    <div className="flex min-h-7 items-center justify-between gap-2">
+      <h4 className="text-[15px] font-bold">{children}</h4>
+      {onRemove && (
+        <Button size="icon-xs" variant="ghost" onClick={onRemove} aria-label={removeLabel} title={removeLabel}>
+          <Trash2 aria-hidden />
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export function ResultsPane({
   problem,
   signature,
@@ -71,6 +105,8 @@ export function ResultsPane({
   tutorPanel = null,
   tutorLabel,
   complexity = null,
+  folded = false,
+  onNote,
 }: {
   problem: ProblemView;
   signature: Signature | null;
@@ -100,6 +136,10 @@ export function ResultsPane({
   tutorLabel?: string;
   /** The complexity profiler under an Accepted result (ADR 0024). */
   complexity?: ReactNode;
+  /** Only the bar of tabs is in view; choosing any of them opens the pane. */
+  folded?: boolean;
+  /** Open the notes of this problem. */
+  onNote?: () => void;
 }) {
   const { t } = useTranslation();
   const phaseText = usePhaseText()(phase);
@@ -122,6 +162,15 @@ export function ResultsPane({
     if (customError) customErrorRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [customError]);
 
+  const tabs: [ResultsTab, string, string?][] = [
+    ["testcases", t("results.tabs.testcases")],
+    ["result", t("results.tabs.result")],
+    ...(debugPanel ? [["debug", t("debug.tab")] as [ResultsTab, string]] : []),
+    ...(visualizePanel ? [["visualize", t("debug.visualize.tab"), "visualize-bottom-tab"] as [ResultsTab, string, string]] : []),
+    ...(stressPanel ? [["stress", t("stress.tab")] as [ResultsTab, string]] : []),
+    ...(tutorPanel ? [["tutor", tutorLabel ?? t("tutor.tab"), "tutor-tab"] as [ResultsTab, string, string]] : []),
+  ];
+
   return (
     <Tabs
       value={tab}
@@ -129,52 +178,33 @@ export function ResultsPane({
       className="flex h-full min-h-0 flex-col gap-0"
       data-tour="results"
     >
-      <div className="flex items-center gap-3 px-2 pt-2">
-        <TabsList className="h-8" aria-label={t("results.tabs.label")}>
-          <TabsTrigger value="testcases" className="px-2 text-xs">
-            {t("results.tabs.testcases")}
-          </TabsTrigger>
-          <TabsTrigger value="result" className="px-2 text-xs">
-            {t("results.tabs.result")}
-          </TabsTrigger>
-          {debugPanel && (
-            <TabsTrigger value="debug" className="px-2 text-xs">
-              {t("debug.tab")}
+      <div className="flex min-h-[60px] flex-none flex-wrap items-center gap-x-4 gap-y-1 border-b border-border px-3 py-2.5 low:min-h-0 low:py-1.5">
+        <TabsList className="h-auto flex-wrap justify-start gap-1 bg-transparent p-0" aria-label={t("results.tabs.label")}>
+          {tabs.map(([value, name, testId]) => (
+            <TabsTrigger key={value} value={value} className={WORK_TAB} data-testid={testId} onClick={() => folded && onTab(value)}>
+              {name}
             </TabsTrigger>
-          )}
-          {visualizePanel && (
-            <TabsTrigger value="visualize" className="px-2 text-xs" data-testid="visualize-bottom-tab">
-              {t("debug.visualize.tab")}
-            </TabsTrigger>
-          )}
-          {stressPanel && (
-            <TabsTrigger value="stress" className="px-2 text-xs">
-              {t("stress.tab")}
-            </TabsTrigger>
-          )}
-          {tutorPanel && (
-            <TabsTrigger value="tutor" className="px-2 text-xs" data-testid="tutor-tab">
-              {tutorLabel ?? t("tutor.tab")}
-            </TabsTrigger>
-          )}
+          ))}
         </TabsList>
-        {busy && (
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite" data-testid="phase">
-            <Loader2 aria-hidden className="size-3.5 animate-spin" />
-            {phaseText}
-          </span>
-        )}
+        <div className="ml-auto flex min-w-0 items-center gap-2 pr-1 text-sm font-bold">
+          {busy ? (
+            <span className="flex items-center gap-2 font-semibold text-muted-foreground" aria-live="polite" data-testid="phase">
+              <Loader2 aria-hidden className="size-4 animate-spin" />
+              {phaseText}
+            </span>
+          ) : (
+            report && tab === "result" && <Outcome report={report} celebrate={celebrate} />
+          )}
+        </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto p-3">
-        <TabsContent value="testcases" className="space-y-3">
+      <div className={cn("@container relative min-h-0 flex-1 overflow-auto", folded && "invisible")} inert={folded} data-testid="results-content">
+        <TabsContent value="testcases" className="flex min-h-full flex-col gap-3 p-4">
+          <div className={cn("grid items-start gap-3", sql || program ? "@[900px]:grid-cols-2" : "@[520px]:grid-cols-2 @[860px]:grid-cols-3")}>
           {problem.public_tests.map((test) => (
-            <section key={test.index} className="rounded-lg border p-3 text-sm" data-testid={`public-${test.index}`}>
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <h4 className="text-xs font-semibold text-muted-foreground">
-                  {t("results.testKind.public")} {test.index}
-                </h4>
-                <DebugThisCase input={test.input} label={`${t("results.testKind.public")} ${test.index}`} />
-              </div>
+            <section key={test.index} className={cn(CASE, "h-full")} data-testid={`public-${test.index}`}>
+              <CaseHead>
+                {t("results.testKind.public")} {test.index}
+              </CaseHead>
               {sql ? (
                 <div className="space-y-2">
                   <NamedInputTables input={test.input} columns={sqlColumns} limit={20} />
@@ -189,32 +219,31 @@ export function ResultsPane({
                   )}
                 </div>
               ) : program ? (
-                <div className="grid gap-2 md:grid-cols-2">
+                <div className="grid gap-2 @[640px]:grid-cols-2">
                   <div className="min-w-0">
-                    <p className="mb-1 text-xs text-muted-foreground">{t("results.program.input")}</p>
-                    <pre className="max-h-48 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-xs whitespace-pre" tabIndex={0}>
+                    <p className="mb-1 text-[13px] text-muted-foreground">{t("results.program.input")}</p>
+                    <pre className={cn(MONO, "max-h-48 whitespace-pre")} tabIndex={0}>
                       {typeof test.input.stdin === "string" ? test.input.stdin : ""}
                     </pre>
                   </div>
                   <div className="min-w-0">
-                    <p className="mb-1 text-xs text-muted-foreground">{t("results.program.expected")}</p>
-                    <pre className="max-h-48 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-xs whitespace-pre" tabIndex={0}>
+                    <p className="mb-1 text-[13px] text-muted-foreground">{t("results.program.expected")}</p>
+                    <pre className={cn(MONO, "max-h-48 whitespace-pre")} tabIndex={0}>
                       {typeof test.output === "string" ? test.output : ""}
                     </pre>
                   </div>
                 </div>
               ) : (
-                <>
-                  <pre className="font-mono text-xs whitespace-pre-wrap break-all">
-                    {Object.entries(test.input)
-                      .map(([k, v]) => `${k} = ${JSON.stringify(v)}`)
-                      .join("\n")}
-                  </pre>
-                  <p className="mt-1 font-mono text-xs text-muted-foreground">
-                    {t("results.expected")}: {JSON.stringify(test.output)}
-                  </p>
-                </>
+                <dl className="space-y-1 font-mono text-[13px] leading-relaxed [overflow-wrap:anywhere]">
+                  {[...Object.entries(test.input), [t("results.expectedShort"), test.output] as const].map(([k, v], i) => (
+                    <div key={i}>
+                      <dt className="mr-2 inline text-muted-foreground">{k}</dt>
+                      <dd className="inline">{JSON.stringify(v)}</dd>
+                    </div>
+                  ))}
+                </dl>
               )}
+              <DebugThisCase input={test.input} label={`${t("results.testKind.public")} ${test.index}`} className="mt-auto w-full" />
             </section>
           ))}
           {program &&
@@ -239,10 +268,11 @@ export function ResultsPane({
                 onRemove={() => onCustoms(customs.filter((x) => x.id !== c.id))}
               />
             ))}
+          </div>
           {customError && (
             <div role="alert" data-testid="custom-error" className="space-y-1" ref={customErrorRef}>
               {customParts ? (
-                <p className="rounded-lg border border-destructive/40 bg-card p-3 text-sm">
+                <p className="rounded-xl border border-destructive/40 bg-bad-soft p-3 text-sm">
                   {t("results.custom.invalid", { index: customParts[1], message: customParts[2] })}
                 </p>
               ) : (
@@ -251,25 +281,24 @@ export function ResultsPane({
             </div>
           )}
           {validatorNeedsPython && customs.length > 0 && (
-            <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground" data-testid="validator-needs-python">
+            <p className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground" data-testid="validator-needs-python">
               {t("results.custom.needsPython")}
               {onInstallPython && (
-                <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={onInstallPython}>
+                <Button size="xs" variant="secondary" onClick={onInstallPython}>
                   {t("results.custom.installPython")}
                 </Button>
               )}
             </p>
           )}
           {sql && (
-            <p className="text-xs text-muted-foreground" data-testid="sql-no-custom">
+            <p className="text-[13px] text-muted-foreground" data-testid="sql-no-custom">
               {t("sqlProblem.customUnavailable")}
             </p>
           )}
           {signature && !sql && (
-            <div className="flex flex-wrap gap-2">
+            <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-1">
               <Button
-                size="sm"
-                variant="outline"
+                variant="secondary"
                 onClick={() =>
                   onCustoms([
                     ...customs,
@@ -290,41 +319,46 @@ export function ResultsPane({
               {!program && customs.length > 0 && (
                 <CheckCustoms problemId={problem.id} signature={signature} customs={customs} disabled={busy} />
               )}
+              <p className="text-sm text-muted-foreground">{t("results.runNote")}</p>
             </div>
           )}
         </TabsContent>
-        <TabsContent value="result">
+        <TabsContent value="result" className="min-h-full">
           {error && !customError ? (
-            <ErrorNotice error={error} />
+            <div className="p-4">
+              <ErrorNotice error={error} />
+            </div>
           ) : report ? (
             <ResultView
+              pane
               report={report}
-              celebrate={celebrate}
+              returns={signature?.returns ?? null}
+              examples={problem.public_tests}
               mode={problem.mode}
               checker={problem.checker}
               sqlColumns={sqlColumns}
               afterSummary={
                 (practice || complexity) && (
                   <>
-                    {practice && <SubmitPractice practice={practice} accepted={report.verdict === "accepted"} />}
+                    {practice && <SubmitPractice practice={practice} accepted={report.verdict === "accepted"} whatIf={problem.followups.find((f) => f.unlocked)?.id ?? null} onNote={onNote} />}
                     {complexity}
                   </>
                 )
               }
             />
           ) : busy ? (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <p className="flex items-center gap-2 p-5 text-muted-foreground">
               <Loader2 aria-hidden className="size-4 animate-spin" />
               {phaseText}
             </p>
           ) : (
-            <p className="text-sm text-muted-foreground">{t("results.empty")}</p>
+            <p className="p-5 text-muted-foreground">{t("results.empty")}</p>
           )}
         </TabsContent>
         {debugPanel && <TabsContent value="debug">{debugPanel}</TabsContent>}
-        {visualizePanel && <TabsContent value="visualize">{visualizePanel}</TabsContent>}
-        {stressPanel && <TabsContent value="stress">{stressPanel}</TabsContent>}
-        {tutorPanel && <TabsContent value="tutor">{tutorPanel}</TabsContent>}
+        {visualizePanel && <TabsContent value="visualize" className="h-full">{visualizePanel}</TabsContent>}
+        {stressPanel && <TabsContent value="stress" className="h-full">{stressPanel}</TabsContent>}
+        {tutorPanel && <TabsContent value="tutor" className="min-h-full">{tutorPanel}</TabsContent>}
       </div>
     </Tabs>
   );
@@ -363,17 +397,11 @@ function ProgramCustomCard({
   const id = `custom-${draft.id}-stdin`;
   const stdin = draft.values.stdin ?? "";
   return (
-    <section className="space-y-2 rounded-lg border border-dashed p-3" data-testid={`custom-${index}`}>
-      <div className="flex items-center justify-between">
-        <h4 className="text-xs font-semibold text-muted-foreground">
-          {t("results.testKind.custom")} {index}
-        </h4>
-        <DebugThisCase input={{ stdin }} label={`${t("results.testKind.custom")} ${index}`} />
-        <Button size="sm" variant="ghost" onClick={onRemove} aria-label={t("results.custom.remove", { index })}>
-          <Trash2 aria-hidden />
-        </Button>
-      </div>
-      <label htmlFor={id} className="block text-xs text-muted-foreground">
+    <section className={cn(CASE, "border-dashed border-input")} data-testid={`custom-${index}`}>
+      <CaseHead onRemove={onRemove} removeLabel={t("results.custom.remove", { index })}>
+        {t("results.testKind.custom")} {index}
+      </CaseHead>
+      <label htmlFor={id} className="block text-[13px] text-muted-foreground">
         {t("results.program.input")}
       </label>
       <textarea
@@ -382,8 +410,9 @@ function ProgramCustomCard({
         onChange={(e) => onChange({ stdin: e.target.value })}
         spellCheck={false}
         rows={Math.min(12, Math.max(3, stdin.split("\n").length))}
-        className="w-full rounded-md border bg-background p-2 font-mono text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="w-full rounded-lg border border-input bg-card p-2 font-mono text-[13px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       />
+      <DebugThisCase input={{ stdin }} label={`${t("results.testKind.custom")} ${index}`} className="mt-auto w-full" />
     </section>
   );
 }
@@ -404,22 +433,16 @@ function CustomTestCard({
   const { t } = useTranslation();
   const { errors, input } = validateCustom(signature, draft.values);
   return (
-    <section className="space-y-2 rounded-lg border border-dashed p-3" data-testid={`custom-${index}`}>
-      <div className="flex items-center justify-between">
-        <h4 className="text-xs font-semibold text-muted-foreground">
-          {t("results.testKind.custom")} {index}
-        </h4>
-        <DebugThisCase input={input} label={`${t("results.testKind.custom")} ${index}`} />
-        <Button size="sm" variant="ghost" onClick={onRemove} aria-label={t("results.custom.remove", { index })}>
-          <Trash2 aria-hidden />
-        </Button>
-      </div>
+    <section className={cn(CASE, "border-dashed border-input")} data-testid={`custom-${index}`}>
+      <CaseHead onRemove={onRemove} removeLabel={t("results.custom.remove", { index })}>
+        {t("results.testKind.custom")} {index}
+      </CaseHead>
       {signature.params.map((p) => {
         const err = errors[p.name];
         const id = `custom-${draft.id}-${p.name}`;
         return (
           <div key={p.name} className="grid grid-cols-[auto_1fr] items-start gap-x-2 gap-y-1">
-            <label htmlFor={id} className="pt-1.5 font-mono text-xs">
+            <label htmlFor={id} className="pt-1.5 font-mono text-[13px]">
               {p.name}
               <span className="text-muted-foreground">: {p.type}</span>
             </label>
@@ -431,10 +454,10 @@ function CustomTestCard({
                 aria-invalid={!!err}
                 aria-describedby={err ? `${id}-error` : undefined}
                 spellCheck={false}
-                className={cn("h-8 font-mono text-xs")}
+                className={"h-9 bg-card font-mono text-[13px]"}
               />
               {err && (
-                <p id={`${id}-error`} className="mt-1 text-xs text-destructive">
+                <p id={`${id}-error`} className="mt-1 text-[13px] text-destructive">
                   {fieldErrorText(t, err)}
                 </p>
               )}
@@ -448,6 +471,7 @@ function CustomTestCard({
           </div>
         );
       })}
+      <DebugThisCase input={input} label={`${t("results.testKind.custom")} ${index}`} className="mt-auto w-full" />
     </section>
   );
 }

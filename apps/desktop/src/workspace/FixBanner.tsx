@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Bug, RotateCcw } from "lucide-react";
 import type { Language, ProblemView } from "@/bindings";
 import { Button } from "@/components/ui/button";
+import { SlimBar } from "@/workspace/layout/SlimBar";
 import {
   Dialog,
   DialogContent,
@@ -28,19 +29,20 @@ export function FixBanner({
   if (!problem.fix) return null;
   const buggy = problem.fix_languages.includes(language);
   return (
-    <div
+    <SlimBar
       role="status"
       data-testid="fix-banner"
-      className="flex items-center gap-2 border-b bg-muted/40 px-3 py-1.5 text-sm"
+      icon={<Bug />}
+      actions={
+        buggy && (
+          <Button size="sm" variant="secondary" onClick={() => setConfirm(true)}>
+            <RotateCcw aria-hidden />
+            {t("fix.reset")}
+          </Button>
+        )
+      }
     >
-      <Bug aria-hidden className="size-4 shrink-0" />
-      <span className="min-w-0 flex-1">{buggy ? t("fix.banner") : t("fix.noBuggy")}</span>
-      {buggy && (
-        <Button size="sm" variant="ghost" className="h-7 gap-1.5" onClick={() => setConfirm(true)}>
-          <RotateCcw aria-hidden className="size-3.5" />
-          {t("fix.reset")}
-        </Button>
-      )}
+      {buggy ? t("fix.banner") : t("fix.noBuggy")}
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent>
           <DialogHeader>
@@ -63,6 +65,6 @@ export function FixBanner({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </SlimBar>
   );
 }

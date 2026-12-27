@@ -25,7 +25,7 @@ export function CodeStrip({ code, line, label }: { code: string; line: number | 
   const to = Math.min(lines.length, from + AROUND * 2);
   return (
     <figure className="overflow-hidden rounded-lg border-[1.5px] border-border bg-background" aria-label={label} data-testid="code-strip">
-      <pre className="overflow-x-auto py-1 font-mono text-xs leading-5">
+      <pre className="overflow-x-auto py-1 font-mono text-[13px] leading-5">
         {lines.slice(from - 1, to).map((text, k) => {
           const n = from + k;
           const current = n === line;
@@ -71,21 +71,21 @@ function Side({
   const last = at !== null && at === trace.stops.length - 1;
   return (
     <section className="min-w-0 space-y-2 rounded-xl border-[1.5px] border-border bg-panel2 p-3" data-testid={testId}>
-      <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <h4 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
         {tag ? (
-          <span className="rounded-md border-[1.5px] border-ol px-2 py-0.5 font-mono text-[11px] font-extrabold tracking-wider" style={{ background: "var(--fam-violet-top)", color: "var(--on-fam)" }}>
+          <span className="rounded-md border-[1.5px] border-ol px-2 py-0.5 font-mono text-[13px] font-extrabold" style={{ background: "var(--fam-violet-top)", color: "var(--on-fam)" }}>
             {title}
           </span>
         ) : (
           title
         )}
-        <span className="ml-auto font-normal normal-case tracking-normal">
+        <span className="ml-auto font-normal">
           {stop ? t("debug.sideBySide.step", { n: at! + 1, total: trace.stops.length }) : t("debug.sideBySide.noStop")}
         </span>
       </h4>
       <CodeStrip code={code} line={stop?.line ?? null} label={title} />
       {scalars.length > 0 && (
-        <dl className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs" data-testid={`${testId}-scalars`}>
+        <dl className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[13px]" data-testid={`${testId}-scalars`}>
           {scalars.map((l) => (
             <div key={l.name} className="flex gap-1">
               <dt className="text-muted-foreground">{l.name}</dt>
@@ -96,7 +96,7 @@ function Side({
       )}
       {stop && names.length > 0 && <StopCanvas stop={stop.info} previous={previous} names={names} settings={DEFAULT_SETTINGS} draw={draw} />}
       {(last || !stop) && (
-        <p className="font-mono text-xs" data-testid={`${testId}-returned`}>
+        <p className="font-mono text-[13px]" data-testid={`${testId}-returned`}>
           {trace.failed
             ? t("debug.sideBySide.failed", { reason: trace.failed })
             : t("debug.compare.returned", { value: trace.returned ?? "—" })}
@@ -151,7 +151,7 @@ export function SideBySide({
       </div>
       {total > 0 && (
         <div className="flex items-center gap-2">
-          <Button size="icon" variant="outline" className="size-7" aria-label={t("debug.sideBySide.prev")} disabled={k <= 0} onClick={() => setK(k - 1)}>
+          <Button size="icon-sm" variant="secondary" aria-label={t("debug.sideBySide.prev")} disabled={k <= 0} onClick={() => setK(k - 1)}>
             <ChevronLeft aria-hidden />
           </Button>
           <input
@@ -165,7 +165,7 @@ export function SideBySide({
             className="min-w-0 flex-1 accent-[var(--primary)]"
             data-testid="side-by-side-scrubber"
           />
-          <Button size="icon" variant="outline" className="size-7" aria-label={t("debug.sideBySide.next")} disabled={k >= total - 1} onClick={() => setK(k + 1)}>
+          <Button size="icon-sm" variant="secondary" aria-label={t("debug.sideBySide.next")} disabled={k >= total - 1} onClick={() => setK(k + 1)}>
             <ChevronRight aria-hidden />
           </Button>
           <span className="w-16 text-right text-xs tabular-nums text-muted-foreground">

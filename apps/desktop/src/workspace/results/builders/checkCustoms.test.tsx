@@ -13,7 +13,7 @@ describe("custom tests: builders and Check (expansion M9)", () => {
     const user = userEvent.setup();
     const fake = setFakeApi({ lastLanguage: "python" });
     renderApp("/problems/two-sum");
-    await user.click(await screen.findByRole("button", { name: "Add custom test" }));
+    await user.click(await screen.findByRole("button", { name: "Add your own test" }));
     const card = await screen.findByTestId("custom-1");
     expect(within(card).getByTestId("build-nums")).toBeInTheDocument();
     expect(within(card).queryByTestId("build-target")).toBeNull();

@@ -88,7 +88,7 @@ export function ReviewAnswer({
 
       {(out.strengths ?? []).length > 0 && (
         <section aria-labelledby="tutor-review-strengths" className="space-y-1">
-          <h4 id="tutor-review-strengths" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h4 id="tutor-review-strengths" className="text-[15px] font-bold">
             {t("tutor.review.strengths")}
           </h4>
           <ul className="space-y-1">
@@ -104,7 +104,7 @@ export function ReviewAnswer({
 
       {issues.length > 0 && (
         <section aria-labelledby="tutor-review-issues" className="space-y-2" data-testid="tutor-review-issues">
-          <h4 id="tutor-review-issues" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h4 id="tutor-review-issues" className="text-[15px] font-bold">
             {t("tutor.review.issues")}
           </h4>
           {SEVERITIES.filter((sev) => issues.some((i) => i.severity === sev)).map((sev) => {
@@ -119,10 +119,10 @@ export function ReviewAnswer({
                   {issues
                     .filter((i) => i.severity === sev)
                     .map((issue, i) => (
-                      <li key={i} className="space-y-1 rounded-md border p-2">
+                      <li key={i} className="space-y-1 rounded-lg border border-card-line px-3 py-2">
                         <p className="flex flex-wrap items-center gap-2">
                           <span className="font-medium">{issue.title}</span>
-                          <span className="rounded border px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                          <span className="rounded border px-1.5 py-0.5 text-[13px] text-muted-foreground">
                             {t(`tutor.review.category.${issue.category}`)}
                           </span>
                         </p>
@@ -138,7 +138,7 @@ export function ReviewAnswer({
       )}
 
       <section aria-labelledby="tutor-review-complexity" className="space-y-1" data-testid="tutor-review-complexity">
-        <h4 id="tutor-review-complexity" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <h4 id="tutor-review-complexity" className="text-[15px] font-bold">
           {t("tutor.review.complexity")}
         </h4>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5">
@@ -165,7 +165,7 @@ export function ReviewAnswer({
       </section>
 
       <section aria-labelledby="tutor-review-rubric" className="space-y-1.5" data-testid="tutor-review-rubric">
-        <h4 id="tutor-review-rubric" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <h4 id="tutor-review-rubric" className="text-[15px] font-bold">
           {t("tutor.review.rubric")}
         </h4>
         <ul className="space-y-1.5">
@@ -187,7 +187,7 @@ export function ReviewAnswer({
 
       {(out.alternatives ?? []).length > 0 && (
         <section aria-labelledby="tutor-review-alternatives" className="space-y-1.5">
-          <h4 id="tutor-review-alternatives" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h4 id="tutor-review-alternatives" className="text-[15px] font-bold">
             {t("tutor.review.alternatives")}
           </h4>
           <ul className="space-y-2">
@@ -203,7 +203,7 @@ export function ReviewAnswer({
 
       {(out.links ?? []).length > 0 && (
         <section aria-labelledby="tutor-review-links" className="space-y-1.5" data-testid="tutor-review-links">
-          <h4 id="tutor-review-links" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h4 id="tutor-review-links" className="text-[15px] font-bold">
             {t("tutor.review.links")}
           </h4>
           <ul className="space-y-1">
@@ -217,7 +217,7 @@ export function ReviewAnswer({
       )}
 
       <section aria-labelledby="tutor-review-followups" className="space-y-1.5">
-        <h4 id="tutor-review-followups" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <h4 id="tutor-review-followups" className="text-[15px] font-bold">
           {t("tutor.review.followups")}
         </h4>
         {stale && (

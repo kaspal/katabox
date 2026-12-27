@@ -51,7 +51,7 @@ export function SubmissionsTab({ problemId }: { problemId: string }) {
         </div>
       )}
       {comparing && picked.length === 2 && <SubmissionDiff a={picked[0]} b={picked[1]} />}
-    <ul className="divide-y rounded-lg border" data-testid="submissions-list">
+    <ul className="divide-y divide-card-line overflow-hidden rounded-xl border border-card-line bg-accent" data-testid="submissions-list">
       {list.data.map((s) => (
         <li key={s.id} className="flex items-center">
           {comparing && (
@@ -67,7 +67,7 @@ export function SubmissionsTab({ problemId }: { problemId: string }) {
           <button
             type="button"
             onClick={() => setOpen(s.id)}
-            className="grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-2 px-3 py-2 text-left hover:bg-accent"
+            className="grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-2 px-3 py-2 text-left hover:bg-chip"
           >
             <span className="flex flex-col">
               <VerdictBadge verdict={s.verdict} />
@@ -127,7 +127,7 @@ function SubmissionDetail({ id, onBack }: { id: number; onBack: () => void }) {
           <h4 className="text-sm font-semibold">
             {t("workspace.submissions.code", { language: t(`languages.${q.data.language}`) })}
           </h4>
-          <div className="h-64 overflow-hidden rounded-md border">
+          <div className="h-64 overflow-hidden rounded-xl border border-card-line">
             <CodeEditor
               docKey={`submission:${id}`}
               value={q.data.code}

@@ -39,7 +39,7 @@ describe("ResultView", () => {
   it("shows a wrong answer side by side with the differing element marked", () => {
     render(<ResultView report={makeReport("wrong_answer")} />);
     const f = screen.getByTestId("first-failure");
-    expect(within(f).getByText("First failure: Public 2")).toBeInTheDocument();
+    expect(within(f).getByText("First failure: Example 2")).toBeInTheDocument();
     expect(within(f).getByText(/nums = \[7,-3,10,5\]/)).toBeInTheDocument();
     expect(within(f).getByText("Expected")).toBeInTheDocument();
     expect(within(f).getByText("Your output")).toBeInTheDocument();

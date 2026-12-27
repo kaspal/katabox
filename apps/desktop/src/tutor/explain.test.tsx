@@ -44,6 +44,7 @@ describe("Explain my code", () => {
   it("shows an overview and steps; stepping moves the highlighted lines", async () => {
     const { user, fake } = await open();
     await user.click(await screen.findByRole("tab", { name: "Tutor" }));
+    await user.click(await screen.findByTestId("tutor-pick-explain"));
     await user.click(await screen.findByTestId("tutor-explain-ask"));
     const answer = await screen.findByTestId("tutor-explain-answer");
     expect(answer).toHaveTextContent("looks up each number's partner");
@@ -75,6 +76,7 @@ describe("Explain my code", () => {
     act(() => view.dispatch({ selection: { anchor: view.state.doc.line(2).from, head: view.state.doc.line(4).from } }));
     // Ending at the start of line 4 doesn't take line 4.
     await waitFor(() => expect(screen.getByTestId("tutor-explain-selection")).toHaveTextContent("Explain lines 2–3"));
+    await user.click(screen.getByTestId("tutor-pick-explain"));
     await user.click(screen.getByTestId("tutor-explain-selection"));
     const answer = await screen.findByTestId("tutor-explain-answer");
     expect(screen.getByTestId("tutor-explain-at")).toHaveTextContent("Step 1 of 1");
@@ -89,10 +91,11 @@ describe("Explain my code", () => {
 
   it("with a debugger session, goes to the first stop inside a step's lines", async () => {
     const { user, fake } = await open();
-    const card = (await screen.findByText("Public 1")).closest("section")!;
+    const card = (await screen.findByText("Example 1")).closest("section")!;
     await user.click(within(card).getByRole("button", { name: "Debug this case" }));
     await screen.findByTestId("debug-panel");
     await user.click(screen.getByRole("tab", { name: "Tutor" }));
+    await user.click(await screen.findByTestId("tutor-pick-explain"));
     await user.click(await screen.findByTestId("tutor-explain-ask"));
     const answer = await screen.findByTestId("tutor-explain-answer");
     const items = within(within(answer).getByRole("list", { name: "Steps" })).getAllByRole("button");

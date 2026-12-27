@@ -31,7 +31,7 @@ describe("EditorStatusBar", () => {
     [{ state: "off" }, /No language server/],
     [{ state: "connecting" }, /Python language server: starting/],
     [{ state: "starting" }, /Python language server: starting/],
-    [{ state: "ready" }, /Python language server: ready/],
+    [{ state: "ready" }, /Python ready/],
     [{ state: "restarting", attempt: 2, delay_ms: 2000 }, /restarting \(attempt 2\)/],
     [{ state: "stopped" }, /paused while idle/],
     [{ state: "unavailable", reason: "not installed" }, /Python language server: unavailable/],
@@ -39,7 +39,7 @@ describe("EditorStatusBar", () => {
   it.each(states)("shows %j", (server, text) => {
     render(
       <TooltipProvider>
-        <EditorStatusBar language="python" server={server} status={{ line: 3, col: 7, errors: 2, warnings: 1 }} onFormat={() => {}} />
+        <EditorStatusBar save="idle" snippets={[]} language="python" server={server} status={{ line: 3, col: 7, errors: 2, warnings: 1 }} onFormat={() => {}} />
       </TooltipProvider>,
     );
     expect(screen.getByTestId("lsp-status")).toHaveTextContent(text);
@@ -54,7 +54,7 @@ describe("EditorStatusBar", () => {
     // PHP has no server, so its status is the longest ("… unavailable · basic completion …").
     render(
       <TooltipProvider>
-        <EditorStatusBar
+        <EditorStatusBar save="idle" snippets={[]}
           language="php"
           server={{ state: "unavailable", reason: "not bundled" }}
           status={{ line: 28, col: 1, errors: 0, warnings: 0 }}
@@ -67,7 +67,7 @@ describe("EditorStatusBar", () => {
     expect(label).toHaveAttribute("title", expect.stringMatching(/^PHP language server: unavailable · basic completion/));
     expect(label).toHaveClass("min-w-0");
     expect(label.querySelector(".truncate")).toHaveTextContent(/unavailable · basic completion/);
-    expect(screen.getByRole("status")).toHaveClass("whitespace-nowrap", "overflow-hidden");
+    expect(label.parentElement!.closest(".whitespace-nowrap")).toHaveClass("overflow-hidden");
     expect(screen.getByTestId("problems-count")).toHaveClass("shrink-0");
     expect(screen.getByText("Ln 28, Col 1").parentElement).toHaveClass("shrink-0");
   });
@@ -180,16 +180,16 @@ describe("Workspace with a language server", () => {
 describe("Problem tabs and editor settings", () => {
   useFakeApi();
 
-  it("tabs have icons and accessible names; labels hide in narrow panes", async () => {
+  it("tabs show their whole names in panes of every width", async () => {
     renderApp("/problems/two-sum");
     const tabs = await screen.findByTestId("problem-tabs");
+    // Where one line is too short they take a second one; no name is cut or hidden.
+    expect(tabs).toHaveClass("flex-wrap");
     for (const name of ["Description", "Hints", "Editorial", "Submissions", "Notes", "History"]) {
       const tab = within(tabs).getByRole("tab", { name });
-      expect(tab.querySelector("svg")).not.toBeNull();
-      const label = tab.querySelector("[data-tab-label]")!;
-      // Hidden below the container width, shown above it (container query).
-      expect(label.className).toContain("hidden");
-      expect(label.className).toContain("@[34rem]:inline");
+      expect(tab).toHaveTextContent(name);
+      expect(tab.querySelector("svg, .truncate, .hidden, .sr-only")).toBeNull();
+      expect(tab).toHaveClass("whitespace-nowrap", "flex-none");
     }
   });
 

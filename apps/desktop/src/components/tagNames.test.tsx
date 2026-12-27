@@ -50,7 +50,7 @@ describe("Tag names", () => {
   it("shows names in the workspace", async () => {
     renderApp("/problems/two-sum");
     await screen.findByRole("heading", { name: "Two Sum" });
-    await waitFor(() => expect(screen.getByText("Array, Hash map")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Tags: Array, Hash map")).toBeInTheDocument());
   });
 
   it("finds a problem in the palette by a tag's name", async () => {

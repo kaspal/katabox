@@ -83,7 +83,7 @@ export function NotesTab({ problemId }: { problemId: string }) {
           />
         </div>
       ) : text.trim() ? (
-        <Markdown text={text} className="rounded-md border p-3" />
+        <Markdown text={text} className="rounded-xl border border-card-line bg-accent px-4 py-3" />
       ) : (
         <p className="text-sm text-muted-foreground">{t("workspace.notes.empty")}</p>
       )}

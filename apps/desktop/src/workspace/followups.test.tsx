@@ -31,9 +31,9 @@ describe("Follow-ups (expansion M5)", () => {
     };
     fake.state.problemExtras["two-sum"] = { parent: "valid-brackets" };
     renderApp("/problems/two-sum");
-    const banner = await screen.findByTestId("followup-banner");
+    await screen.findByTestId("followup-banner");
+    const banner = screen.getByTestId("followup-bar");
     expect(banner).toHaveTextContent("Continuación");
-    expect(within(banner).getByTestId("exercise-position")).toHaveTextContent("1 de 1");
     expect(within(banner).getByRole("link", { name: /Corchetes válidos/ })).toHaveAttribute(
       "href",
       "/problems/valid-brackets",

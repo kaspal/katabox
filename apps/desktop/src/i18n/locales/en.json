@@ -336,12 +336,10 @@
   },
   "workspace": {
     "title": "Workspace",
-    "back": "Back to the library",
+    "back": "Back to the problems",
     "language": "Language",
     "run": "Run",
     "submit": "Submit",
-    "toggleProblem": "Show or hide the problem",
-    "toggleResults": "Show or hide tests and results",
     "focusEnter": "Focus mode",
     "focusExit": "Leave focus mode",
     "editorLabel": "{{language}} code editor",
@@ -366,7 +364,9 @@
       "time": "Time limit",
       "memory": "Memory limit",
       "timeFor": "Time limit ({{language}})",
-      "scaled": "adjusted ×{{factor}} for this computer"
+      "scaled": "adjusted ×{{factor}} for this computer",
+      "seconds": "{{s}} s",
+      "here": "on this computer"
     },
     "hints": {
       "none": "This problem has no hints.",
@@ -419,7 +419,19 @@
     },
     "animated": {
       "label": "See it animated"
-    }
+    },
+    "layouts": {
+      "label": "Layout",
+      "text": "Text and code",
+      "picture": "Code and picture",
+      "code": "Only code",
+      "divideProblem": "Width of the problem",
+      "divideResults": "Size of tests and results",
+      "pictureHint": "Your code on the left, the drawing at full height on the right"
+    },
+    "editorPane": "Your code",
+    "more": "More",
+    "examples": "Examples"
   },
   "progress": {
     "title": "Progress",
@@ -798,7 +810,7 @@
     },
     "testKind": {
       "example": "Example",
-      "public": "Public",
+      "public": "Example",
       "custom": "Custom",
       "hidden": "Hidden"
     },
@@ -820,7 +832,7 @@
     "notRun_other": "{{count}} tests did not run.",
     "empty": "Run or submit to see results here.",
     "custom": {
-      "add": "Add custom test",
+      "add": "Add your own test",
       "remove": "Remove custom test {{index}}",
       "errors": {
         "empty": "Enter a value.",
@@ -860,13 +872,32 @@
       "addToTests": "Add to my tests",
       "busy": "Wait for the current run or debug session to finish.",
       "programUnavailable": "Finding a smaller failing input works for function problems only: a program's input has counts and structure lines that can't be cut safely."
+    },
+    "see": "See what your code did",
+    "tests": "Tests",
+    "of": "{{passed}} of {{total}}",
+    "more_one": "{{count}} more",
+    "more_other": "{{count}} more",
+    "allPass": "all pass",
+    "slowest": "Slowest test: {{ms}} ms",
+    "total": "In total: {{ms}} ms, {{mb}} MB",
+    "hiddenNote": "A hidden test: its values stay hidden.",
+    "customNote": "Your own test. This is what your code returned.",
+    "expectedShort": "expected",
+    "runNote": "Run checks these. Submit also checks the hidden tests.",
+    "picture": {
+      "expected": "expected",
+      "yours": "yours",
+      "shouldBe": "should be {{value}}",
+      "extra": "one too many",
+      "missing": "missing"
     }
   },
   "lsp": {
     "status": {
       "off": "No language server",
       "starting": "{{language}} language server: starting…",
-      "ready": "{{language}} language server: ready",
+      "ready": "{{language}} ready",
       "restarting": "{{language}} language server: restarting (attempt {{attempt}})…",
       "stopped": "{{language}} language server: paused while idle; it resumes when you type",
       "unavailable": "{{language}} language server: unavailable",
@@ -963,12 +994,14 @@
       "locked": "Hidden until you pass this review.",
       "add": "Review in 3 days",
       "inQueue": "In your review queue (due {{date}})",
-      "scheduled": "First review on {{date}}."
+      "scheduled": "First review on {{date}}.",
+      "on": "Review on {{date}}"
     },
     "next": {
-      "title": "Next",
-      "open": "Open",
-      "allSolved": "You have solved every problem."
+      "open": "Next: {{title}}",
+      "allSolved": "You have solved every problem.",
+      "whatIf": "What if…",
+      "note": "Add a note"
     },
     "patterns": {
       "title": "Patterns",
@@ -1212,7 +1245,8 @@
       "referenceTag": "Reference solution",
       "referenceOn": "stepping through the reference on {{test}}",
       "seeReference": "See the reference on {{test}}",
-      "example": "Example {{n}}"
+      "example": "Example {{n}}",
+      "options": "Options for {{name}}"
     },
     "programUnsupported": "Program problems can be debugged in Python and JavaScript/TypeScript.",
     "sqlUnsupported": "The debugger is not available for SQL problems: a query has no steps to replay.",
@@ -1221,7 +1255,9 @@
       "play": "Play: step automatically",
       "pause": "Pause automatic stepping",
       "speed": "Playback speed",
-      "times": "{{speed}}×"
+      "times": "{{speed}}×",
+      "playShort": "Play",
+      "pauseShort": "Pause"
     },
     "compare": {
       "compare": "Compare with the reference",
@@ -1251,12 +1287,6 @@
       "next": "Next step",
       "truncated": "The first {{n}} steps; the rest ran to the end.",
       "failed": "Stopped early: {{reason}}"
-    },
-    "wide": {
-      "open": "Wide view",
-      "hint": "Code left, drawing right, over the whole workspace",
-      "close": "Back to the workspace",
-      "label": "Wide view of the debugger"
     }
   },
   "complexity": {
@@ -3837,7 +3867,8 @@
     "tagsHint": "graphs, bfs",
     "body": "Code",
     "save": "Save snippet",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "manage": "Manage snippets"
   },
   "followup": {
     "nav": "Problem and its follow-ups",
@@ -3889,7 +3920,7 @@
     "title": "Stress test",
     "intro": "Write a slow but obviously correct brute force here. The stress test runs it and your solution on many small inputs, in the sandbox, until they disagree.",
     "bruteLabel": "Brute force in {{language}}",
-    "start": "Start stress test",
+    "start": "Start the stress test",
     "stop": "Stop",
     "starting": "Generating inputs…",
     "progress": "Round {{rounds}} of {{max}}: {{tested}} inputs agree so far",
@@ -3902,7 +3933,10 @@
       "brute_failed": "Your brute force failed on this input",
       "budget": "No disagreement in {{tested}} inputs ({{rounds}} rounds)",
       "cancelled": "Stopped after {{tested}} inputs"
-    }
+    },
+    "slow": "Your slow, sure version",
+    "inputs_one": "{{count}} input",
+    "inputs_other": "{{count}} inputs"
   },
   "builders": {
     "show": "Build visually",
@@ -4310,7 +4344,9 @@
       "history": "You saw a held-back tutor answer for this problem.",
       "progress_one": "{{count}} problem where you saw a held-back tutor answer (a label only: nothing else changes).",
       "progress_other": "{{count}} problems where you saw a held-back tutor answer (a label only: nothing else changes)."
-    }
+    },
+    "requests": "What to ask",
+    "answered": "answered"
   },
   "interviewer": {
     "tab": "Interviewer",
