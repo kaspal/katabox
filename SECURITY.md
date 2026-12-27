@@ -6,13 +6,13 @@ KataBox runs code on the user's machine: the user's own solutions, and the probl
 
 | Version | Supported |
 | --- | --- |
-| 1.0.0-beta.5 | Yes |
-| 1.0.0-beta.3 | No (upgrade to 1.0.0-beta.5) |
-| 1.0.0-beta.2 | No (upgrade to 1.0.0-beta.5) |
-| 1.0.0-beta.1 | No (upgrade to 1.0.0-beta.5) |
+| 1.0.0 | Yes |
+| 1.0.0-beta.1 to 1.0.0-beta.5 | No (upgrade to 1.0.0) |
 | Earlier development builds | No |
 
 1.0.0-beta.4 was not published. Fixes ship in a new release; there is no automatic update, so users install it themselves.
+
+**Fixed in 1.0.0:** in 1.0.0-beta.5 and 1.0.0-beta.3, and probably earlier ones, a specially made export or problem pack closes KataBox when it is opened ([RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650)). Until you have updated, open only files from people you trust. 1.0.0 also updates `zip`, SQLite, `cookie`, `url`, `time` and `quick-xml`, which had published holes that we found no way to reach through KataBox. One known hole is left, in `zbus`: it is used only on Linux, for which there is no release.
 
 ## How KataBox protects your machine
 
@@ -94,7 +94,7 @@ than the language downloads.
 - **Hidden tests are not secret.** They ship as plain data with the app, by design ([ADR 0005](docs/adr/0005-open-source-and-privacy.md)); there is no anti-cheat.
 - Attacks that need another process already running as the same user: it can change the app and its folders anyway.
 - Known, recorded limitations: on Windows the sandbox can read files Windows grants to all AppContainers (much of `C:\Windows` and `Program Files`).
-- Unsigned installers (SmartScreen warnings) during the beta.
+- Unsigned installers (SmartScreen warnings), until signing is set up.
 - What the AI provider you chose does with the data you send it: its own privacy policy applies.
 - A spoiler that the tutor's local filter misses, such as an approach described only in words: the filter is
   best-effort.

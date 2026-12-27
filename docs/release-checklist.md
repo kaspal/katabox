@@ -1,7 +1,6 @@
 # Release checklist
 
-These are the steps used for 1.0.0-beta.1 and 1.0.0-beta.2, in order, so the next release
-repeats them.
+These are the steps used for every release so far, in order, so the next one repeats them.
 Releases are built by `.github/workflows/release.yml` from a `v*` tag into a **draft,
 pre-release** GitHub release (ADR 0021, Windows only for now). Everything up to step 8
 happens locally on Windows, on a `chore/release-<version>` branch from an up-to-date
@@ -29,7 +28,7 @@ happens locally on Windows, on a `chore/release-<version>` branch from an up-to-
 - **`docs/known-issues.md` and `.es.md`:** add what's new, remove what's fixed.
 - **README and user guide:** update the numbers if the catalogue changed. Retake the
   `docs/images/` screenshots when the UI changed visibly (1280 × 800, Paper and Ink):
-  Home, a problem workspace, Learn and Progress; the Ink ones are `<name>-ink.png`, shown by
+  Home, solving a problem, a lesson in Learn, and the map in Progress; the Ink ones are `<name>-ink.png`, shown by
   the README's `<picture>` for dark mode.
   - A dev build shows a **DEV DATA** badge that release builds don't have; hide it for
     the screenshots (or take them from an installed build).
@@ -44,7 +43,10 @@ happens locally on Windows, on a `chore/release-<version>` branch from an up-to-
 - If `crates/kb-toolchain/manifest.toml` changed since the last release, run
   `KB_REAL_PINS=1 cargo test -p kb-toolchain --release --test real_pins`.
 - `pnpm notices` must succeed (it fails on a license with no text) and list no
-  unexpected license. `pnpm licenses:check` and `cargo deny check licenses` must pass.
+  unexpected license. `pnpm licenses:check` must pass.
+- `cargo deny check` must pass, advisories included. A new entry in `deny.toml` needs a reason and a
+  look at whether a user can be reached through it; `raw_value` and other features that Tauri turns on
+  count too (1.0.0 was held back by one).
 
 ## 4. Checks (scoped)
 - `cargo fmt --all -- --check`.
