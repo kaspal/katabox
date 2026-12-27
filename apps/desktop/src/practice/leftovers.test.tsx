@@ -1,4 +1,4 @@
-// F5: Continue keeps the input its step belongs to; the mastery map has an Iso view.
+// F5: Continue keeps the input its step belongs to.
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { parseLast } from "@/learn/engine/progress";

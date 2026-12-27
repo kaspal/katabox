@@ -8,8 +8,8 @@ import { useTranslation } from "react-i18next";
 import { Lightbulb, NotebookPen, Tag } from "lucide-react";
 import type { ReflectionRow } from "@/bindings";
 import { ErrorNotice } from "@/components/ErrorNotice";
+import { Card, ProgressStrip } from "@/components/parts";
 import { Button } from "@/components/ui/button";
-import { Progress as Bar } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
@@ -148,24 +148,33 @@ export function MistakeEditor({ submission }: { submission: number }) {
 }
 
 /** Progress → Mistakes: counts per tag, the latest examples, a filter. */
+export function useJournalOverview() {
+  const { lang } = usePrefs();
+  return useQuery({ queryKey: journalKeys.overview(lang), queryFn: () => api.journalOverview(lang) });
+}
+
 export function MistakesTab() {
   const { t, i18n } = useTranslation();
-  const { lang } = usePrefs();
   const tagName = useTagName();
-  const q = useQuery({ queryKey: journalKeys.overview(lang), queryFn: () => api.journalOverview(lang) });
+  const q = useJournalOverview();
   const [filter, setFilter] = useState("all");
   if (q.isPending) return <Skeleton className="h-40 w-full" />;
   if (q.error) return <ErrorNotice error={q.error} />;
   const o = q.data;
-  if (o.failures === 0) return <p className="text-sm text-muted-foreground">{t("journal.none")}</p>;
+  if (o.failures === 0)
+    return (
+      <Card className="px-6 py-5">
+        <p className="text-muted-foreground">{t("journal.none")}</p>
+      </Card>
+    );
   const max = Math.max(...o.tags.map((x) => x.count), 1);
   const shown = filter === "all" ? o.tags : o.tags.filter((x) => x.tag === filter);
   return (
-    <div className="space-y-4" data-testid="mistakes-tab">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm">{t("journal.failures", { count: o.failures })}</span>
+    <div className="flex flex-col gap-4" data-testid="mistakes-tab">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-[17px] font-bold">{t("journal.failures", { count: o.failures })}</h2>
         <Select value={filter} onValueChange={setFilter}>
-          <SelectTrigger size="sm" className="w-56" aria-label={t("journal.filter")}>
+          <SelectTrigger className="h-10 w-64" aria-label={t("journal.filter")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -178,26 +187,28 @@ export function MistakesTab() {
           </SelectContent>
         </Select>
       </div>
-      <ul className="space-y-3">
+      <ul className="grid gap-4 min-[1180px]:grid-cols-2 min-[1700px]:grid-cols-3">
         {shown.map((x) => (
-          <li key={x.tag} className="rounded-lg border bg-card p-3" data-testid={`mistake-tag-${x.tag}`}>
-            <div className="flex items-center gap-3">
-              <span className="w-48 shrink-0 text-sm font-medium">{tagName(x.tag)}</span>
-              <Bar value={(100 * x.count) / max} className="flex-1" aria-label={`${tagName(x.tag)}: ${x.count}`} />
-              <span className="w-10 text-right text-sm tabular-nums">{x.count}</span>
-            </div>
-            <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-              {x.examples.map((e) => (
-                <li key={`${e.problem_id}-${e.language}-${e.submitted_at}`} className="flex flex-wrap gap-2">
-                  <Link to="/problems/$problemId" params={{ problemId: e.problem_id }} className="font-medium text-foreground hover:underline">
-                    {e.title}
-                  </Link>
-                  <span>{t(`languages.${e.language}` as "languages.python")}</span>
-                  <span>{relativeTime(e.submitted_at, i18n.language)}</span>
-                  {e.note && <span className="italic">“{e.note}”</span>}
-                </li>
-              ))}
-            </ul>
+          <li key={x.tag} data-testid={`mistake-tag-${x.tag}`}>
+            <Card as="div" className="flex h-full flex-col gap-3 px-6 py-5">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-base font-bold">{tagName(x.tag)}</span>
+                <span className="font-mono font-bold tabular-nums">{x.count}</span>
+              </div>
+              <ProgressStrip value={x.count} total={max} tone="warn" label={`${tagName(x.tag)}: ${x.count}`} />
+              <ul className="divide-y divide-border">
+                {x.examples.map((e) => (
+                  <li key={`${e.problem_id}-${e.language}-${e.submitted_at}`} className="flex flex-wrap items-center gap-x-3 py-1.5 text-[13px] text-muted-foreground">
+                    <Link to="/problems/$problemId" params={{ problemId: e.problem_id }} className="inline-flex min-h-8 items-center text-sm font-semibold text-foreground hover:underline">
+                      {e.title}
+                    </Link>
+                    <span>{t(`languages.${e.language}` as "languages.python")}</span>
+                    <span>{relativeTime(e.submitted_at, i18n.language)}</span>
+                    {e.note && <span className="basis-full pb-1">“{e.note}”</span>}
+                  </li>
+                ))}
+              </ul>
+            </Card>
           </li>
         ))}
       </ul>

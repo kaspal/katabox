@@ -97,12 +97,12 @@ describe("Home: daily problem and reviews", () => {
   });
 });
 
-describe("Progress: the pattern map", () => {
+describe("Progress: by pattern", () => {
   useFakeApi();
 
   it("shows every pattern with solved/total and its next problem", async () => {
     setFakeApi({ streak: 2 });
-    renderApp("/progress?tab=patterns");
+    const { user } = renderApp("/progress?tab=patterns");
     const card = await screen.findByTestId("pattern-arrays-hashing");
     expect(card).toHaveTextContent("Arrays & hashing");
     expect(card).toHaveTextContent("1 / 1 solved");
@@ -113,7 +113,8 @@ describe("Progress: the pattern map", () => {
       "/problems/valid-brackets",
     );
     expect(within(stack).getByRole("link", { name: /Browse/ })).toHaveAttribute("href", "/library?pattern=stack");
-    expect(screen.getByTestId("streak")).toHaveTextContent("Daily streak: 2");
+    await user.click(screen.getByRole("tab", { name: "Overview" }));
+    await waitFor(() => expect(screen.getByTestId("stat-streak")).toHaveTextContent("Daily streak2 days"));
   });
 
   it("speaks Spanish", async () => {

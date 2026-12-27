@@ -17,19 +17,24 @@ describe("focus sessions and backups (expansion M10)", () => {
     expect(phaseOf(c, 31 * 60_000)).toEqual({ phase: "work", endsAt: 55 * 60_000, cycle: 2 });
   });
 
-  it("starts a session from Progress, shows the chip, and keeps the summary on Stop", async () => {
+  it("starts a session from Practice, shows the chip, and keeps the summary on Stop", async () => {
     const user = userEvent.setup();
     setFakeApi();
-    renderApp("/progress");
+    renderApp("/practice");
+    const more = () => within(screen.getByTestId("practice-focus")).getByRole("button", { name: "Lengths and past rounds" });
+    await screen.findByTestId("practice-focus");
+    await user.click(more());
     const card = await screen.findByTestId("focus-card");
     expect(card).toHaveTextContent("No focus sessions yet.");
     await user.click(within(card).getByTestId("focus-start"));
+    await user.keyboard("{Escape}");
     const chip = await screen.findByTestId("focus-timer");
     expect(chip).toHaveAttribute("data-phase", "work");
     expect(within(chip).getByLabelText(/Focus: 25:00 left|Focus: 24:59 left/)).toBeInTheDocument();
     await user.click(within(chip).getByTestId("focus-stop"));
     await waitFor(() => expect(screen.queryByTestId("focus-timer")).toBeNull());
-    expect(await within(card).findByTestId("focus-sessions")).toHaveTextContent(
+    await user.click(more());
+    expect(await screen.findByTestId("focus-sessions")).toHaveTextContent(
       "2 problems touched, 1 solved, 0 katas, 1 plan items done",
     );
   });

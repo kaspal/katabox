@@ -419,6 +419,7 @@
   --card-line: #274675;
   --chip-hover: #22407a;
   --card-shadow: none;
+  --float: #13264a;
 }
 
 /* Paper-HC and Ink-HC (Settings → Appearance, ui.contrast): stronger text (≥ 7:1 on every
@@ -486,6 +487,7 @@
   --chip-hover: #34363d;
   --card-shadow: none;
   --accent-soft: #1c2c49;
+  --float: #111214;
 }
 
 

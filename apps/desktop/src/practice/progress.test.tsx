@@ -68,9 +68,9 @@ describe("Progress page", () => {
     });
     const { user } = renderApp("/progress");
     const heatmap = await screen.findByTestId("heatmap");
-    expect(screen.getByTestId("stat-submissions")).toHaveTextContent("3");
-    expect(screen.getByTestId("stat-active")).toHaveTextContent("2");
-    await waitFor(() => expect(screen.getByTestId("stat-solved")).toHaveTextContent("1 / 4 solved"));
+    expect(screen.getByTestId("stat-submissions")).toHaveTextContent("3 submissions");
+    expect(screen.getByTestId("stat-active")).toHaveTextContent("2 active days");
+    await waitFor(() => expect(screen.getByTestId("stat-solved")).toHaveTextContent("1 of 4problems solved"));
 
     const grid = within(heatmap).getByRole("grid", { name: "Submissions per day over the last 12 months" });
     const cells = within(grid).getAllByRole("gridcell");
@@ -97,8 +97,8 @@ describe("Progress page", () => {
     expect(grid.querySelectorAll('[tabindex="0"]').length).toBe(1);
 
     const diff = screen.getByTestId("by-difficulty");
-    expect(within(diff).getByTestId("difficulty-easy")).toHaveTextContent("Easy1 / 2 solved");
-    expect(within(diff).getByTestId("difficulty-hard")).toHaveTextContent("0 / 1 solved");
+    expect(within(diff).getByTestId("difficulty-easy")).toHaveTextContent("Easy1 / 2");
+    expect(within(diff).getByTestId("difficulty-hard")).toHaveTextContent("Hard0 / 1");
     expect(within(diff).getAllByRole("progressbar")[0]).toHaveAccessibleName("Easy: 1 / 2 solved");
     const reviews = screen.getByTestId("review-summary");
     expect(within(reviews).getByTestId("reviews-overdue")).toHaveTextContent("Overdue1");
@@ -124,8 +124,8 @@ describe("Progress page", () => {
     await waitFor(() =>
       expect(screen.getByTestId("review-summary")).toHaveTextContent("No hay repasos programados."),
     );
-    expect(screen.getByText("Resueltos por dificultad")).toBeInTheDocument();
-    expect(screen.getByTestId("stat-submissions")).toHaveTextContent("0");
+    expect(screen.getByRole("region", { name: "Resueltos por dificultad" })).toBeInTheDocument();
+    expect(screen.getByTestId("stat-submissions")).toHaveTextContent("0 envíos");
   });
 });
 

@@ -436,9 +436,8 @@
   "progress": {
     "title": "Progresso",
     "stats": {
-      "solved": "Problemas resolvidos",
-      "activeDays": "Dias ativos (12 meses)",
-      "submissions": "Envios (12 meses)"
+      "active_one": "{{count}} dia ativo",
+      "active_other": "{{count}} dias ativos"
     },
     "heatmap": {
       "title": "Atividade",
@@ -486,9 +485,53 @@
       "title": "Tópicos de Aprender vistos",
       "viewed": "{{viewed}} de {{total}} vistos"
     },
-    "mastery": {
-      "title": "Mapa de domínio",
-      "isoLabel": "Mapa de domínio em Iso: {{done}} de {{total}} tópicos assistidos, um cubo por tópico"
+    "map": {
+      "title": "Seu mapa",
+      "of": "{{done}} de {{total}}",
+      "learnedLabel": "tópicos aprendidos",
+      "then": "tópicos aprendidos até então",
+      "learned_one": "{{done}} de {{count}} tópico aprendido",
+      "learned_other": "{{done}} de {{count}} tópicos aprendidos",
+      "lens": {
+        "label": "Colorir o mapa por",
+        "know": "O que eu sei",
+        "rusty": "O que enferruja",
+        "path": "Meu caminho"
+      },
+      "key": "O que as cores significam",
+      "state": {
+        "solved": "resolvido",
+        "rusty": "enferrujando",
+        "watched": "assistido",
+        "next": "próximo",
+        "to_come": "a ver"
+      },
+      "here": "Você está aqui",
+      "grow": "Ver crescer",
+      "pause": "Pausar",
+      "first": "Primeiro tópico",
+      "today": "Hoje",
+      "slider": "Como seu mapa era ao longo do tempo",
+      "back": "Voltar ao mapa inteiro",
+      "open": "Abrir {{place}} em Aprender",
+      "none": "Cada tópico que você assiste até o fim levanta um prédio aqui.",
+      "toLearn": "Abrir Aprender"
+    },
+    "side": {
+      "solved": "problemas resolvidos",
+      "rating": "nível, estimado",
+      "streak": "Sequência diária",
+      "kataStreak": "Sequência de katas",
+      "focus": "Rodadas de foco",
+      "days_one": "{{count}} dia",
+      "days_other": "{{count}} dias",
+      "thisWeek": "{{count}} nesta semana",
+      "slips": "Onde você erra",
+      "allSlips": "Todos os erros",
+      "noSlips": "Ainda não há envios com falha.",
+      "times_one": "{{count}} vez",
+      "times_other": "{{count}} vezes",
+      "hint": "Clique em um lugar do mapa para ver seus tópicos."
     }
   },
   "settings": {

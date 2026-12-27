@@ -436,9 +436,8 @@
   "progress": {
     "title": "Progress",
     "stats": {
-      "solved": "Problems solved",
-      "activeDays": "Active days (12 months)",
-      "submissions": "Submissions (12 months)"
+      "active_one": "{{count}} active day",
+      "active_other": "{{count}} active days"
     },
     "heatmap": {
       "title": "Activity",
@@ -486,9 +485,53 @@
       "title": "Learn topics viewed",
       "viewed": "{{viewed}} of {{total}} viewed"
     },
-    "mastery": {
-      "title": "Mastery map",
-      "isoLabel": "Mastery map in Iso: {{done}} of {{total}} topics watched, one cube per topic"
+    "map": {
+      "title": "Your map",
+      "of": "{{done}} of {{total}}",
+      "learnedLabel": "topics learned",
+      "then": "topics learned back then",
+      "learned_one": "{{done}} of {{count}} topic learned",
+      "learned_other": "{{done}} of {{count}} topics learned",
+      "lens": {
+        "label": "Colour the map by",
+        "know": "What I know",
+        "rusty": "What gets rusty",
+        "path": "My path"
+      },
+      "key": "What the colours mean",
+      "state": {
+        "solved": "solved",
+        "rusty": "getting rusty",
+        "watched": "watched",
+        "next": "next",
+        "to_come": "to come"
+      },
+      "here": "You are here",
+      "grow": "Watch it grow",
+      "pause": "Pause",
+      "first": "First topic",
+      "today": "Today",
+      "slider": "How your map looked over time",
+      "back": "Back to the whole map",
+      "open": "Open {{place}} in Learn",
+      "none": "Every topic you watch to the end grows a building here.",
+      "toLearn": "Open Learn"
+    },
+    "side": {
+      "solved": "problems solved",
+      "rating": "skill rating, est.",
+      "streak": "Daily streak",
+      "kataStreak": "Kata streak",
+      "focus": "Focus rounds",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "thisWeek": "{{count}} this week",
+      "slips": "Where you slip",
+      "allSlips": "All mistakes",
+      "noSlips": "No failed submissions yet.",
+      "times_one": "{{count}} time",
+      "times_other": "{{count}} times",
+      "hint": "Click a place on the map to see its topics."
     }
   },
   "settings": {
