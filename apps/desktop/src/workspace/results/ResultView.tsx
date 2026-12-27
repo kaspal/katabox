@@ -388,7 +388,7 @@ export function ResultView({
       )}
 
       {pane && mode === "function" && returns && detail && detail.actual !== null && (
-        <VersusPicture returns={returns} expected={detail.expected} actual={detail.actual} mark={detail.verdict === "accepted" ? "none" : checker === "exact" ? "word" : "places"} className="h-[clamp(180px,26vh,300px)] rounded-xl" />
+        <VersusPicture returns={returns} expected={detail.expected} actual={detail.actual} mark={detail.verdict === "accepted" ? "none" : checker === "exact" ? "word" : "places"} className="h-[clamp(160px,calc(60vh-340px),300px)] rounded-xl" />
       )}
       {accepted && afterSummary}
       {detail && (

@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
-import { problemsOf } from "@katabox/stage/canvas";
+import { planOf, problemsOf } from "@katabox/stage/canvas";
 import { sceneFor } from "../poses";
 import { LANGS, POSED, defaultInput, sceneIn } from "../poses/testing";
+import { beside } from "./beside";
 import { bare, padFor, withoutNames } from "./ShowcaseScene";
 
 /** The previews of All topics, of the chooser and of the lesson's list, as measured. */
@@ -19,3 +20,27 @@ test("the last picture of every topic can be read in a preview, in three languag
   }
   expect(bad).toEqual([]);
 });
+
+/** The large pictures of Learn, Home and Practice, as measured: width, height, how far the words reach. */
+const LARGE = [[998, 481, 462], [670, 480, 308], [1230, 560, 462], [617, 520, 270]] as const;
+test("no label of a large picture lies on the words beside it", () => {
+  const bad: string[] = [];
+  let left = 0, all = 0;
+  for (const def of POSED) {
+    if (def.scene === "growth") continue;
+    const steps = def.trace(defaultInput(def)), full = sceneIn("en", def, steps);
+    for (const [w, h, side] of LARGE) {
+      const it = beside(bare(w, h) ? withoutNames(full) : full, steps.length, { w, h }, padFor(false, side), side, "iso"), view = { w, h, pad: it.pad }, s = sceneFor(it.scene, view, []);
+      for (let k = 0; k < steps.length; k += Math.ceil(steps.length / 12)) {
+        const plan = planOf(s.pose(k), s.shot, view, []);
+        all++;
+        for (const l of plan.iso.labels.values()) if (!l.hidden && l.anchor[0] + l.off[0] - l.w / 2 < side) bad.push(`${def.id} ${w} step ${k}: ${l.text}`);
+        const was = sceneFor(full, view, []).pose(k);
+        if (was.call && !s.pose(k).call) left++;
+      }
+    }
+  }
+  expect(bad).toEqual([]);
+  // Leaving a label out is the exception.
+  expect(left / all).toBeLessThan(0.05);
+}, 60_000);
