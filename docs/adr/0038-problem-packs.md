@@ -61,6 +61,6 @@ a pack off as built-in content.
 - **Practice (A3):** pack problems are in the Library and searchable, but the daily
   problem, next problem, placement and study plans leave them out unless
   `practice.include_packs` is on.
-- **Dependencies:** kb-pack now uses `zip` 7.3.0 and `flate2` 1.1.11, the versions
+- **Dependencies:** kb-pack now uses `zip` 7.3.0 (9.9.0 since 1.0.0) and `flate2` 1.1.11, the versions
   already locked for kb-toolchain (no new crate); kb-app depends on the kb-pack library
   (a workspace crate) for the same checks as the CLI.

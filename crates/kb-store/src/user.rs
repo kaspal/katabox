@@ -649,9 +649,12 @@ async fn migrate(
     for m in migrations.iter().filter(|m| m.version > current) {
         let mut tx = pool.begin().await?;
         sqlx::raw_sql(m.sql).execute(&mut *tx).await?;
-        sqlx::raw_sql(&format!("PRAGMA user_version = {}", m.version))
-            .execute(&mut *tx)
-            .await?;
+        sqlx::raw_sql(sqlx::AssertSqlSafe(format!(
+            "PRAGMA user_version = {}",
+            m.version
+        )))
+        .execute(&mut *tx)
+        .await?;
         tx.commit().await?;
     }
     Ok(backup)
@@ -919,10 +922,11 @@ pub(crate) mod tests {
         assert_eq!(db.schema_version().await.unwrap(), MIGRATIONS.len() as i64);
         assert!(db.backup_path().is_none());
         for t in TABLES {
-            let n: i64 = sqlx::query_scalar(&format!("SELECT count(*) FROM {t}"))
-                .fetch_one(&db.pool)
-                .await
-                .unwrap();
+            let n: i64 =
+                sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT count(*) FROM {t}")))
+                    .fetch_one(&db.pool)
+                    .await
+                    .unwrap();
             assert_eq!(n, 0, "{t}");
         }
         let mode: String = sqlx::query_scalar("PRAGMA journal_mode")

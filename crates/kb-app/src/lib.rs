@@ -1216,6 +1216,8 @@ fn judge_env(toolchains: &kb_toolchain::Manager) -> JudgeEnv {
 pub(crate) mod testutil;
 
 #[cfg(test)]
+mod nested_json_tests;
+#[cfg(test)]
 mod tests;
 
 /// SQL problems take only SQL, and SQL is only for SQL problems (ADR 0031).
