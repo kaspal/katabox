@@ -35,7 +35,7 @@ describe("Study plans and ratings (expansion M2)", () => {
     renderApp("/");
     const card = await screen.findByTestId("plan-card");
     expect(await within(card).findByText("2 items today")).toBeInTheDocument();
-    expect(within(card).getByRole("link", { name: "Plan" })).toHaveAttribute("href", "/progress?tab=plan");
+    expect(within(card).getByRole("link", { name: "Open the plan" })).toHaveAttribute("href", "/progress?tab=plan");
   });
 
   it("shows the rating as an estimate, with a trend line", async () => {

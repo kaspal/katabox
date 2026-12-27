@@ -236,7 +236,7 @@
     }
   },
   "home": {
-    "continueEdited": "{{language}} · editado {{when}}",
+    "continueEdited": "{{language}}, editado {{when}}",
     "solved": "Resueltos",
     "solvedOf": "{{solved}} de {{total}}",
     "greeting": {
@@ -249,52 +249,48 @@
     "subtitle": "Retoma donde lo dejaste y da el siguiente paso de tu ruta.",
     "subtitleNew": "Empieza por el primer paso de tu ruta. Cada uno es una animación corta y un problema.",
     "session": {
-      "label": "Sesión de hoy",
-      "title": "Sesión de hoy · unos {{minutes}} min",
+      "label": "Hoy",
       "progress": "{{done}} de {{total}} hechos",
-      "start": "Empezar sesión",
-      "customise": "Personalizar",
-      "empty": "Nada previsto para hoy. Explora la biblioteca o abre Aprender.",
-      "allDone": "Todo lo de la sesión de hoy está hecho. Buen trabajo.",
-      "minutes": "~{{minutes}} min",
-      "onPath": "En tu ruta",
+      "start": "Empezar",
+      "customise": "Cambiar",
+      "empty": "Nada previsto para hoy. Mira los problemas o abre Aprender.",
+      "allDone": "Todo lo de hoy está hecho. Buen trabajo.",
+      "minutes": "{{minutes}} min",
+      "onPath": "en tu ruta",
       "doneLabel": "Hecho",
       "kind": {
         "continue": "Continuar: {{title}}",
-        "daily": "Problema del día: {{title}}",
+        "daily": "{{title}}",
         "kata": "Kata del día",
-        "path": "Siguiente en tu ruta: {{title}}",
+        "path": "{{title}}",
         "start": "Empieza aquí: {{title}}",
-        "watch": "Ver: {{title}}",
+        "watch": "Ver {{title}}",
         "startWatch": "Empieza aquí: ver {{title}}"
       },
       "sub": {
         "continue": "Tu último borrador",
-        "daily": "mantiene tu racha",
-        "kata": "Con tiempo · problemas que ya resolviste",
-        "path": "el siguiente problema de tu ruta",
-        "start": "el primer problema de tu ruta",
-        "watch": "el siguiente tema de tu ruta · una animación corta",
-        "startWatch": "el primer paso de tu ruta · una animación corta"
-      }
+        "daily": "Problema del día",
+        "kata": "Con tiempo, con problemas que ya resolviste",
+        "path": "Siguiente en tu ruta",
+        "start": "El primer problema de tu ruta",
+        "watch": "Siguiente en tu ruta",
+        "startWatch": "El primer paso de tu ruta, una animación corta"
+      },
+      "about": "unos {{minutes}} min"
     },
     "week": {
       "title": "Esta semana",
       "daily": "Racha diaria",
       "kata": "Racha de katas",
-      "dayActive": "{{day}}: {{count}} envíos",
       "dayIdle": "{{day}}: sin envíos",
-      "today": "hoy"
+      "today": "hoy",
+      "dayActive_one": "{{day}}: {{count}} envío",
+      "dayActive_other": "{{day}}: {{count}} envíos"
     },
-    "rings": {
-      "of": "de {{total}}",
-      "aria": "Resueltos: {{solved}} de {{total}} problemas",
-      "open": "Abrir Progreso"
-    },
+    "rings": {},
     "path": {
       "title": "Tu ruta",
-      "summary": "{{path}} · {{done}} de {{total}} hechos",
-      "on": "vas por",
+      "on": "Pasos siguientes",
       "finished": "ruta completa",
       "change": "Cambiar ruta",
       "map": "Ver el mapa completo",
@@ -304,35 +300,58 @@
         "current": "{{topic}}: paso actual, {{solved}} de {{total}} problemas enlazados resueltos",
         "todo": "{{topic}}: paso {{n}}"
       },
-      "more": "+{{count}} más",
-      "moreAria": "{{count}} pasos más: abrir la ruta en Aprender",
-      "watched": "visto",
-      "toWatch": "por ver",
-      "solvedOf": "{{solved}} de {{total}}"
+      "done": "{{done}} de {{total}} hechos",
+      "solved": "{{solved}}/{{total}}",
+      "back": "Pasos anteriores",
+      "state": {
+        "done": "Hecho",
+        "next": "Siguiente",
+        "solve": "Ahora resuelve",
+        "watched": "Visto",
+        "todo": "Aún no"
+      }
     },
     "watch": {
       "title": "Para ver ahora",
       "all": "Los {{count}} temas",
       "onPath": "En tu ruta",
       "before": "antes de {{problem}}",
-      "watched": "Visto · ahora prueba",
+      "watched": "Visto, ahora prueba",
       "empty": "Ya viste todo lo sugerido aquí. Abre Aprender para ver más."
     },
     "fresh": {
       "title": "Mantenlo fresco",
-      "reviewNone": "Nada pendiente hoy",
-      "reviewDue": "{{count}} para hoy",
-      "reviewOpen": "Repasar",
+      "reviewNone": "Sin repasos para hoy",
+      "reviewOpen": "Repasar ahora",
       "planNone": "¿Se acerca una entrevista? Ponle fecha a tu ruta.",
-      "planToday": "{{count}} tareas hoy",
       "planNothing": "Nada previsto hoy",
-      "planOpen": "Plan",
       "rustyNone": "Nada oxidado todavía",
-      "rustySome": "{{count}} problemas oxidándose",
-      "rustyOpen": "Kata",
-      "reviewMore": "Más acciones de repaso"
+      "rustyOpen": "Abrir el kata",
+      "reviewMore": "Más acciones de repaso",
+      "reviewDue_one": "{{count}} repaso para hoy",
+      "reviewDue_other": "{{count}} repasos para hoy",
+      "rustySome_one": "{{count}} problema oxidándose",
+      "rustySome_other": "{{count}} problemas oxidándose",
+      "planToday_one": "{{count}} tarea hoy",
+      "planToday_other": "{{count}} tareas hoy",
+      "planDays_one": "Queda {{count}} día.",
+      "planDays_other": "Quedan {{count}} días."
     },
-    "title": "Inicio"
+    "title": "Inicio",
+    "search": "Busca un problema, tema o ajuste",
+    "solvedOpen": "Ver tu progreso",
+    "solvedAria": "Resueltos: {{solved}} de {{total}} problemas",
+    "hero": {
+      "path": "Siguiente en tu ruta, paso {{step}} de {{total}}",
+      "finished": "Terminaste {{path}}. Algo nuevo:",
+      "then": "Míralo y después resuelve un problema con la misma idea.",
+      "short": "Una animación corta, paso a paso.",
+      "solve": "Ya lo viste. Ahora resuelve {{problem}} con la misma idea.",
+      "watch": "Ver, {{count}} min",
+      "open": "Ver",
+      "again": "Ver otra vez",
+      "problem": "Ir al problema"
+    }
   },
   "workspace": {
     "title": "Espacio de trabajo",
@@ -1023,13 +1042,9 @@
       "none": "Resuelve el problema del día para empezar una racha."
     },
     "review": {
-      "title": "Repaso",
-      "empty": "Nada que repasar hoy.",
       "start": "Repasar",
       "snooze": "Posponer 1 día",
       "remove": "Quitar del repaso",
-      "interval": "Intervalo: {{days}} días",
-      "lapsed": "Inténtalo de nuevo",
       "banner": "Repaso: tu código anterior está oculto hasta que lo superes.",
       "passed": "Repaso superado. Próximo repaso el {{date}}.",
       "graduated": "Repaso superado: dominas este problema y sale de tu cola de repaso.",
@@ -3808,11 +3823,9 @@
     "newBest": "Resuelto en {{time}}: ¡nuevo récord personal!",
     "fromMemory": "De memoria: el editor empieza con el código inicial.",
     "rusty": {
-      "title": "Oxidados",
       "none": "Nada oxidado: todo lo que resolviste lo practicaste hace poco.",
       "score": "{{score}} % oxidado",
       "scoreHelp": "Crece con el tiempo desde que lo resolviste por última vez y con las katas fallidas en él.",
-      "practise": "Practicar en una kata",
       "never": "sin practicar desde entonces",
       "days_one": "hace {{count}} día",
       "days_other": "hace {{count}} días",
@@ -3841,7 +3854,6 @@
     "inProgress": "en curso"
   },
   "rating": {
-    "overall": "Nivel estimado",
     "label": "Nivel {{rating}}, estimado",
     "estimated": "est.",
     "help_one": "Estimado a partir de {{count}} problema resuelto: dificultad, envíos y tiempo. Una guía para elegir qué practicar, no una nota.",
@@ -3851,9 +3863,7 @@
   },
   "plan": {
     "card": "Plan de estudio",
-    "none": "Aún no tienes un plan de estudio. Créalo a partir de un objetivo, un número de semanas y los minutos que tienes al día.",
     "make": "Crear un plan",
-    "nothingToday": "Nada planificado para hoy.",
     "setting": "Tarjeta del plan de estudio en Inicio",
     "kind": {
       "topic": "Aprender",

@@ -236,7 +236,7 @@
     }
   },
   "home": {
-    "continueEdited": "{{language}} · editado {{when}}",
+    "continueEdited": "{{language}}, editado {{when}}",
     "solved": "Resolvidos",
     "solvedOf": "{{solved}} de {{total}}",
     "greeting": {
@@ -249,52 +249,48 @@
     "subtitle": "Continue de onde parou e dê o próximo passo da sua trilha.",
     "subtitleNew": "Comece pelo primeiro passo da sua trilha. Cada um é uma animação curta e um problema.",
     "session": {
-      "label": "Sessão de hoje",
-      "title": "Sessão de hoje · cerca de {{minutes}} min",
+      "label": "Hoje",
       "progress": "{{done}} de {{total}} feitos",
-      "start": "Começar sessão",
-      "customise": "Personalizar",
-      "empty": "Nada planejado para hoje. Explore a biblioteca ou abra Aprender.",
-      "allDone": "Tudo da sessão de hoje está feito. Bom trabalho.",
-      "minutes": "~{{minutes}} min",
-      "onPath": "Na sua trilha",
+      "start": "Começar",
+      "customise": "Mudar",
+      "empty": "Nada planejado para hoje. Veja os problemas ou abra Aprender.",
+      "allDone": "Tudo de hoje está feito. Bom trabalho.",
+      "minutes": "{{minutes}} min",
+      "onPath": "na sua trilha",
       "doneLabel": "Feito",
       "kind": {
         "continue": "Continuar: {{title}}",
-        "daily": "Problema do dia: {{title}}",
+        "daily": "{{title}}",
         "kata": "Kata do dia",
-        "path": "Próximo na sua trilha: {{title}}",
+        "path": "{{title}}",
         "start": "Comece aqui: {{title}}",
-        "watch": "Assistir: {{title}}",
+        "watch": "Assistir {{title}}",
         "startWatch": "Comece aqui: assista {{title}}"
       },
       "sub": {
         "continue": "Seu último rascunho",
-        "daily": "mantém sua sequência",
-        "kata": "Cronometrado · problemas que você já resolveu",
-        "path": "o próximo problema da sua trilha",
-        "start": "o primeiro problema da sua trilha",
-        "watch": "o próximo tópico da sua trilha · uma animação curta",
-        "startWatch": "o primeiro passo da sua trilha · uma animação curta"
-      }
+        "daily": "Problema do dia",
+        "kata": "Cronometrado, com problemas que você já resolveu",
+        "path": "Próximo na sua trilha",
+        "start": "O primeiro problema da sua trilha",
+        "watch": "Próximo na sua trilha",
+        "startWatch": "O primeiro passo da sua trilha, uma animação curta"
+      },
+      "about": "cerca de {{minutes}} min"
     },
     "week": {
       "title": "Esta semana",
       "daily": "Sequência diária",
       "kata": "Sequência de katas",
-      "dayActive": "{{day}}: {{count}} envios",
       "dayIdle": "{{day}}: sem envios",
-      "today": "hoje"
+      "today": "hoje",
+      "dayActive_one": "{{day}}: {{count}} envio",
+      "dayActive_other": "{{day}}: {{count}} envios"
     },
-    "rings": {
-      "of": "de {{total}}",
-      "aria": "Resolvidos: {{solved}} de {{total}} problemas",
-      "open": "Abrir Progresso"
-    },
+    "rings": {},
     "path": {
       "title": "Sua trilha",
-      "summary": "{{path}} · {{done}} de {{total}} feitos",
-      "on": "você está em",
+      "on": "Próximos passos",
       "finished": "trilha concluída",
       "change": "Mudar trilha",
       "map": "Ver o mapa completo",
@@ -304,35 +300,58 @@
         "current": "{{topic}}: passo atual, {{solved}} de {{total}} problemas vinculados resolvidos",
         "todo": "{{topic}}: passo {{n}}"
       },
-      "more": "+{{count}} a mais",
-      "moreAria": "Mais {{count}} passos: abrir a trilha em Aprender",
-      "watched": "assistido",
-      "toWatch": "a assistir",
-      "solvedOf": "{{solved}} de {{total}}"
+      "done": "{{done}} de {{total}} feitos",
+      "solved": "{{solved}}/{{total}}",
+      "back": "Passos anteriores",
+      "state": {
+        "done": "Feito",
+        "next": "Próximo",
+        "solve": "Agora resolva",
+        "watched": "Assistido",
+        "todo": "Ainda não"
+      }
     },
     "watch": {
       "title": "Assistir agora",
       "all": "Todos os {{count}} tópicos",
       "onPath": "Na sua trilha",
       "before": "antes de {{problem}}",
-      "watched": "Assistido · agora tente",
+      "watched": "Assistido, agora tente",
       "empty": "Você já assistiu tudo o que foi sugerido aqui. Abra Aprender para ver mais."
     },
     "fresh": {
       "title": "Mantenha em dia",
-      "reviewNone": "Nada para hoje",
-      "reviewDue": "{{count}} para hoje",
-      "reviewOpen": "Revisar",
+      "reviewNone": "Sem revisões para hoje",
+      "reviewOpen": "Revisar agora",
       "planNone": "Entrevista chegando? Dê uma data à sua trilha.",
-      "planToday": "{{count}} itens hoje",
       "planNothing": "Nada planejado hoje",
-      "planOpen": "Plano",
       "rustyNone": "Nada enferrujado ainda",
-      "rustySome": "{{count}} problemas enferrujando",
-      "rustyOpen": "Kata",
-      "reviewMore": "Mais ações de revisão"
+      "rustyOpen": "Abrir o kata",
+      "reviewMore": "Mais ações de revisão",
+      "reviewDue_one": "{{count}} revisão para hoje",
+      "reviewDue_other": "{{count}} revisões para hoje",
+      "rustySome_one": "{{count}} problema enferrujando",
+      "rustySome_other": "{{count}} problemas enferrujando",
+      "planToday_one": "{{count}} item hoje",
+      "planToday_other": "{{count}} itens hoje",
+      "planDays_one": "Falta {{count}} dia.",
+      "planDays_other": "Faltam {{count}} dias."
     },
-    "title": "Início"
+    "title": "Início",
+    "search": "Busque um problema, tópico ou ajuste",
+    "solvedOpen": "Ver seu progresso",
+    "solvedAria": "Resolvidos: {{solved}} de {{total}} problemas",
+    "hero": {
+      "path": "Próximo na sua trilha, passo {{step}} de {{total}}",
+      "finished": "Você terminou {{path}}. Algo novo:",
+      "then": "Assista e depois resolva um problema com a mesma ideia.",
+      "short": "Uma animação curta, passo a passo.",
+      "solve": "Você já assistiu. Agora resolva {{problem}} com a mesma ideia.",
+      "watch": "Assistir, {{count}} min",
+      "open": "Assistir",
+      "again": "Assistir de novo",
+      "problem": "Ir para o problema"
+    }
   },
   "workspace": {
     "title": "Área de trabalho",
@@ -1023,13 +1042,9 @@
       "none": "Resolva o problema do dia para começar uma sequência."
     },
     "review": {
-      "title": "Revisão",
-      "empty": "Nada para revisar hoje.",
       "start": "Revisar",
       "snooze": "Adiar 1 dia",
       "remove": "Remover da revisão",
-      "interval": "Intervalo: {{days}} dias",
-      "lapsed": "Tente novamente",
       "banner": "Revisão: seu código anterior fica oculto até você passar.",
       "passed": "Revisão concluída. Próxima revisão em {{date}}.",
       "graduated": "Revisão concluída: você domina este problema e ele sai da sua fila de revisão.",
@@ -3808,11 +3823,9 @@
     "newBest": "Resolvido em {{time}}: novo recorde pessoal!",
     "fromMemory": "De memória: o editor começa com o código inicial.",
     "rusty": {
-      "title": "Enferrujados",
       "none": "Nada enferrujado: tudo o que você resolveu foi praticado recentemente.",
       "score": "{{score}}% enferrujado",
       "scoreHelp": "Cresce com o tempo desde a última vez que você o resolveu e com os katas que falharam nele.",
-      "practise": "Praticar em um kata",
       "never": "não praticado desde então",
       "days_one": "há {{count}} dia",
       "days_other": "há {{count}} dias",
@@ -3841,7 +3854,6 @@
     "inProgress": "em andamento"
   },
   "rating": {
-    "overall": "Pontuação de habilidade",
     "label": "Pontuação de habilidade {{rating}}, estimada",
     "estimated": "est.",
     "help_one": "Estimada a partir de {{count}} problema resolvido: dificuldade, envios e tempo. Um guia do que praticar, não uma nota.",
@@ -3851,9 +3863,7 @@
   },
   "plan": {
     "card": "Plano de estudos",
-    "none": "Ainda não há plano de estudos. Crie um a partir de um objetivo, um número de semanas e os minutos que você tem por dia.",
     "make": "Criar um plano",
-    "nothingToday": "Nada planejado para hoje.",
     "setting": "Cartão do plano de estudos no Início",
     "kind": {
       "topic": "Aprender",

@@ -5,25 +5,24 @@ import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Bot, Check, Clock, Ellipsis, Flame, Play, SlidersHorizontal, Square, Trash2 } from "lucide-react";
+import { ArrowRight, Bot, Check, Flame, Play, SlidersHorizontal, Square } from "lucide-react";
 import type { KataView, RustyProblem } from "@/bindings";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { Card, CardTitle, Page, SideBox } from "@/components/parts";
 import { usePatternLabel } from "@/components/Semantic";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { useKataOptions, useKataOverview } from "@/lib/kata";
 import { formatClock, useInterviewActive, useInterviews } from "@/lib/modes";
 import { usePlan } from "@/lib/plan";
-import { useReviewActions, useReviewsDue } from "@/lib/practice";
+import { useReviewsDue } from "@/lib/practice";
 import { usePrefs } from "@/lib/prefs";
 import { useReviewSummary } from "@/lib/progress";
 import { useAiInterview } from "@/lib/queries";
 import { useToday } from "@/lib/today";
 import { cn } from "@/lib/utils";
-import Showcase from "@/learn/thumb/Showcase";
+import { LazyShowcase } from "@/learn/thumb/ShowcaseFrame";
 import { useClassImport } from "@/practice/classImport";
 import { FocusCard, useFocusActions, useFocusBreak, useFocusPhase, useFocusWork } from "@/practice/focus";
 import { InterviewSetup } from "@/practice/InterviewSetup";
@@ -31,6 +30,8 @@ import { useRemaining } from "@/practice/interview";
 import { KataClock } from "@/practice/kata";
 import { KataMenus } from "@/practice/KataMenus";
 import { openProblem, useStartKata } from "@/practice/kataStart";
+import { planLeft } from "@/practice/planLeft";
+import { ReviewMenu } from "@/practice/ReviewMenu";
 import { formatDay } from "@/practice/shared";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
@@ -65,7 +66,7 @@ function DailyKata({ kata }: { kata: ReturnType<typeof useStartKata> }) {
   const names = (view: { title: string }[]) => new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(view.map((p) => p.title));
   return (
     <Card aria-label={t("kata.daily.title")} className="relative min-h-[398px] overflow-hidden low:min-h-[330px]" data-testid="kata-daily">
-      <Showcase topic={PICTURE} input={TOWERS} className="absolute inset-0">
+      <LazyShowcase topic={PICTURE} input={TOWERS} className="absolute inset-0">
         <div data-side className="absolute inset-y-0 left-0 flex w-[min(412px,58%)] flex-col items-start justify-end pb-[30px] pl-8 low:pb-5 narrow:pl-6">
           {streak > 0 && (
             <p className="mb-1.5 flex items-center gap-2 font-semibold text-verdict-error" data-testid="kata-streak">
@@ -115,7 +116,7 @@ function DailyKata({ kata }: { kata: ReturnType<typeof useStartKata> }) {
             </div>
           )}
         </div>
-      </Showcase>
+      </LazyShowcase>
     </Card>
   );
 }
@@ -273,7 +274,7 @@ const SMALL = "h-[42px] px-[18px]";
 
 function Reviews() {
   const { t } = useTranslation();
-  const due = useReviewsDue(), summary = useReviewSummary(), actions = useReviewActions();
+  const due = useReviewsDue(), summary = useReviewSummary();
   const now = due.data ?? [], soon = summary.data?.next_7_days ?? 0;
   return (
     <Small
@@ -289,34 +290,7 @@ function Reviews() {
                 {t("practice.hub.reviews.now")}
               </Link>
             </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label={t("home.fresh.reviewMore")} title={t("home.fresh.reviewMore")}>
-                  <Ellipsis aria-hidden />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="max-h-96 overflow-y-auto">
-                {now.map(({ problem }) => (
-                  <DropdownMenuGroup key={problem.id}>
-                    <DropdownMenuLabel>{problem.title}</DropdownMenuLabel>
-                    <DropdownMenuItem asChild>
-                      <Link to="/problems/$problemId" params={{ problemId: problem.id }} search={{ review: true }} aria-label={`${t("practice.review.start")}: ${problem.title}`}>
-                        <Play aria-hidden />
-                        {t("practice.review.start")}
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => actions.snooze.mutate(problem.id)} aria-label={`${t("practice.review.snooze")}: ${problem.title}`}>
-                      <Clock aria-hidden />
-                      {t("practice.review.snooze")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => actions.remove.mutate(problem.id)} aria-label={`${t("practice.review.remove")}: ${problem.title}`}>
-                      <Trash2 aria-hidden />
-                      {t("practice.review.remove")}
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <ReviewMenu due={now} />
           </>
         ) : (
           <Button asChild variant="secondary" className={SMALL}>
@@ -379,15 +353,11 @@ function Focus() {
   );
 }
 
-const DAY_MS = 86_400_000;
-
 function Plan() {
   const { t, i18n } = useTranslation();
   const today = useToday(), plan = usePlan();
   const p = plan.data;
-  const left = p ? p.items.filter((i) => i.status === "pending") : [];
-  const days = p ? Math.max(0, Math.round((Date.parse(p.end_day) - Date.parse(today)) / DAY_MS)) : 0;
-  const count = (kind: string) => left.filter((i) => i.kind === kind).length;
+  const { days, left, topics, problems } = p ? planLeft(p, today) : { days: 0, left: 0, topics: 0, problems: 0 };
   return (
     <Small
       title={t("plan.card")}
@@ -404,12 +374,12 @@ function Plan() {
     >
       {!p ? (
         <p>{t("practice.hub.plan.none")}</p>
-      ) : left.length === 0 ? (
+      ) : left === 0 ? (
         <p>{t("practice.hub.plan.done")}</p>
       ) : (
         <p>
           {t("practice.hub.plan.until", { date: formatDay(p.end_day, i18n.language) })}{" "}
-          {[t("practice.hub.plan.days", { count: days }), t("practice.hub.plan.topics", { count: count("topic") }), t("practice.hub.plan.problems", { count: count("problem") })].join(", ")}.
+          {[t("practice.hub.plan.days", { count: days }), t("practice.hub.plan.topics", { count: topics }), t("practice.hub.plan.problems", { count: problems })].join(", ")}.
         </p>
       )}
     </Small>

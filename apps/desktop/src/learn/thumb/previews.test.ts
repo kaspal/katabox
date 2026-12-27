@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { problemsOf } from "@katabox/stage/canvas";
 import { sceneFor } from "../poses";
 import { LANGS, POSED, defaultInput, sceneIn } from "../poses/testing";
-import { bare, padFor, withoutNames } from "./Showcase";
+import { bare, padFor, withoutNames } from "./ShowcaseScene";
 
 /** The previews of All topics, of the chooser and of the lesson's list, as measured. */
 const BOXES = [[438, 330], [394, 270], [300, 200], [560, 330]] as const;

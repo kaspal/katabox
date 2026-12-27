@@ -236,7 +236,7 @@
     }
   },
   "home": {
-    "continueEdited": "{{language}} · edited {{when}}",
+    "continueEdited": "{{language}}, edited {{when}}",
     "solved": "Solved",
     "solvedOf": "{{solved}} of {{total}}",
     "greeting": {
@@ -249,52 +249,48 @@
     "subtitle": "Pick up where you left off, then take the next step on your path.",
     "subtitleNew": "Start with the first step of your path. Each one is a short animation and a problem.",
     "session": {
-      "label": "Today's session",
-      "title": "Today's session · about {{minutes}} min",
+      "label": "Today",
       "progress": "{{done}} of {{total}} done",
-      "start": "Start session",
-      "customise": "Customise",
-      "empty": "Nothing planned for today. Browse the library or open Learn.",
-      "allDone": "Everything in today's session is done. Nice work.",
-      "minutes": "~{{minutes}} min",
-      "onPath": "On your path",
+      "start": "Start",
+      "customise": "Change",
+      "empty": "Nothing planned for today. Look through the problems or open Learn.",
+      "allDone": "Everything for today is done. Nice work.",
+      "minutes": "{{minutes}} min",
+      "onPath": "on your path",
       "doneLabel": "Done",
       "kind": {
         "continue": "Continue: {{title}}",
-        "daily": "Daily problem: {{title}}",
+        "daily": "{{title}}",
         "kata": "Daily kata",
-        "path": "Next on your path: {{title}}",
+        "path": "{{title}}",
         "start": "Start here: {{title}}",
-        "watch": "Watch: {{title}}",
+        "watch": "Watch {{title}}",
         "startWatch": "Start here: watch {{title}}"
       },
       "sub": {
         "continue": "Your latest draft",
-        "daily": "keeps your streak alive",
-        "kata": "Timed · problems you have already solved",
-        "path": "the next problem on your path",
-        "start": "the first problem on your path",
-        "watch": "the next topic on your path · a short animation",
-        "startWatch": "the first step on your path · a short animation"
-      }
+        "daily": "Daily problem",
+        "kata": "Timed, with problems you have already solved",
+        "path": "Next on your path",
+        "start": "The first problem on your path",
+        "watch": "Next on your path",
+        "startWatch": "The first step on your path, a short animation"
+      },
+      "about": "about {{minutes}} min"
     },
     "week": {
       "title": "This week",
       "daily": "Daily streak",
       "kata": "Kata streak",
-      "dayActive": "{{day}}: {{count}} submissions",
       "dayIdle": "{{day}}: no submissions",
-      "today": "today"
+      "today": "today",
+      "dayActive_one": "{{day}}: {{count}} submission",
+      "dayActive_other": "{{day}}: {{count}} submissions"
     },
-    "rings": {
-      "of": "of {{total}}",
-      "aria": "Solved: {{solved}} of {{total}} problems",
-      "open": "Open Progress"
-    },
+    "rings": {},
     "path": {
       "title": "Your path",
-      "summary": "{{path}} · {{done}} of {{total}} done",
-      "on": "you're on",
+      "on": "Later steps",
       "finished": "path complete",
       "change": "Change path",
       "map": "See the whole map",
@@ -304,35 +300,58 @@
         "current": "{{topic}}: current step, {{solved}} of {{total}} linked problems solved",
         "todo": "{{topic}}: step {{n}}"
       },
-      "more": "+{{count}} more",
-      "moreAria": "{{count}} more steps: open the path in Learn",
-      "watched": "watched",
-      "toWatch": "to watch",
-      "solvedOf": "{{solved}} of {{total}}"
+      "done": "{{done}} of {{total}} done",
+      "solved": "{{solved}}/{{total}}",
+      "back": "Earlier steps",
+      "state": {
+        "done": "Done",
+        "next": "Next",
+        "solve": "Now solve",
+        "watched": "Watched",
+        "todo": "Not yet"
+      }
     },
     "watch": {
       "title": "Watch next",
       "all": "All {{count}} topics",
       "onPath": "On your path",
       "before": "before {{problem}}",
-      "watched": "Watched · now try",
+      "watched": "Watched, now try",
       "empty": "You've watched everything suggested here. Open Learn for more."
     },
     "fresh": {
       "title": "Keep it fresh",
-      "reviewNone": "Nothing due today",
-      "reviewDue": "{{count}} due today",
-      "reviewOpen": "Review",
+      "reviewNone": "No reviews due today",
+      "reviewOpen": "Review now",
       "planNone": "Interview coming up? Date your path.",
-      "planToday": "{{count}} items today",
       "planNothing": "Nothing planned today",
-      "planOpen": "Plan",
       "rustyNone": "Nothing rusty yet",
-      "rustySome": "{{count}} problems getting rusty",
-      "rustyOpen": "Kata",
-      "reviewMore": "More review actions"
+      "rustyOpen": "Open the kata",
+      "reviewMore": "More review actions",
+      "reviewDue_one": "{{count}} review due",
+      "reviewDue_other": "{{count}} reviews due",
+      "rustySome_one": "{{count}} problem getting rusty",
+      "rustySome_other": "{{count}} problems getting rusty",
+      "planToday_one": "{{count}} item today",
+      "planToday_other": "{{count}} items today",
+      "planDays_one": "{{count}} day left.",
+      "planDays_other": "{{count}} days left."
     },
-    "title": "Home"
+    "title": "Home",
+    "search": "Find a problem, topic or setting",
+    "solvedOpen": "See your progress",
+    "solvedAria": "Solved: {{solved}} of {{total}} problems",
+    "hero": {
+      "path": "Next on your path, step {{step}} of {{total}}",
+      "finished": "You finished {{path}}. Something new:",
+      "then": "Watch it, then solve a problem with the same idea.",
+      "short": "A short animation, step by step.",
+      "solve": "You watched it. Now solve {{problem}} with the same idea.",
+      "watch": "Watch, {{count}} min",
+      "open": "Watch",
+      "again": "Watch again",
+      "problem": "Go to the problem"
+    }
   },
   "workspace": {
     "title": "Workspace",
@@ -1023,13 +1042,9 @@
       "none": "Solve the daily problem to start a streak."
     },
     "review": {
-      "title": "Review",
-      "empty": "Nothing to review today.",
       "start": "Review",
       "snooze": "Snooze 1 day",
       "remove": "Remove from review",
-      "interval": "Interval: {{days}} days",
-      "lapsed": "Try again",
       "banner": "Review: your earlier code is hidden until you pass.",
       "passed": "Review passed. Next review on {{date}}.",
       "graduated": "Review passed: this problem is mastered and leaves your review queue.",
@@ -3808,11 +3823,9 @@
     "newBest": "Solved in {{time}}: a new personal best!",
     "fromMemory": "From memory: the editor starts from the starter code.",
     "rusty": {
-      "title": "Rusty",
       "none": "Nothing rusty: everything you solved was practised recently.",
       "score": "{{score}}% rusty",
       "scoreHelp": "Grows with the time since you last solved it, and with katas on it that failed.",
-      "practise": "Practise in a kata",
       "never": "not practised since",
       "days_one": "{{count}} day ago",
       "days_other": "{{count}} days ago",
@@ -3841,7 +3854,6 @@
     "inProgress": "in progress"
   },
   "rating": {
-    "overall": "Skill rating",
     "label": "Skill rating {{rating}}, estimated",
     "estimated": "est.",
     "help_one": "Estimated from {{count}} solve: difficulty, submits and time. A guide to what to practise, not a grade.",
@@ -3851,9 +3863,7 @@
   },
   "plan": {
     "card": "Study plan",
-    "none": "No study plan yet. Make one from a goal, a number of weeks and the minutes you have a day.",
     "make": "Make a plan",
-    "nothingToday": "Nothing planned for today.",
     "setting": "Study plan card on Home",
     "kind": {
       "topic": "Learn",

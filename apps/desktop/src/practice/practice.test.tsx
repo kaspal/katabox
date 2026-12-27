@@ -32,17 +32,17 @@ describe("Home: daily problem and reviews", () => {
     const fake = setFakeApi({ daily: { id: "valid-brackets" }, streak: 4, reviewsDue: ["two-sum"] });
     const { user } = renderApp("/");
     const daily = await screen.findByTestId("session-item-daily");
-    expect(daily).toHaveTextContent("Daily problem: Valid Brackets");
+    expect(daily).toHaveTextContent("Valid BracketsDaily problem");
     expect(within(daily).getByRole("link")).toHaveAttribute("href", "/problems/valid-brackets");
     expect(await screen.findByTestId("week-daily-streak")).toHaveTextContent("4");
 
     const reviews = await screen.findByTestId("review-card");
-    expect(await within(reviews).findByText("1 due today")).toBeInTheDocument();
-    expect(within(reviews).getByRole("link", { name: "Review" })).toHaveAttribute("href", "/problems/two-sum?review=true");
+    expect(await within(reviews).findByText("1 review due")).toBeInTheDocument();
+    expect(within(reviews).getByRole("link", { name: "Review now" })).toHaveAttribute("href", "/problems/two-sum?review=true");
     await user.click(within(reviews).getByRole("button", { name: "More review actions" }));
     await user.click(await screen.findByRole("menuitem", { name: /Snooze 1 day: Two Sum/ }));
     await waitFor(() => expect(fake.api.reviewSnooze).toHaveBeenCalledWith("two-sum", localToday()));
-    expect(await within(reviews).findByText("Nothing due today")).toBeInTheDocument();
+    expect(await within(reviews).findByText("No reviews due today")).toBeInTheDocument();
   });
 
   it("marks a solved daily problem done and removes reviews", async () => {
@@ -80,7 +80,7 @@ describe("Home: daily problem and reviews", () => {
     renderApp("/");
     expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: /^Buen/ })).toBeInTheDocument();
-    expect(await screen.findByText("Sesión de hoy", { exact: false })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Hoy" })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByTestId("session-item-daily")).toBeNull());
     expect(screen.queryByTestId("review-card")).toBeNull();
   });

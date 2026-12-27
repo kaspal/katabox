@@ -6,13 +6,12 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight, Dumbbell, Flame, Hourglass, Timer, Trophy } from "lucide-react";
 import type { KataOutcome, KataView } from "@/bindings";
 import { ErrorNotice } from "@/components/ErrorNotice";
-import { DifficultyLabel, usePatternLabel } from "@/components/Semantic";
+import { DifficultyLabel } from "@/components/Semantic";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDuration, useKataOverview } from "@/lib/kata";
 import { cn } from "@/lib/utils";
-import { CompactCard, HomeCard } from "@/practice/HomeCards";
 import { SavedReflection } from "@/practice/journal";
 import { SlimBar } from "@/workspace/layout/SlimBar";
 
@@ -110,64 +109,6 @@ export function KataBar({
   );
 }
 
-/** Home: the rustiest solved problems, each a kata away. */
-export function RustyCard({ compact = false }: { compact?: boolean }) {
-  const { t } = useTranslation();
-  const overview = useKataOverview();
-  const patternLabel = usePatternLabel();
-  const rusty = overview.data?.rusty.slice(0, 5) ?? [];
-  if (compact) {
-    const count = overview.data?.rusty.length ?? 0;
-    return (
-      <CompactCard
-        title={t("kata.rusty.title")}
-        icon={<Hourglass aria-hidden className="size-5" />}
-        testId="rusty-card"
-        busy={overview.isPending}
-        error={overview.error}
-        line={count === 0 ? t("home.fresh.rustyNone") : t("home.fresh.rustySome", { count })}
-        action={
-          count > 0 && (
-            <Button asChild size="sm" variant="outline">
-              <Link to="/kata">{t("home.fresh.rustyOpen")}</Link>
-            </Button>
-          )
-        }
-      />
-    );
-  }
-  return (
-    <HomeCard title={t("kata.rusty.title")} icon={<Hourglass aria-hidden className="size-4" />} testId="rusty-card">
-      {overview.isPending ? (
-        <Skeleton className="h-16 w-full" />
-      ) : overview.isError ? (
-        <ErrorNotice error={overview.error} />
-      ) : rusty.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("kata.rusty.none")}</p>
-      ) : (
-        <>
-          <ul className="flex flex-col gap-1.5 text-sm">
-            {rusty.map((r) => (
-              <li key={r.problem_id} className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
-                <span className="text-xs text-muted-foreground">{patternLabel(r.pattern)}</span>
-                <span className="text-xs tabular-nums text-muted-foreground" title={t("kata.rusty.scoreHelp")}>
-                  {t("kata.rusty.score", { score: r.rusty })}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <Button asChild size="sm" variant="outline" className="self-start">
-            <Link to="/kata">
-              {t("kata.rusty.practise")}
-              <ArrowRight aria-hidden />
-            </Link>
-          </Button>
-        </>
-      )}
-    </HomeCard>
-  );
-}
 
 /** Streak, personal bests, the rusty list and the latest sessions: Progress → Katas, and the
  * side of the Kata page. */

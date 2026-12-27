@@ -2,21 +2,19 @@
 // 2: a watched topic with an unsolved linked problem (useTopicToReview); 3: an unwatched
 // topic for the daily problem's pattern (the daily leans toward the weakest pattern), else
 // the next unwatched one on the path, else in the catalogue. Thumbnails are the topics' own
-// scenes looping their steps (Stage K4, `learn/thumb/TopicThumb`, lazy): at most one plays
-// at a time (the hovered card, else the first), off-screen ones pause, motion off shows a
-// still picture. Until they are loaded there is an empty box of the same height.
-import { Suspense, lazy, useState } from "react";
+// scenes (`learn/thumb/TopicThumb`, lazy): still, moving under the pointer or on focus only.
+import { Suspense, lazy } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import type { LearnSubject, LearnTopicSummary, ProblemSummary } from "@/bindings";
+import type { LearnTopicSummary, ProblemSummary } from "@/bindings";
 import { ErrorNotice } from "@/components/ErrorNotice";
+import { Card, CardTitle } from "@/components/parts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useViewed } from "@/learn/engine/progress";
+import { TopicLink } from "@/learn/parts";
 import { useDailyProblem, usePracticePrefs } from "@/lib/practice";
 import { useLearnByPattern, useLearnCatalog, useTopicToReview } from "@/lib/queries";
-import { cn } from "@/lib/utils";
 import type { PathProgress } from "@/practice/home/path";
-import { CARD } from "@/practice/home/TodayRow";
 
 type Pick = { topic: LearnTopicSummary; kind: "path" | "review" | "weak"; problem: ProblemSummary | null };
 
@@ -57,129 +55,96 @@ export function pickWatchNext(input: {
   return out;
 }
 
-export function WatchNext({
-  path,
-  exclude = [],
-}: {
-  path: PathProgress | null | undefined;
-  /** Topics the session already suggests watching. */
-  exclude?: string[];
-}) {
-  const { t } = useTranslation();
-  const { viewed } = useViewed();
-  const prefs = usePracticePrefs();
-  const catalog = useLearnCatalog();
-  const byPattern = useLearnByPattern();
-  const daily = useDailyProblem(prefs.daily);
+/** What to watch besides the large picture's topic. */
+export function useWatchNext(path: PathProgress | null | undefined) {
+  const { viewed } = useViewed(), prefs = usePracticePrefs();
+  const catalog = useLearnCatalog(), byPattern = useLearnByPattern(), daily = useDailyProblem(prefs.daily);
   const review = useTopicToReview(viewed, prefs.learnReview && viewed.length > 0);
-  const subjects = new Map((catalog.data ?? []).map((s) => [s.id, s]));
   const all = (catalog.data ?? []).flatMap((s) => s.topics);
-  const pending = catalog.isPending || byPattern.isPending || path === undefined;
-  const error = catalog.error ?? byPattern.error;
   const pattern = daily.data?.problem.pattern;
-  // One moving scene in view: the hovered or focused card, else the first.
-  const [hover, setHover] = useState<string | null>(null);
-  const picks =
-    pending || error
-      ? []
-      : pickWatchNext({
-          path: path ?? null,
-          review: prefs.learnReview ? (review.data ?? null) : null,
-          patternTopics: (byPattern.data ?? []).find((p) => p.pattern === pattern)?.topics ?? [],
-          catalog: all,
-          viewed: new Set(viewed),
-          exclude: new Set(exclude),
-        });
+  return {
+    subjects: catalog.data ?? [],
+    total: all.length,
+    viewed: new Set(viewed),
+    pending: catalog.isPending || byPattern.isPending || path === undefined,
+    error: catalog.error ?? byPattern.error,
+    refetch: () => {
+      void catalog.refetch();
+      void byPattern.refetch();
+    },
+    /** Never one the page already shows (`exclude`). */
+    picks: (exclude: Iterable<string>) =>
+      pickWatchNext({
+        path: path ?? null,
+        review: prefs.learnReview ? (review.data ?? null) : null,
+        patternTopics: (byPattern.data ?? []).find((p) => p.pattern === pattern)?.topics ?? [],
+        catalog: all,
+        viewed: new Set(viewed),
+        exclude: new Set(exclude),
+      }),
+  };
+}
+
+export function WatchNext({ next, exclude, moving, onMove }: { next: ReturnType<typeof useWatchNext>; exclude: string[]; /** The topic whose picture moves. */ moving: string | null; onMove: (id: string | null) => void }) {
+  const { t } = useTranslation();
+  const picks = next.pending || next.error ? [] : next.picks(exclude);
   return (
-    <section aria-labelledby="home-watch-title" data-testid="watch-next">
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="home-watch-title" className="text-lg font-semibold">
-          {t("home.watch.title")}
-        </h2>
-        <Link to="/learn" className="text-[13px] text-primary hover:underline">
-          {t("home.watch.all", { count: all.length })}
-        </Link>
+    <Card aria-labelledby="home-watch-title" className="grid flex-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 px-6 py-2.5 max-[1399px]:grid-cols-[minmax(0,1fr)_auto]" data-testid="watch-next">
+      <CardTitle id="home-watch-title">{t("home.watch.title")}</CardTitle>
+      <Link to="/learn/topics" search={{}} className="order-last inline-flex min-h-8 items-center font-semibold text-link hover:underline max-[1399px]:order-none">
+        {t("home.watch.all", { count: next.total })}
+      </Link>
+      <div className="min-w-0 max-[1399px]:col-span-2">
+        {next.pending ? (
+          <Skeleton className="h-[58px] w-full rounded-xl" />
+        ) : next.error ? (
+          <ErrorNotice error={next.error} onRetry={next.refetch} />
+        ) : picks.length === 0 ? (
+          <p className="text-muted-foreground">{t("home.watch.empty")}</p>
+        ) : (
+          <ul className="grid grid-cols-3 gap-3 max-[1000px]:grid-cols-1">
+            {picks.map((p) => (
+              <li key={p.topic.id} onPointerEnter={() => onMove(p.topic.id)} onPointerLeave={() => onMove(null)} onFocus={() => onMove(p.topic.id)} onBlur={() => onMove(null)}>
+                <WatchCard pick={p} subject={next.subjects.find((s) => s.id === p.topic.subject)?.name} playing={moving === p.topic.id} />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      {pending ? (
-        <div className="grid gap-4 sm:grid-cols-2 min-[68.75rem]:grid-cols-3">
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-44 rounded-2xl" />
-          ))}
-        </div>
-      ) : error ? (
-        <ErrorNotice
-          error={error}
-          onRetry={() => {
-            void catalog.refetch();
-            void byPattern.refetch();
-          }}
-        />
-      ) : picks.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("home.watch.empty")}</p>
-      ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 min-[68.75rem]:grid-cols-3">
-          {picks.map((p, i) => (
-            <li
-              key={p.topic.id}
-              onPointerEnter={() => setHover(p.topic.id)}
-              onPointerLeave={() => setHover(null)}
-              onFocus={() => setHover(p.topic.id)}
-              onBlur={() => setHover(null)}
-            >
-              <WatchCard
-                pick={p}
-                subject={subjects.get(p.topic.subject)}
-                playing={hover ? hover === p.topic.id : i === 0}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    </Card>
   );
 }
 
-function WatchCard({ pick, subject, playing }: { pick: Pick; subject: LearnSubject | undefined; playing: boolean }) {
+function WatchCard({ pick, subject, playing }: { pick: Pick; subject: string | undefined; playing: boolean }) {
   const { t } = useTranslation();
   const { topic } = pick;
   return (
-    <article
-      className={cn(CARD, "relative overflow-hidden transition-colors hover:border-primary/50", pick.kind === "path" && "border-primary/40")}
-      data-testid={`watch-${pick.kind}`}
-    >
-      <Suspense fallback={<div aria-hidden className="h-[110px] bg-panel2" />}>
-        <TopicThumb topic={topic.id} playing={playing} height={110} />
+    <article className="relative flex h-full items-center gap-3.5 overflow-hidden rounded-xl border border-card-line bg-accent pr-3.5 transition-colors hover:bg-chip" data-testid={`watch-${pick.kind}`}>
+      <Suspense fallback={<div aria-hidden className="h-[58px] w-[92px] flex-none" />}>
+        <TopicThumb topic={topic.id} playing={playing} height={58} className="w-[92px] flex-none bg-transparent" />
       </Suspense>
-      <div className="px-4 py-3">
-        <h3 className="font-semibold">
+      <div className="min-w-0 flex-1 py-1.5">
+        <h3 className="leading-snug font-semibold">
           {/* The title link covers the card; the problem link below sits above it. */}
-          <Link
-            to="/learn/$subject/$topic"
-            params={{ subject: topic.subject, topic: topic.id }}
-            className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
-          >
+          <TopicLink topic={topic} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset">
             {topic.title}
-          </Link>
+          </TopicLink>
         </h3>
-        <p className="mt-1 text-[13px] text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           {pick.kind === "path" ? (
             <>
-              <span className="text-primary">{t("home.watch.onPath")}</span>
-              {pick.problem && <> · {t("home.watch.before", { problem: pick.problem.title })}</>}
+              <span className="font-semibold text-link">{t("home.watch.onPath")}</span>
+              {pick.problem && <>, {t("home.watch.before", { problem: pick.problem.title })}</>}
             </>
           ) : pick.kind === "review" && pick.problem ? (
             <>
               {t("home.watch.watched")}{" "}
-              <Link
-                to="/problems/$problemId"
-                params={{ problemId: pick.problem.id }}
-                className="relative z-10 text-primary hover:underline"
-              >
+              <Link to="/problems/$problemId" params={{ problemId: pick.problem.id }} className="relative z-10 font-semibold text-link hover:underline">
                 {pick.problem.title}
               </Link>
             </>
           ) : (
-            (subject?.name ?? "")
+            (subject ?? "")
           )}
         </p>
       </div>
