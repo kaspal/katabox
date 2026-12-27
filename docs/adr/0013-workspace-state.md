@@ -2,6 +2,9 @@
 
 Date: 2026-11-11 · Status: proposed
 
+> The three fixed panes, their buttons and the shape of `workspace.layout` are replaced by
+> [ADR 0052](0052-the-new-interface.md). The rest stands.
+
 ## Context
 The workspace is where users spend their time:
 - the problem pane on the left;

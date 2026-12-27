@@ -2,6 +2,9 @@
 
 Date: 2026-11-16 · Status: proposed (ui-polish)
 
+> The section tabs of Settings and the tabs of Progress are replaced by
+> [ADR 0052](0052-the-new-interface.md). The rest stands.
+
 ## Context
 - KataBox always opened at 1280 × 800 on the default spot, wherever the user had left
   it.
