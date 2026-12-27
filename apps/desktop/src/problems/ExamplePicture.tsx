@@ -94,7 +94,9 @@ export function ExamplePicture({ problem, index = 0, hold = false, words = true,
   const probe = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null);
   const theme = useCanvasTheme(), still = useReducedMotion(), [view] = useTopicView("");
   const [size, setSize] = useState({ w: 690, h: 376 });
+  const painted = usePainted();
   useLayoutEffect(() => {
+    if (!painted) return;
     const el = probe.current!;
     const read = () => el.clientWidth > 0 && setSize((was) => (was.w === el.clientWidth && was.h === el.clientHeight ? was : { w: el.clientWidth, h: el.clientHeight }));
     read();
@@ -102,8 +104,7 @@ export function ExamplePicture({ problem, index = 0, hold = false, words = true,
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
-  const painted = usePainted();
+  }, [painted]);
   const outName = t("problems.output_name"), pad = label ? LABELLED : PLAIN;
   const picture = useMemo(() => (painted && example && !example.calls ? pictureOf(example.inputs, example.output, outName, { ...size, pad }) : null), [painted, example, outName, size, pad]);
   // Until then the picture's room is kept.
