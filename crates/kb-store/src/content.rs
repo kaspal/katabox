@@ -717,18 +717,20 @@ pub async fn merge_packs(core: &Path, packs: &[PathBuf], out: &Path) -> Result<(
             // Same schema as the core (open refuses any other version).
             ContentDb::open(pack).await?.close().await;
             let alias = format!("p{k}");
-            sqlx::query(&format!("ATTACH DATABASE ? AS {alias}"))
+            sqlx::query(sqlx::AssertSqlSafe(format!("ATTACH DATABASE ? AS {alias}")))
                 .bind(pack.to_string_lossy().into_owned())
                 .execute(&mut *conn)
                 .await?;
             let mut tx = sqlx::Connection::begin(&mut *conn).await?;
             for t in PACK_TABLES {
-                sqlx::query(&format!("INSERT INTO main.{t} SELECT * FROM {alias}.{t}"))
-                    .execute(&mut *tx)
-                    .await?;
+                sqlx::query(sqlx::AssertSqlSafe(format!(
+                    "INSERT INTO main.{t} SELECT * FROM {alias}.{t}"
+                )))
+                .execute(&mut *tx)
+                .await?;
             }
             tx.commit().await?;
-            sqlx::query(&format!("DETACH DATABASE {alias}"))
+            sqlx::query(sqlx::AssertSqlSafe(format!("DETACH DATABASE {alias}")))
                 .execute(&mut *conn)
                 .await?;
         }
@@ -843,9 +845,11 @@ async fn write_pack(
         .create_if_missing(true);
     let mut conn = SqliteConnection::connect_with(&opts).await?;
     sqlx::raw_sql(SCHEMA).execute(&mut conn).await?;
-    sqlx::raw_sql(&format!("PRAGMA user_version = {CONTENT_SCHEMA_VERSION}"))
-        .execute(&mut conn)
-        .await?;
+    sqlx::raw_sql(sqlx::AssertSqlSafe(format!(
+        "PRAGMA user_version = {CONTENT_SCHEMA_VERSION}"
+    )))
+    .execute(&mut conn)
+    .await?;
 
     let mut tx = conn.begin().await?;
     let built_at: String = sqlx::query_scalar("SELECT strftime('%Y-%m-%dT%H:%M:%SZ', 'now')")

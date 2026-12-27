@@ -1076,7 +1076,7 @@ impl UserDb {
 
 pub(crate) async fn row_exists(
     c: &mut SqliteConnection,
-    sql: &str,
+    sql: &'static str,
     binds: &[&str],
 ) -> Result<bool> {
     let mut q = sqlx::query(sql);
@@ -1086,7 +1086,7 @@ pub(crate) async fn row_exists(
     Ok(q.fetch_optional(&mut *c).await?.is_some())
 }
 
-pub(crate) async fn has(p: &sqlx::SqlitePool, sql: &str, binds: &[&str]) -> Result<bool> {
+pub(crate) async fn has(p: &sqlx::SqlitePool, sql: &'static str, binds: &[&str]) -> Result<bool> {
     let mut q = sqlx::query(sql);
     for b in binds {
         q = q.bind(*b);

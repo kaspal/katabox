@@ -30,7 +30,11 @@ kb-pack.workspace = true
 specta = ["dep:specta", "kb-core/specta", "kb-store/specta", "kb-bridge/specta", "kb-toolchain/specta", "kb-pack/specta", "kb-tutor/specta"]
 
 [dev-dependencies]
+# Tauri turns this feature on for the whole app; the tests must judge the same parser
+# (RUSTSEC-2026-0650, src/nested_json_tests.rs).
+serde_json = { workspace = true, features = ["raw_value"] }
 tokio = { workspace = true, features = ["macros"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2"] }
 
 [lints]
 workspace = true

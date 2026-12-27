@@ -283,6 +283,29 @@ fn zip_file(entries: &[E]) -> Vec<u8> {
     w.finish().unwrap().into_inner()
 }
 
+/// Set the Unix mode, and optionally a false unpacked size, of every entry of a zip: in
+/// its central directory and (the size) its local headers.
+fn forge(mut zip: Vec<u8>, mode: u32, size: Option<u32>) -> Vec<u8> {
+    let at = |zip: &[u8], sig: [u8; 4]| -> Vec<usize> {
+        (0..zip.len() - 4)
+            .filter(|&i| zip[i..i + 4] == sig)
+            .collect()
+    };
+    for i in at(&zip, *b"PK\x01\x02") {
+        zip[i + 5] = 3; // made by Unix
+        zip[i + 38..i + 42].copy_from_slice(&(mode << 16).to_le_bytes());
+        if let Some(n) = size {
+            zip[i + 24..i + 28].copy_from_slice(&n.to_le_bytes());
+        }
+    }
+    if let Some(n) = size {
+        for i in at(&zip, *b"PK\x03\x04") {
+            zip[i + 22..i + 26].copy_from_slice(&n.to_le_bytes());
+        }
+    }
+    zip
+}
+
 /// Incompressible bytes (so archives keep their size on the wire).
 fn noise(n: usize) -> Vec<u8> {
     let mut x: u64 = 0x2545_F491_4F6C_DD1D;
@@ -770,6 +793,17 @@ async fn hostile_archive_entries_are_rejected() {
             "zip",
             "",
         ),
+        // RUSTSEC-2026-0429: a link that claims to be 4 GB long.
+        (
+            "zip-symlink-size",
+            forge(
+                zip_file(&[E::File("py/link", b"../../outside")]),
+                0o120777,
+                Some(0xFFFF_FFF0),
+            ),
+            "zip",
+            "",
+        ),
         // A listed link must stay inside and point to a regular file of the archive.
         (
             "link-escapes",
@@ -813,6 +847,27 @@ async fn hostile_archive_entries_are_rejected() {
                 && !r.path().parent().unwrap().join("evil.txt").exists(),
             "{name}"
         );
+    }
+}
+
+/// RUSTSEC-2026-0367: setuid, setgid and sticky bits of a zip are never applied.
+#[tokio::test(flavor = "multi_thread")]
+async fn privileged_mode_bits_are_dropped() {
+    let s = Server::start().await;
+    let a = forge(
+        zip_file(&[E::File("py/py.exe", b"the interpreter")]),
+        0o107755,
+        None,
+    );
+    let (r, _, res) = single(&s, Art::new("suid", a, "zip"), src("suid", "py"), "py.exe").await;
+    res.unwrap();
+    let p = r.path().join("toolchains/py/py.exe");
+    assert_eq!(std::fs::read(&p).unwrap(), b"the interpreter");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&p).unwrap().permissions().mode();
+        assert_eq!(mode & 0o7777, 0o755, "{mode:o}");
     }
 }
 

@@ -1,4 +1,5 @@
-# cargo-deny configuration: `cargo deny check licenses` (run in CI).
+# cargo-deny configuration: `cargo deny check licenses` (run in CI) and `cargo deny check`
+# (before every release, docs/release-checklist.md).
 # KataBox is MIT OR Apache-2.0; dependencies must be compatible with that.
 
 [graph]
@@ -9,6 +10,22 @@ targets = [
     "x86_64-pc-windows-msvc",
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
+]
+
+[advisories]
+version = 2
+# Every entry needs a reason; look at them all again by 2027-03-01, or when the parent
+# package updates.
+ignore = [
+    { id = "RUSTSEC-2026-0543", reason = "chrono, unmaintained: hakoniwa's procfs (Linux only, not released)" },
+    { id = "RUSTSEC-2024-0370", reason = "proc-macro-error, unmaintained: a build-time macro of gtk-rs (Linux only)" },
+    { id = "RUSTSEC-2024-0436", reason = "paste, unmaintained: a build-time macro of specta" },
+    { id = "RUSTSEC-2026-0370", reason = "zvariant, moved into zbus 6: Linux only" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names, moved into zbus 6: Linux only" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive, moved into zbus 6: Linux only" },
+    # A vulnerability: another local program can cut KataBox off from D-Bus. Linux only, and
+    # Linux builds are not released. zbus 6.9 needs new keyring and single-instance releases.
+    { id = "RUSTSEC-2026-0724", reason = "zbus 5 via keyring and tauri-plugin-single-instance: Linux only; must be fixed before a Linux release" },
 ]
 
 [licenses]

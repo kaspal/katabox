@@ -132,10 +132,10 @@ impl UserDb {
 
     /// The session not ended yet, if any (the newest one).
     pub async fn open_kata(&self) -> Result<Option<KataSessionRow>> {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {SESSION_COLS} FROM kata_sessions WHERE ended_at IS NULL
              ORDER BY started_at DESC LIMIT 1"
-        ))
+        )))
         .fetch_optional(&self.pool)
         .await?
         .as_ref()
@@ -144,9 +144,9 @@ impl UserDb {
     }
 
     pub async fn kata(&self, started_at: i64) -> Result<KataSessionRow> {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {SESSION_COLS} FROM kata_sessions WHERE started_at = ?"
-        ))
+        )))
         .bind(started_at)
         .fetch_optional(&self.pool)
         .await?
@@ -158,9 +158,9 @@ impl UserDb {
 
     /// Every session, newest first.
     pub async fn katas(&self) -> Result<Vec<KataSessionRow>> {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {SESSION_COLS} FROM kata_sessions ORDER BY started_at DESC"
-        ))
+        )))
         .fetch_all(&self.pool)
         .await?
         .iter()
@@ -195,9 +195,9 @@ impl UserDb {
         .bind(now)
         .execute(&self.pool)
         .await?;
-        let r = sqlx::query(&format!(
+        let r = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {ATTEMPT_COLS} FROM kata_attempts WHERE session_started_at = ? AND problem_id = ?"
-        ))
+        )))
         .bind(session)
         .bind(problem)
         .fetch_one(&self.pool)
@@ -244,9 +244,9 @@ impl UserDb {
 
     /// Every attempt (all sessions), oldest first.
     pub async fn kata_attempts(&self) -> Result<Vec<KataAttemptRow>> {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {ATTEMPT_COLS} FROM kata_attempts ORDER BY started_at, problem_id"
-        ))
+        )))
         .fetch_all(&self.pool)
         .await?
         .iter()

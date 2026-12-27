@@ -1300,6 +1300,62 @@ async fn import_merges_lesson_progress() {
     b.close().await;
 }
 
+/// The database and the export of the released beta.3 and beta.5, written by those versions from
+/// the seeds in kb-store's migration tests (what the seeds leave half-filled was completed by hand:
+/// the class assignment, and in the exports the two mock interviews and the tutor's answer): both ways of upgrading keep the user's
+/// work.
+#[tokio::test]
+async fn beta3_and_beta5_files_open_and_import() {
+    for name in ["beta.3", "beta.5"] {
+        let p = paths(&format!("released-{name}"));
+        std::fs::create_dir_all(p.user_db.parent().unwrap()).unwrap();
+        let db =
+            crate::testutil::repo().join(format!("crates/kb-store/tests/fixtures/user-{name}.db"));
+        std::fs::copy(db, &p.user_db).unwrap();
+        let opened = App::open(&p).await.unwrap();
+
+        let imported = app(&format!("released-{name}-import")).await;
+        let file = crate::testutil::repo().join(format!(
+            "crates/kb-app/tests/fixtures/export-{name}.kbx.json"
+        ));
+        let preview = imported.import_preview_from(&file).await.unwrap();
+        assert_eq!(preview.app_version, format!("1.0.0-{name}"));
+        assert_eq!(preview.conflicts, 0);
+        assert!(imported.import_apply(preview.id).await.unwrap().added > 20);
+
+        for a in [&opened, &imported] {
+            let draft = a.load_draft("two-sum", Language::Python).await.unwrap();
+            assert!(draft.unwrap().code.contains("def twoSum"), "{name}");
+            let note = a.get_note("two-sum").await.unwrap().unwrap();
+            assert!(note.contains("ñ and emoji 🎯"), "{name}");
+            assert_eq!(a.unlocked_hints("two-sum").await.unwrap(), [1, 2]);
+            assert_eq!(a.lists(UiLang::En).await.unwrap().len(), 2, "{name}");
+            assert_eq!(a.list_submissions("two-sum").await.unwrap().len(), 2);
+            let due = a.reviews_due("2026-11-20", UiLang::En).await.unwrap();
+            assert_eq!(due.len(), 2, "{name}");
+            assert_eq!(
+                a.get_setting("learn.viewed").await.unwrap(),
+                Some(json!(["bubble-sort", "quick-sort"]))
+            );
+            assert_eq!(
+                a.get_setting("learn.last").await.unwrap(),
+                Some(json!({"subject": "sorting", "topic": "quick-sort", "step": 14}))
+            );
+            assert_eq!(
+                a.get_setting("workspace.layout").await.unwrap(),
+                Some(json!([30, 45, 25]))
+            );
+            let data = a.store.user.export_all(|_| false).await.unwrap();
+            let answers = if name == "beta.5" { 1 } else { 0 };
+            assert_eq!(data.ai_responses.len(), answers, "{name}");
+            assert_eq!(data.kata_sessions.len(), 2);
+            assert_eq!(data.study_plans.len(), 1);
+        }
+        opened.close().await;
+        imported.close().await;
+    }
+}
+
 /// A file written by 1.0.0-beta.1 (`katabox-export/v1`) still imports after v2.
 #[tokio::test]
 async fn a_v1_export_still_imports() {

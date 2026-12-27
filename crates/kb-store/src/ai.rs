@@ -467,9 +467,9 @@ impl UserDb {
     }
 
     pub async fn ai_response_by_key(&self, cache_key: &str) -> Result<Option<AiResponseRow>> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {RESPONSE_COLS} FROM ai_responses WHERE cache_key = ?"
-        ))
+        )))
         .bind(cache_key)
         .fetch_optional(&self.pool)
         .await?;
@@ -477,9 +477,9 @@ impl UserDb {
     }
 
     pub async fn ai_response(&self, id: i64) -> Result<Option<AiResponseRow>> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {RESPONSE_COLS} FROM ai_responses WHERE id = ?"
-        ))
+        )))
         .bind(id)
         .fetch_optional(&self.pool)
         .await?;
@@ -493,10 +493,10 @@ impl UserDb {
         problem_id: &str,
         code_hash: &str,
     ) -> Result<Option<AiResponseRow>> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {RESPONSE_COLS} FROM ai_responses WHERE feature = ? AND problem_id = ? AND code_hash = ?
              ORDER BY created_at DESC, id DESC LIMIT 1"
-        ))
+        )))
         .bind(feature)
         .bind(problem_id)
         .bind(code_hash)
@@ -507,9 +507,9 @@ impl UserDb {
 
     /// Every cached answer, oldest first (the export).
     pub async fn ai_responses(&self) -> Result<Vec<AiResponseRow>> {
-        let rows = sqlx::query(&format!(
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {RESPONSE_COLS} FROM ai_responses ORDER BY id"
-        ))
+        )))
         .fetch_all(&self.pool)
         .await?;
         rows.iter().map(response).collect()
@@ -720,9 +720,9 @@ impl UserDb {
     }
 
     pub async fn ai_interview(&self, id: i64) -> Result<Option<AiInterviewRow>> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {INTERVIEW_COLS} FROM ai_interviews WHERE id = ?"
-        ))
+        )))
         .bind(id)
         .fetch_optional(&self.pool)
         .await?;
@@ -733,9 +733,9 @@ impl UserDb {
         &self,
         session_id: i64,
     ) -> Result<Option<AiInterviewRow>> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {INTERVIEW_COLS} FROM ai_interviews WHERE session_id = ?"
-        ))
+        )))
         .bind(session_id)
         .fetch_optional(&self.pool)
         .await?;
@@ -744,9 +744,9 @@ impl UserDb {
 
     /// Every AI interview, newest first.
     pub async fn ai_interviews(&self) -> Result<Vec<AiInterviewRow>> {
-        let rows = sqlx::query(&format!(
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {INTERVIEW_COLS} FROM ai_interviews ORDER BY started_at DESC, id DESC"
-        ))
+        )))
         .fetch_all(&self.pool)
         .await?;
         rows.iter().map(interview).collect()
@@ -971,7 +971,7 @@ impl UserDb {
             "ai_interview_turns",
             "ai_interviews",
         ] {
-            sqlx::query(&format!("DELETE FROM {t}"))
+            sqlx::query(sqlx::AssertSqlSafe(format!("DELETE FROM {t}")))
                 .execute(&mut *tx)
                 .await?;
         }
