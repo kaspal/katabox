@@ -97,11 +97,14 @@ describe("problem packs (expansion M11)", () => {
     PROBLEMS[2].pack = "drills";
     try {
       setFakeApi();
-      renderApp("/library?source=packs");
-      await screen.findByText("Longest Window");
+      const { user } = renderApp("/library?source=packs");
+      const list = within(await screen.findByRole("grid"));
+      await list.findByText("Longest Window");
       expect(screen.queryByText("Two Sum")).toBeNull();
-      expect(screen.getByTestId("pack-label")).toHaveTextContent("drills");
-      expect(screen.getByTestId("source-filter")).toBeInTheDocument();
+      expect(list.getByTestId("pack-label")).toHaveTextContent("drills");
+      expect(screen.getByRole("button", { name: "Remove the filter Packs" })).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: /^More filters/ }));
+      expect(within(screen.getByRole("group", { name: "Source" })).getByRole("menuitemradio", { name: "Packs" })).toBeChecked();
     } finally {
       PROBLEMS[2].pack = null;
     }

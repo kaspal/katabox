@@ -20,9 +20,9 @@ describe("Assisted label", () => {
   it("shows in the problem list next to the problem's title only", async () => {
     marked();
     renderApp("/library");
-    const row = (await screen.findByText(PROBLEMS.find((p) => p.id === "two-sum")!.title.en)).closest("[role=row]") as HTMLElement;
+    const row = (await within(await screen.findByRole("grid")).findByText(PROBLEMS.find((p) => p.id === "two-sum")!.title.en)).closest("[role=row]") as HTMLElement;
     expect(within(row).getByTestId("assisted-label")).toHaveTextContent("With help");
-    expect(screen.getAllByTestId("assisted-label")).toHaveLength(1);
+    expect(within(screen.getByRole("grid")).getAllByTestId("assisted-label")).toHaveLength(1);
   });
 
   it("shows in the problem's History with a short note", async () => {

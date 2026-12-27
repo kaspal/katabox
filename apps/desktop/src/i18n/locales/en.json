@@ -221,7 +221,6 @@
   "library": {
     "title": "Problems",
     "search": "Search problems",
-    "searchHint": "Press / to search",
     "clear": "Clear filters",
     "count_one": "{{count}} problem",
     "count_other": "{{count}} problems",
@@ -234,12 +233,6 @@
       "difficulty": "Difficulty",
       "pattern": "Pattern",
       "tags": "Tags"
-    },
-    "sortBy": "Sort by {{column}}",
-    "quickLook": {
-      "label": "Quick look",
-      "learnFirst": "Learn first: {{topic}}",
-      "open": "Open"
     }
   },
   "home": {
@@ -987,8 +980,6 @@
       "byLanguage": "Solved by language"
     },
     "lists": {
-      "tabProblems": "Problems",
-      "tab": "Lists",
       "new": "New list",
       "newEllipsis": "New list…",
       "name": "Name",
@@ -3867,7 +3858,6 @@
     "cancel": "Cancel",
     "kindLabel": "Kind",
     "kind": {
-      "solve": "Solve",
       "fix": "Fix the bug"
     }
   },
@@ -4375,5 +4365,56 @@
       "held": "The debrief looked too close to a solution of a problem you haven't solved yet, so it was held back.",
       "showConfirm": "Show the debrief? It may spoil a problem you haven't solved. Your verdicts and score stay the same; the unsolved problems are marked as solved with help."
     }
+  },
+  "problems": {
+    "search": "Search {{count}} problems",
+    "surprise": "Surprise me",
+    "surprise_hint": "Opens a problem of this list that you have not solved",
+    "lists": "Your lists",
+    "all": "All problems",
+    "write_own": "Write your own",
+    "filters": "Filters",
+    "any": "All",
+    "every": "Any",
+    "not_solved": "Not solved",
+    "rusty": "Rusty",
+    "rusty_hint": "Solved some time ago: worth another try",
+    "none_rusty": "Nothing you solved is getting rusty. Good.",
+    "write_it": "Write the solution",
+    "more": "More filters",
+    "more_on": "More filters: {{count}}",
+    "remove": "Remove the filter {{filter}}",
+    "sort": "Sort: {{by}}",
+    "sort_label": "Sort by",
+    "sort_by": {
+      "rank": "Number",
+      "title": "Title",
+      "difficulty": "Difficulty",
+      "pattern": "Pattern"
+    },
+    "up": "First to last",
+    "down": "Last to first",
+    "preview": "The chosen problem",
+    "best": "Best time",
+    "best_short": "Best {{time}}",
+    "best_long": "Best time in a kata: {{time}}",
+    "example": "Example {{n}}",
+    "input": "Input",
+    "output": "Output",
+    "output_name": "output",
+    "calls": "Calls, in order",
+    "first_part": "{{name}}: the first {{shown}} of {{total}}",
+    "learn_first": "Learn it first",
+    "no_topic": "No lesson for this pattern yet",
+    "you": "You and this problem",
+    "state": {
+      "todo": "Not started yet",
+      "attempted": "Started, not solved yet",
+      "solved": "Solved"
+    },
+    "solve": "Solve",
+    "go_on": "Keep going",
+    "again": "Solve it again",
+    "in_queue": "In your reviews"
   }
 }

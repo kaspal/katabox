@@ -20,9 +20,9 @@ export function setFakeApi(opts: Parameters<typeof createFakeApi>[0] = {}) {
 }
 
 /** A fresh default backend before each test; returns a getter for the current one. */
-export function useFakeApi() {
+export function useFakeApi(opts: Parameters<typeof createFakeApi>[0] = {}) {
   beforeEach(() => {
-    setFakeApi();
+    setFakeApi(opts);
   });
   return () => current;
 }

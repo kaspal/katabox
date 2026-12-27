@@ -242,7 +242,7 @@ describe("Lists", () => {
   it("adds a problem from the library row and from the workspace", async () => {
     const fake = setFakeApi({ lists: [{ name: "Warm-up", items: [] }], lastLanguage: "python" });
     const { user } = renderApp("/library");
-    await screen.findByText("Two Sum");
+    await within(await screen.findByRole("grid")).findByText("Two Sum");
     const row = screen.getAllByRole("row")[1];
     await user.click(within(row).getByRole("button", { name: "Add to list" }));
     await user.click(await screen.findByRole("menuitemcheckbox", { name: "Warm-up" }));

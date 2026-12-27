@@ -16,11 +16,11 @@ export function AssistedLabel({ compact = false, className }: { compact?: boolea
   const { t } = useTranslation();
   return (
     <span
-      className={cn("inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] text-muted-foreground", className)}
+      className={cn("inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-0.5 text-[13px] text-muted-foreground", className)}
       title={t("tutor.assisted.title")}
       data-testid="assisted-label"
     >
-      <HandHelping aria-hidden className="size-3" />
+      <HandHelping aria-hidden className="size-3.5" />
       {compact ? <span className="sr-only">{t("tutor.assisted.label")}</span> : t("tutor.assisted.label")}
     </span>
   );

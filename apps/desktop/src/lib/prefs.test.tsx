@@ -19,8 +19,9 @@ describe("UI language", () => {
     expect(localStorage.getItem("katabox.ui_lang")).toBe("es");
 
     await user.click(screen.getByRole("link", { name: "Problemas" }));
-    expect(await screen.findByText("Suma de dos")).toBeInTheDocument();
-    expect(screen.getByText("Arreglos y hashing")).toBeInTheDocument();
+    const list = within(await screen.findByRole("grid"));
+    expect(await list.findByText("Suma de dos")).toBeInTheDocument();
+    expect(list.getByText("Arreglos y hashing")).toBeInTheDocument();
   });
 
   it("starts in the language stored in user.db", async () => {

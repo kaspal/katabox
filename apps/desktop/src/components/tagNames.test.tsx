@@ -32,22 +32,19 @@ describe("Tag names", () => {
     expect(result.current("not-a-known-tag")).toBe("not-a-known-tag");
   });
 
-  it("shows names in the Library column and tag filter", async () => {
+  it("shows names in the preview of a problem and in the tag filter", async () => {
     const { user } = renderApp("/library");
-    await screen.findByText("Two Sum");
-    const first = screen.getAllByRole("row")[1];
-    expect(within(first).getByText("Array, Hash map")).toBeInTheDocument();
+    const tags = within(await screen.findByTestId("problem-preview")).getByLabelText("Tag");
+    expect(tags).toHaveTextContent("ArrayHash map");
     await user.click(screen.getByRole("combobox", { name: "Tag" }));
     expect(await screen.findByRole("option", { name: "Hash map" })).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: "hash-map" })).toBeNull();
   });
 
-  it("shows Spanish names in the Library", async () => {
+  it("shows Spanish names in the preview", async () => {
     setFakeApi({ settings: { ui_lang: "es" } });
     renderApp("/library");
-    await screen.findByText("Suma de dos");
-    const first = screen.getAllByRole("row")[1];
-    expect(within(first).getByText("Arreglo, Mapa hash")).toBeInTheDocument();
+    expect(within(await screen.findByTestId("problem-preview")).getByLabelText("Etiqueta")).toHaveTextContent("ArregloMapa hash");
   });
 
   it("shows names in the workspace", async () => {

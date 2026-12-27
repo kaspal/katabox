@@ -221,7 +221,6 @@
   "library": {
     "title": "Problemas",
     "search": "Buscar problemas",
-    "searchHint": "Pulsa / para buscar",
     "clear": "Quitar filtros",
     "count_one": "{{count}} problema",
     "count_other": "{{count}} problemas",
@@ -234,12 +233,6 @@
       "difficulty": "Dificultad",
       "pattern": "Patrón",
       "tags": "Etiquetas"
-    },
-    "sortBy": "Ordenar por {{column}}",
-    "quickLook": {
-      "label": "Vista rápida",
-      "learnFirst": "Aprende primero: {{topic}}",
-      "open": "Abrir"
     }
   },
   "home": {
@@ -987,8 +980,6 @@
       "byLanguage": "Resueltos por lenguaje"
     },
     "lists": {
-      "tabProblems": "Problemas",
-      "tab": "Listas",
       "new": "Nueva lista",
       "newEllipsis": "Nueva lista…",
       "name": "Nombre",
@@ -3867,7 +3858,6 @@
     "cancel": "Cancelar",
     "kindLabel": "Tipo",
     "kind": {
-      "solve": "Resolver",
       "fix": "Corregir el error"
     }
   },
@@ -4375,5 +4365,56 @@
       "held": "La valoración se parecía demasiado a la solución de un problema que aún no resolviste, así que se retuvo.",
       "showConfirm": "¿Mostrar la valoración? Puede destripar un problema que no resolviste. Tus veredictos y tu puntuación no cambian; los problemas sin resolver se marcan como resueltos con ayuda."
     }
+  },
+  "problems": {
+    "search": "Buscar en {{count}} problemas",
+    "surprise": "Sorpréndeme",
+    "surprise_hint": "Abre un problema de esta lista que no has resuelto",
+    "lists": "Tus listas",
+    "all": "Todos los problemas",
+    "write_own": "Escribe el tuyo",
+    "filters": "Filtros",
+    "any": "Todos",
+    "every": "Cualquiera",
+    "not_solved": "Sin resolver",
+    "rusty": "Oxidándose",
+    "rusty_hint": "Resueltos hace tiempo: vale la pena repetirlos",
+    "none_rusty": "Nada de lo que resolviste se está oxidando. Bien.",
+    "write_it": "Escribir la solución",
+    "more": "Más filtros",
+    "more_on": "Más filtros: {{count}}",
+    "remove": "Quitar el filtro {{filter}}",
+    "sort": "Orden: {{by}}",
+    "sort_label": "Ordenar por",
+    "sort_by": {
+      "rank": "Número",
+      "title": "Título",
+      "difficulty": "Dificultad",
+      "pattern": "Patrón"
+    },
+    "up": "Del primero al último",
+    "down": "Del último al primero",
+    "preview": "El problema elegido",
+    "best": "Mejor tiempo",
+    "best_short": "Mejor {{time}}",
+    "best_long": "Mejor tiempo en un kata: {{time}}",
+    "example": "Ejemplo {{n}}",
+    "input": "Entrada",
+    "output": "Salida",
+    "output_name": "salida",
+    "calls": "Llamadas, en orden",
+    "first_part": "{{name}}: los primeros {{shown}} de {{total}}",
+    "learn_first": "Apréndelo primero",
+    "no_topic": "Aún no hay lección para este patrón",
+    "you": "Tú y este problema",
+    "state": {
+      "todo": "Sin empezar",
+      "attempted": "Empezado, sin resolver",
+      "solved": "Resuelto"
+    },
+    "solve": "Resolver",
+    "go_on": "Seguir",
+    "again": "Resolverlo otra vez",
+    "in_queue": "En tus repasos"
   }
 }

@@ -221,7 +221,6 @@
   "library": {
     "title": "Problemas",
     "search": "Buscar problemas",
-    "searchHint": "Pressione / para buscar",
     "clear": "Limpar filtros",
     "count_one": "{{count}} problema",
     "count_other": "{{count}} problemas",
@@ -234,12 +233,6 @@
       "difficulty": "Dificuldade",
       "pattern": "Padrão",
       "tags": "Etiquetas"
-    },
-    "sortBy": "Ordenar por {{column}}",
-    "quickLook": {
-      "label": "Olhada rápida",
-      "learnFirst": "Aprenda primeiro: {{topic}}",
-      "open": "Abrir"
     }
   },
   "home": {
@@ -987,8 +980,6 @@
       "byLanguage": "Resolvidos por linguagem"
     },
     "lists": {
-      "tabProblems": "Problemas",
-      "tab": "Listas",
       "new": "Nova lista",
       "newEllipsis": "Nova lista…",
       "name": "Nome",
@@ -3867,7 +3858,6 @@
     "cancel": "Cancelar",
     "kindLabel": "Tipo",
     "kind": {
-      "solve": "Resolver",
       "fix": "Conserte o bug"
     }
   },
@@ -4375,5 +4365,56 @@
       "held": "A avaliação parecia demais com a solução de um problema que você ainda não resolveu, então foi retida.",
       "showConfirm": "Mostrar a avaliação? Ela pode estragar um problema que você não resolveu. Seus veredictos e sua pontuação não mudam; os problemas não resolvidos são marcados como resolvidos com ajuda."
     }
+  },
+  "problems": {
+    "search": "Buscar em {{count}} problemas",
+    "surprise": "Me surpreenda",
+    "surprise_hint": "Abre um problema desta lista que você não resolveu",
+    "lists": "Suas listas",
+    "all": "Todos os problemas",
+    "write_own": "Escreva o seu",
+    "filters": "Filtros",
+    "any": "Todos",
+    "every": "Qualquer",
+    "not_solved": "Não resolvidos",
+    "rusty": "Enferrujando",
+    "rusty_hint": "Resolvidos há algum tempo: vale tentar de novo",
+    "none_rusty": "Nada do que você resolveu está enferrujando. Ótimo.",
+    "write_it": "Escrever a solução",
+    "more": "Mais filtros",
+    "more_on": "Mais filtros: {{count}}",
+    "remove": "Remover o filtro {{filter}}",
+    "sort": "Ordem: {{by}}",
+    "sort_label": "Ordenar por",
+    "sort_by": {
+      "rank": "Número",
+      "title": "Título",
+      "difficulty": "Dificuldade",
+      "pattern": "Padrão"
+    },
+    "up": "Do primeiro ao último",
+    "down": "Do último ao primeiro",
+    "preview": "O problema escolhido",
+    "best": "Melhor tempo",
+    "best_short": "Melhor {{time}}",
+    "best_long": "Melhor tempo em um kata: {{time}}",
+    "example": "Exemplo {{n}}",
+    "input": "Entrada",
+    "output": "Saída",
+    "output_name": "saída",
+    "calls": "Chamadas, em ordem",
+    "first_part": "{{name}}: os primeiros {{shown}} de {{total}}",
+    "learn_first": "Aprenda primeiro",
+    "no_topic": "Ainda não há lição para este padrão",
+    "you": "Você e este problema",
+    "state": {
+      "todo": "Ainda não começado",
+      "attempted": "Começado, ainda não resolvido",
+      "solved": "Resolvido"
+    },
+    "solve": "Resolver",
+    "go_on": "Continuar",
+    "again": "Resolver de novo",
+    "in_queue": "Nas suas revisões"
   }
 }

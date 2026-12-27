@@ -151,18 +151,21 @@ describe("Library: function and program problems (ADR 0028)", () => {
   it("filters by problem type, in the URL, and marks program problems", async () => {
     setFakeApi({ withProgram: true });
     const { user, history } = renderApp("/library");
-    const row = await screen.findByText("Line Sum");
+    const list = within(await screen.findByRole("grid"));
+    const row = await list.findByText("Line Sum");
     expect(row.closest("[role=row]")).toHaveTextContent("Program");
-    const filter = screen.getByTestId("mode-filter");
-    expect(filter).toHaveAccessibleName("Problem type");
-    await user.click(within(filter).getByRole("radio", { name: "Program" }));
+    const choose = async (name: string) => {
+      await user.click(screen.getByRole("button", { name: /^More filters/ }));
+      await user.click(within(screen.getByRole("group", { name: "Problem type" })).getByRole("menuitemradio", { name }));
+    };
+    await choose("Program");
     await waitFor(() => expect(history.location.search).toContain("mode=program"));
-    await waitFor(() => expect(screen.queryByText("Two Sum")).toBeNull());
-    expect(screen.getByText("Line Sum")).toBeInTheDocument();
-    await user.click(within(filter).getByRole("radio", { name: "Function" }));
-    await waitFor(() => expect(screen.queryByText("Line Sum")).toBeNull());
-    expect(screen.getByText("Two Sum")).toBeInTheDocument();
+    await waitFor(() => expect(list.queryByText("Two Sum")).toBeNull());
+    expect(list.getByText("Line Sum")).toBeInTheDocument();
+    await choose("Function");
+    await waitFor(() => expect(list.queryByText("Line Sum")).toBeNull());
+    expect(list.getByText("Two Sum")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Clear/ }));
-    await waitFor(() => expect(screen.getByText("Line Sum")).toBeInTheDocument());
+    await waitFor(() => expect(list.getByText("Line Sum")).toBeInTheDocument());
   });
 });
