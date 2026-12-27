@@ -358,18 +358,21 @@ mod tests {
             out.push(format!("schema {ty} {name} {sql}"));
         }
         for t in tables {
-            let cols: Vec<String> = sqlx::query(&format!("PRAGMA table_info(\"{t}\")"))
-                .fetch_all(&mut conn)
-                .await
-                .unwrap()
-                .iter()
-                .map(|r| format!("quote(\"{}\")", r.get::<String, _>("name")))
-                .collect();
-            let rows: Vec<String> =
-                sqlx::query_scalar(&format!("SELECT {} FROM \"{t}\"", cols.join(" || '|' || ")))
+            let cols: Vec<String> =
+                sqlx::query(sqlx::AssertSqlSafe(format!("PRAGMA table_info(\"{t}\")")))
                     .fetch_all(&mut conn)
                     .await
-                    .unwrap();
+                    .unwrap()
+                    .iter()
+                    .map(|r| format!("quote(\"{}\")", r.get::<String, _>("name")))
+                    .collect();
+            let rows: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+                "SELECT {} FROM \"{t}\"",
+                cols.join(" || '|' || ")
+            )))
+            .fetch_all(&mut conn)
+            .await
+            .unwrap();
             let mut rows: Vec<String> = rows
                 .into_iter()
                 .filter(|r| !(t == "content_meta" && r.starts_with("'built_at'|")))

@@ -33,6 +33,29 @@ fn zip_of(entries: &[Entry]) -> Vec<u8> {
     buf.into_inner()
 }
 
+/// Set the Unix mode, and optionally a false unpacked size, of every entry of a zip: in
+/// its central directory and (the size) its local headers.
+fn forge(mut zip: Vec<u8>, mode: u32, size: Option<u32>) -> Vec<u8> {
+    let at = |zip: &[u8], sig: [u8; 4]| -> Vec<usize> {
+        (0..zip.len() - 4)
+            .filter(|&i| zip[i..i + 4] == sig)
+            .collect()
+    };
+    for i in at(&zip, *b"PK\x01\x02") {
+        zip[i + 5] = 3; // made by Unix
+        zip[i + 38..i + 42].copy_from_slice(&(mode << 16).to_le_bytes());
+        if let Some(n) = size {
+            zip[i + 24..i + 28].copy_from_slice(&n.to_le_bytes());
+        }
+    }
+    if let Some(n) = size {
+        for i in at(&zip, *b"PK\x03\x04") {
+            zip[i + 22..i + 26].copy_from_slice(&n.to_le_bytes());
+        }
+    }
+    zip
+}
+
 fn extract_err(bytes: &[u8], name: &str) -> String {
     let dir = temp(name);
     archive::extract_bytes(bytes, &dir.join("src"))
@@ -156,6 +179,46 @@ fn t2_links_and_special_files_are_refused() {
     bytes[cd + 38..cd + 42].copy_from_slice(&(0o020644u32 << 16).to_le_bytes());
     let err = extract_err(&bytes, "t2-dev");
     assert!(err.contains("plain files"), "{err}");
+}
+
+/// The zip advisories of 2026 (RUSTSEC-2026-0367, -0368, -0369, -0429, -0546) are about the
+/// library's own `extract()`. Ours must refuse or ignore what they abuse, with any version.
+#[test]
+fn t2_forged_links_sizes_and_modes() {
+    // A link with a false size of 4 GB: refused before anything is reserved for it.
+    let link = forge(
+        zip_of(&[("problems/link.md", b"/etc/passwd".to_vec())]),
+        0o120777,
+        Some(0xFFFF_FFF0),
+    );
+    let err = extract_err(&link, "t2-link-size");
+    assert!(err.contains("links are not allowed"), "{err}");
+    // A plain file with a false size is measured, not believed.
+    let small = forge(
+        zip_of(&[("problems/a.md", b"small".to_vec())]),
+        0o100644,
+        Some(0xFFFF_FFF0),
+    );
+    let dir = temp("t2-size").join("src");
+    if archive::extract_bytes(&small, &dir).is_ok() {
+        assert_eq!(std::fs::read(dir.join("problems/a.md")).unwrap(), b"small");
+    }
+    // setuid, setgid and sticky bits are never applied.
+    let suid = forge(
+        zip_of(&[("problems/a.md", b"text".to_vec())]),
+        0o107755,
+        None,
+    );
+    let dir = temp("t2-suid").join("src");
+    archive::extract_bytes(&suid, &dir).unwrap();
+    let file = dir.join("problems/a.md");
+    assert_eq!(std::fs::read(&file).unwrap(), b"text");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&file).unwrap().permissions().mode();
+        assert_eq!(mode & 0o7111, 0, "{mode:o}");
+    }
 }
 
 #[test]

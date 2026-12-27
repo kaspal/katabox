@@ -1,0 +1,616 @@
+{
+  "format": "katabox-export/v3",
+  "exported_at": 1798398376842,
+  "app_version": "1.0.0-beta.5",
+  "data": {
+    "statuses": [
+      {
+        "problem_id": "balance-point",
+        "status": "attempted",
+        "first_solved_at": null,
+        "updated_at": 1700000005000
+      },
+      {
+        "problem_id": "budget-pair",
+        "status": "solved",
+        "first_solved_at": 1700000004000,
+        "updated_at": 1700000004000
+      },
+      {
+        "problem_id": "two-sum",
+        "status": "solved",
+        "first_solved_at": 1700000003000,
+        "updated_at": 1700000003000
+      }
+    ],
+    "submissions": [
+      {
+        "problem_id": "two-sum",
+        "language": "python",
+        "code": "def twoSum(n, t): return []",
+        "verdict": "wrong_answer",
+        "time_us": 1200,
+        "memory_kb": 9000,
+        "report": {
+          "compile": null,
+          "compile_output": null,
+          "cpu_us": 0,
+          "first_failure": {
+            "actual": [
+              1,
+              2
+            ],
+            "expected": [
+              0,
+              1
+            ],
+            "index": 2,
+            "input": {
+              "nums": [
+                1,
+                2
+              ]
+            },
+            "kind": "public",
+            "message": {
+              "code": "output_mismatch",
+              "text": "x"
+            },
+            "stdout": "",
+            "verdict": "wrong_answer"
+          },
+          "memory_kb": 9000,
+          "tests": [
+            {
+              "actual": [
+                0,
+                1
+              ],
+              "index": 1,
+              "kind": "public",
+              "memory_kb": 9000,
+              "message": null,
+              "stdout": "",
+              "time_us": 120,
+              "verdict": "accepted"
+            },
+            {
+              "actual": [
+                0,
+                1
+              ],
+              "index": 2,
+              "kind": "public",
+              "memory_kb": 9000,
+              "message": {
+                "code": "output_mismatch",
+                "text": "expected [0,1], got [1,2]"
+              },
+              "stdout": "",
+              "time_us": 120,
+              "verdict": "wrong_answer"
+            }
+          ],
+          "time_us": 240,
+          "total_tests": 2,
+          "verdict": "wrong_answer"
+        },
+        "created_at": 1700000002000
+      },
+      {
+        "problem_id": "two-sum",
+        "language": "python",
+        "code": "def twoSum(n, t):\n    seen = {}\n",
+        "verdict": "accepted",
+        "time_us": 1500,
+        "memory_kb": 9100,
+        "report": {
+          "compile": null,
+          "compile_output": null,
+          "cpu_us": 0,
+          "first_failure": null,
+          "memory_kb": 9000,
+          "tests": [
+            {
+              "actual": [
+                0,
+                1
+              ],
+              "index": 1,
+              "kind": "public",
+              "memory_kb": 9000,
+              "message": null,
+              "stdout": "",
+              "time_us": 120,
+              "verdict": "accepted"
+            },
+            {
+              "actual": [
+                0,
+                1
+              ],
+              "index": 2,
+              "kind": "public",
+              "memory_kb": 9000,
+              "message": null,
+              "stdout": "",
+              "time_us": 120,
+              "verdict": "accepted"
+            }
+          ],
+          "time_us": 240,
+          "total_tests": 2,
+          "verdict": "accepted"
+        },
+        "created_at": 1700000003000
+      },
+      {
+        "problem_id": "budget-pair",
+        "language": "typescript",
+        "code": "function bestPair() { return 0; }",
+        "verdict": "accepted",
+        "time_us": 800,
+        "memory_kb": 30000,
+        "report": {
+          "compile": null,
+          "compile_output": null,
+          "cpu_us": 0,
+          "first_failure": null,
+          "memory_kb": 9000,
+          "tests": [
+            {
+              "actual": [
+                0,
+                1
+              ],
+              "index": 1,
+              "kind": "public",
+              "memory_kb": 9000,
+              "message": null,
+              "stdout": "",
+              "time_us": 120,
+              "verdict": "accepted"
+            },
+            {
+              "actual": [
+                0,
+                1
+              ],
+              "index": 2,
+              "kind": "public",
+              "memory_kb": 9000,
+              "message": null,
+              "stdout": "",
+              "time_us": 120,
+              "verdict": "accepted"
+            }
+          ],
+          "time_us": 240,
+          "total_tests": 2,
+          "verdict": "accepted"
+        },
+        "created_at": 1700000004000
+      }
+    ],
+    "snapshots": [
+      {
+        "problem_id": "two-sum",
+        "language": "python",
+        "code": "a",
+        "source": "run",
+        "verdict": null,
+        "created_at": 1700000002500
+      },
+      {
+        "problem_id": "two-sum",
+        "language": "python",
+        "code": "b",
+        "source": "submit",
+        "verdict": "accepted",
+        "created_at": 1700000003000
+      },
+      {
+        "problem_id": "budget-pair",
+        "language": "typescript",
+        "code": "c",
+        "source": "restore",
+        "verdict": null,
+        "created_at": 1700000004500
+      }
+    ],
+    "notes": [
+      {
+        "problem_id": "two-sum",
+        "body": "# Hash map\nOne pass, ñ and emoji 🎯",
+        "updated_at": 1700000006000
+      }
+    ],
+    "drafts": [
+      {
+        "problem_id": "budget-pair",
+        "language": "rust",
+        "code": "fn best_pair() {}",
+        "updated_at": 1700000001001
+      },
+      {
+        "problem_id": "two-sum",
+        "language": "python",
+        "code": "def twoSum(nums, target):\n    pass\n",
+        "updated_at": 1700000001000
+      }
+    ],
+    "hint_unlocks": [
+      {
+        "problem_id": "two-sum",
+        "tier": 1,
+        "unlocked_at": 1700000001500
+      },
+      {
+        "problem_id": "two-sum",
+        "tier": 2,
+        "unlocked_at": 1700000001600
+      }
+    ],
+    "opens": [
+      {
+        "problem_id": "fewest-hops",
+        "first_opened_at": 1700000009100,
+        "last_opened_at": 1700000009100
+      },
+      {
+        "problem_id": "two-sum",
+        "first_opened_at": 1700000000500,
+        "last_opened_at": 1700000009000
+      }
+    ],
+    "reviews": [
+      {
+        "problem_id": "budget-pair",
+        "due_on": "2026-11-18",
+        "interval_days": 3,
+        "passes": 0,
+        "lapsed": true,
+        "created_at": 1700000007001
+      },
+      {
+        "problem_id": "two-sum",
+        "due_on": "2026-11-20",
+        "interval_days": 7,
+        "passes": 1,
+        "lapsed": false,
+        "created_at": 1700000007000
+      }
+    ],
+    "daily_picks": [
+      {
+        "day": "2026-11-14",
+        "problem_id": "two-sum",
+        "solved_at": 1700000003000
+      },
+      {
+        "day": "2026-11-15",
+        "problem_id": "balance-point",
+        "solved_at": null
+      }
+    ],
+    "lists": [
+      {
+        "name": "Interview prep",
+        "created_at": 1700000008000,
+        "items": [
+          "two-sum",
+          "budget-pair"
+        ]
+      },
+      {
+        "name": "Graphs",
+        "created_at": 1700000008001,
+        "items": [
+          "fewest-hops"
+        ]
+      }
+    ],
+    "interviews": [
+      {
+        "started_at": 1700000010000,
+        "duration_s": 2700,
+        "problem_ids": [
+          "two-sum",
+          "fewest-hops"
+        ],
+        "languages": [
+          "python"
+        ],
+        "mix": "easy+medium",
+        "ended_at": 1700000012000,
+        "results": {
+          "id": 1,
+          "started_at": 1700000010000,
+          "ended_at": 1700000012000,
+          "duration_s": 2700,
+          "used_s": 2,
+          "mix": "easy+medium",
+          "languages": [
+            "python"
+          ],
+          "problems": [
+            {
+              "problem_id": "two-sum",
+              "solved": true,
+              "time_to_solve_s": 900,
+              "submits": 2,
+              "first_try": false
+            },
+            {
+              "problem_id": "fewest-hops",
+              "solved": false,
+              "time_to_solve_s": null,
+              "submits": 2,
+              "first_try": false
+            }
+          ],
+          "solved": 1,
+          "first_try": 0,
+          "titles": []
+        }
+      },
+      {
+        "started_at": 1700000020000,
+        "duration_s": 2700,
+        "problem_ids": [
+          "budget-pair",
+          "two-sum"
+        ],
+        "languages": [
+          "rust"
+        ],
+        "mix": "easy+medium",
+        "ended_at": null,
+        "results": null
+      }
+    ],
+    "settings": [
+      {
+        "key": "editor.keymap",
+        "value": "vim",
+        "updated_at": 1700000000001
+      },
+      {
+        "key": "learn.last",
+        "value": {
+          "step": 14,
+          "subject": "sorting",
+          "topic": "quick-sort"
+        },
+        "updated_at": 1700000000005
+      },
+      {
+        "key": "learn.viewed",
+        "value": [
+          "bubble-sort",
+          "quick-sort"
+        ],
+        "updated_at": 1700000000004
+      },
+      {
+        "key": "theme",
+        "value": "dark",
+        "updated_at": 1700000000000
+      },
+      {
+        "key": "workspace.layout",
+        "value": [
+          30,
+          45,
+          25
+        ],
+        "updated_at": 1700000000003
+      }
+    ],
+    "kata_sessions": [
+      {
+        "started_at": 1700000030000,
+        "day": "2026-11-16",
+        "kind": "daily",
+        "source": null,
+        "problem_ids": [
+          "two-sum",
+          "budget-pair"
+        ],
+        "duration_s": 900,
+        "ended_at": 1700000031000
+      },
+      {
+        "started_at": 1700000040000,
+        "day": "2026-11-17",
+        "kind": "pattern",
+        "source": "arrays-hashing",
+        "problem_ids": [
+          "two-sum"
+        ],
+        "duration_s": 600,
+        "ended_at": null
+      }
+    ],
+    "kata_attempts": [
+      {
+        "session_started_at": 1700000030000,
+        "problem_id": "two-sum",
+        "started_at": 1700000030100,
+        "submits": 2,
+        "verdict": "accepted",
+        "solved_at": 1700000030900,
+        "time_ms": 800,
+        "language": "python",
+        "code": "def f(): pass"
+      },
+      {
+        "session_started_at": 1700000030000,
+        "problem_id": "budget-pair",
+        "started_at": 1700000030950,
+        "submits": 1,
+        "verdict": "wrong_answer",
+        "solved_at": null,
+        "time_ms": null,
+        "language": null,
+        "code": null
+      }
+    ],
+    "study_plans": [
+      {
+        "created_at": 1700000050000,
+        "goal": {
+          "left_over": 0,
+          "patterns": [
+            "arrays-hashing"
+          ]
+        },
+        "weeks": 2,
+        "minutes_per_day": 30,
+        "start_day": "2026-11-23",
+        "archived": false
+      }
+    ],
+    "plan_items": [
+      {
+        "plan_created_at": 1700000050000,
+        "position": 0,
+        "day": "2026-11-23",
+        "kind": "topic",
+        "reference": "hash-tables",
+        "minutes": 15,
+        "status": "done",
+        "updated_at": 1700000050100
+      },
+      {
+        "plan_created_at": 1700000050000,
+        "position": 1,
+        "day": "2026-11-23",
+        "kind": "problem",
+        "reference": "two-sum",
+        "minutes": 20,
+        "status": "pending",
+        "updated_at": 1700000050000
+      },
+      {
+        "plan_created_at": 1700000050000,
+        "position": 2,
+        "day": "2026-11-29",
+        "kind": "kata",
+        "reference": null,
+        "minutes": 15,
+        "status": "skipped",
+        "updated_at": 1700000050200
+      }
+    ],
+    "mistakes": [
+      {
+        "problem_id": "two-sum",
+        "language": "python",
+        "submitted_at": 1700000002000,
+        "auto_tags": [
+          "wa",
+          "edge:duplicates"
+        ],
+        "tags": [
+          "wa"
+        ],
+        "note": "forgot equal values",
+        "updated_at": 1700000060000
+      }
+    ],
+    "reflections": [
+      {
+        "problem_id": "two-sum",
+        "why": "one pass with a map of seen values",
+        "time_class": "O(n)",
+        "space_class": "O(n)",
+        "updated_at": 1700000061000
+      }
+    ],
+    "snippets": [
+      {
+        "uid": "0123456789abcdef",
+        "language": "python",
+        "name": "BFS",
+        "tags": [
+          "graphs"
+        ],
+        "body": "from collections import deque",
+        "created_at": 1700000070000,
+        "updated_at": 1700000070000
+      }
+    ],
+    "reading_answers": [
+      {
+        "item_id": "complexity-loops/3",
+        "attempts": 1,
+        "correct_at": null,
+        "updated_at": 1700000081000
+      },
+      {
+        "item_id": "print-basics/1",
+        "attempts": 2,
+        "correct_at": 1700000080000,
+        "updated_at": 1700000080000
+      }
+    ],
+    "stress_brutes": [
+      {
+        "problem_id": "two-sum",
+        "language": "python",
+        "code": "def two_sum(nums, target):\n    return []\n",
+        "updated_at": 1700000090000
+      }
+    ],
+    "focus_sessions": [
+      {
+        "started_at": 1700000100000,
+        "ended_at": 1700001600000,
+        "work_min": 25,
+        "break_min": 5,
+        "cycles": 1,
+        "summary": {
+          "touched": 2,
+          "solved": 1,
+          "katas": 0,
+          "plan_items": 0
+        }
+      }
+    ],
+    "ai_responses": [
+      {
+        "cache_key": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "feature": "nudge",
+        "provider": "anthropic",
+        "model": "claude-sonnet-5-5",
+        "prompt_version": 1,
+        "problem_id": "two-sum",
+        "language": "python",
+        "code_hash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "verdict_ref": null,
+        "lang": "en",
+        "output": "{\"feature\":\"nudge\",\"output\":{\"nudge\":\"Look at line 2.\",\"question\":\"What do you store?\",\"lines\":[{\"from\":2,\"to\":2}]}}",
+        "filtered": false,
+        "input_tokens": 900,
+        "output_tokens": 120,
+        "created_at": 1700000130000
+      }
+    ],
+    "ai_threads": [],
+    "ai_nudges": [
+      {
+        "problem_id": "two-sum",
+        "tier": 0,
+        "count": 2
+      }
+    ],
+    "ai_assisted": [
+      {
+        "problem_id": "two-sum",
+        "feature": "nudge",
+        "marked_at": 1700000133000
+      }
+    ]
+  }
+}

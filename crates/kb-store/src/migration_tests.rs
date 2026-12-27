@@ -145,7 +145,7 @@ pub(crate) async fn real_shaped_db(path: &Path, version: usize) {
         .unwrap();
     for v in 1..=version as i64 {
         for sql in seeds(v) {
-            sqlx::raw_sql(&sql)
+            sqlx::raw_sql(sqlx::AssertSqlSafe(sql.clone()))
                 .execute(&db.pool)
                 .await
                 .unwrap_or_else(|e| panic!("seed v{v}: {e}\n{sql}"));
@@ -172,7 +172,7 @@ async fn fingerprints(db: &UserDb, only: Option<&Fingerprints>) -> Fingerprints 
                 Some((cols, _, _)) => cols.clone(),
                 None => continue,
             },
-            None => sqlx::query(&format!("PRAGMA table_info({t})"))
+            None => sqlx::query(sqlx::AssertSqlSafe(format!("PRAGMA table_info({t})")))
                 .fetch_all(&db.pool)
                 .await
                 .unwrap()
@@ -186,11 +186,12 @@ async fn fingerprints(db: &UserDb, only: Option<&Fingerprints>) -> Fingerprints 
             .collect::<Vec<_>>()
             .join(" || '|' || ");
         let order = cols.join(", ");
-        let rows: Vec<String> =
-            sqlx::query_scalar(&format!("SELECT {quoted} FROM {t} ORDER BY {order}"))
-                .fetch_all(&db.pool)
-                .await
-                .unwrap();
+        let rows: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "SELECT {quoted} FROM {t} ORDER BY {order}"
+        )))
+        .fetch_all(&db.pool)
+        .await
+        .unwrap();
         out.insert(t, (cols, rows.len() as i64, rows.join("\n")));
     }
     out
@@ -202,12 +203,16 @@ pub(crate) async fn assert_upgrade_keeps(name: &str, from: usize) {
     let dir = temp_dir(name);
     let path = dir.join("user.db");
     real_shaped_db(&path, from).await;
-    let old = UserDb::open_with(&path, &MIGRATIONS[..from]).await.unwrap();
+    assert_file_upgrade_keeps(&path, from).await;
+}
+
+async fn assert_file_upgrade_keeps(path: &Path, from: usize) {
+    let old = UserDb::open_with(path, &MIGRATIONS[..from]).await.unwrap();
     let before = fingerprints(&old, None).await;
     old.close().await;
     assert!(before.values().any(|(_, n, _)| *n > 0), "seeded rows");
 
-    let db = UserDb::open(&path).await.unwrap();
+    let db = UserDb::open(path).await.unwrap();
     assert_eq!(db.schema_version().await.unwrap(), MIGRATIONS.len() as i64);
     if from < MIGRATIONS.len() {
         let bak = db.backup_path().expect("backup before migrating");
@@ -219,6 +224,19 @@ pub(crate) async fn assert_upgrade_keeps(name: &str, from: usize) {
         let (_, n2, rows2) = after.get(t).unwrap_or_else(|| panic!("table {t} dropped"));
         assert_eq!(n, n2, "row count of {t} from v{from}");
         assert_eq!(rows, rows2, "rows of {t} from v{from}");
+    }
+}
+
+/// Files written by the released apps themselves (sqlx 0.8, SQLite 3.46), full of the rows
+/// above: today's SQLite must open them and keep every row.
+#[tokio::test]
+async fn databases_of_released_versions_upgrade() {
+    for (name, from) in [("beta.3", 13), ("beta.5", 14)] {
+        let fixture =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/fixtures/user-{name}.db"));
+        let path = temp_dir(&format!("released-{name}")).join("user.db");
+        std::fs::copy(&fixture, &path).unwrap();
+        assert_file_upgrade_keeps(&path, from).await;
     }
 }
 
