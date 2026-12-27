@@ -1048,9 +1048,9 @@
       "title": "Mock interview",
       "intro": "Two problems you have never opened, against the clock. Hints, the editorial, your earlier attempts and solutions stay locked until the time is up or you end it.",
       "setup": "Start a mock interview",
-      "duration": "Duration",
+      "duration": "Time",
       "minutes": "{{count}} min",
-      "mix": "Difficulty",
+      "mix": "Level",
       "mixes": {
         "easy+easy": "Easy · Easy",
         "easy+medium": "Easy · Medium",
@@ -1059,8 +1059,7 @@
         "hard+hard": "Hard · Hard"
       },
       "languages": "Languages",
-      "start": "Start",
-      "cancel": "Cancel",
+      "start": "Start {{count}} minutes",
       "running": "In progress",
       "remaining": "{{time}} left",
       "timerLabel": "Mock interview: {{time}} left",
@@ -1079,7 +1078,7 @@
       "none": "No mock interviews yet.",
       "again": "Start another",
       "unavailable": "Unavailable problem",
-      "details": "Details"
+      "noLanguage": "Choose at least one language."
     },
     "data": {
       "intro": "Export your progress to one file, or import a file exported by KataBox on another computer. Import merges by problem and keeps the newer record.",
@@ -1133,7 +1132,73 @@
     "hub": {
       "title": "Practice",
       "lead": "Keep what you learned, and get used to the clock.",
-      "open": "Open"
+      "open": "Open",
+      "continue": "Continue",
+      "kata": {
+        "inRow_one": "{{count}} day in a row",
+        "inRow_other": "{{count}} days in a row",
+        "today_one": "A problem you solved before, from memory: {{problems}}.",
+        "today_other": "{{count}} problems you solved before, from memory: {{problems}}. About 15 minutes.",
+        "start": "Start the kata",
+        "see": "Open the kata page",
+        "find": "Find a problem",
+        "progress": "{{solved}} of {{total}} solved so far.",
+        "fromPattern": "Kata from a pattern",
+        "fromList": "Kata from a list",
+        "solved_one": "{{count}} solved",
+        "solved_other": "{{count}} solved",
+        "toLists": "Open your lists"
+      },
+      "interview": {
+        "lead": "Two problems you have never opened. Hints stay locked until the end.",
+        "open": "Open the interview",
+        "last": "Last one: {{solved}} of {{total}} solved"
+      },
+      "rusty": {
+        "title": "Getting rusty",
+        "lead": "The longer ago, the lower the tower",
+        "nothingYet": "Problems you solved show here when you have not touched them for a while.",
+        "past": "Bests and past katas"
+      },
+      "reviews": {
+        "title": "Reviews",
+        "due_one": "{{count}} due today.",
+        "due_other": "{{count}} due today.",
+        "none": "Nothing due today.",
+        "soon_one": "{{count}} more in the next 7 days.",
+        "soon_other": "{{count}} more in the next 7 days.",
+        "how": "A solved problem comes back after 3 days.",
+        "now": "Review now",
+        "find": "Find a problem"
+      },
+      "focus": {
+        "title": "Focus timer",
+        "lead": "{{work}} of work, {{rest}} of rest. The clock stays in view.",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "start": "Start a round",
+        "stop": "Stop",
+        "rounds": "Lengths and past rounds"
+      },
+      "plan": {
+        "none": "Learn and practise a little every day until a date.",
+        "open": "Open the plan",
+        "done": "Everything in it is done.",
+        "until": "Until {{date}}:",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "topics_one": "{{count}} topic",
+        "topics_other": "{{count}} topics",
+        "problems_one": "{{count}} problem",
+        "problems_other": "{{count}} problems"
+      },
+      "classroom": {
+        "none": "No assignments. Teachers read results here.",
+        "waiting_one": "{{count}} assignment to start.",
+        "waiting_other": "{{count}} assignments to start.",
+        "finished": "Your assignments are finished.",
+        "import": "Import a file"
+      }
     }
   },
   "debug": {
@@ -3677,12 +3742,7 @@
     "sets": {
       "title": "Pick a set",
       "intro": "Up to five solved problems from one pattern or one of your lists, the rustiest first. Ten minutes each.",
-      "pattern": "Pattern",
-      "list": "List",
-      "pick": "Choose…",
-      "noLists": "No list with solved problems",
-      "option": "{{name}} ({{count}} solved)",
-      "start": "Start"
+      "noLists": "No list with solved problems"
     },
     "bests": "Personal bests and past katas",
     "solvedIn_one": "Solved in {{time}}, {{count}} submit",
@@ -4352,8 +4412,8 @@
     "tab": "Interviewer",
     "label": "AI interviewer",
     "history": "AI interview",
-    "classic": "Classic",
-    "choose": "Interviewer",
+    "classic": "The clock",
+    "choose": "Asked by",
     "setupNote": "An AI asks you questions while you solve, phase by phase. Each turn sends the problem, your code and your answers to the AI provider you set up. Nothing is sent until you press Begin.",
     "where": "Open a problem: the interviewer is in its Interviewer tab.",
     "title": "Interviewer · problem {{n}} of {{total}}",

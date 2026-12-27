@@ -42,21 +42,21 @@ describe("AI interviewer setup", () => {
     const { user } = renderApp("/interview");
     const setup = await screen.findByTestId("interview-setup");
     expect(within(setup).queryByTestId("interviewer-choice")).toBeNull();
-    await user.click(within(setup).getByRole("button", { name: "Start" }));
+    await user.click(within(setup).getByRole("button", { name: /^Start \d+ minutes$/ }));
     await screen.findByTestId("interview-running");
     expect(fake.api.aiInterviewAttach).not.toHaveBeenCalled();
     expect(screen.queryByTestId("interview-ai-label")).toBeNull();
   });
 
-  it("offers Classic (the default) or the AI interviewer, and attaches it without a request", async () => {
+  it("offers the clock (the default) or the AI interviewer, and attaches it without a request", async () => {
     const fake = setFakeApi({ ai: { config: AI_ON } });
     const { user } = renderApp("/interview");
     const setup = await screen.findByTestId("interview-setup");
     const choice = await within(setup).findByTestId("interviewer-choice");
-    expect(within(choice).getByRole("radio", { name: "Classic" })).toHaveAttribute("data-state", "on");
+    expect(within(choice).getByRole("radio", { name: "The clock" })).toBeChecked();
     await user.click(within(choice).getByRole("radio", { name: "AI interviewer" }));
     expect(setup).toHaveTextContent("Nothing is sent until you press Begin.");
-    await user.click(within(setup).getByRole("button", { name: "Start" }));
+    await user.click(within(setup).getByRole("button", { name: /^Start \d+ minutes$/ }));
     await waitFor(() => expect(fake.api.aiInterviewAttach).toHaveBeenCalledWith("en"));
     expect(await screen.findByTestId("interview-ai-label")).toHaveTextContent("AI interviewer");
     expect(fake.api.aiInterviewTurn).not.toHaveBeenCalled();
@@ -150,8 +150,8 @@ describe("AI interviewer debrief", () => {
     const { user } = renderApp("/interview");
     const run = await screen.findByTestId("interview-running");
     await user.click(within(run).getByRole("button", { name: "End interview" }));
-    await screen.findByTestId("scorecard");
-    const debrief = await screen.findByTestId("interview-debrief");
+    await within(await screen.findByTestId("interview-result")).findByTestId("scorecard");
+    const debrief = await within(screen.getByTestId("interview-result")).findByTestId("interview-debrief");
     expect(debrief).toHaveTextContent("It never changes your verdicts or score above.");
     expect(fake.api.aiInterviewDebrief).not.toHaveBeenCalled();
     await user.click(within(debrief).getByTestId("debrief-ask"));

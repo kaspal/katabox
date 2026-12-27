@@ -39,7 +39,7 @@ export function KataClock({ view }: { view: KataView }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-sm tabular-nums",
+        "inline-flex items-center gap-1.5 rounded-lg border border-card-line bg-accent px-3 py-1 font-mono text-sm text-foreground tabular-nums",
         over && "border-verdict-wrong/50 text-verdict-wrong",
       )}
       aria-label={over ? t("kata.clock.overLabel", { time, of }) : t("kata.clock.label", { time, of })}
@@ -169,8 +169,9 @@ export function RustyCard({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** Progress → Katas: streak, personal bests, the rusty list and the latest sessions. */
-export function KatasTab() {
+/** Streak, personal bests, the rusty list and the latest sessions: Progress → Katas, and the
+ * side of the Kata page. */
+export function KatasTab({ onKataPage = false }: { onKataPage?: boolean }) {
   const { t, i18n } = useTranslation();
   const overview = useKataOverview();
   if (overview.isPending) return <Skeleton className="h-40 w-full" />;
@@ -178,92 +179,98 @@ export function KatasTab() {
   const o = overview.data;
   const dateFmt = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
   return (
-    <div className="space-y-6" data-testid="katas-tab">
+    <div className="flex flex-col gap-6" data-testid="katas-tab">
       <div className="flex flex-wrap items-center gap-4">
-        <span className="inline-flex items-center gap-2 text-sm" data-testid="kata-streak">
-          <Flame aria-hidden className="size-4" />
+        <span className="inline-flex items-center gap-2 text-base font-semibold" data-testid="kata-streak">
+          <Flame aria-hidden className="size-[18px] text-verdict-error" />
           {t("kata.streak", { count: o.streak })}
         </span>
-        <Button asChild size="sm">
-          <Link to="/kata">
-            <Dumbbell aria-hidden />
-            {t("kata.start")}
-          </Link>
-        </Button>
+        {!onKataPage && (
+          <Button asChild>
+            <Link to="/kata">
+              <Dumbbell aria-hidden />
+              {t("kata.start")}
+            </Link>
+          </Button>
+        )}
       </div>
-      <section className="space-y-2">
-        <h2 className="flex items-center gap-2 font-semibold">
+      <section className="flex flex-col gap-2.5">
+        <h3 className="flex items-center gap-2 text-[15px] font-bold">
           <Trophy aria-hidden className="size-4" />
           {t("kata.bestsTitle")}
-        </h2>
+        </h3>
         {o.bests.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("kata.noBests")}</p>
+          <p className="text-muted-foreground">{t("kata.noBests")}</p>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("kata.col.problem")}</TableHead>
-                <TableHead>{t("kata.col.best")}</TableHead>
-                <TableHead>{t("kata.col.submits")}</TableHead>
-                <TableHead>{t("kata.col.katas")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {o.bests.map((b) => (
-                <TableRow key={b.problem_id}>
-                  <TableCell>
-                    <span className="flex items-center gap-2">
-                      <Link to="/problems/$problemId" params={{ problemId: b.problem_id }} className="font-medium hover:underline">
-                        {b.title}
-                      </Link>
-                      <DifficultyLabel difficulty={b.difficulty} />
-                    </span>
-                  </TableCell>
-                  <TableCell className="font-mono tabular-nums">
-                    {b.best_time_ms === null ? "—" : formatDuration(b.best_time_ms)}
-                  </TableCell>
-                  <TableCell className="tabular-nums">{b.fewest_submits ?? "—"}</TableCell>
-                  <TableCell className="tabular-nums">{t("kata.solvedOf", { solved: b.solved, total: b.attempts })}</TableCell>
+          <div className="overflow-x-auto rounded-xl border border-card-line">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("kata.col.problem")}</TableHead>
+                  <TableHead>{t("kata.col.best")}</TableHead>
+                  <TableHead>{t("kata.col.submits")}</TableHead>
+                  <TableHead>{t("kata.col.katas")}</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {o.bests.map((b) => (
+                  <TableRow key={b.problem_id}>
+                    <TableCell className="whitespace-normal">
+                      <span className="flex flex-wrap items-center gap-x-3">
+                        <Link to="/problems/$problemId" params={{ problemId: b.problem_id }} className="inline-flex min-h-8 items-center font-semibold hover:underline">
+                          {b.title}
+                        </Link>
+                        <DifficultyLabel difficulty={b.difficulty} />
+                      </span>
+                    </TableCell>
+                    <TableCell className="font-mono tabular-nums">{b.best_time_ms === null ? "-" : formatDuration(b.best_time_ms)}</TableCell>
+                    <TableCell className="tabular-nums">{b.fewest_submits ?? "-"}</TableCell>
+                    <TableCell className="tabular-nums">{t("kata.solvedOf", { solved: b.solved, total: b.attempts })}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )}
       </section>
-      <section className="space-y-2">
-        <h2 className="flex items-center gap-2 font-semibold">
+      <section className="flex flex-col gap-2.5">
+        <h3 className="flex items-center gap-2 text-[15px] font-bold">
           <Hourglass aria-hidden className="size-4" />
-          {t("kata.rusty.title")}
-        </h2>
+          {t("practice.hub.rusty.title")}
+        </h3>
         {o.rusty.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("kata.rusty.none")}</p>
+          <p className="text-muted-foreground">{t("kata.rusty.none")}</p>
         ) : (
-          <ul className="flex flex-col gap-1 text-sm">
+          <ul className="flex flex-col gap-1.5">
             {o.rusty.map((r) => (
-              <li key={r.problem_id} className="flex items-center gap-2">
-                <span className="font-medium">{r.title}</span>
-                <span className="text-xs tabular-nums text-muted-foreground">{t("kata.rusty.score", { score: r.rusty })}</span>
-                <span className="text-xs text-muted-foreground">
-                  {r.days === null ? t("kata.rusty.never") : t("kata.rusty.days", { count: r.days })}
+              <li key={r.problem_id} className="flex min-h-10 flex-wrap items-center gap-x-3 rounded-lg border border-card-line bg-accent px-3.5 py-1">
+                <Link to="/problems/$problemId" params={{ problemId: r.problem_id }} className="inline-flex min-h-8 min-w-0 flex-1 items-center font-semibold hover:underline">
+                  {r.title}
+                </Link>
+                <span className="text-[13px] text-muted-foreground">{r.days === null ? t("kata.rusty.never") : t("kata.rusty.days", { count: r.days })}</span>
+                <span className="text-[13px] tabular-nums text-muted-foreground" title={t("kata.rusty.scoreHelp")}>
+                  {t("kata.rusty.score", { score: r.rusty })}
                 </span>
               </li>
             ))}
           </ul>
         )}
       </section>
-      <section className="space-y-2">
-        <h2 className="font-semibold">{t("kata.sessionsTitle")}</h2>
+      <section className="flex flex-col gap-2.5">
+        <h3 className="text-[15px] font-bold">{t("kata.sessionsTitle")}</h3>
         {o.sessions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("kata.noSessions")}</p>
+          <p className="text-muted-foreground">{t("kata.noSessions")}</p>
         ) : (
-          <ul className="flex flex-col gap-1 text-sm" data-testid="kata-sessions">
+          <ul className="flex flex-col divide-y divide-border" data-testid="kata-sessions">
             {o.sessions.map((s) => (
-              <li key={s.started_at} className="flex flex-wrap items-center gap-2">
-                <span className="tabular-nums">{dateFmt.format(new Date(s.started_at))}</span>
-                <span className="text-muted-foreground">{t(`kata.kind.${s.kind}`)}</span>
-                {s.source && <span className="text-muted-foreground">· {s.source}</span>}
-                <span className="tabular-nums">{t("kata.solvedOf", { solved: s.solved, total: s.total })}</span>
-                {!s.ended && <span className="text-xs text-muted-foreground">{t("kata.inProgress")}</span>}
+              <li key={s.started_at} className="flex min-h-10 flex-wrap items-center gap-x-3 py-1.5">
+                <span className="font-semibold tabular-nums">{dateFmt.format(new Date(s.started_at))}</span>
+                <span className="text-muted-foreground">
+                  {t(`kata.kind.${s.kind}`)}
+                  {s.source && ` · ${s.source}`}
+                </span>
+                <span className="ml-auto tabular-nums">{t("kata.solvedOf", { solved: s.solved, total: s.total })}</span>
+                {!s.ended && <span className="text-[13px] text-muted-foreground">{t("kata.inProgress")}</span>}
               </li>
             ))}
           </ul>

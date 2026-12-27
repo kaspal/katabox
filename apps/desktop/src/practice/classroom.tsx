@@ -2,7 +2,7 @@
 // started and finished here; kb-app enforces their rules (languages, hints) while they
 // run. The results file is shown in full before it is saved. Teacher: results files are
 // imported and summarised per student and problem, then exported as CSV.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -19,7 +19,7 @@ import {
   Upload,
 } from "lucide-react";
 import type { AssignmentState, AssignmentView, ClassAssignment, ClassImport } from "@/bindings";
-import { Page } from "@/components/parts";
+import { Page, SideBox } from "@/components/parts";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { VerdictBadge } from "@/components/Verdict";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,7 @@ import { api } from "@/lib/api";
 import { formatClock } from "@/lib/modes";
 import { usePrefs } from "@/lib/prefs";
 import { useSetting } from "@/lib/settings";
+import { LAST_IMPORT, useClassImport } from "@/practice/classImport";
 import { useRemaining } from "@/practice/interview";
 
 const STATE_ICON: Record<AssignmentState, typeof Circle> = {
@@ -51,31 +52,24 @@ export function Classroom() {
   const { lang } = usePrefs();
   const assignments = useQuery({ queryKey: ["assignments", lang], queryFn: () => api.assignments(lang) });
   return (
-    <Page title={t("classroom.title")}>
-      <div className="max-w-4xl space-y-8 overflow-y-auto pb-6">
-        <p className="text-sm text-muted-foreground">{t("classroom.intro")}</p>
-        <section aria-labelledby="classroom-mine" className="space-y-3">
-          <h2 id="classroom-mine" className="font-semibold">
-            {t("classroom.mine")}
-          </h2>
+    <Page title={t("classroom.title")} lead={<span className="block max-w-[92ch]">{t("classroom.intro")}</span>}>
+      <div className="grid items-start gap-5 min-[1400px]:grid-cols-2">
+        <SideBox title={t("classroom.mine")} titleId="classroom-mine">
           {assignments.isPending ? (
             <Skeleton className="h-32 w-full" />
           ) : assignments.error ? (
             <ErrorNotice error={assignments.error} />
           ) : (assignments.data?.length ?? 0) === 0 ? (
-            <p className="text-sm text-muted-foreground" data-testid="assignments-none">
+            <p className="text-muted-foreground" data-testid="assignments-none">
               {t("classroom.none")}
             </p>
           ) : (
             assignments.data!.map((a) => <AssignmentCard key={a.id} a={a} />)
           )}
-        </section>
-        <section aria-labelledby="classroom-teacher" className="space-y-3">
-          <h2 id="classroom-teacher" className="font-semibold">
-            {t("classroom.teacher.title")}
-          </h2>
+        </SideBox>
+        <SideBox title={t("classroom.teacher.title")} titleId="classroom-teacher">
           <TeacherPanel />
-        </section>
+        </SideBox>
       </div>
     </Page>
   );
@@ -96,10 +90,10 @@ function AssignmentCard({ a }: { a: AssignmentView }) {
   );
   const languages = a.meta.languages.map((l) => t(`languages.${l}` as "languages.python")).join(", ");
   return (
-    <article className="space-y-3 rounded-lg border bg-card p-4" data-testid={`assignment-${a.id}`}>
+    <article className="space-y-3 rounded-2xl border border-card-line bg-accent p-5" data-testid={`assignment-${a.id}`}>
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h3 className="font-semibold">{a.meta.title}</h3>
-        <span className="flex items-center gap-1 text-sm text-muted-foreground" data-testid="assignment-state">
+        <h3 className="text-base font-bold">{a.meta.title}</h3>
+        <span className="flex items-center gap-1.5 text-muted-foreground" data-testid="assignment-state">
           <Icon aria-hidden className="size-4" />
           {t(`classroom.state.${a.state}`)}
         </span>
@@ -110,7 +104,7 @@ function AssignmentCard({ a }: { a: AssignmentView }) {
           </span>
         )}
       </header>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
         <dt className="text-muted-foreground">{t("classroom.due")}</dt>
         <dd>{due}</dd>
         <dt className="text-muted-foreground">{t("classroom.languages")}</dt>
@@ -124,11 +118,11 @@ function AssignmentCard({ a }: { a: AssignmentView }) {
         <dt className="text-muted-foreground">{t("classroom.hints")}</dt>
         <dd>{a.meta.hints ? t("classroom.hintsOn") : t("classroom.hintsOff")}</dd>
       </dl>
-      <ul className="divide-y rounded-md border text-sm">
+      <ul className="divide-y divide-border rounded-xl border border-card-line bg-card">
         {a.problems.map((p) => (
-          <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+          <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
             {p.summary ? (
-              <Link to="/problems/$problemId" params={{ problemId: p.id }} className="font-medium hover:underline">
+              <Link to="/problems/$problemId" params={{ problemId: p.id }} className="inline-flex min-h-8 items-center font-semibold hover:underline">
                 {p.summary.title}
               </Link>
             ) : (
@@ -148,29 +142,29 @@ function AssignmentCard({ a }: { a: AssignmentView }) {
         ))}
       </ul>
       {a.state === "not_started" && (
-        <p className="text-sm text-muted-foreground">{t("classroom.startNote")}</p>
+        <p className="text-muted-foreground">{t("classroom.startNote")}</p>
       )}
       {a.state === "running" && (
-        <p className="text-sm" data-testid="assignment-rules">
+        <p data-testid="assignment-rules">
           {t(a.meta.hints ? "classroom.rules" : "classroom.rulesNoHints", { languages })}
         </p>
       )}
       {(start.error || finish.error) && <ErrorNotice error={start.error ?? finish.error} />}
       <div className="flex flex-wrap gap-2">
         {a.state === "not_started" && (
-          <Button size="sm" onClick={() => start.mutate()} disabled={start.isPending} data-testid="assignment-start">
+          <Button onClick={() => start.mutate()} disabled={start.isPending} data-testid="assignment-start">
             <PlayCircle aria-hidden />
             {t("classroom.start")}
           </Button>
         )}
         {a.state === "running" && (
-          <Button size="sm" variant="outline" onClick={() => finish.mutate()} disabled={finish.isPending}>
+          <Button variant="secondary" onClick={() => finish.mutate()} disabled={finish.isPending}>
             <Square aria-hidden />
             {t("classroom.finish")}
           </Button>
         )}
         {a.state !== "not_started" && (
-          <Button size="sm" variant="outline" onClick={() => setExporting(true)} data-testid="assignment-export">
+          <Button variant="secondary" onClick={() => setExporting(true)} data-testid="assignment-export">
             <FileDown aria-hidden />
             {t("classroom.export")}
           </Button>
@@ -272,24 +266,20 @@ function TeacherPanel() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const results = useQuery({ queryKey: ["class-results"], queryFn: () => api.classResults() });
-  const [last, setLast] = useState<ClassImport | null>(null);
-  const imp = useMutation({
-    mutationFn: () => api.importClassResults(),
-    onSuccess: (r) => {
-      if (r) setLast(r);
-      void qc.invalidateQueries({ queryKey: ["class-results"] });
-    },
-  });
+  const last = useQuery<ClassImport | null>({ queryKey: LAST_IMPORT, queryFn: () => null, enabled: false }).data ?? null;
+  // Said once: leaving the page forgets it.
+  useEffect(() => () => qc.removeQueries({ queryKey: LAST_IMPORT }), [qc]);
+  const imp = useClassImport();
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">{t("classroom.teacher.intro")}</p>
-      <Button size="sm" variant="outline" onClick={() => imp.mutate()} disabled={imp.isPending} data-testid="class-import">
+      <p className="text-muted-foreground">{t("classroom.teacher.intro")}</p>
+      <Button variant="secondary" onClick={() => imp.mutate()} disabled={imp.isPending} data-testid="class-import">
         <Upload aria-hidden />
         {t("classroom.teacher.import")}
       </Button>
       {imp.error && <ErrorNotice error={imp.error} />}
       {last && (
-        <div role="status" className="space-y-1 rounded-md border bg-muted/40 p-2 text-sm" data-testid="class-import-result">
+        <div role="status" className="space-y-1 rounded-xl border border-card-line bg-accent p-4" data-testid="class-import-result">
           <p>{t("classroom.teacher.imported", { added: last.added, duplicates: last.duplicates, edited: last.edited })}</p>
           {last.refused.length > 0 && (
             <ul className="list-disc pl-5">
@@ -302,7 +292,7 @@ function TeacherPanel() {
       )}
       {results.error && <ErrorNotice error={results.error} />}
       {(results.data?.length ?? 0) === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("classroom.teacher.none")}</p>
+        <p className="text-muted-foreground">{t("classroom.teacher.none")}</p>
       ) : (
         results.data!.map((a) => <ClassTable key={a.id} a={a} />)
       )}
@@ -316,40 +306,40 @@ function ClassTable({ a }: { a: ClassAssignment }) {
   return (
     <div className="space-y-2" data-testid={`class-${a.id}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-medium">
-          {a.title} <span className="font-mono text-xs text-muted-foreground">({a.id})</span>
+        <h3 className="font-semibold">
+          {a.title} <span className="font-mono text-[13px] text-muted-foreground">({a.id})</span>
         </h3>
-        <Button size="sm" variant="ghost" className="ml-auto" onClick={() => csv.mutate()} disabled={csv.isPending}>
+        <Button variant="ghost" className="ml-auto" onClick={() => csv.mutate()} disabled={csv.isPending}>
           <FileDown aria-hidden />
           {t("classroom.teacher.csv")}
         </Button>
       </div>
       {csv.error && <ErrorNotice error={csv.error} />}
-      <div className="overflow-x-auto rounded-md border">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto rounded-xl border border-card-line">
+        <table className="w-full">
           <caption className="sr-only">{t("classroom.teacher.caption", { title: a.title })}</caption>
-          <thead className="bg-muted/40 text-left">
+          <thead className="bg-accent text-left">
             <tr>
-              <th scope="col" className="px-3 py-2 font-medium">
+              <th scope="col" className="px-3.5 py-2.5 font-medium">
                 {t("classroom.teacher.student")}
               </th>
-              <th scope="col" className="px-3 py-2 font-medium">
+              <th scope="col" className="px-3.5 py-2.5 font-medium">
                 {t("classroom.teacher.file")}
               </th>
               {a.problems.map((p) => (
-                <th key={p} scope="col" className="px-3 py-2 font-mono text-xs font-medium">
+                <th key={p} scope="col" className="px-3.5 py-2.5 font-mono text-[13px] font-medium">
                   {p}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-border">
             {a.students.map((s) => (
               <tr key={s.student}>
-                <th scope="row" className="px-3 py-2 text-left font-medium">
+                <th scope="row" className="px-3.5 py-2.5 text-left font-medium">
                   {s.student}
                 </th>
-                <td className="px-3 py-2">
+                <td className="px-3.5 py-2.5">
                   {s.chain_ok ? (
                     <span className="flex items-center gap-1">
                       <ShieldCheck aria-hidden className="size-4" />
@@ -363,11 +353,11 @@ function ClassTable({ a }: { a: ClassAssignment }) {
                   )}
                 </td>
                 {s.cells.map((c, i) => (
-                  <td key={a.problems[i]} className="px-3 py-2">
+                  <td key={a.problems[i]} className="px-3.5 py-2.5">
                     {c?.best_verdict ? (
                       <span className="flex flex-col gap-0.5">
                         <VerdictBadge verdict={c.best_verdict} />
-                        <span className="text-xs text-muted-foreground">{t("classroom.submits", { count: c.submits })}</span>
+                        <span className="text-[13px] text-muted-foreground">{t("classroom.submits", { count: c.submits })}</span>
                       </span>
                     ) : (
                       <span className="text-muted-foreground">{t("classroom.notTried")}</span>

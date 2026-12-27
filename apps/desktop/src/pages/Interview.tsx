@@ -1,70 +1,35 @@
-// Mock interview (ADR 0020): setup, the running session, and the scorecard when it ends.
+// Mock interview (ADR 0020, 0052): setup, the running session, and the scorecard when it ends.
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Bot, Square } from "lucide-react";
-import type { InterviewResult, Language } from "@/bindings";
-import { Page } from "@/components/parts";
+import type { InterviewResult } from "@/bindings";
 import { ErrorNotice } from "@/components/ErrorNotice";
+import { Page, SideBox } from "@/components/parts";
 import { DifficultyLabel, usePatternLabel } from "@/components/Semantic";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { api } from "@/lib/api";
 import { formatClock, useInterviewActive, useInvalidateInterview } from "@/lib/modes";
 import { usePrefs } from "@/lib/prefs";
-import { JUDGE_LANGUAGES } from "@/lib/settings";
-import { useAiConfig, useAiInterview } from "@/lib/queries";
+import { useAiInterview } from "@/lib/queries";
+import { InterviewSetup } from "@/practice/InterviewSetup";
 import { Scorecard, useRemaining } from "@/practice/interview";
+import { PastInterviews } from "@/practice/PastInterviews";
 import { InterviewDebrief } from "@/tutor/InterviewDebrief";
-import { tutorReady } from "@/tutor/useTutorRequest";
-
-const DURATIONS = [30, 45, 60] as const;
-const MIXES = ["easy+easy", "easy+medium", "medium+medium", "medium+hard", "hard+hard"] as const;
 
 export function Interview() {
   const { t } = useTranslation();
-  const { lang, uiLang } = usePrefs();
+  const { lang } = usePrefs();
   const active = useInterviewActive();
-  const aiConfig = useAiConfig();
-  const aiReady = tutorReady(aiConfig.data);
   const aiInterview = useAiInterview(!!active.data);
   const invalidate = useInvalidateInterview();
   const patternLabel = usePatternLabel();
   const remaining = useRemaining(active.data?.ends_at ?? null);
-  const [duration, setDuration] = useState<number>(45);
-  const [mix, setMix] = useState<string>("easy+medium");
-  const [languages, setLanguages] = useState<Language[]>(["python"]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [result, setResult] = useState<InterviewResult | null>(null);
-  // Classic is the default; the AI interviewer is offered only when the tutor is set up.
-  const [interviewer, setInterviewer] = useState<"classic" | "ai">("classic");
 
-  const start = async () => {
-    setBusy(true);
-    setError(null);
-    setResult(null);
-    try {
-      await api.startInterview({ duration_min: duration, mix, languages }, lang);
-      // Attaching makes no request; "Begin" in the workspace sends the first turn. If it
-      // fails, the session runs as a classic one.
-      if (interviewer === "ai" && aiReady) {
-        try {
-          await api.aiInterviewAttach(uiLang);
-        } catch (e) {
-          setError(e);
-        }
-      }
-      invalidate();
-    } catch (e) {
-      setError(e);
-    } finally {
-      setBusy(false);
-    }
-  };
   const end = async () => {
     setBusy(true);
     try {
@@ -78,139 +43,80 @@ export function Interview() {
   };
 
   return (
-    <Page title={t("practice.interview.title")}>
-      <div className="max-w-3xl space-y-4">
-        <p className="text-sm text-muted-foreground">{t("practice.interview.intro")}</p>
-        {error !== null && <ErrorNotice error={error} />}
-        {active.isPending ? (
-          <Skeleton className="h-40 w-full" />
-        ) : active.data ? (
-          <section className="space-y-3 rounded-lg border bg-card p-5" data-testid="interview-running">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 font-semibold">
-                {t("practice.interview.running")}
-                {aiInterview.data && (
-                  <span className="inline-flex items-center gap-1 rounded border px-1.5 text-xs font-normal" data-testid="interview-ai-label">
-                    <Bot aria-hidden className="size-3.5" />
-                    {t("interviewer.label")}
-                  </span>
-                )}
-              </h2>
-              <span className="font-mono text-2xl tabular-nums" data-testid="interview-remaining">
-                {t("practice.interview.remaining", { time: formatClock(remaining ?? active.data.remaining_s) })}
-              </span>
-            </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {active.data.problems.map((p) => (
-                <li key={p.id} className="flex flex-col gap-2 rounded-lg border p-4">
-                  <span className="font-medium">{p.title}</span>
-                  <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <DifficultyLabel difficulty={p.difficulty} />
-                    <span>·</span>
-                    <span>{patternLabel(p.pattern)}</span>
-                  </span>
-                  <Button asChild size="sm" className="self-start">
-                    <Link to="/problems/$problemId" params={{ problemId: p.id }}>
-                      {t("practice.interview.open")}
-                      <ArrowRight aria-hidden />
-                    </Link>
-                  </Button>
-                </li>
-              ))}
-            </ul>
-            {aiInterview.data && <p className="text-sm text-muted-foreground">{t("interviewer.where")}</p>}
-            <p className="text-xs text-muted-foreground">
-              {t("practice.interview.languages")}: {active.data.languages.map((l) => t(`languages.${l}`)).join(", ")}
-            </p>
-            <Button variant="outline" onClick={() => void end()} disabled={busy}>
-              <Square aria-hidden />
-              {t("practice.interview.end")}
-            </Button>
-          </section>
-        ) : (
-          <>
+    <Page title={t("practice.interview.title")} lead={<span className="block max-w-[92ch]">{t("practice.interview.intro")}</span>}>
+      {error !== null && <ErrorNotice error={error} />}
+      {active.isPending ? (
+        <Skeleton className="h-40 w-full" />
+      ) : active.data ? (
+        <SideBox
+          title={
+            <span className="flex flex-wrap items-center gap-3">
+              {t("practice.interview.running")}
+              {aiInterview.data && (
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-chip px-2.5 py-1 text-[13px] font-semibold" data-testid="interview-ai-label">
+                  <Bot aria-hidden className="size-4" />
+                  {t("interviewer.label")}
+                </span>
+              )}
+            </span>
+          }
+          note={
+            <span className="font-mono text-[28px] leading-none font-bold text-foreground tabular-nums" data-testid="interview-remaining">
+              {t("practice.interview.remaining", { time: formatClock(remaining ?? active.data.remaining_s) })}
+            </span>
+          }
+          className="max-w-[1100px]"
+          data-testid="interview-running"
+        >
+          <ul className="grid gap-3 min-[760px]:grid-cols-2">
+            {active.data.problems.map((p) => (
+              <li key={p.id} className="flex flex-col items-start gap-2 rounded-2xl border border-card-line bg-accent p-5">
+                <span className="text-lg font-bold">{p.title}</span>
+                <span className="mb-2 flex flex-wrap items-center gap-x-3 text-muted-foreground">
+                  <DifficultyLabel difficulty={p.difficulty} />
+                  {patternLabel(p.pattern)}
+                </span>
+                <Button asChild className="mt-auto">
+                  <Link to="/problems/$problemId" params={{ problemId: p.id }} aria-label={`${t("practice.interview.open")}: ${p.title}`}>
+                    {t("practice.interview.open")}
+                    <ArrowRight aria-hidden />
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {aiInterview.data && <p className="text-muted-foreground">{t("interviewer.where")}</p>}
+          <p className="text-muted-foreground">
+            {t("practice.interview.languages")}: {active.data.languages.map((l) => t(`languages.${l}`)).join(", ")}
+          </p>
+          <Button variant="secondary" className="self-start" onClick={() => void end()} disabled={busy}>
+            <Square aria-hidden />
+            {t("practice.interview.end")}
+          </Button>
+        </SideBox>
+      ) : (
+        <div className="grid items-start gap-5 min-[1120px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col gap-5">
             {result && (
-              <section className="space-y-3 rounded-lg border bg-card p-5">
-                <h2 className="font-semibold">{t("practice.interview.scorecard")}</h2>
+              <SideBox title={t("practice.interview.scorecard")} data-testid="interview-result">
                 <Scorecard result={result} />
                 <InterviewDebrief sessionId={result.id} titles={new Map(result.titles)} />
-              </section>
+              </SideBox>
             )}
-            <section className="space-y-4 rounded-lg border bg-card p-5" data-testid="interview-setup">
-              <h2 className="font-semibold">
-                {result ? t("practice.interview.again") : t("practice.interview.setup")}
-              </h2>
-              <div className="grid grid-cols-[140px_1fr] items-center gap-4 text-sm">
-                <span className="text-muted-foreground">{t("practice.interview.duration")}</span>
-                <ToggleGroup
-                  type="single"
-                  variant="outline"
-                  size="sm"
-                  aria-label={t("practice.interview.duration")}
-                  value={String(duration)}
-                  onValueChange={(v) => v && setDuration(Number(v))}
-                >
-                  {DURATIONS.map((d) => (
-                    <ToggleGroupItem key={d} value={String(d)} className="px-3">
-                      {t("practice.interview.minutes", { count: d })}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-                <span className="text-muted-foreground">{t("practice.interview.mix")}</span>
-                <Select value={mix} onValueChange={setMix}>
-                  <SelectTrigger size="sm" className="w-48" aria-label={t("practice.interview.mix")}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {MIXES.map((m) => (
-                      <SelectItem key={m} value={m}>
-                        {t(`practice.interview.mixes.${m}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <span className="text-muted-foreground">{t("practice.interview.languages")}</span>
-                <div className="flex flex-wrap gap-4">
-                  {JUDGE_LANGUAGES.map((l) => (
-                    <label key={l} className="inline-flex items-center gap-2">
-                      <Checkbox
-                        checked={languages.includes(l)}
-                        onCheckedChange={(on) =>
-                          setLanguages((cur) => (on ? [...cur, l] : cur.filter((x) => x !== l)))
-                        }
-                      />
-                      {t(`languages.${l}`)}
-                    </label>
-                  ))}
-                </div>
-              </div>
-              {aiReady && (
-                <div className="grid grid-cols-[140px_1fr] items-center gap-4 text-sm">
-                  <span className="text-muted-foreground">{t("interviewer.choose")}</span>
-                  <ToggleGroup
-                    type="single"
-                    variant="outline"
-                    size="sm"
-                    aria-label={t("interviewer.choose")}
-                    value={interviewer}
-                    onValueChange={(v) => v && setInterviewer(v as "classic" | "ai")}
-                    data-testid="interviewer-choice"
-                  >
-                    <ToggleGroupItem value="classic" className="px-3">{t("interviewer.classic")}</ToggleGroupItem>
-                    <ToggleGroupItem value="ai" className="px-3">{t("interviewer.label")}</ToggleGroupItem>
-                  </ToggleGroup>
-                  {interviewer === "ai" && (
-                    <p className="col-start-2 text-xs text-muted-foreground">{t("interviewer.setupNote")}</p>
-                  )}
-                </div>
-              )}
-              <Button onClick={() => void start()} disabled={busy || languages.length === 0}>
-                {t("practice.interview.start")}
-              </Button>
-            </section>
-          </>
-        )}
-      </div>
+            <SideBox title={result ? t("practice.interview.again") : t("practice.interview.setup")}>
+              <InterviewSetup
+                onError={(e) => {
+                  setError(e);
+                  if (e === null) setResult(null);
+                }}
+              />
+            </SideBox>
+          </div>
+          <SideBox title={t("practice.interview.history")}>
+            <PastInterviews />
+          </SideBox>
+        </div>
+      )}
     </Page>
   );
 }
