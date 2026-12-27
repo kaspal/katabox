@@ -2,6 +2,9 @@
 
 Date: 2026-11-22 · Status: proposed (feat/home-brand)
 
+> The Home's layout, its rings, the window of seven steps and the drawings per subject family are replaced by
+> [ADR 0052](0052-the-new-interface.md). The rest stands.
+
 ## Context
 The Home was a grid of equal cards (continue, solved, daily, reviews, plan, rusty). It
 did not say what to do today, and the Learn paths (ADR 0029) were not on it at all. The

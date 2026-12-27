@@ -9,6 +9,7 @@ import { measureKeepOut } from "../canvas/StageBox";
 import { useCanvasTheme } from "../canvas/useCanvasTheme";
 import { useTopicView } from "../canvas/useTopicView";
 import { useReducedMotion } from "../engine/media";
+import { beside } from "./beside";
 import { useRun } from "./useRun";
 import type { SceneProps } from "./ShowcaseFrame";
 import { useSeen, useVisible } from "./useSeen";
@@ -19,8 +20,11 @@ const AIR = 28;
 /** The times of the growth picture stand right of its bars, past the scene. */
 const TIMES = 130;
 const GROWTH_ROOM = 560;
-/** Room around the scene; `side`: how far the words at the left reach. */
-export const padFor = (growth: boolean, side: number): Space["pad"] => [PAD[0], growth ? TIMES : PAD[1], PAD[2], side ? side + AIR : PAD[3]];
+/** Where the words leave less than this, less air is kept around the scene. */
+const TIGHT = 480;
+/** Room around the scene; `side`: how far the words at the left reach, `w`: the picture's width. */
+export const padFor = (growth: boolean, side: number, w: number): Space["pad"] =>
+  growth ? [PAD[0], TIMES, PAD[2], side ? side + AIR : PAD[3]] : side > 0 && w - side < TIGHT ? [16, 14, 16, side + 14] : [PAD[0], PAD[1], PAD[2], side ? side + AIR : PAD[3]];
 /** Below this size names would lie over each other: the picture shows the values alone. */
 export const bare = (w: number, h: number) => w < 430 || h < 290;
 export const withoutNames = (scene: Scene): Scene => {
@@ -61,7 +65,7 @@ export default function ShowcaseScene({ box, again, onShow, topic, input, frame,
   }, [again]);
 
   const [keepOut, setKeepOut] = useState<Rect[]>([]);
-  const [side, setSide] = useState(0), [small, setSmall] = useState(false), [room, setRoom] = useState(0);
+  const [side, setSide] = useState(0), [small, setSmall] = useState(false), [size, setSize] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
     const el = box.current!;
     const read = () => {
@@ -69,7 +73,7 @@ export default function ShowcaseScene({ box, again, onShow, topic, input, frame,
       setSmall(el.clientWidth > 0 && bare(el.clientWidth, el.clientHeight));
       const words = left ? Math.ceil(left.getBoundingClientRect().right - el.getBoundingClientRect().left) : 0;
       setSide(words);
-      setRoom(el.clientWidth - words);
+      setSize((was) => (was.w === el.clientWidth && was.h === el.clientHeight ? was : { w: el.clientWidth, h: el.clientHeight }));
       setKeepOut((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
     };
     read();
@@ -80,12 +84,16 @@ export default function ShowcaseScene({ box, again, onShow, topic, input, frame,
     return () => ro.disconnect();
   }, [box]);
 
-  const growth = run?.def.scene === "growth";
+  const room = size.w - side, growth = run?.def.scene === "growth";
   // The growth picture's names need more room than others: beside words they would touch.
   const alone = small || (growth && room > 0 && room < GROWTH_ROOM);
-  const scene = useMemo(() => run && (alone ? withoutNames(run.scene) : run.scene), [run, alone]);
   const flat = run?.scene.shot.only2d || growth;
+  const shown = useMemo(() => {
+    if (!run) return null;
+    const scene = alone ? withoutNames(run.scene) : run.scene, pad = padFor(growth && !alone, side, size.w);
+    return growth ? { scene, pad } : beside(scene, run.steps.length, size, pad, side, flat ? "2d" : view);
+  }, [run, alone, growth, side, size, flat, view]);
   const index = still ? end : Math.min(k, end), moves = !!run && playing;
   useLayoutEffect(() => onShow(run ? { step: index, playing: moves } : null), [onShow, run, index, moves]);
-  return run && <CanvasScene key={topic} stage={stage} scene={scene!} index={Math.max(0, index)} theme={theme} view={flat ? "2d" : view} still={still} label="" pace={lessonPace(every)} pad={padFor(growth && !alone, side)} keepOut={keepOut} />;
+  return shown && <CanvasScene key={topic} stage={stage} scene={shown.scene} index={Math.max(0, index)} theme={theme} view={flat ? "2d" : view} still={still} label="" pace={lessonPace(every)} pad={shown.pad} keepOut={keepOut} />;
 }

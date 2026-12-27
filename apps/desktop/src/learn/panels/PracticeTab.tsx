@@ -19,17 +19,17 @@ type Run = { def: TracerDef; steps: readonly Step[] };
 function Question({ q, n, total, run, view }: { q: QuizQuestion; n: number; total: number; run: Run | null; view: TopicView }) {
   const { t } = useTranslation();
   const [picked, setPicked] = useState<number | null>(null);
-  const right = picked === q.answer;
+  const right = picked === q.answer, shown = run && q.step !== null ? { ...run, step: q.step } : null;
   return (
     <fieldset className="@container min-w-0 rounded-[18px] border border-card-line bg-accent p-4" data-testid="quiz-question">
       <legend className="sr-only">{t("learn.practice.question", { n, total })}</legend>
       <div className="mb-1 text-xs font-medium text-muted-foreground" aria-hidden>
         {t("learn.practice.question", { n, total })}
       </div>
-      <div className={cn(run && "grid gap-x-5 gap-y-3 @[36rem]:grid-cols-2")}>
+      <div className={cn(shown && "grid gap-x-5 gap-y-3 @[36rem]:grid-cols-2")}>
       {/* The moment the question is about; the right answer plays the next step. A question
-          about no moment shows how the run begins. */}
-      {run && <QuizScene {...run} step={q.step} answered={right} view={view} />}
+          about no moment has no picture: any one would seem to belong to it. */}
+      {shown && <QuizScene {...shown} answered={right} view={view} />}
       <div className="min-w-0">
       <p className="mb-3 text-[15px] leading-relaxed">{q.prompt}</p>
       <div className="flex flex-col gap-1.5">

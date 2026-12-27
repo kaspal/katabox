@@ -87,6 +87,8 @@ export function Markdown({
           pre: ({ children }) => (
             <pre className="my-3 overflow-x-auto rounded-xl border border-card-line bg-accent px-4 py-3 leading-relaxed">{children}</pre>
           ),
+          // A table wider than its place scrolls by itself; nothing of it is cut.
+          table: ({ children }) => <div className="overflow-x-auto"><table>{children}</table></div>,
           a: ({ children, href }) =>
             internalLink && href?.startsWith("learn:") ? (
               internalLink(href, children)

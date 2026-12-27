@@ -272,3 +272,8 @@ export function PictureCard({
     </span>
   );
 }
+
+/** A large title whose short hyphenated words ("Big-O") stay on one line. */
+export function Whole({ text }: { text: string }) {
+  return text.split(/(\S*-\S*)/).map((x, k) => (k % 2 && x.length < 10 ? <span key={k} className="whitespace-nowrap">{x}</span> : x));
+}

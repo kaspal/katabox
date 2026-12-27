@@ -81,7 +81,8 @@ function TabsContent({
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn("flex-1 outline-none", className)}
+      // The focus ring lies inside: the panes around it hide what stands out.
+      className={cn("flex-1 focus-visible:-outline-offset-2", className)}
       {...props}
     />
   )

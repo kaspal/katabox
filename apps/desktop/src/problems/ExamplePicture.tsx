@@ -9,6 +9,7 @@ import { CanvasScene, type Space } from "@/learn/canvas/CanvasScene";
 import { useCanvasTheme } from "@/learn/canvas/useCanvasTheme";
 import { useTopicView } from "@/learn/canvas/useTopicView";
 import { useReducedMotion } from "@/learn/engine/media";
+import { usePainted } from "@/lib/usePainted";
 import { cn } from "@/lib/utils";
 import { parseSignature } from "@/workspace/results/validate";
 import { NamedInputTables } from "@/workspace/sql/SqlViews";
@@ -93,7 +94,9 @@ export function ExamplePicture({ problem, index = 0, hold = false, words = true,
   const probe = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null);
   const theme = useCanvasTheme(), still = useReducedMotion(), [view] = useTopicView("");
   const [size, setSize] = useState({ w: 690, h: 376 });
+  const painted = usePainted();
   useLayoutEffect(() => {
+    if (!painted) return;
     const el = probe.current!;
     const read = () => el.clientWidth > 0 && setSize((was) => (was.w === el.clientWidth && was.h === el.clientHeight ? was : { w: el.clientWidth, h: el.clientHeight }));
     read();
@@ -101,9 +104,11 @@ export function ExamplePicture({ problem, index = 0, hold = false, words = true,
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [painted]);
   const outName = t("problems.output_name"), pad = label ? LABELLED : PLAIN;
-  const picture = useMemo(() => (example && !example.calls ? pictureOf(example.inputs, example.output, outName, { ...size, pad }) : null), [example, outName, size, pad]);
+  const picture = useMemo(() => (painted && example && !example.calls ? pictureOf(example.inputs, example.output, outName, { ...size, pad }) : null), [painted, example, outName, size, pad]);
+  // Until then the picture's room is kept.
+  const room = !painted && !!example && !example.calls && example.inputs.some((p) => p.model);
   const key = `${problem.id}:${index}`, end = picture?.steps === 2 ? 1 : 0;
   const [step, setStep] = useState(0);
   useEffect(() => setStep(0), [key]);
@@ -115,14 +120,14 @@ export function ExamplePicture({ problem, index = 0, hold = false, words = true,
   const again = () => !still && setStep((s) => (s >= end ? 0 : s));
   const cuts = picture ? [...(example?.inputs ?? []), ...(end ? [example!.output] : [])].filter((p) => p.cut) : [];
   return (
-    <div onPointerEnter={again} className={cn("relative overflow-hidden bg-panel2", picture ? className : "flex-none")} data-testid="example-picture" data-drawn={picture ? "" : undefined} data-step={picture ? (still ? end : step) : undefined}>
+    <div onPointerEnter={again} className={cn("relative overflow-hidden bg-panel2", picture || room ? className : "flex-none")} data-testid="example-picture" data-drawn={picture ? "" : undefined} data-step={picture ? (still ? end : step) : undefined}>
       <div ref={probe} aria-hidden className={cn("invisible absolute inset-x-0 top-0", className)} />
       {picture ? (
         <div aria-hidden inert className="pointer-events-none absolute inset-0">
           <CanvasScene key={key} stage={stage} scene={picture.scene} index={still ? end : Math.min(step, end)} theme={theme} view={view} still={still} label="" pad={pad} keepOut={NOTHING} />
         </div>
       ) : (
-        words && <div className={cn("px-5 pb-5", label ? "pt-[62px]" : "pt-5")} role="group" aria-label={t("problems.example", { n: index + 1 })}>
+        words && !room && <div className={cn("px-5 pb-5", label ? "pt-[62px]" : "pt-5")} role="group" aria-label={t("problems.example", { n: index + 1 })}>
           <InWords problem={problem} index={index} example={example} />
         </div>
       )}

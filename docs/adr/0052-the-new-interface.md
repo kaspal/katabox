@@ -41,7 +41,7 @@ The list of features stays the same: nothing was dropped, some things moved.
   under the pointer, on focus or when chosen. **At most one scene moves**: a small picture
   that starts holds the large one. Reduced motion and "Off" show the last picture.
 - The scenes load lazily (`LazyShowcase`), so the Learn engine is not in the first chunk.
-- **A problem's first example** is drawn from its public test (`problems/preview/`) with
+- **A problem's first example** is drawn from its public test (`problems/example.ts`) with
   the visualizer's own models. It never runs code. What has no drawing (single numbers,
   maps, long texts, program input, tables) is shown as text or a table.
 - **A failed test** shows the expected answer above yours with the differing places

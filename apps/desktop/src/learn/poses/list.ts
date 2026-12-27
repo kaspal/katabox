@@ -7,6 +7,8 @@ import { paint } from "./families";
 import { drawStrip, nameInFront, planStrip, stripAt, type StripData } from "./strip";
 
 const LINK = 1.25;
+/** How far a value stays from the side of its node. */
+const CORNER = 0.24;
 
 export const list: SceneBuilder = (ctx) => {
   const { steps, def, words } = ctx;
@@ -14,7 +16,8 @@ export const list: SceneBuilder = (ctx) => {
   const text = (it: Item) => it.text ?? String(it.value);
   const chars = maxOf(steps.map((s) => maxOf((s.list?.nodes ?? []).map((x) => len(text(x))))), 1);
   const link = n > 5 ? 1.05 : LINK;
-  const w = Math.max(1, chars * 0.6 * 0.46 + 0.3), pitch = w + link, fs = fitText(chars, w, 0.5);
+  // The value stands on the front face, whose corners are round: it keeps clear of both.
+  const w = Math.max(1, chars * 0.6 * 0.46 + 2 * CORNER), pitch = w + link, fs = fitText(chars, w - 2 * CORNER + 0.1, 0.5);
   const table = (k: number): StripData | undefined => {
     const t = steps[k]!.table;
     return t && { label: t.label, cells: t.rows.map((r): Item => ({ id: r.key, value: r.value, text: `${r.key}\u2192${r.value}` })), roles: Object.fromEntries(t.rows.map((r, j) => [j, r.role ?? "idle"])) };

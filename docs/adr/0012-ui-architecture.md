@@ -2,6 +2,9 @@
 
 Date: 2026-11-11 · Status: proposed
 
+> The rail, the top bar, the library's table and the two-theme token sets are replaced by
+> [ADR 0052](0052-the-new-interface.md). The rest stands.
+
 ## Context
 The smoke screen proved the commands work (ADR 0011). The real UI must be calm and
 IDE-like, keyboard-first, bilingual (English and Spanish) and accessible. It loads

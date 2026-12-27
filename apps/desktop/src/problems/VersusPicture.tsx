@@ -11,7 +11,7 @@ import { useReducedMotion } from "@/learn/engine/media";
 import { cn } from "@/lib/utils";
 import { versusOf, type VersusMark } from "./example";
 
-const PAD: Space["pad"] = [16, 16, 16, 16];
+const PAD: Space["pad"] = [8, 16, 8, 16];
 const NOTHING: never[] = [];
 
 export function VersusPicture({ returns, expected, actual, mark, className }: { returns: string; expected: JsonValue; actual: JsonValue; mark: VersusMark; className?: string }) {

@@ -555,8 +555,8 @@ excedidos:
   - **Teoría**, con enlaces a temas relacionados;
   - **Código**: un ejemplo probado en Python o TypeScript; la línea resaltada es la que
     corresponde al paso actual, con sus **Variables**;
-  - **Práctica**: preguntas de **Predice el siguiente paso**, cada una con su momento en el
-    dibujo, y después **Problemas para practicar**, que se abren en el espacio de trabajo.
+  - **Práctica**: preguntas de **Predice el siguiente paso**, algunas con un dibujo del
+    momento por el que preguntan, y después **Problemas para practicar**, que se abren en el espacio de trabajo.
 - **Otros temas:** el nombre del tema, arriba, abre la lista de temas, con un filtro;
   **Dejar la lista abierta** la mantiene al lado en una ventana ancha. Las flechas junto al
   nombre llevan al tema anterior y al siguiente.
@@ -648,6 +648,7 @@ al pie de la ventana Buscar (Ctrl+K), en Ayuda o en Ajustes → Acerca de.
 | Espacio de trabajo | Esc (fuera del editor) | Salir del modo concentración |
 | Editor | Mayús+Alt+F | Formatear documento (con servidor de lenguaje) |
 | Editor | F12 | Ir a la definición (con servidor de lenguaje) |
+| Editor | Ctrl+M | Tab pasa al siguiente control en vez de sangrar; otra vez para volver |
 | Editor | Ctrl+F, Ctrl+Z, Ctrl+Y | Buscar, deshacer, rehacer (Vim y Emacs añaden sus propias teclas) |
 | Depurador | F9 | Poner o quitar un punto de interrupción en la línea del cursor |
 | Depurador | F5 | Empezar a depurar / Continuar |
