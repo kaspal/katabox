@@ -1,6 +1,8 @@
 // A large picture has words at its left (`data-side`). The scene stands right of them; its
 // labels may stick out of it, so it moves over by what they need (as far as all of it stays
 // in the picture), and a label that still has no place is left out: nothing lies on the words.
+// The picture always shows its whole scene: where that needs values too small to read, they
+// are left out.
 import { planOf, type View, type Viewport } from "@katabox/stage/canvas";
 import { sceneFor } from "../poses/arrange";
 import type { Scene } from "../poses/common";
@@ -19,8 +21,12 @@ const whole = (scene: Scene, k: number, view: Viewport, v: View) => {
   return planOf(pose(k), shot, view, []).cams[v === "2d" || shot.only2d ? "flat" : "iso"].whole;
 };
 
-export function beside(scene: Scene, steps: number, box: { w: number; h: number }, pad: Viewport["pad"], side: number, v: View): { scene: Scene; pad: Viewport["pad"] } {
-  if (!side || !box.w || steps < 1) return { scene, pad };
+/** The scene may shrink its text; `sceneFor` leaves out what gets too small. */
+const shrunk = (scene: Scene): Scene => ({ ...scene, shot: { ...scene.shot, text: null }, ...(scene.wide && { wide: () => { const w = scene.wide!(); return w && shrunk(w); } }) });
+
+export function beside(full: Scene, steps: number, box: { w: number; h: number }, pad: Viewport["pad"], side: number, v: View): { scene: Scene; pad: Viewport["pad"] } {
+  if (!side || !box.w || steps < 1) return { scene: full, pad };
+  const scene = whole(full, steps - 1, { ...box, pad }, v) ? full : shrunk(full);
   let left = Infinity;
   const every = Math.max(1, Math.ceil(steps / SAMPLES)), first = { ...box, pad };
   for (let k = steps - 1; k >= 0; k -= every) left = Math.min(left, ...(Object.values(lefts(scene, k, first, v)) as number[]));

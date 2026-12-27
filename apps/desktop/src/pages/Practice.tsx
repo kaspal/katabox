@@ -48,7 +48,7 @@ export function Practice() {
         <MockInterview />
       </div>
       <Rusty kata={kata} />
-      <div className="grid flex-1 gap-5 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-4 low:gap-3">
+      <div className="grid flex-1 gap-5 min-[1280px]:max-h-[280px] min-[700px]:grid-cols-2 min-[1280px]:grid-cols-4 low:gap-3">
         <Reviews />
         <Focus />
         <Plan />

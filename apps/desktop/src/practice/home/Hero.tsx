@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Play } from "lucide-react";
 import type { LearnTopicSummary, ProblemSummary } from "@/bindings";
-import { Card } from "@/components/parts";
+import { Card, Whole } from "@/components/parts";
 import { Button } from "@/components/ui/button";
 import { useLastTopic, useLessons } from "@/learn/engine/progress";
 import { goOnOf, TopicLink, useGoOnLabel } from "@/learn/parts";
@@ -47,7 +47,7 @@ export function Hero({ pick, path, hold, className }: { pick: HeroPick; path: Pa
             <p className="mb-1.5 font-semibold text-link" data-testid="hero-kind">
               {pick.step !== null ? t("home.hero.path", { step: pick.step, total: path!.steps.length }) : path ? t("home.hero.finished", { path: path.path.title }) : t("home.watch.title")}
             </p>
-            <h2 className="text-[clamp(26px,2.4vw,38px)] leading-[1.1] font-[780] tracking-[-0.025em]">{topic.title}</h2>
+            <h2 className="text-[clamp(26px,2.4vw,38px)] leading-[1.1] font-[780] tracking-[-0.025em]"><Whole text={topic.title} /></h2>
             <p className="mt-2.5 mb-5 text-base text-muted-foreground low:mb-3">{solveFirst ? t("home.hero.solve", { problem: problem.title }) : t(problem ? "home.hero.then" : "home.hero.short")}</p>
             <div className="flex flex-wrap gap-2.5">
               {solveFirst && (

@@ -20,8 +20,11 @@ const AIR = 28;
 /** The times of the growth picture stand right of its bars, past the scene. */
 const TIMES = 130;
 const GROWTH_ROOM = 560;
-/** Room around the scene; `side`: how far the words at the left reach. */
-export const padFor = (growth: boolean, side: number): Space["pad"] => [PAD[0], growth ? TIMES : PAD[1], PAD[2], side ? side + AIR : PAD[3]];
+/** Where the words leave less than this, less air is kept around the scene. */
+const TIGHT = 480;
+/** Room around the scene; `side`: how far the words at the left reach, `w`: the picture's width. */
+export const padFor = (growth: boolean, side: number, w: number): Space["pad"] =>
+  growth ? [PAD[0], TIMES, PAD[2], side ? side + AIR : PAD[3]] : side > 0 && w - side < TIGHT ? [16, 14, 16, side + 14] : [PAD[0], PAD[1], PAD[2], side ? side + AIR : PAD[3]];
 /** Below this size names would lie over each other: the picture shows the values alone. */
 export const bare = (w: number, h: number) => w < 430 || h < 290;
 export const withoutNames = (scene: Scene): Scene => {
@@ -87,7 +90,7 @@ export default function ShowcaseScene({ box, again, onShow, topic, input, frame,
   const flat = run?.scene.shot.only2d || growth;
   const shown = useMemo(() => {
     if (!run) return null;
-    const scene = alone ? withoutNames(run.scene) : run.scene, pad = padFor(growth && !alone, side);
+    const scene = alone ? withoutNames(run.scene) : run.scene, pad = padFor(growth && !alone, side, size.w);
     return growth ? { scene, pad } : beside(scene, run.steps.length, size, pad, side, flat ? "2d" : view);
   }, [run, alone, growth, side, size, flat, view]);
   const index = still ? end : Math.min(k, end), moves = !!run && playing;
