@@ -21,8 +21,8 @@ describe("quiz scenes", () => {
     vi.useRealTimers();
   });
 
-  it("every question has a scene that says what it shows", () => {
-    open(q(2), q(null, 1));
+  it("every question about a moment has a scene that says what it shows", () => {
+    open(q(2), q(0, 1));
     expect([step(0), step(1)]).toEqual([2, 0]);
     for (const k of [0, 1]) expect(within(frame(k)).getByRole("img")).toHaveAccessibleName(/^Values in order: \d/);
   });
@@ -39,11 +39,15 @@ describe("quiz scenes", () => {
     expect(step()).toBe(3);
   });
 
-  it("a question about no moment keeps a still scene", () => {
-    open(q(null));
-    answer("right");
+  it("a question about no moment has no scene, before and after its answer", () => {
+    open(q(null), q(3, 1));
+    expect(screen.getAllByTestId("quiz-frame")).toHaveLength(1);
+    expect(step()).toBe(3);
+    fireEvent.click(screen.getAllByRole("button", { name: "right" })[0]!);
     wait(ANSWER_MS * 4);
-    expect(step()).toBe(0);
+    expect(screen.getByRole("status")).toHaveTextContent("Because.");
+    expect(screen.getAllByTestId("quiz-frame")).toHaveLength(1);
+    expect(step()).toBe(3);
   });
 
   it("the last step has no next one, and a step past the end is the last", () => {

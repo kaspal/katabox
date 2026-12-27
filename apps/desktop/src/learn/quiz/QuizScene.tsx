@@ -1,7 +1,6 @@
 // The scene of a quiz question (ADR 0049): the moment it asks about, and once it is answered
 // right, the next step, so the reader sees what really happens. A wrong answer moves nothing,
-// because the question can be tried again. A question about no moment shows the first picture.
-// Made when it first comes into view.
+// because the question can be tried again. A question about no moment has no scene. Made when it first comes into view.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { sceneSummary } from "../canvas/describe";
@@ -17,11 +16,11 @@ import { useSeen } from "../thumb/useSeen";
 /** A moment to look at the answer before the scene moves. */
 export const ANSWER_MS = 350;
 
-export function QuizScene({ def, steps, step, answered, view }: { def: TracerDef; steps: readonly Step[]; step: number | null; answered: boolean; view: TopicView }) {
+export function QuizScene({ def, steps, step, answered, view }: { def: TracerDef; steps: readonly Step[]; step: number; answered: boolean; view: TopicView }) {
   const { t } = useTranslation();
   const theme = useCanvasTheme(), still = useReducedMotion();
   const box = useRef<HTMLDivElement>(null), seen = useSeen(box);
-  const at = Math.min(step ?? 0, steps.length - 1), next = step === null ? at : Math.min(at + 1, steps.length - 1);
+  const at = Math.min(step, steps.length - 1), next = Math.min(at + 1, steps.length - 1);
   const [moved, setMoved] = useState(false);
   useEffect(() => {
     if (!answered) return setMoved(false);

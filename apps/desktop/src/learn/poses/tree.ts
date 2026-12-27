@@ -37,6 +37,8 @@ const drawTree: SceneBuilder = (ctx) => {
   const fs = wide ? 0.44 : fitText(chars, 0.9, 0.46);
   const nodeW = (n: ForestNode) => (wide ? Math.max(1, len(n.text) * 0.6 * fs + 0.42) : 1);
   const noted = forests.some((f) => f.some((n) => n.note));
+  // Dashed links run between the nodes: a note gets its own ground, so it stays readable.
+  const crossed = noted && steps.some((s) => s.links?.length);
   const cols = maxOf(plans.map((p) => p.width), 1), depth = maxOf(plans.map((p) => p.depth));
   // Small trees spread out; wide ones stay as tight as their nodes allow.
   const col = Math.max(wide ? chars * 0.6 * fs * 0.72 + 0.5 : noted ? 1.22 : 1.12, Math.min(2.9, 6.6 / Math.max(1, cols - 1)));
@@ -89,7 +91,7 @@ const drawTree: SceneBuilder = (ctx) => {
       if (role !== "idle" && role !== "out" && role !== "sorted" && !(ctx.def.id === "red-black-insert" && role === "pivot")) active.push([x, y]);
       // The size of a set stands above its root, where no edge leaves.
       if (n.note && ctx.def.id === "union-find") tags.push({ id: `n${n.id}`, x, y: y - 0.4, z: 0.5, t: n.note, side: "above", gap: 1, loose: true, tone: "ink", size: 11.5, bold: true });
-      else if (n.note) tags.push({ id: `n${n.id}`, x, y: y + 0.5, z: 0, t: ctx.words.note(n.note), side: "below", gap: 3, loose: true, beside: w / 2, tone: "ink", size: 11.5, bold: true });
+      else if (n.note) tags.push({ id: `n${n.id}`, x, y: y + 0.5, z: 0, t: ctx.words.note(n.note), side: "below", gap: 3, loose: true, beside: w / 2, tone: "ink", size: 11.5, bold: true, ...(crossed ? { chip: true } : {}) });
       if (n.parent !== null && has.has(n.parent))
         edges.push({ id: `e${n.id}`, a: `n${n.parent}`, b: `n${n.id}`, f: role === "compare" || role === "swap" ? "orange" : "slate", ...(n.edge ? { t: n.edge } : {}) });
     }

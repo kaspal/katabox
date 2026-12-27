@@ -71,6 +71,18 @@ describe.each(POSED.map((d) => [d.id, d] as const))("%s", (_, def) => {
       });
     }
   });
+  if (def.scene === "list")
+    it("a value on the front of a node stays clear of its round corners", () => {
+      for (const { name, steps } of runs) {
+        const scene = sceneIn("en", def, steps);
+        steps.forEach((step, k) => {
+          for (const n of step.list?.nodes ?? []) {
+            const p = scene.pose(k).pieces[`n${n.id}`]!;
+            expect((p.w! - p.t!.length * 0.6 * p.fs!) / 2, `${name} step ${k}: ${p.t}`).toBeGreaterThan(0.16);
+          }
+        });
+      }
+    });
   it("a pose depends on its step only, not on the way there", () => {
     const steps = def.trace(defaultInput(def)), forth = sceneIn("en", def, steps), back = sceneIn("en", def, steps);
     const n = steps.length;
