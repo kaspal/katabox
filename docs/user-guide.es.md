@@ -629,10 +629,10 @@ estrecha). **Buscar en los ajustes**, arriba, encuentra un ajuste por su nombre.
   historial de IA** (consulta [Tutor con IA](#tutor-con-ia)).
 - **Datos:** **Exportar…** / **Importar…** (ver arriba).
 - **Acerca de:** versiones, la **Carpeta de datos** y la **Carpeta del sandbox**,
-  **Avisos de terceros**, **Atajos de teclado** y **Copiar diagnóstico…**.
+  **Avisos de terceros**, **Combinaciones de teclas** y **Copiar diagnóstico…**.
 
-## Atajos de teclado
-Un diálogo **Atajos de teclado** los muestra dentro de la app: pulsa F1, o ábrelo
+## Combinaciones de teclas
+El diálogo **Combinaciones de teclas** las muestra dentro de la app: pulsa F1, o ábrelo
 al pie de la ventana Buscar (Ctrl+K), en Ayuda o en Ajustes → Acerca de.
 
 | Dónde | Teclas | Acción |

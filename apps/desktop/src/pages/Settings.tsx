@@ -589,7 +589,7 @@ function SettingsSearch({ onPick }: { onPick: (section: SettingsSection) => void
         />
       </div>
       {query.trim() !== "" && (
-        <Card as="div" className="absolute inset-x-0 top-[54px] z-30 max-h-[min(420px,70vh)] overflow-auto rounded-xl border-border bg-popover p-2 shadow-lg">
+        <Card as="div" data-overlap-ok className="absolute inset-x-0 top-[54px] z-30 max-h-[min(420px,70vh)] overflow-auto rounded-xl border-border bg-popover p-2 shadow-lg">
           {results.length === 0 ? (
             <p className="p-3 text-muted-foreground" role="status">
               {t("settings.search.none")}
@@ -795,7 +795,7 @@ export function Settings() {
                 </Row>
                 <Row label={t("settings.tabWidth")}>
                   <Select value={String(editor.tabWidth)} onValueChange={(v) => editor.setTabWidth(Number(v))}>
-                    <SelectTrigger className="w-44" aria-label={t("settings.tabWidth")}>
+                    <SelectTrigger className="w-56" aria-label={t("settings.tabWidth")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -809,7 +809,7 @@ export function Settings() {
                 </Row>
                 <Row label={t("settings.editorTheme")}>
                   <Select value={editor.theme} onValueChange={(v) => editor.setTheme(v as EditorTheme)}>
-                    <SelectTrigger className="w-44" aria-label={t("settings.editorTheme")}>
+                    <SelectTrigger className="w-56" aria-label={t("settings.editorTheme")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

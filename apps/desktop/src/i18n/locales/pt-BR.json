@@ -11,7 +11,7 @@
     "learn": "Aprender",
     "workspace": "Área de trabalho",
     "progress": "Progresso",
-    "settings": "Configurações",
+    "settings": "Ajustes",
     "smoke": "Teste (dev)",
     "interview": "Entrevista",
     "kata": "Kata",
@@ -554,7 +554,7 @@
     }
   },
   "settings": {
-    "title": "Configurações",
+    "title": "Ajustes",
     "version": "Versão do app",
     "contentPack": "Pacote de problemas",
     "userSchema": "Versão do banco de dados",
@@ -647,7 +647,7 @@
     "changelog": "Registro de alterações",
     "copyAddress": "Copiar endereço",
     "sections": {
-      "label": "Seções das configurações",
+      "label": "Seções dos ajustes",
       "appearance": "Aparência",
       "editor": "Editor",
       "practice": "Prática",
@@ -665,10 +665,10 @@
     },
     "learnSpeed": "Velocidade das animações",
     "search": {
-      "label": "Buscar nas configurações",
-      "placeholder": "Buscar nas configurações…",
+      "label": "Buscar nos ajustes",
+      "placeholder": "Buscar nos ajustes…",
       "none": "Nenhuma configuração encontrada.",
-      "results": "Configurações encontradas"
+      "results": "Ajustes encontrados"
     },
     "contentLang": "Problemas e lições em",
     "contentLangHint": "Os problemas e o Aprender estão escritos em inglês e espanhol.",
@@ -795,12 +795,12 @@
     "pack_refused": "Este pacote não pode ser importado.",
     "locked_in_assignment": "Isto fica bloqueado enquanto a tarefa está em andamento. É liberado de novo quando a tarefa termina.",
     "assignment_active": "Outra tarefa está em andamento. Termine-a primeiro.",
-    "ai_not_configured": "O tutor de IA está desligado. Ative-o em Configurações › Tutor de IA.",
-    "ai_no_key": "Não há chave de API salva para este provedor. Adicione uma em Configurações › Tutor de IA.",
-    "ai_bad_key": "O provedor recusou a chave de API. Verifique-a em Configurações › Tutor de IA.",
+    "ai_not_configured": "O tutor de IA está desligado. Ative-o em Ajustes › Tutor de IA.",
+    "ai_no_key": "Não há chave de API salva para este provedor. Adicione uma em Ajustes › Tutor de IA.",
+    "ai_bad_key": "O provedor recusou a chave de API. Verifique-a em Ajustes › Tutor de IA.",
     "ai_rate_limited": "O provedor está ocupado (limite de uso). Tente de novo em instantes.",
     "ai_server": "O provedor teve um problema. Tente de novo mais tarde.",
-    "ai_bad_request": "O provedor recusou a solicitação. Verifique o nome do modelo em Configurações › Tutor de IA.",
+    "ai_bad_request": "O provedor recusou a solicitação. Verifique o nome do modelo em Ajustes › Tutor de IA.",
     "ai_timeout": "O tutor de IA demorou demais para responder. Tente de novo.",
     "ai_cancelled": "Cancelado.",
     "ai_unreachable": "Não foi possível conectar ao provedor de IA. Verifique sua conexão.",
@@ -976,7 +976,7 @@
   },
   "install": {
     "firstRunTitle": "Escolha as linguagens para instalar",
-    "firstRunIntro": "O KataBox executa seu código com a própria cópia de cada linguagem: baixada uma vez dos sites oficiais, verificada com somas de verificação fixadas e mantida dentro da pasta do KataBox. Escolha as linguagens que quiser; você pode adicioná-las ou removê-las depois em Configurações.",
+    "firstRunIntro": "O KataBox executa seu código com a própria cópia de cada linguagem: baixada uma vez dos sites oficiais, verificada com somas de verificação fixadas e mantida dentro da pasta do KataBox. Escolha as linguagens que quiser; você pode adicioná-las ou removê-las depois em Ajustes.",
     "notNow": "Agora não",
     "unit": {
       "python": "Python",
@@ -1078,11 +1078,11 @@
       "rename": "Renomear",
       "delete": "Excluir",
       "deleteTitle": "Excluir esta lista?",
-      "deleteConfirm": "“{{name}}” será excluída. Os problemas continuam na biblioteca.",
+      "deleteConfirm": "“{{name}}” será excluída. Os problemas são mantidos.",
       "cancel": "Cancelar",
       "save": "Salvar",
-      "empty": "Ainda não há listas. Crie uma e adicione problemas pela biblioteca ou pela área de trabalho.",
-      "emptyList": "Esta lista está vazia. Adicione problemas pela biblioteca ou pela área de trabalho.",
+      "empty": "Ainda não há listas. Crie uma e adicione problemas pela página Problemas ou pela área de trabalho.",
+      "emptyList": "Esta lista está vazia. Adicione problemas pela página Problemas ou pela área de trabalho.",
       "progress": "{{solved}} / {{total}} resolvidos",
       "unavailable": "Indisponível (removido do pacote de problemas)",
       "remove": "Remover da lista",
@@ -1163,7 +1163,7 @@
         "daily_picks": "Problemas do dia",
         "lists": "Listas",
         "interviews": "Entrevistas simuladas",
-        "settings": "Configurações",
+        "settings": "Ajustes",
         "kata_sessions": "Sessões de kata",
         "kata_attempts": "Tentativas de kata",
         "study_plans": "Planos de estudos",
@@ -3690,7 +3690,7 @@
   "shortcuts": {
     "open": "Atalhos de teclado",
     "title": "Atalhos de teclado",
-    "intro": "As teclas que o KataBox entende, por área. As teclas do editor seguem o mapa de teclas escolhido em Configurações.",
+    "intro": "As teclas que o KataBox entende, por área. As teclas do editor seguem o mapa de teclas escolhido em Ajustes.",
     "keymapNote": "Com o mapa de teclas Vim ou Emacs, o editor adiciona as teclas próprias desse mapa.",
     "key": {
       "Space": "Espaço",
@@ -3711,7 +3711,7 @@
       "learn": "Reprodutor do Aprender"
     },
     "general": {
-      "palette": "Paleta de comandos",
+      "palette": "Buscar: páginas, problemas, temas e comandos",
       "shortcuts": "Esta lista de atalhos",
       "searchAll": "Pesquisar em tudo"
     },
@@ -3760,7 +3760,7 @@
     "title": "Novidades do KataBox {{version}}",
     "intro": "O KataBox foi atualizado. Seu progresso, seus rascunhos e suas configurações continuam aqui.",
     "items": {
-      "tutor": "Um tutor de IA opcional (desligado até você configurá-lo em Configurações › Tutor com IA): Me dê um empurrão, Por que está falhando?, Explique meu código, Revise minha solução e Perguntar sobre a solução explicada, com a Anthropic ou um modelo no seu próprio computador.",
+      "tutor": "Um tutor de IA opcional (desligado até você configurá-lo em Ajustes › Tutor com IA): Me dê um empurrão, Por que está falhando?, Explique meu código, Revise minha solução e Perguntar sobre a solução explicada, com a Anthropic ou um modelo no seu próprio computador.",
       "spoilers": "Ele só envia uma solicitação quando você aperta um botão, mostra cada uma completa antes de enviar, nunca envia os testes ocultos e retém respostas que entregariam a solução (“Mostrar mesmo assim” marca o problema Com ajuda).",
       "interviewer": "As entrevistas simuladas podem ter um entrevistador de IA: cinco fases cronometradas por problema, uma pergunta por vez e uma avaliação com uma rubrica de 1 a 5. A clássica continua sendo o padrão.",
       "sideBySide": "Lado a lado: depois de uma execução que falha, percorra seu código e a referência nesse teste com um só controle (aba Visualizar).",
@@ -3768,7 +3768,7 @@
       "iso": "Visões Iso em 58 tópicos: árvores, grafos, heaps, listas ligadas, grades e tabuleiros, e a recursão como uma torre de quadros.",
       "links": "Os links katabox:// do KataBox Arch abrem a lição ou o problema, mesmo com o KataBox já aberto."
     },
-    "more": "A lista completa está em CHANGELOG.md (Configurações → Sobre).",
+    "more": "A lista completa está em CHANGELOG.md (Ajustes → Sobre).",
     "close": "Entendi"
   },
   "exercise": {
@@ -3958,7 +3958,7 @@
   },
   "search": {
     "title": "Pesquisar em tudo",
-    "placeholder": "Pesquise problemas, tópicos de Aprender, trechos, configurações e ajuda…",
+    "placeholder": "Pesquise problemas, tópicos de Aprender, trechos, ajustes e ajuda…",
     "searching": "Pesquisando…",
     "snippets": "Trechos",
     "insert": "inserir"
@@ -3969,7 +3969,7 @@
   },
   "snippets": {
     "title": "Trechos de código",
-    "intro": "Seus próprios trechos de código, por linguagem. No editor, digite /snip para escolher um, ou insira um pela paleta de comandos (Ctrl+K).",
+    "intro": "Seus próprios trechos de código, por linguagem. No editor, digite /snip para escolher um, ou insira um pela Busca (Ctrl+K).",
     "none": "Nenhum trecho ainda.",
     "add": "Adicionar um trecho",
     "edit": "Editar {{name}}",
@@ -4167,7 +4167,7 @@
   },
   "classroom": {
     "title": "Sala de aula",
-    "intro": "As tarefas de um professor chegam como pacotes (Configurações → Pacotes). Comece uma quando estiver pronto: as regras dela valem enquanto estiver em andamento. Os professores importam aqui os arquivos de resultados dos alunos. O KataBox funciona offline e sem contas, então isto não é à prova de trapaça.",
+    "intro": "As tarefas de um professor chegam como pacotes (Ajustes → Pacotes). Comece uma quando estiver pronto: as regras dela valem enquanto estiver em andamento. Os professores importam aqui os arquivos de resultados dos alunos. O KataBox funciona offline e sem contas, então isto não é à prova de trapaça.",
     "mine": "Suas tarefas",
     "none": "Nenhuma tarefa. Instale o pacote de tarefa de um professor e reinicie o KataBox para vê-la aqui.",
     "state": {
@@ -4318,7 +4318,7 @@
     "retryIn_one": "Você pode tentar de novo em {{count}} segundo.",
     "retryIn_other": "Você pode tentar de novo em {{count}} segundos.",
     "strongerModel": "Um modelo maior pode seguir melhor o formato de resposta.",
-    "openSettings": "Abrir Configurações",
+    "openSettings": "Abrir Ajustes",
     "line": "Linha {{line}}",
     "lines": "Linhas {{lines}}",
     "showLine": "Mostrar a linha {{line}} no editor",
@@ -4329,7 +4329,7 @@
     "again": "Perguntar de novo",
     "note": "O tutor é uma IA: pode errar. Nunca muda um veredito, a pontuação, a sequência ou as revisões, e nunca vê os testes ocultos.",
     "setup": {
-      "text": "O tutor com IA está desligado. Escolha um provedor nas Configurações para receber dicas e explicações.",
+      "text": "O tutor com IA está desligado. Escolha um provedor nos Ajustes para receber dicas e explicações.",
       "open": "Configurar o tutor"
     },
     "locked": {

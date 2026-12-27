@@ -100,6 +100,18 @@ describe("Tool comforts (expansion M4)", () => {
     expect(docSections("es").some((s) => s.title === "Katas")).toBe(true);
   });
 
+  it("Help opens the shortcuts and the full search, and the guide knows no old places", async () => {
+    const { user } = renderApp("/help");
+    await user.click(await screen.findByRole("button", { name: "Keyboard shortcuts" }));
+    expect(await screen.findByTestId("shortcuts")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Search everything" }));
+    expect(await screen.findByRole("dialog", { name: "Search everything" })).toBeInTheDocument();
+    const text = (lang: string) => docSections(lang).map((d) => `${d.title} ${d.body}`).join(" ");
+    expect(text("en")).not.toMatch(/\bLibrary\b|\brail\b|top bar|command palette|Wide view/i);
+    expect(text("es")).not.toMatch(/Biblioteca|barra superior|paleta de comandos|Vista amplia/i);
+  });
+
   it("compares two submissions side by side", async () => {
     setFakeApi({ lastLanguage: "python" });
     const { user } = renderApp("/problems/valid-brackets");

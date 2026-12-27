@@ -159,7 +159,7 @@ export function EditorStatusBar({
           "shrink-0",
         )}
       />
-      <span className="truncate">
+      <span className="truncate @max-[480px]:sr-only">
         {text}
         {note && <span data-testid="basic-completion"> · {note}</span>}
       </span>

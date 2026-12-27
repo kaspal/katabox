@@ -35,7 +35,7 @@ describe("Portuguese UI with English or Spanish content (expansion M14)", () => 
     renderApp("/settings?section=appearance");
     expect(screen.queryByTestId("content-lang")).toBeNull();
     await user.click(await screen.findByRole("radio", { name: "Português (Brasil)" }));
-    expect(await screen.findByRole("heading", { name: "Configurações" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Ajustes" })).toBeInTheDocument();
     expect(fake.api.setSetting).toHaveBeenCalledWith("ui_lang", "pt-BR");
     expect(document.documentElement.lang).toBe("pt-BR");
     const content = await screen.findByTestId("content-lang");
@@ -50,7 +50,7 @@ describe("Portuguese UI with English or Spanish content (expansion M14)", () => 
     await within(await screen.findByRole("grid")).findByText("Suma de dos");
 
     // Back to English: the content follows the UI again and the picker goes away.
-    await user.click(screen.getByRole("link", { name: "Configurações" }));
+    await user.click(screen.getByRole("link", { name: "Ajustes" }));
     // The UI language row comes before the content language row.
     await user.click((await screen.findAllByRole("radio", { name: "English" }))[0]!);
     expect(await screen.findByRole("heading", { name: "Settings" })).toBeInTheDocument();

@@ -1078,11 +1078,11 @@
       "rename": "Rename",
       "delete": "Delete",
       "deleteTitle": "Delete this list?",
-      "deleteConfirm": "“{{name}}” will be deleted. The problems stay in the library.",
+      "deleteConfirm": "“{{name}}” will be deleted. The problems themselves stay.",
       "cancel": "Cancel",
       "save": "Save",
-      "empty": "No lists yet. Create one, then add problems from the library or the workspace.",
-      "emptyList": "This list is empty. Add problems from the library or the workspace.",
+      "empty": "No lists yet. Create one, then add problems from the Problems page or the workspace.",
+      "emptyList": "This list is empty. Add problems from the Problems page or the workspace.",
       "progress": "{{solved}} / {{total}} solved",
       "unavailable": "Unavailable (removed from the problem pack)",
       "remove": "Remove from list",
@@ -3711,7 +3711,7 @@
       "learn": "Learn player"
     },
     "general": {
-      "palette": "Command palette",
+      "palette": "Search: pages, problems, topics and commands",
       "shortcuts": "This list of shortcuts",
       "searchAll": "Search everything"
     },
@@ -3969,7 +3969,7 @@
   },
   "snippets": {
     "title": "Snippets",
-    "intro": "Your own code snippets, per language. In the editor, type /snip to pick one, or insert one from the command palette (Ctrl+K).",
+    "intro": "Your own code snippets, per language. In the editor, type /snip to pick one, or insert one from Search (Ctrl+K).",
     "none": "No snippets yet.",
     "add": "Add a snippet",
     "edit": "Edit {{name}}",

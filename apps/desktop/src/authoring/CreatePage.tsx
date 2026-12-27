@@ -27,8 +27,8 @@ import { JUDGE_LANGUAGES } from "@/lib/settings";
 import { Markdown } from "@/workspace/problem/Markdown";
 import { ParamBuilder } from "@/workspace/results/builders/Builders";
 
-const SELECT = "h-10 w-full rounded-lg border border-input bg-card px-3 text-foreground";
-const AREA = "w-full rounded-lg border border-input bg-card px-3 py-2 text-foreground";
+const SELECT = "h-10 w-full rounded-lg border border-card-line bg-accent px-3 text-foreground hc:border-border";
+const AREA = "block w-full rounded-lg border border-card-line bg-accent px-3 py-2 text-foreground hc:border-border";
 const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const CHECKERS = ["exact", "unordered", "float:1e-6"];
 const SAVE_DELAY_MS = 700;
@@ -59,7 +59,7 @@ export function CreatePage() {
               if (idOk) create.mutate(newId);
             }}
           >
-            <label className="block space-y-1.5">
+            <label className="flex flex-col gap-1.5">
               <span className="font-semibold">{t("authoring.newId")}</span>
               <Input
                 value={newId}
@@ -91,7 +91,7 @@ export function CreatePage() {
           </ul>
           <p className="text-sm text-muted-foreground">{t("authoring.quality")}</p>
         </Card>
-        <div className="min-w-0 flex-1 overflow-y-auto">
+        <div className="min-w-0 flex-1 overflow-y-auto pr-2">
           {selected ? (
             <DraftEditor
               key={selected}
@@ -466,7 +466,7 @@ function Field({
 }) {
   return (
     <div className="space-y-1">
-      <label className="block space-y-1.5">
+      <label className="flex flex-col gap-1.5">
         <span className="font-semibold">{label}</span>
         {children}
       </label>
@@ -509,11 +509,11 @@ function SignatureEditor({ draft, update }: { draft: ProblemDraft; update: (p: P
       <ul className="space-y-2">
         {draft.params.map((p, i) => (
           <li key={i} className="flex flex-wrap items-end gap-2">
-            <label className="space-y-1.5">
+            <label className="flex flex-col gap-1.5">
               <span className="font-semibold">{t("authoring.field.paramName", { n: i + 1 })}</span>
               <Input className="w-40 font-mono" value={p.name} onChange={(e) => setParam(i, { name: e.target.value })} />
             </label>
-            <label className="space-y-1.5">
+            <label className="flex flex-col gap-1.5">
               <span className="font-semibold">{t("authoring.field.paramType", { n: i + 1 })}</span>
               <Input className="w-40 font-mono" value={p.ty} onChange={(e) => setParam(i, { ty: e.target.value })} />
             </label>
@@ -555,7 +555,7 @@ function TextWithPreview({
   return (
     <div className="space-y-1">
       <div className="flex items-center gap-2">
-        <label className="flex-1 space-y-1.5">
+        <label className="flex flex-1 flex-col gap-1.5">
           <span className="font-semibold">{label}</span>
           <textarea className={AREA} rows={6} value={value} onChange={(e) => onChange(e.target.value)} />
         </label>
@@ -707,7 +707,7 @@ function JsonField({
   };
   return (
     <div className="space-y-1">
-      <label className="block space-y-1.5">
+      <label className="flex flex-col gap-1.5">
         <span className="font-mono text-sm">{label}</span>
         <Input className="font-mono" value={text} onChange={(e) => edit(e.target.value)} aria-invalid={bad || undefined} />
       </label>
@@ -732,7 +732,7 @@ function ExportDialog({ current, drafts, onClose }: { current: string; drafts: s
           <DialogDescription>{t("authoring.export.intro")}</DialogDescription>
         </DialogHeader>
         {(["id", "name", "author", "version", "licence"] as const).map((k) => (
-          <label key={k} className="block space-y-1.5">
+          <label key={k} className="flex flex-col gap-1.5">
             <span className="font-semibold">{t(`authoring.export.${k}`)}</span>
             <Input value={head[k]} onChange={set(k)} data-testid={`export-${k}`} />
           </label>

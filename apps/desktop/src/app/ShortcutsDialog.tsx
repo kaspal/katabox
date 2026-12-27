@@ -29,7 +29,7 @@ export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenC
           <DialogTitle>{t("shortcuts.title")}</DialogTitle>
           <DialogDescription>{t("shortcuts.intro")}</DialogDescription>
         </DialogHeader>
-        <div className="max-h-[60vh] space-y-4 overflow-auto pr-1" tabIndex={0} aria-label={t("shortcuts.title")}>
+        <div className="-mx-3 max-h-[60vh] space-y-5 overflow-auto rounded-lg px-3 py-1" tabIndex={0} aria-label={t("shortcuts.title")}>
           {SHORTCUTS.map((group) => (
             <section key={group.id}>
               <h3 className="mb-1 text-base font-bold">

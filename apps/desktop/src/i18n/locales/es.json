@@ -1078,11 +1078,11 @@
       "rename": "Renombrar",
       "delete": "Eliminar",
       "deleteTitle": "¿Eliminar esta lista?",
-      "deleteConfirm": "Se eliminará «{{name}}». Los problemas siguen en la biblioteca.",
+      "deleteConfirm": "Se eliminará «{{name}}». Los problemas se conservan.",
       "cancel": "Cancelar",
       "save": "Guardar",
-      "empty": "Aún no tienes listas. Crea una y añade problemas desde la biblioteca o el espacio de trabajo.",
-      "emptyList": "Esta lista está vacía. Añade problemas desde la biblioteca o el espacio de trabajo.",
+      "empty": "Aún no tienes listas. Crea una y añade problemas desde la página Problemas o el espacio de trabajo.",
+      "emptyList": "Esta lista está vacía. Añade problemas desde la página Problemas o el espacio de trabajo.",
       "progress": "{{solved}} / {{total}} resueltos",
       "unavailable": "No disponible (retirado del paquete de problemas)",
       "remove": "Quitar de la lista",
@@ -3711,7 +3711,7 @@
       "learn": "Reproductor de Aprender"
     },
     "general": {
-      "palette": "Paleta de comandos",
+      "palette": "Buscar: páginas, problemas, temas y órdenes",
       "shortcuts": "Esta lista de combinaciones",
       "searchAll": "Buscar en todo"
     },
@@ -3969,7 +3969,7 @@
   },
   "snippets": {
     "title": "Fragmentos de código",
-    "intro": "Tus propios fragmentos de código, por lenguaje. En el editor, escribe /snip para elegir uno, o insértalo desde la paleta de comandos (Ctrl+K).",
+    "intro": "Tus propios fragmentos de código, por lenguaje. En el editor, escribe /snip para elegir uno, o insértalo desde Buscar (Ctrl+K).",
     "none": "Aún no hay fragmentos.",
     "add": "Añadir un fragmento",
     "edit": "Editar {{name}}",
