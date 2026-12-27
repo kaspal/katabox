@@ -110,6 +110,12 @@
     font-size: var(--font-size-ui);
   }
 
+  /* Slim scrollbars in the theme's own colours. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 45%, transparent) transparent;
+  }
+
   /* Visible keyboard focus everywhere; never removed, only restyled. */
   :focus-visible {
     outline: 2px solid var(--ring);

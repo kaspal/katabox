@@ -16,7 +16,7 @@ describe("side menu", () => {
     renderApp("/");
     const nav = await menu();
     const all = within(nav).getAllByRole("link").map((l) => l.textContent);
-    expect(all.filter((x) => x !== "Smoke screen (dev)")).toEqual(["Home", "Learn", "Problems", "Practice", "Progress", "Settings"]);
+    expect(all.filter((x) => x !== "Smoke (dev)")).toEqual(["Home", "Learn", "Problems", "Practice", "Progress", "Settings"]);
     const search = within(nav).getByRole("button", { name: "Search" });
     const settings = within(nav).getByRole("link", { name: "Settings" });
     expect(search.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

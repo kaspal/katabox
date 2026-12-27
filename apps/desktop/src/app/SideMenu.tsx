@@ -16,7 +16,7 @@ import { FocusTimer } from "@/practice/focus";
 
 const itemClass = (lit: boolean) =>
   cn(
-    "flex h-[62px] min-h-9 w-20 shrink flex-col items-center justify-center gap-[5px] rounded-xl border border-transparent text-xs leading-tight transition-colors narrow:h-12 narrow:w-12 low:h-[46px] low:gap-0.5",
+    "flex h-[62px] min-h-9 w-20 shrink flex-col items-center justify-center gap-[5px] rounded-xl border border-transparent text-center text-xs leading-tight transition-colors narrow:h-12 narrow:w-12 low:h-[46px] low:gap-0.5",
     lit
       ? "border-card-line bg-accent-soft font-bold text-selected-foreground"
       : "font-medium text-muted-foreground hover:bg-accent hover:text-foreground",
