@@ -39,7 +39,7 @@ export function InterviewTimer({ place }: { place: "menu" | "header" }) {
       className={cn(
         "flex-none items-center rounded-lg border border-card-line bg-accent font-mono text-sm font-bold tabular-nums hover:bg-chip",
         place === "menu"
-          ? "flex w-20 flex-col gap-0.5 py-2 narrow:w-14 narrow:text-xs low:py-1 [&>svg]:low:hidden"
+          ? "flex w-20 flex-col gap-0.5 py-2 narrow:w-14 narrow:text-xs low:min-h-8 low:justify-center low:py-1 [&>svg]:low:hidden"
           : "inline-flex h-10 gap-2 px-3",
         low && "bg-bad-soft text-verdict-wrong",
       )}
@@ -60,16 +60,16 @@ export function Scorecard({ result }: { result: InterviewResult }) {
     result.titles.find(([pid]) => pid === id)?.[1] ?? t("practice.interview.unavailable");
   return (
     <div className="space-y-3" data-testid="scorecard">
-      <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+      <div className="flex flex-wrap gap-x-6 gap-y-1">
         <span className="font-semibold">
           {t("practice.interview.solved", { solved: result.solved, total: result.problems.length })}
         </span>
         <span>{t("practice.interview.firstTry", { count: result.first_try })}</span>
         <span className="tabular-nums">{t("practice.interview.used", { time: formatClock(result.used_s) })}</span>
       </div>
-      <ul className="divide-y rounded-lg border">
+      <ul className="divide-y divide-border rounded-xl border border-card-line">
         {result.problems.map((p) => (
-          <li key={p.problem_id} className="flex flex-wrap items-center gap-3 px-3 py-2 text-sm">
+          <li key={p.problem_id} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
             {p.solved ? (
               <CheckCircle2 aria-hidden className="size-4 text-verdict-accepted" />
             ) : (
@@ -78,7 +78,7 @@ export function Scorecard({ result }: { result: InterviewResult }) {
             <Link
               to="/problems/$problemId"
               params={{ problemId: p.problem_id }}
-              className="min-w-0 flex-1 truncate font-medium hover:underline"
+              className="inline-flex min-h-8 min-w-0 flex-1 basis-40 items-center font-semibold hover:underline"
             >
               {title(p.problem_id)}
             </Link>
@@ -89,7 +89,7 @@ export function Scorecard({ result }: { result: InterviewResult }) {
             </span>
             <span className="text-muted-foreground">{t("practice.interview.submits", { count: p.submits })}</span>
             {p.first_try && (
-              <span className="rounded border border-verdict-accepted/40 px-1.5 text-xs text-verdict-accepted">
+              <span className="rounded-md bg-ok-soft px-2 text-[13px] text-verdict-accepted">
                 {t("practice.interview.firstTryBadge")}
               </span>
             )}

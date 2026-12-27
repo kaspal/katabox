@@ -61,6 +61,10 @@
   --verdict-accepted: #1f7340;
   --verdict-wrong: #c0392a;
   --verdict-error: #8a5a00;
+  /* How long ago a problem was practised (the towers on Practice; the days stand beside them). */
+  --age-far: #b34a12;
+  --age-mid: #a97d0a;
+  --age-near: #1f7340;
   --verdict-limit: #6a4bc4;
   --difficulty-easy: #1f7340;
   --difficulty-medium: #8a5a00;
@@ -216,6 +220,10 @@
   --verdict-accepted: #52ca87;
   --verdict-wrong: #ff8a7a;
   --verdict-error: #ffb066;
+  /* How long ago a problem was practised (the towers on Practice; the days stand beside them). */
+  --age-far: #ffb066;
+  --age-mid: #f0c43a;
+  --age-near: #52ca87;
   --verdict-limit: #b59cff;
   --difficulty-easy: #52ca87;
   --difficulty-medium: #ffb066;
@@ -332,6 +340,10 @@
   --verdict-accepted: #3ee6a0;
   --verdict-wrong: #ff6b7a;
   --verdict-error: #ffc24b;
+  /* How long ago a problem was practised (the towers on Practice; the days stand beside them). */
+  --age-far: #ff9f5c;
+  --age-mid: #ffd95e;
+  --age-near: #3ee6a0;
   --verdict-limit: #b29bff;
   --difficulty-easy: #3ee6a0;
   --difficulty-medium: #ffc24b;

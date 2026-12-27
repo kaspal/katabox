@@ -58,7 +58,7 @@ describe("Mock interview", () => {
     const setup = await screen.findByTestId("interview-setup");
     await user.click(within(setup).getByRole("radio", { name: "30 min" }));
     await user.click(within(setup).getByRole("checkbox", { name: "Rust" }));
-    await user.click(within(setup).getByRole("button", { name: "Start" }));
+    await user.click(within(setup).getByRole("button", { name: /^Start \d+ minutes$/ }));
     await waitFor(() =>
       expect(fake.api.startInterview).toHaveBeenCalledWith(
         { duration_min: 30, mix: "easy+medium", languages: ["python", "rust"] },
@@ -71,13 +71,13 @@ describe("Mock interview", () => {
     expect(await screen.findByTestId("interview-timer")).toHaveAccessibleName(/Mock interview: \d+:\d\d left/);
 
     await user.click(within(run).getByRole("button", { name: "End interview" }));
-    const card = await screen.findByTestId("scorecard");
+    const card = await within(await screen.findByTestId("interview-result")).findByTestId("scorecard");
     expect(card).toHaveTextContent("Solved: 1 / 2");
     expect(card).toHaveTextContent("First-try passes: 1");
     expect(card).toHaveTextContent("Time used: 12:34");
     expect(card).toHaveTextContent("Solved in 6:52");
     expect(card).toHaveTextContent("Submits: 3");
-    expect(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Start \d+ minutes$/ })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByTestId("interview-timer")).toBeNull());
   });
 
@@ -87,7 +87,7 @@ describe("Mock interview", () => {
       throw { code: "not_enough_problems", message: "fewer than two" };
     });
     const { user } = renderApp("/interview");
-    await user.click(await screen.findByRole("button", { name: "Start" }));
+    await user.click(await screen.findByRole("button", { name: /^Start \d+ minutes$/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "There are fewer than two unsolved problems you have never opened.",
     );

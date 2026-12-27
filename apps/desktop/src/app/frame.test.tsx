@@ -74,8 +74,12 @@ describe("Practice", () => {
   it("leads to Kata, Interview and Classroom, and has the focus timer", async () => {
     const { user, history } = renderApp("/practice");
     expect(await screen.findByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
-    expect(screen.getByTestId("focus-card")).toBeInTheDocument();
-    await user.click(screen.getByRole("link", { name: /Kata drills|Kata/ }));
+    await user.click(screen.getByRole("button", { name: "Lengths and past rounds" }));
+    expect(await screen.findByTestId("focus-card")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(await screen.findByTestId("interview-setup")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Open: Classroom" })).toHaveAttribute("href", "/classroom");
+    await user.click(screen.getByRole("link", { name: "Bests and past katas" }));
     await waitFor(() => expect(history.location.pathname).toBe("/kata"));
   });
 });

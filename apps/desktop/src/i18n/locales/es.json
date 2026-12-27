@@ -1048,9 +1048,9 @@
       "title": "Entrevista simulada",
       "intro": "Dos problemas que nunca has abierto, contra el reloj. Las pistas, el editorial, tus intentos anteriores y las soluciones quedan bloqueados hasta que se acabe el tiempo o la termines.",
       "setup": "Empezar una entrevista simulada",
-      "duration": "Duración",
+      "duration": "Tiempo",
       "minutes": "{{count}} min",
-      "mix": "Dificultad",
+      "mix": "Nivel",
       "mixes": {
         "easy+easy": "Fácil · Fácil",
         "easy+medium": "Fácil · Media",
@@ -1059,8 +1059,7 @@
         "hard+hard": "Difícil · Difícil"
       },
       "languages": "Lenguajes",
-      "start": "Empezar",
-      "cancel": "Cancelar",
+      "start": "Empezar {{count}} minutos",
       "running": "En curso",
       "remaining": "Quedan {{time}}",
       "timerLabel": "Entrevista simulada: quedan {{time}}",
@@ -1079,7 +1078,7 @@
       "none": "Aún no hay entrevistas simuladas.",
       "again": "Empezar otra",
       "unavailable": "Problema no disponible",
-      "details": "Detalles"
+      "noLanguage": "Elige al menos un lenguaje."
     },
     "data": {
       "intro": "Exporta tu progreso a un archivo, o importa un archivo exportado por KataBox en otro equipo. La importación combina por problema y conserva el registro más reciente.",
@@ -1133,7 +1132,73 @@
     "hub": {
       "title": "Práctica",
       "lead": "Conserva lo que aprendiste y acostúmbrate al reloj.",
-      "open": "Abrir"
+      "open": "Abrir",
+      "continue": "Continuar",
+      "kata": {
+        "inRow_one": "{{count}} día seguido",
+        "inRow_other": "{{count}} días seguidos",
+        "today_one": "Un problema que ya resolviste, de memoria: {{problems}}.",
+        "today_other": "{{count}} problemas que ya resolviste, de memoria: {{problems}}. Unos 15 minutos.",
+        "start": "Empezar la kata",
+        "see": "Abrir la página de katas",
+        "find": "Buscar un problema",
+        "progress": "{{solved}} de {{total}} resueltos hasta ahora.",
+        "fromPattern": "Kata de un patrón",
+        "fromList": "Kata de una lista",
+        "solved_one": "{{count}} resuelto",
+        "solved_other": "{{count}} resueltos",
+        "toLists": "Abrir tus listas"
+      },
+      "interview": {
+        "lead": "Dos problemas que nunca has abierto. Las pistas quedan bloqueadas hasta el final.",
+        "open": "Abrir la entrevista",
+        "last": "La última: {{solved}} de {{total}} resueltos"
+      },
+      "rusty": {
+        "title": "Se te están oxidando",
+        "lead": "Cuanto más tiempo pasó, más baja la torre",
+        "nothingYet": "Aquí verás los problemas que resolviste y llevas un tiempo sin tocar.",
+        "past": "Récords y katas anteriores"
+      },
+      "reviews": {
+        "title": "Repasos",
+        "due_one": "{{count}} para hoy.",
+        "due_other": "{{count}} para hoy.",
+        "none": "Nada para hoy.",
+        "soon_one": "{{count}} más en los próximos 7 días.",
+        "soon_other": "{{count}} más en los próximos 7 días.",
+        "how": "Un problema resuelto vuelve a los 3 días.",
+        "now": "Repasar ahora",
+        "find": "Buscar un problema"
+      },
+      "focus": {
+        "title": "Temporizador de enfoque",
+        "lead": "{{work}} de trabajo, {{rest}} de descanso. El reloj queda a la vista.",
+        "minutes_one": "{{count}} minuto",
+        "minutes_other": "{{count}} minutos",
+        "start": "Empezar una ronda",
+        "stop": "Parar",
+        "rounds": "Duración y rondas pasadas"
+      },
+      "plan": {
+        "none": "Aprende y practica un poco cada día hasta una fecha.",
+        "open": "Abrir el plan",
+        "done": "Todo está hecho.",
+        "until": "Hasta el {{date}}:",
+        "days_one": "{{count}} día",
+        "days_other": "{{count}} días",
+        "topics_one": "{{count}} tema",
+        "topics_other": "{{count}} temas",
+        "problems_one": "{{count}} problema",
+        "problems_other": "{{count}} problemas"
+      },
+      "classroom": {
+        "none": "No hay tareas. Los profesores leen aquí los resultados.",
+        "waiting_one": "{{count}} tarea por empezar.",
+        "waiting_other": "{{count}} tareas por empezar.",
+        "finished": "Tus tareas están terminadas.",
+        "import": "Importar un archivo"
+      }
     }
   },
   "debug": {
@@ -3677,12 +3742,7 @@
     "sets": {
       "title": "Elige un conjunto",
       "intro": "Hasta cinco problemas resueltos de un patrón o de una de tus listas, los más oxidados primero. Diez minutos cada uno.",
-      "pattern": "Patrón",
-      "list": "Lista",
-      "pick": "Elige…",
-      "noLists": "Ninguna lista con problemas resueltos",
-      "option": "{{name}} ({{count}} resueltos)",
-      "start": "Empezar"
+      "noLists": "Ninguna lista con problemas resueltos"
     },
     "bests": "Récords personales y katas anteriores",
     "solvedIn_one": "Resuelto en {{time}}, {{count}} envío",
@@ -4352,8 +4412,8 @@
     "tab": "Entrevistador",
     "label": "Entrevistador con IA",
     "history": "Entrevista con IA",
-    "classic": "Clásico",
-    "choose": "Entrevistador",
+    "classic": "El reloj",
+    "choose": "Quién pregunta",
     "setupNote": "Una IA te hace preguntas mientras resuelves, fase por fase. Cada turno envía el problema, tu código y tus respuestas al proveedor de IA que configuraste. No se envía nada hasta que pulses Empezar.",
     "where": "Abre un problema: el entrevistador está en su pestaña Entrevistador.",
     "title": "Entrevistador · problema {{n}} de {{total}}",

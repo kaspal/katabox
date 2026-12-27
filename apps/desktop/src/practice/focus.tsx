@@ -57,7 +57,7 @@ export function phaseOf(c: FocusCurrent, now: number): { phase: "work" | "break"
 }
 
 /** The running session: its phase, where its cycle is, and the seconds left. */
-function useFocusPhase() {
+export function useFocusPhase() {
   const current = useFocusCurrent();
   const c = current.data ?? null;
   const p = c ? phaseOf(c, Date.now()) : null;
@@ -136,7 +136,7 @@ export function FocusNotice() {
   );
 }
 
-/** Progress → Overview: start a session, and the last sessions with their summary. */
+/** The lengths, start and stop, and the last sessions with their summary. */
 export function FocusCard() {
   const { t, i18n } = useTranslation();
   const current = useFocusCurrent();
@@ -147,9 +147,9 @@ export function FocusCard() {
   const running = current.data ?? null;
   const fmt = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
   return (
-    <div className="space-y-3" data-testid="focus-card">
+    <div className="space-y-4" data-testid="focus-card">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="space-y-1 text-xs">
+        <label className="space-y-1.5 text-[13px]">
           <span className="text-muted-foreground">{t("focus.work")}</span>
           <Input
             type="number"
@@ -157,11 +157,11 @@ export function FocusCard() {
             max={120}
             value={work}
             onChange={(e) => setWork(Number.parseInt(e.target.value, 10) || 25)}
-            className="h-8 w-20"
+            className="h-10 w-24"
             disabled={running !== null}
           />
         </label>
-        <label className="space-y-1 text-xs">
+        <label className="space-y-1.5 text-[13px]">
           <span className="text-muted-foreground">{t("focus.break")}</span>
           <Input
             type="number"
@@ -169,39 +169,36 @@ export function FocusCard() {
             max={60}
             value={brk}
             onChange={(e) => setBreak(Number.parseInt(e.target.value, 10) || 5)}
-            className="h-8 w-20"
+            className="h-10 w-24"
             disabled={running !== null}
           />
         </label>
         {running ? (
-          <Button size="sm" variant="outline" onClick={() => stop.mutate()} data-testid="focus-card-stop">
+          <Button variant="secondary" onClick={() => stop.mutate()} data-testid="focus-card-stop">
             <Square aria-hidden />
             {t("focus.stop")}
           </Button>
         ) : (
-          <Button size="sm" onClick={() => start.mutate({ work, brk })} data-testid="focus-start">
+          <Button onClick={() => start.mutate({ work, brk })} data-testid="focus-start">
             <Timer aria-hidden />
             {t("focus.start")}
           </Button>
         )}
       </div>
       {(sessions.data?.length ?? 0) === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("focus.none")}</p>
+        <p className="text-muted-foreground">{t("focus.none")}</p>
       ) : (
-        // The recent sessions on one line (Stage F5): a chip each, the date and length in mono,
-        // what was done in small print.
-        <ul className="flex flex-wrap gap-2 text-xs" data-testid="focus-sessions">
+        <ul className="flex flex-col divide-y divide-border" data-testid="focus-sessions">
           {sessions.data!.slice(0, 5).map((s) => (
             <li
               key={s.started_at}
-              className="flex items-center gap-2 rounded-full border-[1.5px] border-border bg-chip px-3 py-1"
-              title={t("focus.summary", s.summary)}
+              className="flex flex-wrap items-baseline gap-x-3 py-2.5"
             >
-              <span className="font-mono font-bold">{fmt.format(new Date(s.started_at))}</span>
-              <span className="font-mono tabular-nums text-muted-foreground">
+              <span className="font-semibold">{fmt.format(new Date(s.started_at))}</span>
+              <span className="tabular-nums text-muted-foreground">
                 {t("focus.length", { minutes: Math.round((s.ended_at - s.started_at) / 60_000), cycles: s.cycles })}
               </span>
-              <span className="text-muted-foreground">{t("focus.summary", s.summary)}</span>
+              <span className="basis-full text-[13px] text-muted-foreground">{t("focus.summary", s.summary)}</span>
             </li>
           ))}
         </ul>

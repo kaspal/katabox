@@ -9,7 +9,7 @@ import { MasteryMap, Monogram } from "@/practice/MasteryMap";
 import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Bot, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { PatternLearnLinks } from "@/components/PatternLearnLinks";
 import { Page } from "@/components/parts";
@@ -21,15 +21,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useViewed } from "@/learn/engine/progress";
 import { PROGRESS_TABS, useRememberedTab, type ProgressTab } from "@/lib/pageTabs";
-import { useAiInterviewSessions, useLearnCatalog } from "@/lib/queries";
-import { InterviewDebrief } from "@/tutor/InterviewDebrief";
+import { useLearnCatalog } from "@/lib/queries";
 import { usePatterns, useStreak } from "@/lib/practice";
-import { useInterviews, useSolvedByLanguage } from "@/lib/modes";
+import { useSolvedByLanguage } from "@/lib/modes";
 import { bucketByDay, heatmapDays, useActivity, useReviewSummary, useSolvedBreakdown } from "@/lib/progress";
-import { localToday, useToday } from "@/lib/today";
+import { useToday } from "@/lib/today";
 import { Heatmap } from "@/practice/heatmap";
 import { StreakBadge, formatDay } from "@/practice/shared";
-import { Scorecard } from "@/practice/interview";
+import { PastInterviews } from "@/practice/PastInterviews";
 import { KatasTab } from "@/practice/kata";
 import { PlanTab } from "@/practice/plan";
 import { MistakesTab } from "@/practice/journal";
@@ -127,9 +126,6 @@ export function Progress() {
   const ratingOf = (pattern: string) => ratings.data?.patterns.find((r) => r.pattern === pattern)?.rating;
   const streak = useStreak();
   const byLanguage = useSolvedByLanguage();
-  const interviews = useInterviews();
-  const aiSessions = useAiInterviewSessions();
-  const withAi = new Set(aiSessions.data ?? []);
   const activity = useActivity();
   const breakdown = useSolvedBreakdown();
   const reviews = useReviewSummary();
@@ -427,41 +423,7 @@ export function Progress() {
         <TabsContent value="history">
           <div>
             <h2 className="mb-3 text-sm font-semibold text-muted-foreground">{t("practice.interview.history")}</h2>
-            {(interviews.data ?? []).length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("practice.interview.none")}</p>
-            ) : (
-              <ul className="space-y-2" data-testid="interview-history">
-                {(interviews.data ?? []).map((iv) => (
-                  <li key={iv.id} className="rounded-lg border bg-card">
-                    <details>
-                      <summary className="flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm">
-                        <span className="font-medium">
-                          {formatDay(localToday(new Date(iv.started_at)), i18n.language)}
-                        </span>
-                        <span>{t("practice.interview.minutes", { count: iv.duration_s / 60 })}</span>
-                        <span>{t(`practice.interview.mixes.${iv.mix}` as "practice.interview.title")}</span>
-                        <span>
-                          {t("practice.interview.solved", { solved: iv.solved, total: iv.problems.length })}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {t("practice.interview.firstTry", { count: iv.first_try })}
-                        </span>
-                        {withAi.has(iv.id) && (
-                          <span className="inline-flex items-center gap-1 rounded border px-1.5 text-xs" data-testid="history-ai-interview">
-                            <Bot aria-hidden className="size-3.5" />
-                            {t("interviewer.history")}
-                          </span>
-                        )}
-                      </summary>
-                      <div className="space-y-3 border-t p-3">
-                        <Scorecard result={iv} />
-                        {withAi.has(iv.id) && <InterviewDebrief sessionId={iv.id} titles={new Map(iv.titles)} />}
-                      </div>
-                    </details>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <PastInterviews />
           </div>
         </TabsContent>
       </Tabs>
