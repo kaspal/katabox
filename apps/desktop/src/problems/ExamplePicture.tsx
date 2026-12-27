@@ -9,6 +9,7 @@ import { CanvasScene, type Space } from "@/learn/canvas/CanvasScene";
 import { useCanvasTheme } from "@/learn/canvas/useCanvasTheme";
 import { useTopicView } from "@/learn/canvas/useTopicView";
 import { useReducedMotion } from "@/learn/engine/media";
+import { usePainted } from "@/lib/usePainted";
 import { cn } from "@/lib/utils";
 import { parseSignature } from "@/workspace/results/validate";
 import { NamedInputTables } from "@/workspace/sql/SqlViews";
@@ -102,16 +103,17 @@ export function ExamplePicture({ problem, index = 0, hold = false, words = true,
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const painted = usePainted();
   const outName = t("problems.output_name"), pad = label ? LABELLED : PLAIN;
   const picture = useMemo(() => (example && !example.calls ? pictureOf(example.inputs, example.output, outName, { ...size, pad }) : null), [example, outName, size, pad]);
   const key = `${problem.id}:${index}`, end = picture?.steps === 2 ? 1 : 0;
   const [step, setStep] = useState(0);
   useEffect(() => setStep(0), [key]);
   useEffect(() => {
-    if (still || hold || step >= end) return;
+    if (still || hold || !painted || step >= end) return;
     const id = window.setTimeout(() => setStep(end), WAIT_MS);
     return () => window.clearTimeout(id);
-  }, [still, hold, step, end, key]);
+  }, [still, hold, painted, step, end, key]);
   const again = () => !still && setStep((s) => (s >= end ? 0 : s));
   const cuts = picture ? [...(example?.inputs ?? []), ...(end ? [example!.output] : [])].filter((p) => p.cut) : [];
   return (
@@ -119,7 +121,7 @@ export function ExamplePicture({ problem, index = 0, hold = false, words = true,
       <div ref={probe} aria-hidden className={cn("invisible absolute inset-x-0 top-0", className)} />
       {picture ? (
         <div aria-hidden inert className="pointer-events-none absolute inset-0">
-          <CanvasScene key={key} stage={stage} scene={picture.scene} index={still ? end : Math.min(step, end)} theme={theme} view={view} still={still} label="" pad={pad} keepOut={NOTHING} />
+          {painted && <CanvasScene key={key} stage={stage} scene={picture.scene} index={still ? end : Math.min(step, end)} theme={theme} view={view} still={still} label="" pad={pad} keepOut={NOTHING} />}
         </div>
       ) : (
         words && <div className={cn("px-5 pb-5", label ? "pt-[62px]" : "pt-5")} role="group" aria-label={t("problems.example", { n: index + 1 })}>
