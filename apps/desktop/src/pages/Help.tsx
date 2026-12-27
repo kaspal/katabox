@@ -3,7 +3,7 @@
 import { useEffect, useMemo } from "react";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Page } from "@/components/Page";
+import { Page } from "@/components/parts";
 import { docSections } from "@/lib/docs";
 import { cn } from "@/lib/utils";
 import { Markdown } from "@/workspace/problem/Markdown";

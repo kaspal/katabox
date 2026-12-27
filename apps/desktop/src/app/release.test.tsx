@@ -72,9 +72,10 @@ describe("Keyboard shortcuts", () => {
     await waitFor(() => expect(screen.queryByTestId("shortcuts")).toBeNull());
   });
 
-  it("opens from the top bar and from the command palette", async () => {
+  it("opens from the Search window: its button and its command", async () => {
     setFakeApi();
     const { user } = renderApp("/");
+    await user.click(await screen.findByTestId("menu-search"));
     await user.click(await screen.findByTestId("shortcuts-button"));
     expect(await screen.findByTestId("shortcuts")).toBeInTheDocument();
     await user.keyboard("{Escape}");

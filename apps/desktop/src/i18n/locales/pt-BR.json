@@ -8,18 +8,20 @@
   "nav": {
     "label": "Navegação principal",
     "home": "Início",
-    "library": "Biblioteca",
     "learn": "Aprender",
     "workspace": "Área de trabalho",
     "progress": "Progresso",
     "settings": "Configurações",
-    "smoke": "Tela de teste (desenvolvimento)",
+    "smoke": "Teste (dev)",
     "interview": "Entrevista",
     "kata": "Kata",
-    "classroom": "Sala de aula"
+    "classroom": "Sala de aula",
+    "problems": "Problemas",
+    "practice": "Prática",
+    "search": "Buscar"
   },
   "palette": {
-    "open": "Paleta de comandos",
+    "open": "Buscar",
     "placeholder": "Digite um comando ou busque um problema…",
     "empty": "Nenhum resultado.",
     "pages": "Ir para",
@@ -213,10 +215,11 @@
   "common": {
     "loading": "Carregando…",
     "retry": "Tentar novamente",
-    "details": "Detalhes"
+    "details": "Detalhes",
+    "close": "Fechar"
   },
   "library": {
-    "title": "Biblioteca de problemas",
+    "title": "Problemas",
     "search": "Buscar problemas",
     "searchHint": "Pressione / para buscar",
     "clear": "Limpar filtros",
@@ -1102,6 +1105,11 @@
       "accepted": "Sua solução aceita em {{language}} (somente leitura)",
       "close": "Fechar",
       "none": "Nenhuma solução aceita em {{language}}."
+    },
+    "hub": {
+      "title": "Prática",
+      "lead": "Mantenha o que você aprendeu e acostume-se ao relógio.",
+      "open": "Abrir"
     }
   },
   "debug": {
@@ -3493,7 +3501,7 @@
     },
     "group": {
       "general": "Em qualquer lugar",
-      "library": "Biblioteca",
+      "library": "Problemas",
       "workspace": "Área de trabalho",
       "editor": "Editor",
       "debugger": "Depurador",

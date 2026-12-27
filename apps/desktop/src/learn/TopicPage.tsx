@@ -330,7 +330,7 @@ function TopicView({
 
   const tabs = (
     <Tabs value={tab} onValueChange={setTab} className="flex h-full min-h-0 flex-col gap-0">
-      <TabsList variant="line" aria-label={t("learn.tabs.label")} className="w-full justify-start border-b px-3">
+      <TabsList aria-label={t("learn.tabs.label")} className="w-full justify-start border-b px-3">
         {lesson && <TabsTrigger value="lesson">{t("learn.tabs.lesson")}</TabsTrigger>}
         <TabsTrigger value="theory">{t("learn.tabs.theory")}</TabsTrigger>
         <TabsTrigger value="code">{t("learn.tabs.code")}</TabsTrigger>

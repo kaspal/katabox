@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, CheckCircle2, FilePlus2, FlaskConical, PackagePlus, Plus, Trash2, X } from "lucide-react";
 import type { DraftIssue, DraftTest, JsonValue, Language, ProblemDraft, Report } from "@/bindings";
-import { Page } from "@/components/Page";
+import { Page } from "@/components/parts";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { usePatternLabel } from "@/components/Semantic";
 import { VerdictBadge } from "@/components/Verdict";

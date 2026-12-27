@@ -14,6 +14,7 @@ import { Home } from "@/pages/Home";
 import { Library } from "@/pages/Library";
 import { Interview } from "@/pages/Interview";
 import { Kata } from "@/pages/Kata";
+import { Practice } from "@/pages/Practice";
 import { Progress } from "@/pages/Progress";
 import { Settings } from "@/pages/Settings";
 import {
@@ -147,6 +148,12 @@ const helpRoute = createRoute({
   }),
   component: lazyRouteComponent(() => import("@/pages/Help"), "Help"),
 });
+/** The hub of Kata, Interview, Classroom and the focus timer (ADR 0052). */
+const practiceRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/practice",
+  component: Practice,
+});
 const kataRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/kata",
@@ -194,6 +201,7 @@ const routeTree = rootRoute.addChildren([
   learnRoute,
   readingSetRoute,
   learnTopicRoute,
+  practiceRoute,
   kataRoute,
   helpRoute,
   interviewRoute,

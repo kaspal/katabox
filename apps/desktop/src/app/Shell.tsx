@@ -1,25 +1,19 @@
 import { useEffect, useState } from "react";
-import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { Outlet, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Command as CommandIcon, Keyboard } from "lucide-react";
-import { Logo } from "@/components/Logo";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { CommandPalette } from "@/app/CommandPalette";
 import { ShortcutsDialog } from "@/app/ShortcutsDialog";
 import { WhatsNewDialog, useWhatsNew } from "@/app/WhatsNew";
 import { useAppReady } from "@/app/appReady";
 import { useKataboxLinks } from "@/app/links";
-import { onOpenShortcuts, openShortcuts } from "@/app/shortcuts";
+import { SideMenu } from "@/app/SideMenu";
+import { onOpenPalette, onOpenShortcuts, openPalette } from "@/app/shortcuts";
 import { SearchEverything, onOpenSearchEverything } from "@/app/SearchEverything";
-import { DEV_NAV, NAV } from "@/app/nav";
 import { useFocusMode } from "@/lib/focus";
 import { useAppInfo, useLanguages } from "@/lib/queries";
 import { Welcome } from "@/onboarding/Welcome";
 import { useOnboardingDone } from "@/onboarding/state";
-import { InterviewTimer } from "@/practice/interview";
-import { FocusTimer } from "@/practice/focus";
+import { FocusNotice } from "@/practice/focus";
 
 /**
  * The welcome flow (features-content M2; it starts with ADR 0015's language install):
@@ -46,7 +40,7 @@ function useFirstRun() {
   return { show: show === true, hide: () => setShow(false), onboarding };
 }
 
-/** Left navigation rail, top bar (DEV DATA badge, shortcuts, palette) and the page. */
+/** The side menu and the page. The window itself never scrolls: `main` does. */
 export function Shell() {
   const { t } = useTranslation();
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -61,7 +55,7 @@ export function Shell() {
   const firstRun = useFirstRun();
   const whatsNew = useWhatsNew(info.data?.app_version, firstRun.onboarding, firstRun.show);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  // Settings and the dev screens stay reachable from the rail.
+  // Settings and the dev screens stay reachable from the menu.
   const gated = firstRun.show && !pathname.startsWith("/settings") && !pathname.startsWith("/dev");
 
   useEffect(() => {
@@ -79,10 +73,12 @@ export function Shell() {
     };
     window.addEventListener("keydown", onKey);
     const off = onOpenShortcuts(() => setShortcutsOpen(true));
+    const offPalette = onOpenPalette(() => setPaletteOpen(true));
     const offSearch = onOpenSearchEverything(() => setSearchOpen(true));
     return () => {
       window.removeEventListener("keydown", onKey);
       off();
+      offPalette();
       offSearch();
     };
   }, []);
@@ -90,7 +86,7 @@ export function Shell() {
   return (
     <div
       className={
-        focus ? "grid h-full grid-cols-[1fr] grid-rows-[1fr]" : "grid h-full grid-cols-[56px_1fr] grid-rows-[44px_1fr]"
+        focus ? "grid h-full grid-cols-[minmax(0,1fr)] overflow-hidden" : "grid h-full grid-cols-[auto_minmax(0,1fr)] overflow-hidden"
       }
       data-focus={focus || undefined}
     >
@@ -106,81 +102,9 @@ export function Shell() {
       >
         {t("app.skipToContent")}
       </a>
-      <nav
-        hidden={focus}
-        aria-label={t("nav.label")}
-        className="row-span-2 flex flex-col items-center gap-1 border-r bg-rail py-2"
-      >
-        <span className="mb-2 flex size-10 items-center justify-center" aria-hidden>
-          <Logo className="size-8" />
-        </span>
-        {[...NAV, ...DEV_NAV].map((item) => (
-          <Tooltip key={item.to}>
-            <TooltipTrigger asChild>
-              <Link
-                to={item.to}
-                aria-label={t(item.labelKey)}
-                data-tour={item.to === "/learn" ? "learn" : undefined}
-                activeOptions={{ exact: item.to === "/" }}
-                className="flex size-10 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-[inset_0_0_0_1.5px_var(--border)]"
-              >
-                <item.icon aria-hidden className="size-5" />
-              </Link>
-            </TooltipTrigger>
-            <TooltipContent side="right">{t(item.labelKey)}</TooltipContent>
-          </Tooltip>
-        ))}
-      </nav>
+      <SideMenu hidden={focus} onSearch={openPalette} />
 
-      <header hidden={focus} className="flex items-center justify-between gap-3 border-b bg-card px-4">
-        <span className="font-mono font-extrabold">{t("app.name")}</span>
-        <div className="flex items-center gap-3">
-          <InterviewTimer />
-          <FocusTimer />
-          {info.data?.dev_data && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge
-                  tabIndex={0}
-                  className="bg-dev-badge font-mono text-dev-badge-foreground"
-                  data-testid="dev-data-badge"
-                >
-                  {t("app.devData")}
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>{t("app.devDataHint")}</TooltipContent>
-            </Tooltip>
-          )}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8 text-muted-foreground"
-                aria-label={t("shortcuts.open")}
-                aria-keyshortcuts="F1"
-                onClick={openShortcuts}
-                data-testid="shortcuts-button"
-              >
-                <Keyboard aria-hidden className="size-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{t("shortcuts.open")} (F1)</TooltipContent>
-          </Tooltip>
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-2 text-muted-foreground"
-            onClick={() => setPaletteOpen(true)}
-          >
-            <CommandIcon aria-hidden className="size-3.5" />
-            {t("palette.open")}
-            <kbd className="rounded border bg-muted px-1.5 font-mono text-xs">Ctrl K</kbd>
-          </Button>
-        </div>
-      </header>
-
-      <main id="main" tabIndex={-1} className="min-h-0 overflow-auto outline-none">
+      <main id="main" tabIndex={-1} className="relative h-full min-h-0 min-w-0 overflow-auto outline-none">
         {gated ? (
           <Welcome onClose={firstRun.hide} />
         ) : (
@@ -188,6 +112,7 @@ export function Shell() {
         )}
       </main>
 
+      <FocusNotice />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <SearchEverything open={searchOpen} onOpenChange={setSearchOpen} />
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />

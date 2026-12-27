@@ -5,7 +5,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, CheckCircle2, CircleDashed, Dumbbell, Square } from "lucide-react";
 import type { KataKind, KataView } from "@/bindings";
-import { Page } from "@/components/Page";
+import { Page } from "@/components/parts";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { DifficultyLabel, usePatternLabel } from "@/components/Semantic";
 import { Button } from "@/components/ui/button";

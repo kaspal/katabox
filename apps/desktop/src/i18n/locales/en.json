@@ -8,18 +8,20 @@
   "nav": {
     "label": "Main navigation",
     "home": "Home",
-    "library": "Library",
     "learn": "Learn",
     "workspace": "Workspace",
     "progress": "Progress",
     "settings": "Settings",
-    "smoke": "Smoke screen (dev)",
+    "smoke": "Smoke (dev)",
     "interview": "Interview",
     "kata": "Kata",
-    "classroom": "Classroom"
+    "classroom": "Classroom",
+    "problems": "Problems",
+    "practice": "Practice",
+    "search": "Search"
   },
   "palette": {
-    "open": "Command palette",
+    "open": "Search",
     "placeholder": "Type a command or search a problem…",
     "empty": "No results.",
     "pages": "Go to",
@@ -213,10 +215,11 @@
   "common": {
     "loading": "Loading…",
     "retry": "Try again",
-    "details": "Details"
+    "details": "Details",
+    "close": "Close"
   },
   "library": {
-    "title": "Problem library",
+    "title": "Problems",
     "search": "Search problems",
     "searchHint": "Press / to search",
     "clear": "Clear filters",
@@ -1102,6 +1105,11 @@
       "accepted": "Your accepted {{language}} solution (read-only)",
       "close": "Close",
       "none": "No accepted solution in {{language}}."
+    },
+    "hub": {
+      "title": "Practice",
+      "lead": "Keep what you learned, and get used to the clock.",
+      "open": "Open"
     }
   },
   "debug": {
@@ -3493,7 +3501,7 @@
     },
     "group": {
       "general": "Anywhere",
-      "library": "Library",
+      "library": "Problems",
       "workspace": "Workspace",
       "editor": "Editor",
       "debugger": "Debugger",

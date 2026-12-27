@@ -1,5 +1,6 @@
 // The keyboard-shortcuts dialog (release 1.0.0-beta.1): the Shell owns it; F1, the
-// command palette, the top bar and Settings → About open it through this event.
+// Search window, Help and Settings → About open it through this event. The Search window
+// (Ctrl K) opens the same way, from the side menu and the search boxes on the pages.
 const EVENT = "katabox:shortcuts";
 
 export function openShortcuts() {
@@ -9,6 +10,17 @@ export function openShortcuts() {
 export function onOpenShortcuts(handler: () => void): () => void {
   window.addEventListener(EVENT, handler);
   return () => window.removeEventListener(EVENT, handler);
+}
+
+const PALETTE = "katabox:palette";
+
+export function openPalette() {
+  window.dispatchEvent(new Event(PALETTE));
+}
+
+export function onOpenPalette(handler: () => void): () => void {
+  window.addEventListener(PALETTE, handler);
+  return () => window.removeEventListener(PALETTE, handler);
 }
 
 /** A key name that is a word is translated (`shortcuts.key.<name>`); others show as is. */

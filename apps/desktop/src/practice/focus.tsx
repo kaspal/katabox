@@ -1,5 +1,5 @@
 // Focus sessions (expansion M10, ADR 0037): work and break periods on the wall clock, a
-// chip in the top bar, an in-app notice when the phase changes (no OS notifications),
+// timer in the side menu, an in-app notice when the phase changes (no OS notifications),
 // and the finished sessions with what happened in them on Progress → Overview.
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { formatClock } from "@/lib/modes";
 import { useSetting } from "@/lib/settings";
+import { cn } from "@/lib/utils";
 import { useRemaining } from "@/practice/interview";
 
 const keys = { current: ["focus_current"] as const, sessions: ["focus_sessions"] as const };
@@ -55,63 +56,83 @@ export function phaseOf(c: FocusCurrent, now: number): { phase: "work" | "break"
     : { phase: "break", endsAt: base + cycle, cycle: k + 1 };
 }
 
-/** The top bar chip: phase and time left; Stop; a notice when the phase changes. */
-export function FocusTimer() {
-  const { t } = useTranslation();
+/** The running session: its phase, where its cycle is, and the seconds left. */
+function useFocusPhase() {
   const current = useFocusCurrent();
-  const { stop } = useFocusActions();
   const c = current.data ?? null;
   const p = c ? phaseOf(c, Date.now()) : null;
   const remaining = useRemaining(p?.endsAt ?? null);
-  const [notice, setNotice] = useState<string | null>(null);
+  return p && remaining !== null ? { ...p, remaining } : null;
+}
+
+/** The phase and time left, with Stop: at the bottom of the side menu, and in the solve
+ * page's header in focus mode, which hides the menu. */
+export function FocusTimer({ place }: { place: "menu" | "header" }) {
+  const { t } = useTranslation();
+  const p = useFocusPhase();
+  const { stop } = useFocusActions();
+  if (!p) return null;
+  const Icon = p.phase === "work" ? Timer : Coffee;
+  const time = formatClock(p.remaining);
+  const menu = place === "menu";
+  return (
+    <div
+      className={cn(
+        "flex flex-none items-center rounded-lg border border-card-line bg-accent text-sm",
+        menu ? "w-20 flex-col gap-0.5 pt-2 pb-1 narrow:w-14 low:pt-1 low:pb-0" : "h-10 gap-2 pr-1 pl-3",
+      )}
+      data-testid="focus-timer"
+      data-phase={p.phase}
+    >
+      <Icon aria-hidden className={cn("size-4", menu && "low:hidden")} />
+      <span className="font-mono font-bold tabular-nums narrow:text-xs" aria-label={t(`focus.chip.${p.phase}`, { time })}>
+        {time}
+      </span>
+      <span className={cn("max-w-full text-center text-xs leading-tight text-muted-foreground", menu && "narrow:hidden low:hidden")}>
+        {t(`focus.phase.${p.phase}`)}
+      </span>
+      <Button
+        size="icon-xs"
+        variant="ghost"
+        className={menu ? "w-full" : undefined}
+        onClick={() => stop.mutate()}
+        aria-label={t("focus.stop")}
+        title={t("focus.stop")}
+        data-testid="focus-stop"
+      >
+        <Square aria-hidden />
+      </Button>
+    </div>
+  );
+}
+
+/** Says when work turns into a break and back; on every page, also in focus mode. */
+export function FocusNotice() {
+  const { t } = useTranslation();
+  const p = useFocusPhase();
+  const [notice, setNotice] = useState<{ text: string; phase: "work" | "break" } | null>(null);
   const last = useRef<string | null>(null);
   const key = p ? `${p.phase}:${p.cycle}` : null;
   useEffect(() => {
     if (key && last.current && last.current !== key && p) {
-      setNotice(t(p.phase === "work" ? "focus.toWork" : "focus.toBreak"));
+      setNotice({ text: t(p.phase === "work" ? "focus.toWork" : "focus.toBreak"), phase: p.phase });
       const id = window.setTimeout(() => setNotice(null), 8000);
       last.current = key;
       return () => window.clearTimeout(id);
     }
     last.current = key;
   }, [key]);
-  if (!c || !p || remaining === null) return null;
-  const Icon = p.phase === "work" ? Timer : Coffee;
-  const time = formatClock(remaining);
+  if (!notice) return null;
+  const Icon = notice.phase === "work" ? Timer : Coffee;
   return (
-    <>
-      <span
-        className="inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-sm"
-        data-testid="focus-timer"
-        data-phase={p.phase}
-      >
-        <Icon aria-hidden className="size-4" />
-        <span className="font-mono tabular-nums" aria-label={t(`focus.chip.${p.phase}`, { time })}>
-          {time}
-        </span>
-        <span className="text-xs text-muted-foreground">{t(`focus.phase.${p.phase}`)}</span>
-        <Button
-          size="icon"
-          variant="ghost"
-          className="size-6"
-          onClick={() => stop.mutate()}
-          aria-label={t("focus.stop")}
-          data-testid="focus-stop"
-        >
-          <Square aria-hidden className="size-3.5" />
-        </Button>
-      </span>
-      {notice && (
-        <div
-          role="status"
-          data-testid="focus-notice"
-          className="fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm shadow-lg"
-        >
-          <Icon aria-hidden className="size-4" />
-          {notice}
-        </div>
-      )}
-    </>
+    <div
+      role="status"
+      data-testid="focus-notice"
+      className="fixed right-5 bottom-5 z-50 flex items-center gap-2.5 rounded-xl border bg-popover px-5 py-4 text-sm font-semibold shadow-card"
+    >
+      <Icon aria-hidden className="size-4" />
+      {notice.text}
+    </div>
   );
 }
 

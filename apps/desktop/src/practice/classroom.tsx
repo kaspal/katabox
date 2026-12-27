@@ -19,7 +19,7 @@ import {
   Upload,
 } from "lucide-react";
 import type { AssignmentState, AssignmentView, ClassAssignment, ClassImport } from "@/bindings";
-import { Page } from "@/components/Page";
+import { Page } from "@/components/parts";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { VerdictBadge } from "@/components/Verdict";
 import { Button } from "@/components/ui/button";
