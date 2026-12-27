@@ -1,6 +1,6 @@
 # Problemas conocidos
 
-Problemas y límites conocidos de KataBox 1.0.0-beta.4. Cada punto explica qué pasa y, cuando
+Problemas y límites conocidos de KataBox 1.0.0. Cada punto explica qué pasa y, cuando
 existe, qué se puede hacer.
 
 [English](known-issues.md)
@@ -10,7 +10,7 @@ existe, qué se puede hacer.
 ### Windows SmartScreen muestra una advertencia sobre el instalador
 **Qué pasa:** los instaladores todavía no tienen firma de código, así que la primera vez que
 ejecutas uno, Windows puede mostrar "Windows protegió tu PC" con "Editor desconocido". La firma
-está prevista para una beta posterior.
+está prevista para una versión posterior.
 **Solución:** haz clic en **Más información** y luego en **Ejecutar de todas formas**. Si
 quieres confirmar que el archivo es el original, compáralo con las sumas SHA-256 de la página
 de la versión (PowerShell: `Get-FileHash <archivo>`).
@@ -21,8 +21,8 @@ de la versión (PowerShell: `Get-FileHash <archivo>`).
 versión actual. Tu progreso, tus borradores y tu configuración se conservan.
 
 ### Solo para Windows
-**Qué pasa:** las compilaciones para Linux todavía no se publican. El sandbox de Linux existe y
-está probado, pero los paquetes no; el soporte para Linux está previsto.
+**Qué pasa:** las compilaciones para Linux todavía no se publican. El sandbox de Linux existe,
+pero la interfaz nueva y los paquetes no se han probado en Linux; el soporte para Linux está previsto.
 **Solución:** ninguna por ahora.
 
 ### El primer uso de un lenguaje requiere una descarga
@@ -110,7 +110,7 @@ el resultado de "Buscar una entrada más pequeña que falle".
 ### El perfilador de complejidad da una estimación
 **Qué pasa:** el perfilador siempre dice "Estimada". Mide tu código con varios tamaños de
 entrada en tu equipo y ajusta una curva, así que una medición con ruido puede dar una clase
-equivocada, por ejemplo O(n log n) para una solución O(n). 95 de los 209 problemas tienen
+equivocada, por ejemplo O(n log n) para una solución O(n). 95 de los 233 problemas tienen
 perfil.
 **Solución:** tómalo como una pista, no como un veredicto. Compara tu línea con la de la
 referencia en el mismo gráfico.
@@ -152,12 +152,17 @@ el tema del viajante con máscara de bits hasta 5 ciudades, y una animación tie
 ejemplos en PHP ni en Rust.
 **Solución:** ninguna.
 
-### Vistas Iso solo en algunos temas
-**Qué pasa:** el selector 2D / Iso aparece en 58 de los 118 temas: ordenación, búsquedas en arreglos,
-Torres de Hanói, árboles, montículos, grafos, listas enlazadas, cuadrículas y tableros, y recursión.
-Los temas dibujados como tablas, matrices o tablas hash (programación dinámica, cadenas, caché LRU,
-Floyd–Warshall…) se muestran solo en 2D, aunque Ajustes → Apariencia → Visualizaciones esté en Iso.
-**Solución:** ninguna; más temas tendrán vista Iso más adelante.
+### La mayoría de las preguntas de los cuestionarios no tienen dibujo
+**Qué pasa:** una pregunta muestra la escena del tema solo cuando trata de un momento concreto de la
+animación (13 de las 349 preguntas). Las demás son solo texto.
+**Solución:** reproduce la animación en la pestaña Lección mientras respondes; está previsto añadir
+dibujos a más preguntas.
+
+### Nueve temas no tienen vista Iso
+**Qué pasa:** 109 de los 118 temas se pueden ver en Iso o en 2D. Los algoritmos de join, GROUP BY, las
+funciones de ventana, las CTE recursivas, los subconjuntos, las permutaciones, la suma de combinaciones,
+la envolvente convexa y la intersección de segmentos se dibujan solo desde arriba.
+**Solución:** ninguna; esos dibujos se leen mejor desde arriba.
 
 ### Lado a lado muestra los primeros 30 pasos
 **Qué pasa:** Visualizar › Lado a lado recorre como mucho 30 líneas de cada solución (cada paso es

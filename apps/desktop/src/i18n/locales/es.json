@@ -3743,13 +3743,12 @@
     "title": "Novedades de KataBox {{version}}",
     "intro": "KataBox se actualizó. Tu progreso, tus borradores y tus ajustes siguen aquí.",
     "items": {
-      "tutor": "Un tutor de IA opcional (apagado hasta que lo configures en Ajustes › Tutor con IA): Dame un empujón, ¿Por qué falla?, Explica mi código, Revisa mi solución y Preguntar sobre la solución, con Anthropic o un modelo en tu propio equipo.",
-      "spoilers": "Solo envía una solicitud cuando pulsas un botón, muestra cada una completa antes de enviarla, nunca envía las pruebas ocultas y retiene las respuestas que revelarían una solución («Mostrar de todos modos» marca el problema Con ayuda).",
-      "interviewer": "Las entrevistas simuladas pueden tener un entrevistador de IA: cinco fases cronometradas por problema, una pregunta cada vez y una valoración con una rúbrica de 1 a 5. La clásica sigue siendo la predeterminada.",
-      "sideBySide": "Lado a lado: tras una ejecución que falla, recorre tu código y la referencia en esa prueba con un solo control (pestaña Visualizar).",
-      "reference": "Mira la referencia en un ejemplo antes de ejecutar, y usa Comparar para encontrar el primer punto en que tu código y la referencia difieren.",
-      "iso": "Vistas Iso en 58 temas: árboles, grafos, montículos, listas enlazadas, cuadrículas y tableros, y la recursión como una torre de marcos.",
-      "links": "Los enlaces katabox:// de KataBox Arch abren la lección o el problema, aunque KataBox ya esté abierto."
+      "interface": "Una interfaz nueva: un menú lateral con palabras, una página para Aprender, Problemas, Práctica y Progreso, y tres disposiciones para resolver.",
+      "pictures": "Los problemas muestran su primer ejemplo como un dibujo. Cuando una prueba falla, un dibujo compara lo esperado con lo que dio tu código.",
+      "map": "Progreso se abre con tu mapa: cada tema de Aprender es un lugar, y un clic te lleva a él.",
+      "lessons": "Lecciones guiadas para los 118 temas: una idea cada vez, con una pregunta por el camino. Se guarda por dónde vas.",
+      "graphics": "Gráficos nuevos en Aprender: piezas sólidas que se deslizan de un paso al siguiente, en Iso desde una esquina o en 2D desde arriba.",
+      "visualize": "Visualizar junto a tu código: pulsa «Ver qué hizo tu código» o elige la disposición Código y dibujo."
     },
     "more": "La lista completa está en CHANGELOG.md (Ajustes → Acerca de).",
     "close": "Entendido"

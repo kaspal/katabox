@@ -3743,13 +3743,12 @@
     "title": "Novidades do KataBox {{version}}",
     "intro": "O KataBox foi atualizado. Seu progresso, seus rascunhos e suas configurações continuam aqui.",
     "items": {
-      "tutor": "Um tutor de IA opcional (desligado até você configurá-lo em Ajustes › Tutor com IA): Me dê um empurrão, Por que está falhando?, Explique meu código, Revise minha solução e Perguntar sobre a solução explicada, com a Anthropic ou um modelo no seu próprio computador.",
-      "spoilers": "Ele só envia uma solicitação quando você aperta um botão, mostra cada uma completa antes de enviar, nunca envia os testes ocultos e retém respostas que entregariam a solução (“Mostrar mesmo assim” marca o problema Com ajuda).",
-      "interviewer": "As entrevistas simuladas podem ter um entrevistador de IA: cinco fases cronometradas por problema, uma pergunta por vez e uma avaliação com uma rubrica de 1 a 5. A clássica continua sendo o padrão.",
-      "sideBySide": "Lado a lado: depois de uma execução que falha, percorra seu código e a referência nesse teste com um só controle (aba Visualizar).",
-      "reference": "Veja a referência em um exemplo antes de executar, e use Comparar para achar o primeiro ponto em que seu código e a referência diferem.",
-      "iso": "Visões Iso em 58 tópicos: árvores, grafos, heaps, listas ligadas, grades e tabuleiros, e a recursão como uma torre de quadros.",
-      "links": "Os links katabox:// do KataBox Arch abrem a lição ou o problema, mesmo com o KataBox já aberto."
+      "interface": "Uma interface nova: um menu lateral com palavras, uma página para Aprender, Problemas, Prática e Progresso, e três layouts para resolver.",
+      "pictures": "Os problemas mostram o primeiro exemplo como um desenho. Quando um teste falha, um desenho compara o esperado com o que seu código deu.",
+      "map": "Progresso abre com o seu mapa: cada tópico de Aprender é um lugar, e um clique leva você até ele.",
+      "lessons": "Lições guiadas para os 118 tópicos: uma ideia por vez, com uma pergunta no caminho. O ponto onde você parou fica guardado.",
+      "graphics": "Gráficos novos em Aprender: peças sólidas que deslizam de um passo ao outro, em Iso a partir de um canto ou em 2D vistas de cima.",
+      "visualize": "Visualizar ao lado do seu código: aperte “Ver o que seu código fez” ou escolha o layout Código e desenho."
     },
     "more": "A lista completa está em CHANGELOG.md (Ajustes → Sobre).",
     "close": "Entendi"

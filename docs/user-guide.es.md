@@ -8,8 +8,9 @@ descarga son los entornos de ejecución de los lenguajes que elijas instalar, y 
 [tutor con IA](#tutor-con-ia) opcional solo se conecta cuando le preguntas algo.
 
 Qué incluye:
-- **209 problemas:** 150 de función, 35 de programa (stdin/stdout) y 24 SQL; 68 fáciles,
-  90 de dificultad media y 51 difíciles, agrupados en 27 patrones.
+- **233 problemas:** 174 de función, 35 de programa (stdin/stdout) y 24 SQL; 76 fáciles,
+  101 de dificultad media y 56 difíciles, agrupados en 27 patrones, más 40 variantes de
+  seguimiento más difíciles.
 - **Aprender:** 118 temas animados en 14 materias, más 3 rutas de aprendizaje.
 
 Los nombres de los botones son los de la interfaz en español; la guía en inglés usa los

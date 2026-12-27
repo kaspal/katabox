@@ -10,6 +10,7 @@ import { useCanvasTheme } from "../canvas/useCanvasTheme";
 import { useTopicView } from "../canvas/useTopicView";
 import { useReducedMotion } from "../engine/media";
 import { beside } from "./beside";
+import { opening } from "./opening";
 import { useRun } from "./useRun";
 import type { SceneProps } from "./ShowcaseFrame";
 import { useSeen, useVisible } from "./useSeen";
@@ -48,18 +49,20 @@ export default function ShowcaseScene({ box, again, onShow, topic, input, frame,
   const run = useRun(topic, input, seen, true);
   const n = run?.steps.length ?? 0;
   const end = frame !== undefined && frame > 0 ? Math.min(frame, n - 1) : n - 1;
-  const [k, setK] = useState(0);
-  const every = Math.min(MOST_MS, Math.max(LEAST_MS, RUN_MS / (end + 1)));
+  const from = useMemo(() => (run ? opening(run.scene, run.steps, end) : 0), [run, end]);
+  /** Steps played since the opening one. */
+  const [k, setK] = useState(0), left = end - from;
+  const every = Math.min(MOST_MS, Math.max(LEAST_MS, RUN_MS / (left + 1)));
   const key = run?.key;
   useEffect(() => setK(0), [key]);
-  const playing = !still && !hold && visible && k < end;
+  const playing = !still && !hold && visible && k < left;
   useEffect(() => {
     if (!playing) return;
     const timer = window.setTimeout(() => setK((x) => x + 1), every);
     return () => window.clearTimeout(timer);
   }, [playing, k, every, key]);
-  const last = useRef(end);
-  last.current = end;
+  const last = useRef(left);
+  last.current = left;
   useEffect(() => {
     if (again > 0) setK((x) => (x >= last.current ? 0 : x));
   }, [again]);
@@ -93,7 +96,7 @@ export default function ShowcaseScene({ box, again, onShow, topic, input, frame,
     const scene = alone ? withoutNames(run.scene) : run.scene, pad = padFor(growth && !alone, side, size.w);
     return growth ? { scene, pad } : beside(scene, run.steps.length, size, pad, side, flat ? "2d" : view);
   }, [run, alone, growth, side, size, flat, view]);
-  const index = still ? end : Math.min(k, end), moves = !!run && playing;
+  const index = still ? end : from + Math.min(k, left), moves = !!run && playing;
   useLayoutEffect(() => onShow(run ? { step: index, playing: moves } : null), [onShow, run, index, moves]);
   return shown && <CanvasScene key={topic} stage={stage} scene={shown.scene} index={Math.max(0, index)} theme={theme} view={flat ? "2d" : view} still={still} label="" pace={lessonPace(every)} pad={shown.pad} keepOut={keepOut} />;
 }

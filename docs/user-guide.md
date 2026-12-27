@@ -7,8 +7,8 @@ Nothing is sent anywhere: the only downloads are the language runtimes you choos
 install, and the optional [AI tutor](#ai-tutor) connects only when you ask it something.
 
 What is inside:
-- **209 problems:** 150 function, 35 program (stdin/stdout) and 24 SQL; 68 easy,
-  90 medium and 51 hard, grouped into 27 patterns.
+- **233 problems:** 174 function, 35 program (stdin/stdout) and 24 SQL; 76 easy,
+  101 medium and 56 hard, grouped into 27 patterns, plus 40 harder follow-up variants.
 - **Learn:** 118 animated topics in 14 subjects, plus 3 learning paths.
 
 Button names below are the English labels; the Spanish guide uses the Spanish ones.

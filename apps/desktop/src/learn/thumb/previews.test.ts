@@ -4,6 +4,7 @@ import { caseInputs } from "../engine/cases";
 import { sceneFor } from "../poses";
 import { LANGS, POSED, defaultInput, sceneIn } from "../poses/testing";
 import { beside } from "./beside";
+import { opening } from "./opening";
 import { bare, padFor, withoutNames } from "./ShowcaseScene";
 
 /** The previews of All topics, of the chooser and of the lesson's list, as measured. */
@@ -47,3 +48,19 @@ test("a large picture is whole and no label lies on the words beside it", () => 
   // Leaving a label out is the exception.
   expect(left / all).toBeLessThan(0.05);
 }, 60_000);
+
+test("a large picture opens and rests on a step that shows something", () => {
+  const solid = (pose: { pieces: Record<string, { ghost?: boolean }> }) => Object.values(pose.pieces).filter((p) => !p.ghost).length;
+  const bad: string[] = [];
+  for (const def of POSED) {
+    const steps = def.trace(caseInputs(def)[0]!.input), scene = sceneIn("en", def, steps), end = steps.length - 1;
+    const from = opening(scene, steps, end), first = solid(scene.pose(from)), last = solid(scene.pose(end));
+    if (!last || first * 3 < last) bad.push(`${def.id}: opens on step ${from} with ${first} of ${last}`);
+    // A saved place before that is still where the picture ends.
+    if (opening(scene, steps, 1) > 1) bad.push(`${def.id}: opens after a saved first step`);
+  }
+  expect(bad).toEqual([]);
+  // The first picture a new user sees: all six shapes stand from the start.
+  const growth = POSED.find((d) => d.id === "big-o-growth")!, steps = growth.trace(caseInputs(growth)[0]!.input);
+  expect(steps[opening(sceneIn("en", growth, steps), steps, steps.length - 1)]!.chart!.shown).toBe(6);
+});

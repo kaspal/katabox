@@ -6,24 +6,42 @@ All notable changes to KataBox are recorded in this file. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-27
+
+The first full release. A new interface, guided lessons and new graphics in Learn, and a
+security update.
+
 ### Added
 - **Guided lessons in Learn:** all 118 topics have a short lesson, in English and Spanish. The new Lesson
   tab explains one idea at a time while the animation plays just that part, and asks a question on the
   way. It remembers your place, and your progress travels with an export.
-- **Visualize, wide view:** the code on the left and the drawings on the right, over the whole
-  workspace. Use the button in Visualize or Ctrl+Shift+E while debugging.
+- **Practice, a page of its own:** the daily kata, mock interviews, problems getting rusty, reviews, the
+  focus timer, study plans and the classroom, each with its state.
+- **Your map in Progress:** every Learn topic is a building in one of 14 places. It shows what you
+  watched, what you solved and what is getting rusty; "Watch it grow" replays it.
+- **Examples as pictures:** Problems has a preview beside the list, with the first example drawn where
+  it can be.
+- **A failed test as a picture:** what was expected over what your code gave, with the differences
+  marked.
+- **Three layouts for solving:** Text and code, Code and picture, Only code. Changing the layout never
+  stops a run or a debug session. In Code and picture, Visualize has room beside your code; Ctrl+Shift+E
+  opens it while debugging.
+- **All topics in Learn:** one list with search and filters (not watched, getting rusty, with problems)
+  and a moving preview.
 - **Zoom in Learn:** look closer with Ctrl and the mouse wheel, the keys + - 0, or by dragging.
 
 ### Changed
+- **New interface (ADR 0052):** a side menu with words, flat controls and larger text on every page, in
+  all five themes. Old addresses and links still work.
+- **Home:** one large picture leads to your next topic, and Today has one Start button.
 - **New graphics in Learn:** all 118 topics are drawn as solid pieces that glide from step to step.
-  Turn any scene between Iso, from a corner, and 2D, from above; a few topics are drawn from above
+  Turn a scene between Iso, from a corner, and 2D, from above; nine topics are drawn from above
   only. A Colours button says what each colour means.
 - **New graphics in Visualize:** your own arrays, grids, lists, trees, heaps and graphs are drawn the
   same way, in Iso or 2D.
-- **Quiz:** every question has its scene beside it, and the right answer plays the next step.
+- **Quiz:** a question about one moment of the animation shows its scene, and the right answer plays
+  the next step.
 - **Compare:** both runs share one player and one view. Sorts are always shown as bars there.
-- **Small pictures:** Home, the Library's quick look, the Learn subjects and the mastery map in
-  Progress use the new graphics too.
 
 ### Fixed
 - **Learn, wrong statements:** corrected in LCS, 3-way quick sort, Dijkstra on a grid, topological
@@ -34,6 +52,13 @@ All notable changes to KataBox are recorded in this file. The format follows
   Manacher, fractional knapsack, Fenwick tree, word break and recursive queries.
 - **Learn, wording:** clearer labels and terms, most of them in Spanish and Portuguese.
 - **Learn, plurals:** steps say "1 day" and "3 days" instead of "3 day(s)", in all three languages.
+
+### Security
+- **A crafted file could close KataBox:** opening a specially made export or problem pack crashed the app
+  (RUSTSEC-2026-0650, in `serde_json`). Such files are now refused. It affects beta.5 and beta.3, and
+  probably earlier ones, so please update.
+- **Updated libraries with published security holes:** `zip`, SQLite, `cookie`, `url`, `time` and
+  `quick-xml`. We found no way to reach those holes through KataBox.
 
 ## [1.0.0-beta.5] - 2026-12-07
 
@@ -380,7 +405,8 @@ The first release. Everything below is new.
   third-party notices.
 - A "What's new" dialog after an upgrade.
 
-[Unreleased]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.5...HEAD
+[Unreleased]: https://github.com/kaspal/katabox/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.5...v1.0.0
 [1.0.0-beta.5]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.3...v1.0.0-beta.5
 [1.0.0-beta.3]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.2...v1.0.0-beta.3
 [1.0.0-beta.2]: https://github.com/kaspal/katabox/compare/v1.0.0-beta.1...v1.0.0-beta.2

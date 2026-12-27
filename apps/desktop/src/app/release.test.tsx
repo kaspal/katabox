@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderApp } from "@/test/renderApp";
 import { setFakeApi, useFakeApi } from "@/test/mockApi";
-import { decideWhatsNew, LAST_VERSION_KEY } from "@/app/WhatsNew";
+import { decideWhatsNew, LAST_VERSION_KEY, WHATS_NEW_ITEMS } from "@/app/WhatsNew";
 import { SHORTCUTS } from "@/app/shortcuts";
 import en from "@/i18n/locales/en.json";
 import es from "@/i18n/locales/es.json";
@@ -17,6 +17,9 @@ describe("decideWhatsNew", () => {
     expect(decideWhatsNew("1.0.0-beta.1", "1.0.0-beta.1", true)).toBe(false);
     expect(decideWhatsNew("0.1.0", "1.0.0-beta.1", true)).toBe(true);
     expect(decideWhatsNew("0.1.0", "1.0.0-beta.1", null)).toBe(true);
+    // The final release, from any beta, once.
+    for (const beta of [1, 2, 3, 5]) expect(decideWhatsNew(`1.0.0-beta.${beta}`, "1.0.0", true)).toBe(true);
+    expect(decideWhatsNew("1.0.0", "1.0.0", true)).toBe(false);
     // Upgrading from a version that recorded none: the finished welcome tells.
     expect(decideWhatsNew(null, "1.0.0-beta.1", true)).toBe(true);
     // A fresh install (or a welcome asked for again): the welcome covers it.
@@ -33,7 +36,7 @@ describe("What's new", () => {
     const { user } = renderApp("/");
     const dialog = await screen.findByTestId("whats-new");
     expect(within(dialog).getByRole("heading", { name: "What's new in KataBox 1.0.0-beta.1" })).toBeInTheDocument();
-    expect(within(dialog).getAllByRole("listitem")).toHaveLength(7);
+    expect(within(dialog).getAllByRole("listitem")).toHaveLength(WHATS_NEW_ITEMS.length);
     await waitFor(() => expect(fake.api.setSetting).toHaveBeenCalledWith(LAST_VERSION_KEY, "1.0.0-beta.1"));
     await user.click(within(dialog).getByRole("button", { name: "Got it" }));
     await waitFor(() => expect(screen.queryByTestId("whats-new")).toBeNull());

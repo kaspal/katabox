@@ -6,48 +6,49 @@
 
 [Read in English](README.md)
 
-> **Estado:** 1.0.0-beta.5, solo para Windows. Las versiones para Linux todavía no están disponibles. [Descárgalo desde la página de Releases](https://github.com/kaspal/katabox/releases).
+> **Estado:** 1.0.0, solo para Windows. Las versiones para Linux todavía no están disponibles. [Descárgalo desde la página de Releases](https://github.com/kaspal/katabox/releases).
 
 ## Funciones
 
 - **273 paquetes de problemas:** 233 problemas originales (174 problemas de función, 24 de ellos de "arregla el error", que empiezan con código con fallos; 35 problemas de programa con entrada y salida estándar; 24 problemas de SQL sobre SQLite) y 40 variantes de seguimiento más difíciles. 76 problemas fáciles, 101 medios y 56 difíciles, en 27 patrones.
 - **Cinco lenguajes:** Python, JavaScript/TypeScript, PHP y Rust para los problemas de función y de programa; SQL para los problemas de SQL.
+- **Tres disposiciones para resolver:** texto y código, código y dibujo, o solo código. Un problema muestra su primer ejemplo como un dibujo cuando se puede, y una prueba fallida compara lo esperado con lo que dio tu código.
 - **Pruebas:** ejemplos públicos, tus propias pruebas y pruebas ocultas que muestran la primera entrada que falla tras un envío fallido. En los problemas de función, un reductor encuentra una entrada más pequeña que sigue fallando.
 - **Editor:** autocompletado y diagnósticos de servidores de lenguaje locales (Python, TypeScript, Rust).
-- **Depurador y visualizador** para Python y TypeScript: avanza paso a paso por un caso de prueba y mira cómo cambian tus arreglos, cuadrículas, listas enlazadas, árboles, mapas y grafos; tras una ejecución que falla, recorre tu código y la solución de referencia lado a lado.
+- **Depurador y visualizador** para Python y TypeScript: avanza paso a paso por un caso de prueba y mira cómo cambian tus arreglos, cuadrículas, listas enlazadas, árboles, mapas y grafos, junto a tu código; tras una ejecución que falla, recorre tu código y la solución de referencia lado a lado.
 - **Complejidad estimada** en 95 problemas: ejecuta tu solución con entradas cada vez más grandes y estima su complejidad temporal.
 - **Ayuda cuando te atascas:** pistas en tres niveles y una explicación para cada problema.
 - **Un tutor con IA opcional:** empujones, "¿por qué falla?", explicaciones de tu código, revisiones y un entrevistador con IA para las entrevistas simuladas, con Anthropic o un modelo en tu propio equipo (Ollama, LM Studio). Está apagado hasta que lo configuras, solo envía una solicitud cuando pulsas un botón, nunca envía las pruebas ocultas y retiene las respuestas que revelarían una solución.
-- **Aprender:** 118 temas en 14 materias, con animaciones paso a paso (58 también en vista isométrica), teoría, código de ejemplo y cuestionarios, además de 3 rutas de aprendizaje y 8 series de ejercicios de "leer el código".
+- **Aprender:** 118 temas en 14 materias, cada uno con una lección guiada, animaciones paso a paso (109 también en vista isométrica), teoría, código de ejemplo y un cuestionario, además de 3 rutas de aprendizaje y 8 series de ejercicios de "leer el código".
 - **Un Inicio que planifica tu sesión:** continúa tu borrador, el problema del día, una kata del día y el siguiente paso de tu ruta, con tiempos estimados; tu semana, tus resueltos y qué ver ahora.
-- **Modos de práctica:** entrevistas simuladas con tiempo, repasos espaciados, problema del día, racha y listas personales; katas contra el reloj, una valoración por patrón, planes de estudio, un diario de errores, sesiones de concentración y una prueba de estrés contra tu propia fuerza bruta.
-- **Progreso:** estadísticas, un mapa de actividad, el avance por dificultad y por tema, y el historial de tus envíos y de las versiones de tu código.
+- **Práctica:** una página para entrevistas simuladas con tiempo, repasos espaciados, problema del día, racha y listas personales; katas contra el reloj, una valoración por patrón, planes de estudio, un diario de errores, sesiones de concentración y una prueba de estrés contra tu propia fuerza bruta.
+- **Progreso:** un mapa de todos los temas de Aprender, estadísticas, un mapa de actividad, el avance por dificultad y por tema, y el historial de tus envíos y de las versiones de tu código.
 - **Paquetes de problemas y modo aula:** importa series `.kbpack` verificadas, crea las tuyas con el editor integrado y reparte tareas.
 - **Enlaces desde KataBox Arch:** los enlaces `katabox://` abren una lección o un problema.
 - **Exportar e importar** tu progreso en un solo archivo, y copias de seguridad automáticas en la carpeta que elijas.
 - **Tres idiomas de interfaz:** inglés, español y portugués (Brasil).
-- **Tres temas:** Papel (claro), Tinta (oscuro) y Cianotipo, más versiones de alto contraste de Papel y Tinta.
+- **Cinco temas:** Papel (claro), Tinta (oscuro) y Cianotipo, y versiones de alto contraste de Papel y Tinta.
 
 ## Capturas de pantalla
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-ink.png">
-  <img alt="Inicio: la sesión de hoy, la semana, las barras de resueltos y la ruta de aprendizaje" src="docs/images/home.png">
+  <img alt="Inicio: el siguiente tema como un dibujo grande, la sesión de hoy y la ruta de aprendizaje" src="docs/images/home.png">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/workspace-ink.png">
-  <img alt="El espacio de trabajo de un problema: el enunciado, el editor y los resultados de las pruebas" src="docs/images/workspace.png">
+  <img alt="Resolver un problema: el enunciado, el editor y los resultados de las pruebas" src="docs/images/workspace.png">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/learn-ink.png">
-  <img alt="Un tema de Aprender con su animación paso a paso" src="docs/images/learn.png">
+  <img alt="Un tema de Aprender: la lección guiada junto a su animación" src="docs/images/learn.png">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/progress-ink.png">
-  <img alt="La página de Progreso" src="docs/images/progress.png">
+  <img alt="Progreso: el mapa de los temas de Aprender" src="docs/images/progress.png">
 </picture>
 
 ## Requisitos del sistema
@@ -69,9 +70,9 @@ Linux todavía no está disponible.
 
 ## Instalación
 
-1. Descarga `KataBox_1.0.0-beta.2_x64-setup.exe` desde la página de [Releases](https://github.com/kaspal/katabox/releases).
+1. Descarga `KataBox_1.0.0_x64-setup.exe` desde la página de [Releases](https://github.com/kaspal/katabox/releases).
 2. Ejecútalo. Se instala solo para tu usuario; no hace falta ser administrador.
-3. Esta beta no está firmada, así que Windows SmartScreen puede mostrar "Windows protegió su PC". Haz clic en **Más información** y luego en **Ejecutar de todas formas**.
+3. El instalador todavía no está firmado, así que Windows SmartScreen puede mostrar "Windows protegió su PC". Haz clic en **Más información** y luego en **Ejecutar de todas formas**.
 4. Al iniciarse por primera vez, KataBox pregunta qué lenguajes instalar y los descarga. Después funciona sin conexión.
 
 También hay un instalador `.msi` para equipos administrados (se instala para todo el equipo).

@@ -1,6 +1,6 @@
 # Known issues
 
-Known issues and limits in KataBox 1.0.0-beta.4. Each item says what happens and, where
+Known issues and limits in KataBox 1.0.0. Each item says what happens and, where
 there is one, what to do about it.
 
 [Español](known-issues.es.md)
@@ -10,7 +10,7 @@ there is one, what to do about it.
 ### Windows SmartScreen warns about the installer
 **What happens:** the installers are not code-signed yet, so the first time you run one,
 Windows may show "Windows protected your PC" with "Unknown publisher". Signing is planned
-for a later beta.
+for a later release.
 **Workaround:** click **More info**, then **Run anyway**. Check the file against the
 SHA-256 checksums on the release page if you want to be sure it is the original
 (PowerShell: `Get-FileHash <file>`).
@@ -21,8 +21,8 @@ SHA-256 checksums on the release page if you want to be sure it is the original
 current version. Your progress, drafts and settings are kept.
 
 ### Windows only
-**What happens:** Linux builds are not released yet. The Linux sandbox exists and is
-tested, but the packages are not; Linux support is planned.
+**What happens:** Linux builds are not released yet. The Linux sandbox exists, but the new
+interface and the packages have not been tried on Linux; Linux support is planned.
 **Workaround:** none for now.
 
 ### First use of a language needs a download
@@ -107,7 +107,7 @@ large input the trace is truncated, and each step near the end can take a few se
 ### The complexity profiler is an estimate
 **What happens:** the profiler always says "Estimated". It times your code at a few input
 sizes on your machine and fits a curve, so a noisy run can produce the wrong class, for
-example O(n log n) for an O(n) solution. 95 of the 209 problems have a profile.
+example O(n log n) for an O(n) solution. 95 of the 233 problems have a profile.
 **Workaround:** read it as a hint, not a verdict. Compare your line with the reference's
 line on the same chart.
 
@@ -147,12 +147,17 @@ shows an error instead of running.
 are no PHP or Rust samples.
 **Workaround:** none.
 
-### Iso views for some topics only
-**What happens:** the 2D / Iso switch appears on 58 of the 118 topics: sorting, array searches,
-Towers of Hanoi, trees, heaps, graphs, linked lists, grids and boards, and recursion. Topics drawn as
-tables, matrices or hash tables (dynamic programming, strings, LRU cache, Floyd–Warshall…) show 2D
-only, even with Settings → Appearance → Visualizations set to Iso.
-**Workaround:** none; more topics get an Iso view later.
+### Most quiz questions have no picture
+**What happens:** a quiz question shows the topic's scene only when it asks about one moment of the
+animation (13 of the 349 questions). The others are text only.
+**Workaround:** play the animation in the Lesson tab beside your answer; pictures for more questions are
+planned.
+
+### Nine topics have no Iso view
+**What happens:** 109 of the 118 topics can be seen in Iso or 2D. Join algorithms, group by, window
+functions, recursive CTEs, subsets, permutations, combination sum, convex hull and segment intersection
+are drawn from above only.
+**Workaround:** none; these drawings read better from above.
 
 ### Side by side shows the first 30 steps
 **What happens:** Visualize › Side by side steps through at most 30 lines of each solution (every
