@@ -44,7 +44,6 @@ security update.
 - **Compare:** both runs share one player and one view. Sorts are always shown as bars there.
 
 ### Fixed
-- **Large brackets in formulas** use their own font again; the app's security rules had blocked it.
 - **Learn, wrong statements:** corrected in LCS, 3-way quick sort, Dijkstra on a grid, topological
   sort, convex hull, union-find, two pointers, doubly linked list, open addressing, bucket sort,
   Aho-Corasick and maximum flow. Its "Take flow back" example now does take flow back.
