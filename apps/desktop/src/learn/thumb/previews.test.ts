@@ -31,6 +31,8 @@ test("no label of a large picture lies on the words beside it", () => {
     const steps = def.trace(defaultInput(def)), full = sceneIn("en", def, steps);
     for (const [w, h, side] of LARGE) {
       const it = beside(bare(w, h) ? withoutNames(full) : full, steps.length, { w, h }, padFor(false, side), side, "iso"), view = { w, h, pad: it.pad }, s = sceneFor(it.scene, view, []);
+      const before = { w, h, pad: padFor(false, side) }, b = sceneFor(bare(w, h) ? withoutNames(full) : full, before, []), end = steps.length - 1;
+      if (planOf(b.pose(end), b.shot, before, []).cams.iso.whole && !planOf(s.pose(end), s.shot, view, []).cams.iso.whole) bad.push(`${def.id} ${w}: no longer whole`);
       for (let k = 0; k < steps.length; k += Math.ceil(steps.length / 12)) {
         const plan = planOf(s.pose(k), s.shot, view, []);
         all++;

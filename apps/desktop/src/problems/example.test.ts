@@ -58,6 +58,10 @@ describe("what was expected over what came back", () => {
     if (scene) for (const v of ["iso", "2d"] as const) for (const k of [0, 1]) expect(problemsOf(scene.pose(k), scene.shot, view, v, []), `${v} ${k}`).toEqual([]);
     return scene;
   };
+  it("draws in the least room a small window gives", () => {
+    const small = { w: 430, h: 168, pad: VIEW.pad.map((x, k) => (k % 2 ? x : 8)) as Viewport["pad"] };
+    expect(of("int[]", [1, 2, 3, 4, 5], [1, 2, 9, 4, 5], "word", small)).not.toBeNull();
+  });
   const words = (scene: ReturnType<typeof of>) => JSON.stringify(scene!.pose(1));
 
   it("says at the first differing place what should be there", () => {

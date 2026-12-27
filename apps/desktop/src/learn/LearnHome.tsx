@@ -80,7 +80,7 @@ function Hero({ topic, subject, kind, go, input, hold, states }: { topic: LearnT
         <div data-side className="absolute inset-y-0 left-0 flex w-[min(462px,46%)] flex-col items-start justify-end pb-[34px] pl-[38px] low:pb-6 low:pl-6">
           <p className="mb-2 text-[15.5px] font-semibold text-link">{kind}</p>
           <h2 className="text-[clamp(26px,2.6vw,41px)] leading-[1.06] font-[780] tracking-[-0.028em]">{topic.title}</h2>
-          <p className="mt-3 text-[16.5px] leading-normal text-muted-foreground narrow:text-[15px]">{full ? blurbOf(full.theory) : "\u00a0"}</p>
+          <p className="mt-3 line-clamp-6 text-[16.5px] leading-normal text-muted-foreground narrow:line-clamp-4 narrow:text-[15px] low:line-clamp-3">{full ? blurbOf(full.theory) : "\u00a0"}</p>
           <p className="mt-3 mb-5 font-mono text-sm">{facts({ cost: full?.complexity.average, problems: topic.problems.length, minutes: states.get(topic.id)?.minutes }) || "\u00a0"}</p>
           <div className="flex flex-wrap gap-2.5">
             <Button asChild size="lg" className="h-[54px] px-7 text-base narrow:h-11 narrow:px-4">
