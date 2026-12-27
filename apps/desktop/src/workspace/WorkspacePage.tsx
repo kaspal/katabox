@@ -37,6 +37,7 @@ import { DifficultyLabel, FixLabel, ModeLabel, PackLabel } from "@/components/Se
 import { api } from "@/lib/api";
 import { isAppError } from "@/lib/errors";
 import { useFocusMode } from "@/lib/focus";
+import { FocusTimer } from "@/practice/focus";
 import { useReviewActions, useReviewState } from "@/lib/practice";
 import { useInterviewActive, useSolvedLanguages } from "@/lib/modes";
 import { InterviewTimer } from "@/practice/interview";
@@ -555,7 +556,8 @@ export function WorkspacePage() {
         <FixLabel fix={p.fix} />
         <PackLabel pack={p.pack} />
         <div className="ml-auto flex items-center gap-2">
-          {inInterview && <InterviewTimer compact />}
+          {focus && <InterviewTimer place="header" />}
+          {focus && <FocusTimer place="header" />}
           {!inInterview && !inKata && !sqlProblem && (solvedIn.data?.length ?? 0) > 0 && (
             <SolveInMenu
               solved={solvedIn.data ?? []}

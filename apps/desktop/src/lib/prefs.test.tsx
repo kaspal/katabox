@@ -18,7 +18,7 @@ describe("UI language", () => {
     expect(fake().api.setSetting).toHaveBeenCalledWith("ui_lang", "es");
     expect(localStorage.getItem("katabox.ui_lang")).toBe("es");
 
-    await user.click(screen.getByRole("link", { name: "Biblioteca" }));
+    await user.click(screen.getByRole("link", { name: "Problemas" }));
     expect(await screen.findByText("Suma de dos")).toBeInTheDocument();
     expect(screen.getByText("Arreglos y hashing")).toBeInTheDocument();
   });

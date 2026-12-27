@@ -237,6 +237,24 @@ describe.each(THEMES)("%s theme contrast (WCAG AA)", (_, t) => {
     expect(contrast(t.foreground, t.chip), "text on chips").toBeGreaterThanOrEqual(4.5);
   });
 
+  it("the interface's soft fills, links and chosen parts read (ADR 0052)", () => {
+    const pairs: [string, string[]][] = [
+      ["link", ["background", "card", "accent", "chip"]],
+      ["muted-foreground", ["chip", "rail"]],
+      ["foreground", ["chip-hover", "rail"]],
+      ["selected-foreground", ["accent-soft"]],
+      ["pick-foreground", ["pick"]],
+      ["verdict-accepted", ["ok-soft"]],
+      ["verdict-error", ["warn-soft"]],
+      ["verdict-wrong", ["bad-soft"]],
+      ["fire", ["background", "card"]],
+      ["foreground", ["ok-soft", "warn-soft", "bad-soft", "violet-soft"]],
+    ];
+    for (const [fg, on] of pairs) for (const bg of on) {
+      expect(contrast(t[fg], t[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it("solid pieces: the ink outline stands out (≥ 3:1)", () => {
     for (const bg of ["background", "card", "panel2", "chip"]) {
       expect(contrast(t.ol, t[bg]), `ol on ${bg}`).toBeGreaterThanOrEqual(3);

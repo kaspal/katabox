@@ -45,7 +45,7 @@ describe("Portuguese UI with English or Spanish content (expansion M14)", () => 
     // Content in Spanish: the backend gets "es" while the UI stays Portuguese.
     await user.click(within(content).getByRole("radio", { name: "Español" }));
     expect(fake.api.setSetting).toHaveBeenCalledWith("content_lang", "es");
-    await user.click(screen.getByRole("link", { name: "Biblioteca" }));
+    await user.click(screen.getByRole("link", { name: "Problemas" }));
     await waitFor(() => expect(fake.api.listProblems).toHaveBeenCalled());
     await screen.findByText("Suma de dos");
 

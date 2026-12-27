@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Page } from "@/components/Page";
+import { Page } from "@/components/parts";
 import { InstallPanel } from "@/languages/InstallPanel";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { Badge } from "@/components/ui/badge";
@@ -653,7 +653,6 @@ export function Settings() {
         <nav aria-label={t("settings.sections.label")} className={wide ? "w-56 shrink-0 space-y-3" : "w-full space-y-2"}>
           <SettingsSearch onPick={setSection} />
           <TabsList
-            variant="line"
             data-testid="settings-sections"
             className={wide ? "w-full items-stretch" : "h-auto w-full flex-wrap justify-start"}
           >

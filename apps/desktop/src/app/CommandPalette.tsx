@@ -10,8 +10,9 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { Button } from "@/components/ui/button";
 import { DifficultyLabel, useTagLabel } from "@/components/Semantic";
-import { DEV_NAV, NAV, WORKSPACE_ICON } from "@/app/nav";
+import { PAGES, WORKSPACE_ICON } from "@/app/nav";
 import { openShortcuts } from "@/app/shortcuts";
 import { openSearchEverything } from "@/app/SearchEverything";
 import { activeEditor, insertIntoEditor, onActiveEditor } from "@/lib/editorBridge";
@@ -24,6 +25,32 @@ import { THEMES, usePrefs } from "@/lib/prefs";
 import { THEME_ICON } from "@/components/ThemePicker";
 import { useLearnCatalog, useProblems } from "@/lib/queries";
 
+
+/** Under the results: the way to the full-text search and to the list of shortcuts. */
+function CommandFooter({ run }: { run: (action: () => void) => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-t px-4 py-2.5">
+      <Button variant="ghost" size="sm" onClick={() => run(openSearchEverything)} data-testid="palette-search-all">
+        <Search aria-hidden />
+        {t("search.title")}
+        <kbd className="font-mono text-xs text-muted-foreground">Ctrl Shift P</kbd>
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="ml-auto"
+        onClick={() => run(openShortcuts)}
+        aria-keyshortcuts="F1"
+        data-testid="shortcuts-button"
+      >
+        <Keyboard aria-hidden />
+        {t("shortcuts.open")}
+        <kbd className="font-mono text-xs text-muted-foreground">F1</kbd>
+      </Button>
+    </div>
+  );
+}
 
 /** Ctrl+K: go to a page (or a Progress tab, a Settings section), open a problem, switch
  * theme or UI language, see the shortcuts. Every command is found by its label as shown,
@@ -73,7 +100,7 @@ export function CommandPalette({
       <CommandList>
         <CommandEmpty>{t("palette.empty")}</CommandEmpty>
         <CommandGroup heading={t("palette.pages")}>
-          {[...NAV, ...DEV_NAV].map((item) => (
+          {PAGES.map((item) => (
             <CommandItem
               key={item.to}
               value={`page ${t(item.labelKey)}`}
@@ -216,6 +243,7 @@ export function CommandPalette({
           </CommandItem>
         </CommandGroup>
       </CommandList>
+      <CommandFooter run={run} />
     </CommandDialog>
   );
 }

@@ -19,8 +19,9 @@ export function useRemaining(endsAt: number | null): number | null {
   return endsAt === null ? null : Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
 }
 
-/** The running interview's clock, for the top bar and the workspace header. */
-export function InterviewTimer({ compact = false }: { compact?: boolean }) {
+/** The running interview's clock: at the bottom of the side menu, and in the solve page's
+ * header in focus mode, which hides the menu. */
+export function InterviewTimer({ place }: { place: "menu" | "header" }) {
   const { t } = useTranslation();
   const active = useInterviewActive();
   const invalidate = useInvalidateInterview();
@@ -36,8 +37,11 @@ export function InterviewTimer({ compact = false }: { compact?: boolean }) {
     <Link
       to="/interview"
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-sm tabular-nums",
-        low ? "border-verdict-wrong/50 text-verdict-wrong" : "text-foreground",
+        "flex-none items-center rounded-lg border border-card-line bg-accent font-mono text-sm font-bold tabular-nums hover:bg-chip",
+        place === "menu"
+          ? "flex w-20 flex-col gap-0.5 py-2 narrow:w-14 narrow:text-xs low:py-1 [&>svg]:low:hidden"
+          : "inline-flex h-10 gap-2 px-3",
+        low && "bg-bad-soft text-verdict-wrong",
       )}
       aria-label={t("practice.interview.timerLabel", { time })}
       data-testid="interview-timer"
@@ -45,7 +49,7 @@ export function InterviewTimer({ compact = false }: { compact?: boolean }) {
     >
       <Timer aria-hidden className="size-4" />
       {time}
-      {!compact && <span className="font-sans text-xs text-muted-foreground">{t("practice.interview.running")}</span>}
+      {place === "menu" && <span className="font-sans text-xs font-medium text-muted-foreground narrow:hidden low:hidden">{t("nav.interview")}</span>}
     </Link>
   );
 }

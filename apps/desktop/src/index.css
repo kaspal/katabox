@@ -7,6 +7,10 @@
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant hc (&:is(.hc *));
+/* The side menu shows icons only (ADR 0052), and the menu's items get lower. Keep the first
+   in step with MENU_ICONS in lib/media.ts. */
+@custom-variant narrow (@media (max-width: 1119px));
+@custom-variant low (@media (max-height: 699px));
 
 /* Tailwind utilities read the tokens (ADR 0012). */
 @theme inline {
@@ -36,8 +40,20 @@
   /* Stage roles (ADR 0042) */
   --color-ol: var(--ol);
   --color-chip: var(--chip);
+  --color-chip-hover: var(--chip-hover);
   --color-panel2: var(--panel2);
   --color-accent-soft: var(--accent-soft);
+  --color-link: var(--link);
+  --color-selected-foreground: var(--selected-foreground);
+  --color-pick: var(--pick);
+  --color-pick-foreground: var(--pick-foreground);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad-soft: var(--bad-soft);
+  --color-violet-soft: var(--violet-soft);
+  --color-fire: var(--fire);
+  --color-card-line: var(--card-line);
+  --shadow-card: var(--card-shadow);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
@@ -69,6 +85,13 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-card: var(--card-radius);
+
+  /* Type scale (ADR 0052): nothing under 13 px outside code and scenes. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.90625rem;
+  --text-sm--line-height: 1.45;
 }
 
 @layer base {

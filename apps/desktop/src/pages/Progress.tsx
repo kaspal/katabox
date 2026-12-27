@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight, Bot, CheckCircle2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { PatternLearnLinks } from "@/components/PatternLearnLinks";
-import { Page } from "@/components/Page";
+import { Page } from "@/components/parts";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { DifficultyLabel, usePatternLabel, useTagLabel } from "@/components/Semantic";
 import { Button } from "@/components/ui/button";

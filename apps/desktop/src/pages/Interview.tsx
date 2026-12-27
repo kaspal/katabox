@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Bot, Square } from "lucide-react";
 import type { InterviewResult, Language } from "@/bindings";
-import { Page } from "@/components/Page";
+import { Page } from "@/components/parts";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { DifficultyLabel, usePatternLabel } from "@/components/Semantic";
 import { Button } from "@/components/ui/button";

@@ -6,7 +6,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, Search, X } from "lucide-react";
 import type { Difficulty, ProblemMode, ProblemSummary, StatusFilter } from "@/bindings";
-import { Page } from "@/components/Page";
+import { Page } from "@/components/parts";
 import { PatternLearnLinks } from "@/components/PatternLearnLinks";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { AssistedLabel, useAssistedSet } from "@/components/AssistedLabel";
@@ -147,7 +147,7 @@ export function Library() {
 
   if (search.view === "lists") {
     return (
-      <Page title={t("library.title")}>
+      <Page title={t("library.title")} fill>
         {viewTabs}
         <ListsView openId={search.list} onOpen={(id) => setSearch({ list: id })} />
       </Page>
@@ -156,6 +156,7 @@ export function Library() {
 
   return (
     <Page
+      fill
       title={t("library.title")}
       actions={
         <span className="text-sm text-muted-foreground" aria-live="polite">
