@@ -113,7 +113,7 @@ export function SearchEverything({ open, onOpenChange }: { open: boolean; onOpen
               >
                 <Code2 aria-hidden />
                 <span className="flex-1">{p.title}</span>
-                <DifficultyLabel difficulty={p.difficulty} className="text-xs" />
+                <DifficultyLabel difficulty={p.difficulty} className="text-sm" />
               </CommandItem>
             ))}
           </CommandGroup>
@@ -152,9 +152,9 @@ export function SearchEverything({ open, onOpenChange }: { open: boolean; onOpen
                 >
                   <ScrollText aria-hidden />
                   <span className="flex-1">{s.name}</span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-sm text-muted-foreground">
                     {t(`languages.${s.language}` as "languages.python")}
-                    {insertable && ` · ${t("search.insert")}`}
+                    {insertable && `, ${t("search.insert")}`}
                   </span>
                 </CommandItem>
               );
@@ -171,7 +171,7 @@ export function SearchEverything({ open, onOpenChange }: { open: boolean; onOpen
               >
                 <Settings2 aria-hidden />
                 <span className="flex-1">{s.label}</span>
-                <span className="text-xs text-muted-foreground">{t(`settings.sections.${s.section}`)}</span>
+                <span className="text-sm text-muted-foreground">{t(`settings.sections.${s.section}`)}</span>
               </CommandItem>
             ))}
           </CommandGroup>

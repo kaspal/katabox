@@ -10,7 +10,7 @@ import { useTourPending } from "@/onboarding/state";
 const STEPS = ["run", "submit", "hints", "results", "learn"] as const;
 type StepId = (typeof STEPS)[number];
 
-const CARD_W = 300;
+const CARD_W = 340;
 
 function placeNear(id: StepId): { top: number; left: number } {
   const el = document.querySelector(`[data-tour="${id}"]`);
@@ -92,28 +92,28 @@ export function Tour() {
         }
       }}
       style={{ top: pos.top, left: pos.left, width: CARD_W }}
-      className="fixed z-50 space-y-2 rounded-lg border bg-popover p-4 text-popover-foreground shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="fixed z-50 space-y-2 rounded-card border bg-popover p-5 text-popover-foreground shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
       data-testid="tour"
       data-step={step}
     >
-      <p className="text-xs text-muted-foreground">{t("welcome.tour.count", { k: k + 1, total: STEPS.length })}</p>
-      <h2 id="tour-title" className="text-sm font-semibold">
+      <p className="text-sm text-muted-foreground">{t("welcome.tour.count", { k: k + 1, total: STEPS.length })}</p>
+      <h2 id="tour-title" className="text-[17px] font-bold">
         {t(`welcome.tour.${step}.title`)}
       </h2>
-      <p id="tour-text" className="text-sm text-muted-foreground">
+      <p id="tour-text" className="text-muted-foreground">
         {t(`welcome.tour.${step}.text`)}
       </p>
       <div className="flex items-center justify-between gap-2 pt-1">
-        <Button variant="ghost" size="sm" onClick={end}>
+        <Button variant="ghost" onClick={end}>
           {t("welcome.tour.skip")}
         </Button>
         <div className="flex gap-2">
           {k > 0 && (
-            <Button variant="outline" size="sm" onClick={back}>
+            <Button variant="secondary" onClick={back}>
               {t("welcome.tour.back")}
             </Button>
           )}
-          <Button size="sm" onClick={next}>
+          <Button onClick={next}>
             {k + 1 < STEPS.length ? t("welcome.tour.next") : t("welcome.tour.done")}
           </Button>
         </div>

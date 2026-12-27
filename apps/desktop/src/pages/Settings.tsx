@@ -1,11 +1,11 @@
-// Settings (ui-polish): sections behind a labelled side-nav (stacked tabs on narrow
+// Settings (ui-polish): sections behind a list at the left (tabs above on narrow
 // windows), each linkable as `/settings?section=<id>` and the last one remembered
 // (`settings.section`). A search box finds a setting by its label and opens its section.
 import { Suspense, lazy, useCallback, useMemo, useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppWindow, Download, Gauge, Loader2, Search, Upload } from "lucide-react";
+import { AppWindow, Bot, Braces, Database, Download, Gauge, GraduationCap, Info, Loader2, Package, Palette, Search, SquarePen, Timer, Upload, type LucideIcon } from "lucide-react";
 import type { ImportPreview, TransferCounts } from "@/bindings";
 import {
   Dialog,
@@ -15,11 +15,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Page } from "@/components/parts";
+import { Card, Page, SideBox } from "@/components/parts";
 import { InstallPanel } from "@/languages/InstallPanel";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { normalizeForSearch } from "@/app/paletteFilter";
 import { useLearnSpeed } from "@/learn/engine/progress";
@@ -45,6 +44,7 @@ import { SETTINGS_SEARCH_INDEX } from "@/lib/settingsIndex";
 import { SnippetsPanel } from "@/practice/snippets";
 import { TutorFakeRow, TutorSettings } from "@/pages/settings/TutorSection";
 import { queryKeys, useAppInfo, useCalibration } from "@/lib/queries";
+import { cn } from "@/lib/utils";
 import { SPLASH_MODES, type SplashMode, usePracticePrefs, useSplashPref } from "@/lib/practice";
 import {
   EDITOR_THEMES,
@@ -65,10 +65,9 @@ const EditorPreview = lazy(() => import("@/workspace/editor/EditorPreview"));
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-3 rounded-lg border bg-card p-5">
-      <h2 className="text-sm font-semibold text-muted-foreground">{title}</h2>
+    <SideBox title={<span className="text-[19px]">{title}</span>} className="gap-4 px-7 py-6 narrow:px-5">
       {children}
-    </section>
+    </SideBox>
   );
 }
 
@@ -88,8 +87,7 @@ function DiagnosticsButton() {
   return (
     <>
       <Button
-        variant="outline"
-        size="sm"
+        variant="secondary"
         onClick={() => {
           setCopied("idle");
           setOpen(true);
@@ -146,7 +144,7 @@ function CopyableUrl({ url, testId }: { url: string; testId: string }) {
       <span className="select-all break-all font-mono text-xs" data-testid={testId}>
         {url}
       </span>
-      <Button variant="outline" size="sm" onClick={async () => setCopied((await copyText(url)) ? "done" : "failed")}>
+      <Button variant="outline" onClick={async () => setCopied((await copyText(url)) ? "done" : "failed")}>
         {t("settings.copyAddress")}
       </Button>
       <span role="status" className="text-xs text-muted-foreground">
@@ -169,7 +167,7 @@ function NoticesButton() {
   });
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="outline" onClick={() => setOpen(true)}>
         {t("settings.noticesView")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -208,9 +206,9 @@ function NoticesButton() {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[180px_1fr] items-center gap-4 text-sm">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 break-all">{children}</dd>
+    <div className="grid min-h-[60px] grid-cols-[250px_minmax(0,1fr)] items-center gap-x-6 gap-y-2 border-b border-card-line py-2.5 last:border-b-0 narrow:grid-cols-[190px_minmax(0,1fr)] hc:border-border">
+      <dt className="font-semibold">{label}</dt>
+      <dd className="min-w-0 break-words">{children}</dd>
     </div>
   );
 }
@@ -243,7 +241,6 @@ function DataSection() {
       <div className="flex gap-2">
         <Button
           variant="outline"
-          size="sm"
           disabled={busy}
           onClick={() =>
             void run(async () => {
@@ -257,7 +254,6 @@ function DataSection() {
         </Button>
         <Button
           variant="outline"
-          size="sm"
           disabled={busy}
           onClick={() =>
             void run(async () => {
@@ -355,7 +351,7 @@ function PracticeSection() {
   const navigate = useNavigate();
   return (
     <Section title={t("settings.sections.practice")}>
-      <dl className="space-y-3">
+      <dl className="flex flex-col">
         <OnOffRow label={t("practice.settings.daily")} value={prefs.daily} set={prefs.setDaily} />
         <OnOffRow label={t("practice.settings.review")} value={prefs.review} set={prefs.setReview} />
         <OnOffRow label={t("plan.setting")} value={prefs.plan} set={prefs.setPlan} />
@@ -363,7 +359,6 @@ function PracticeSection() {
         <Row label={t("welcome.again.label")}>
           <Button
             variant="outline"
-            size="sm"
             onClick={() => {
               onboarding.setDone(false);
               void navigate({ to: "/" });
@@ -400,7 +395,7 @@ function CalibrationSection() {
       ) : calibration.error ? (
         <ErrorNotice error={calibration.error} onRetry={() => void calibration.refetch()} />
       ) : c ? (
-        <dl className="space-y-2" data-testid="calibration">
+        <dl className="flex flex-col" data-testid="calibration">
           <Row label={t("settings.calibration.factor")}>
             <span className="font-mono">{factor(c.applied)}</span>
             {Math.abs(c.factor - c.applied) >= 0.005 && (
@@ -421,8 +416,7 @@ function CalibrationSection() {
       )}
       {recalibrate.error && <ErrorNotice error={recalibrate.error} />}
       <Button
-        size="sm"
-        variant="outline"
+        variant="secondary"
         disabled={recalibrate.isPending}
         onClick={() => recalibrate.mutate()}
       >
@@ -441,7 +435,6 @@ function OnOffRow({ label, value, set }: { label: string; value: boolean; set: (
       <ToggleGroup
         type="single"
         variant="outline"
-        size="sm"
         aria-label={label}
         value={value ? "on" : "off"}
         onValueChange={(v) => v && set(v === "on")}
@@ -464,13 +457,12 @@ function LearnSection() {
   const [speed, setSpeed] = useLearnSpeed();
   return (
     <Section title={t("settings.sections.learn")}>
-      <dl className="space-y-3">
+      <dl className="flex flex-col">
         <OnOffRow label={t("practice.settings.learnReview")} value={prefs.learnReview} set={prefs.setLearnReview} />
         <Row label={t("settings.learnSpeed")}>
           <ToggleGroup
             type="single"
             variant="outline"
-            size="sm"
             aria-label={t("settings.learnSpeed")}
             value={String(speed)}
             onValueChange={(v) => v && setSpeed(Number(v) as Speed)}
@@ -487,8 +479,6 @@ function LearnSection() {
   );
 }
 
-/** Settings → Appearance → Window: back to the default size, centred (window memory). */
-/** Settings → Appearance → Startup animation (ADR 0041): read by the shell at start. */
 /** Visualizations default (ADR 0042): how Learn scenes open. */
 function VisualizationsRow() {
   const { t } = useTranslation();
@@ -499,7 +489,6 @@ function VisualizationsRow() {
         <ToggleGroup
           type="single"
           variant="outline"
-          size="sm"
           aria-label={t("settings.visualizations")}
           value={mode}
           onValueChange={(v) => v && setMode(v as VizMode)}
@@ -511,12 +500,13 @@ function VisualizationsRow() {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <span className="break-normal text-xs text-muted-foreground">{t("settings.visualizationsHelp")}</span>
+        <span className="text-xs text-muted-foreground">{t("settings.visualizationsHelp")}</span>
       </div>
     </Row>
   );
 }
 
+/** Settings → Appearance → Startup animation (ADR 0041): read by the shell at start. */
 function SplashRow() {
   const { t } = useTranslation();
   const [mode, setMode] = useSplashPref();
@@ -525,7 +515,6 @@ function SplashRow() {
       <ToggleGroup
         type="single"
         variant="outline"
-        size="sm"
         aria-label={t("settings.splash.label")}
         value={mode}
         onValueChange={(v) => v && setMode(v as SplashMode)}
@@ -537,18 +526,19 @@ function SplashRow() {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <p className="mt-1.5 break-normal text-xs text-muted-foreground">{t("settings.splash.help")}</p>
+      <p className="mt-1.5 text-xs text-muted-foreground">{t("settings.splash.help")}</p>
     </Row>
   );
 }
 
+/** Settings → Appearance → Window: back to the default size, centred (window memory). */
 function ResetWindowRow() {
   const { t } = useTranslation();
   const reset = useMutation({ mutationFn: api.resetWindow });
   return (
     <Row label={t("settings.window.label")}>
       <span className="flex flex-wrap items-center gap-3">
-        <Button variant="outline" size="sm" disabled={reset.isPending} onClick={() => reset.mutate()}>
+        <Button variant="outline" disabled={reset.isPending} onClick={() => reset.mutate()}>
           <AppWindow aria-hidden />
           {t("settings.window.reset")}
         </Button>
@@ -577,49 +567,59 @@ function SettingsSearch({ onPick }: { onPick: (section: SettingsSection) => void
     );
   }, [query, t]);
   return (
-    <div className="space-y-2">
-      <div className="relative">
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
+    <div
+      className="relative w-[380px] max-w-full"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && query) {
+          e.stopPropagation();
+          setQuery("");
+        }
+      }}
+    >
+      <div className="flex h-[46px] items-center gap-2.5 rounded-lg border border-card-line bg-card px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+        <Search aria-hidden className="size-[18px] flex-none" />
+        <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label={t("settings.search.label")}
           placeholder={t("settings.search.placeholder")}
-          className="h-8 pl-8"
+          className="h-full min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
           data-testid="settings-search"
         />
       </div>
-      {query.trim() !== "" &&
-        (results.length === 0 ? (
-          <p className="px-1 text-sm text-muted-foreground" role="status">
-            {t("settings.search.none")}
-          </p>
-        ) : (
-          <ul className="space-y-0.5" aria-label={t("settings.search.results")} data-testid="settings-search-results">
-            {results.map((r) => (
-              <li key={`${r.section}:${r.text}`}>
-                <button
-                  type="button"
-                  className="w-full rounded-md px-2 py-1 text-left text-sm hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-                  onClick={() => {
-                    setQuery("");
-                    onPick(r.section);
-                  }}
-                >
-                  <span className="block">{r.text}</span>
-                  <span className="block text-xs text-muted-foreground">{t(`settings.sections.${r.section}`)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ))}
+      {query.trim() !== "" && (
+        <Card as="div" className="absolute inset-x-0 top-[54px] z-30 max-h-[min(420px,70vh)] overflow-auto rounded-xl border-border bg-popover p-2 shadow-lg">
+          {results.length === 0 ? (
+            <p className="p-3 text-muted-foreground" role="status">
+              {t("settings.search.none")}
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-0.5" aria-label={t("settings.search.results")} data-testid="settings-search-results">
+              {results.map((r) => (
+                <li key={`${r.section}:${r.text}`}>
+                  <button
+                    type="button"
+                    className="flex min-h-10 w-full items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-left hover:bg-accent"
+                    onClick={() => {
+                      setQuery("");
+                      onPick(r.section);
+                    }}
+                  >
+                    <span className="font-semibold">{r.text}</span>
+                    <span className="flex-none text-sm text-muted-foreground">{t(`settings.sections.${r.section}`)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
     </div>
   );
 }
+
+const ICON: Record<SettingsSection, LucideIcon> = { appearance: Palette, editor: SquarePen, practice: Timer, languages: Braces, learn: GraduationCap, tutor: Bot, data: Database, packs: Package, about: Info };
 
 export function Settings() {
   const { t } = useTranslation();
@@ -643,40 +643,31 @@ export function Settings() {
   const wide = useMedia("(min-width: 1100px)");
 
   return (
-    <Page title={t("settings.title")}>
-      <Tabs
-        value={section}
-        onValueChange={setSection}
-        orientation={wide ? "vertical" : "horizontal"}
-        className="min-h-0 max-w-5xl flex-1 items-start gap-6"
-      >
-        <nav aria-label={t("settings.sections.label")} className={wide ? "w-56 shrink-0 space-y-3" : "w-full space-y-2"}>
-          <SettingsSearch onPick={setSection} />
-          <TabsList
-            data-testid="settings-sections"
-            className={wide ? "w-full items-stretch" : "h-auto w-full flex-wrap justify-start"}
-          >
-            {SETTINGS_SECTIONS.map((id) => (
-              <TabsTrigger
-                key={id}
-                value={id}
-                className={
-                  wide
-                    ? "h-auto justify-start px-3 py-1.5 text-left whitespace-normal data-[state=active]:bg-accent-soft data-[state=active]:shadow-[inset_3px_0_0_var(--primary)] group-data-[variant=line]/tabs-list:data-[state=active]:bg-accent-soft group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-0"
-                    : "flex-none px-3"
-                }
-                data-testid={`settings-section-${id}`}
-              >
-                {t(`settings.sections.${id}`)}
-              </TabsTrigger>
-            ))}
+    <Page title={t("settings.title")} className="max-w-[1400px]" actions={<SettingsSearch onPick={setSection} />}>
+      <Tabs value={section} onValueChange={setSection} orientation={wide ? "vertical" : "horizontal"} className="min-h-0 flex-1 items-start gap-5">
+        <Card as="nav" aria-label={t("settings.sections.label")} className={wide ? "sticky top-0 w-[270px] flex-none p-3" : "w-full p-2"}>
+          <TabsList data-testid="settings-sections" className={wide ? "w-full items-stretch gap-1" : "h-auto w-full flex-wrap justify-start"}>
+            {SETTINGS_SECTIONS.map((id) => {
+              const Icon = ICON[id];
+              return (
+                <TabsTrigger
+                  key={id}
+                  value={id}
+                  className={cn(wide ? "h-auto min-h-11 justify-start gap-3 rounded-xl px-3.5 py-1.5 text-left whitespace-normal" : "flex-none px-3", "hover:bg-accent data-[state=active]:bg-accent-soft data-[state=active]:text-selected-foreground hc:data-[state=active]:ring-2 hc:data-[state=active]:ring-ring hc:data-[state=active]:ring-inset")}
+                  data-testid={`settings-section-${id}`}
+                >
+                  <Icon aria-hidden className="size-[18px]" />
+                  {t(`settings.sections.${id}`)}
+                </TabsTrigger>
+              );
+            })}
           </TabsList>
-        </nav>
+        </Card>
 
-        <div className="w-full min-w-0 max-w-3xl">
+        <div className="w-full min-w-0 flex-1">
           <TabsContent value="appearance">
             <Section title={t("settings.sections.appearance")}>
-              <dl className="space-y-3">
+              <dl className="flex flex-col">
                 <Row label={t("theme.label")}>
                   <ThemePicker value={theme} onChange={setTheme} />
                 </Row>
@@ -684,7 +675,6 @@ export function Settings() {
                   <ToggleGroup
                     type="single"
                     variant="outline"
-                    size="sm"
                     aria-label={t("language.label")}
                     value={uiLang}
                     onValueChange={(v) => v && setUiLang(v as UiLangCode)}
@@ -698,11 +688,10 @@ export function Settings() {
                 </Row>
                 {!isContentLang(uiLang) && (
                   <Row label={t("settings.contentLang")}>
-                    <p className="mb-1.5 break-normal text-muted-foreground">{t("settings.contentLangHint")}</p>
+                    <p className="mb-1.5 text-muted-foreground">{t("settings.contentLangHint")}</p>
                     <ToggleGroup
                       type="single"
                       variant="outline"
-                      size="sm"
                       aria-label={t("settings.contentLang")}
                       value={lang}
                       onValueChange={(v) => v && setContentLang(v as ContentLangCode)}
@@ -720,7 +709,6 @@ export function Settings() {
                   <ToggleGroup
                     type="single"
                     variant="outline"
-                    size="sm"
                     aria-label={t("settings.contrast")}
                     value={contrast}
                     onValueChange={(v) => v && setContrast(v as ContrastPref)}
@@ -736,7 +724,6 @@ export function Settings() {
                   <ToggleGroup
                     type="single"
                     variant="outline"
-                    size="sm"
                     aria-label={t("settings.motion")}
                     value={motion}
                     onValueChange={(v) => v && setMotion(v as MotionPref)}
@@ -748,7 +735,7 @@ export function Settings() {
                     ))}
                   </ToggleGroup>
                   {motion === "off" && (
-                    <p className="mt-1.5 break-normal text-xs text-muted-foreground">{t("settings.motionHelp")}</p>
+                    <p className="mt-1.5 text-xs text-muted-foreground">{t("settings.motionHelp")}</p>
                   )}
                 </Row>
                 <VisualizationsRow />
@@ -758,14 +745,13 @@ export function Settings() {
             </Section>
           </TabsContent>
 
-          <TabsContent value="editor">
+          <TabsContent value="editor" className="space-y-4">
             <Section title={t("settings.sections.editor")}>
-              <dl className="space-y-3">
+              <dl className="flex flex-col">
                 <Row label={t("settings.keymap")}>
                   <ToggleGroup
                     type="single"
                     variant="outline"
-                    size="sm"
                     aria-label={t("settings.keymap")}
                     value={editor.keymap}
                     onValueChange={(v) => v && editor.setKeymap(v as KeymapPref)}
@@ -781,7 +767,6 @@ export function Settings() {
                   <ToggleGroup
                     type="single"
                     variant="outline"
-                    size="sm"
                     aria-label={t("settings.ligatures")}
                     value={editor.ligatures ? "on" : "off"}
                     onValueChange={(v) => v && editor.setLigatures(v === "on")}
@@ -796,7 +781,7 @@ export function Settings() {
                 </Row>
                 <Row label={t("settings.fontSize")}>
                   <Select value={String(editor.fontSize)} onValueChange={(v) => editor.setFontSize(Number(v))}>
-                    <SelectTrigger size="sm" className="w-28" aria-label={t("settings.fontSize")}>
+                    <SelectTrigger className="w-28" aria-label={t("settings.fontSize")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -810,7 +795,7 @@ export function Settings() {
                 </Row>
                 <Row label={t("settings.tabWidth")}>
                   <Select value={String(editor.tabWidth)} onValueChange={(v) => editor.setTabWidth(Number(v))}>
-                    <SelectTrigger size="sm" className="w-44" aria-label={t("settings.tabWidth")}>
+                    <SelectTrigger className="w-44" aria-label={t("settings.tabWidth")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -824,7 +809,7 @@ export function Settings() {
                 </Row>
                 <Row label={t("settings.editorTheme")}>
                   <Select value={editor.theme} onValueChange={(v) => editor.setTheme(v as EditorTheme)}>
-                    <SelectTrigger size="sm" className="w-44" aria-label={t("settings.editorTheme")}>
+                    <SelectTrigger className="w-44" aria-label={t("settings.editorTheme")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -889,7 +874,7 @@ export function Settings() {
               ) : info.error ? (
                 <ErrorNotice error={info.error} onRetry={() => void info.refetch()} />
               ) : (
-                <dl className="space-y-2">
+                <dl className="flex flex-col">
                   <Row label={t("settings.version")}>
                     <span className="font-mono">{info.data.app_version}</span>
                     {info.data.dev_data && (
@@ -935,7 +920,7 @@ export function Settings() {
                     <CopyableUrl url={CHANGELOG_URL} testId="changelog-url" />
                   </Row>
                   <Row label={t("shortcuts.title")}>
-                    <Button variant="outline" size="sm" onClick={openShortcuts}>
+                    <Button variant="outline" onClick={openShortcuts}>
                       {t("shortcuts.open")}
                     </Button>
                   </Row>

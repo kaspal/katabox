@@ -38,15 +38,15 @@ export function BackupSection() {
     <div className="space-y-3" data-testid="backups">
       <p className="text-sm text-muted-foreground">{t("backup.intro")}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="min-w-0 truncate rounded-md border bg-muted/40 px-2 py-1 font-mono text-xs" data-testid="backup-folder">
+        <span className="min-w-0 truncate rounded-lg border border-card-line bg-accent px-2 py-1 font-mono text-xs" data-testid="backup-folder">
           {s.folder ?? t("backup.noFolder")}
         </span>
-        <Button size="sm" variant="outline" onClick={() => choose.mutate()} disabled={choose.isPending}>
+        <Button variant="secondary" onClick={() => choose.mutate()} disabled={choose.isPending}>
           <FolderOpen aria-hidden />
           {t(s.folder ? "backup.change" : "backup.choose")}
         </Button>
         {s.folder && (
-          <Button size="sm" variant="ghost" onClick={() => clear.mutate()}>
+          <Button variant="ghost" onClick={() => clear.mutate()}>
             <X aria-hidden />
             {t("backup.off")}
           </Button>
@@ -66,7 +66,7 @@ export function BackupSection() {
                   const v = Number.parseInt(e.target.value, 10);
                   if (v >= 1 && v <= 90 && v !== s.every_days) save({ every: v });
                 }}
-                className="h-8 w-20"
+                className="w-24"
               />
             </label>
             <label className="space-y-1 text-xs">
@@ -80,10 +80,10 @@ export function BackupSection() {
                   const v = Number.parseInt(e.target.value, 10);
                   if (v >= 1 && v <= 100 && v !== s.keep) save({ keep: v });
                 }}
-                className="h-8 w-20"
+                className="w-24"
               />
             </label>
-            <label className="flex items-center gap-2 pb-1.5 text-sm">
+            <label className="flex min-h-10 cursor-pointer items-center gap-2.5" data-small-ok>
               <Checkbox
                 checked={s.on_exit}
                 onCheckedChange={(v) => save({ onExit: v === true })}
@@ -93,13 +93,13 @@ export function BackupSection() {
             </label>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <Button size="sm" onClick={() => now.mutate()} disabled={now.isPending} data-testid="backup-now">
+            <Button onClick={() => now.mutate()} disabled={now.isPending} data-testid="backup-now">
               <HardDriveDownload aria-hidden />
               {t("backup.now")}
             </Button>
             <span className="text-muted-foreground" data-testid="backup-status">
               {s.last ? t("backup.last", { when: fmt.format(new Date(s.last)) }) : t("backup.never")}
-              {s.next_due !== null && ` · ${t("backup.next", { when: fmt.format(new Date(s.next_due)) })}`}
+              {s.next_due !== null && `, ${t("backup.next", { when: fmt.format(new Date(s.next_due)) })}`}
             </span>
           </div>
           {s.error && (

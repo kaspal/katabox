@@ -7,9 +7,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { GraduationCap, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Segmented } from "@/components/parts";
 import { ErrorNotice } from "@/components/ErrorNotice";
-import { UI_LANGS, type UiLangCode } from "@/i18n";
+import { UI_LANGS } from "@/i18n";
 import { api } from "@/lib/api";
 import { usePrefs } from "@/lib/prefs";
 import { FirstRun } from "@/languages/FirstRun";
@@ -65,22 +65,14 @@ export function Welcome({ onClose }: { onClose: () => void }) {
   };
 
   const header = (
-    <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-8 pt-6">
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        size="sm"
-        aria-label={t("language.label")}
+    <div className="mx-auto flex max-w-[1000px] flex-wrap items-center justify-between gap-3 px-8 pt-6">
+      <Segmented
+        label={t("language.label")}
         value={uiLang}
-        onValueChange={(v) => v && setUiLang(v as UiLangCode)}
-      >
-        {UI_LANGS.map((l) => (
-          <ToggleGroupItem key={l} value={l} lang={l} className="px-3">
-            {t(`language.${l}`)}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-      <Button variant="link" size="sm" disabled={busy} onClick={() => void finishNew(false)}>
+        onChange={(l) => setUiLang(l)}
+        options={UI_LANGS.map((l) => ({ value: l, label: <span lang={l}>{t(`language.${l}`)}</span> }))}
+      />
+      <Button variant="ghost" disabled={busy} onClick={() => void finishNew(false)}>
         {t("welcome.skip")}
       </Button>
     </div>
@@ -98,31 +90,31 @@ export function Welcome({ onClose }: { onClose: () => void }) {
   return (
     <div data-testid="welcome" data-step="level">
       {header}
-      <div className="mx-auto max-w-3xl space-y-6 p-8">
+      <div className="mx-auto max-w-[1000px] space-y-6 p-8">
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold">{t("welcome.levelTitle")}</h1>
-          <p className="text-sm text-muted-foreground">{t("welcome.levelIntro")}</p>
+          <h1 className="text-[30px] leading-tight font-[750] tracking-[-0.02em]">{t("welcome.levelTitle")}</h1>
+          <p className="text-base text-muted-foreground">{t("welcome.levelIntro")}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <button
             type="button"
             disabled={busy}
             onClick={() => void finishNew(true)}
-            className="flex flex-col items-start gap-2 rounded-lg border bg-card p-5 text-left transition-colors hover:bg-accent disabled:opacity-60"
+            className="flex flex-col items-start gap-2.5 rounded-card border border-card-line bg-card p-7 text-left shadow-card transition-colors hover:bg-accent disabled:opacity-60"
           >
-            <Sprout aria-hidden className="size-6 text-primary" />
-            <span className="text-base font-semibold">{t("welcome.newTitle")}</span>
-            <span className="text-sm text-muted-foreground">{t("welcome.newText")}</span>
+            <Sprout aria-hidden className="size-8 text-link" />
+            <span className="text-[19px] font-bold">{t("welcome.newTitle")}</span>
+            <span className="text-[15px] text-muted-foreground">{t("welcome.newText")}</span>
           </button>
           <button
             type="button"
             disabled={busy}
             onClick={() => void startPlacement()}
-            className="flex flex-col items-start gap-2 rounded-lg border bg-card p-5 text-left transition-colors hover:bg-accent disabled:opacity-60"
+            className="flex flex-col items-start gap-2.5 rounded-card border border-card-line bg-card p-7 text-left shadow-card transition-colors hover:bg-accent disabled:opacity-60"
           >
-            <GraduationCap aria-hidden className="size-6 text-primary" />
-            <span className="text-base font-semibold">{t("welcome.practisedTitle")}</span>
-            <span className="text-sm text-muted-foreground">{t("welcome.practisedText")}</span>
+            <GraduationCap aria-hidden className="size-8 text-link" />
+            <span className="text-[19px] font-bold">{t("welcome.practisedTitle")}</span>
+            <span className="text-[15px] text-muted-foreground">{t("welcome.practisedText")}</span>
           </button>
         </div>
         {error !== null && <ErrorNotice error={error} />}

@@ -34,7 +34,7 @@ const input = (c: AiConfig, patch: Partial<AiConfigInput>): AiConfigInput => ({
 function Line({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <>
-      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className="font-semibold">{label}</span>
       <div className="flex flex-wrap items-center gap-2">{children}</div>
     </>
   );
@@ -144,7 +144,7 @@ export function TutorSettings() {
   return (
     <div className="space-y-6">
       <p className="max-w-2xl text-sm text-muted-foreground">{t("settings.tutor.intro")}</p>
-      <div className="grid grid-cols-[11rem_1fr] items-center gap-x-6 gap-y-4">
+      <div className="grid grid-cols-[250px_minmax(0,1fr)] items-center gap-x-6 gap-y-5 narrow:grid-cols-[190px_minmax(0,1fr)]">
         <Line label={t("settings.tutor.provider")}>
           <ToggleGroup
             type="single"
@@ -213,7 +213,7 @@ export function TutorSettings() {
               </Select>
             </Line>
             <Line label={t("settings.tutor.baseUrl")}>
-              <Input className="w-80 font-mono text-xs" value={url} onChange={(e) => setUrl(e.target.value)} onBlur={() => url !== (c.base_url ?? "") && void save({ base_url: url.trim() || null })} aria-label={t("settings.tutor.baseUrl")} />
+              <Input className="w-80 font-mono text-sm" value={url} onChange={(e) => setUrl(e.target.value)} onBlur={() => url !== (c.base_url ?? "") && void save({ base_url: url.trim() || null })} aria-label={t("settings.tutor.baseUrl")} />
               <span className="text-sm text-muted-foreground">{t("settings.tutor.urlRule")}</span>
             </Line>
             <Line label={t("settings.tutor.model")}>
@@ -309,7 +309,7 @@ export function TutorSettings() {
               )}
             </Line>
             <Line label={t("settings.tutor.timeouts")}>
-              <label className="flex items-center gap-1.5 text-sm">
+              <label className="flex items-center gap-1.5">
                 {t("settings.tutor.connect")}
                 <Input
                   type="number"
@@ -321,7 +321,7 @@ export function TutorSettings() {
                   onBlur={() => Number(timeouts.connect) !== c.connect_timeout_s && void save({ connect_timeout_s: Math.round(Number(timeouts.connect)) })}
                 />
               </label>
-              <label className="flex items-center gap-1.5 text-sm">
+              <label className="flex items-center gap-1.5">
                 {t("settings.tutor.total")}
                 <Input
                   type="number"
@@ -379,7 +379,7 @@ export function TutorSettings() {
         )}
         <div className="flex flex-wrap gap-2 pt-2">
           {c.preview_skip && (
-            <Button variant="outline" size="sm" className="gap-2" onClick={() => void api.resetAiPreviews().then(saved)}>
+            <Button variant="secondary" onClick={() => void api.resetAiPreviews().then(saved)}>
               <RotateCcw aria-hidden className="size-4" />
               {t("settings.tutor.resetPreviews")}
             </Button>

@@ -7,13 +7,13 @@ import { InstallPanel } from "@/languages/InstallPanel";
 export function FirstRun({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-8" data-testid="first-run">
+    <div className="mx-auto max-w-[1000px] space-y-6 p-8" data-testid="first-run">
       <div className="space-y-2">
         <div className="flex items-center gap-3">
           <Logo className="size-9" />
-          <h1 className="text-2xl font-semibold">{t("install.firstRunTitle")}</h1>
+          <h1 className="text-[30px] leading-tight font-[750] tracking-[-0.02em]">{t("install.firstRunTitle")}</h1>
         </div>
-        <p className="text-sm text-muted-foreground">{t("install.firstRunIntro")}</p>
+        <p className="text-base text-muted-foreground">{t("install.firstRunIntro")}</p>
       </div>
       <InstallPanel
         onDone={onDone}

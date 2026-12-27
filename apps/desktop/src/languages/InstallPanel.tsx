@@ -88,7 +88,7 @@ export function InstallPanel({
         ))}
       </ul>
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-muted-foreground">
         {langs.data.free_bytes !== null && (
           <span className="inline-flex items-center gap-1.5">
             <HardDrive aria-hidden className="size-3.5" />
@@ -145,7 +145,7 @@ export function InstallPanel({
         {extraActions}
       </div>
 
-      <p className="text-xs text-muted-foreground">{t("install.licenses")}</p>
+      <p className="text-sm text-muted-foreground">{t("install.licenses")}</p>
     </div>
   );
 }
@@ -169,13 +169,13 @@ function LanguageCard({
   const size = (n: number) => formatBytes(n, i18n.language);
   return (
     <li
-      className="flex items-start gap-3 rounded-lg border bg-card p-4"
+      className="flex items-start gap-3 rounded-xl border border-card-line bg-accent p-4"
       data-testid={`language-${unit}`}
       data-installed={s.installed || undefined}
     >
       {s.installed ? (
-        // Installed: nothing to select (Uninstall is below); keep the column aligned.
-        <span aria-hidden className="mt-0.5 size-4 shrink-0" />
+        // Installed: nothing to select (Uninstall is below); its sign stands in the column.
+        <CheckCircle2 aria-hidden className="mt-0.5 size-[18px] shrink-0 text-verdict-accepted" />
       ) : (
         <Checkbox
           id={id}
@@ -187,10 +187,10 @@ function LanguageCard({
         />
       )}
       <div className="min-w-0 flex-1 space-y-1">
-        <label htmlFor={id} className="font-medium">
+        <label htmlFor={id} className="block min-h-8 text-base font-semibold">
           {t(`install.unit.${unit}`)}
         </label>
-        <p id={`${id}-details`} className="text-xs text-muted-foreground">
+        <p id={`${id}-details`} className="text-sm text-muted-foreground">
           {t(`install.includes.${unit}`)}
           <br />
           {s.installed
@@ -198,14 +198,13 @@ function LanguageCard({
             : t("install.sizes", { download: size(s.download_bytes), disk: size(s.installed_bytes) })}
         </p>
         {!s.available ? (
-          <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+          <p className="inline-flex items-center gap-1 text-sm text-muted-foreground">
             <CircleSlash aria-hidden className="size-3.5" />
             {t("install.unavailable")}
           </p>
         ) : s.installed ? (
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1 text-xs text-verdict-accepted">
-              <CheckCircle2 aria-hidden className="size-3.5" />
+            <span className="inline-flex items-center text-sm text-verdict-accepted">
               {t("install.installed")}
             </span>
             {allowUninstall && <UninstallButton language={s.language} />}
@@ -239,8 +238,8 @@ function UninstallButton({ language }: { language: Language }) {
   };
   return (
     <>
-      <Button variant="ghost" size="sm" className="h-6 gap-1 px-2 text-xs" onClick={() => setOpen(true)}>
-        <Trash2 aria-hidden className="size-3.5" />
+      <Button variant="secondary" size="xs" onClick={() => setOpen(true)}>
+        <Trash2 aria-hidden />
         {t("install.uninstall")}
       </Button>
       <Dialog open={open} onOpenChange={(o) => !busy && setOpen(o)}>
@@ -288,7 +287,7 @@ function ProgressList({ items }: { items: ItemProgress[] }) {
             : t(`install.phase.${i.phase}`);
         return (
           <li key={i.component} className="space-y-1" data-testid={`progress-${i.component}`} data-phase={i.phase}>
-            <div className="flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center justify-between gap-3 text-sm">
               <span className="font-medium">{label(i.component)}</span>
               <span className="inline-flex items-center gap-1 text-muted-foreground">
                 {i.phase === "installed" ? (

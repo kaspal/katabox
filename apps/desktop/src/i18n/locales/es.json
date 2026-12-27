@@ -326,7 +326,7 @@
       "planNone": "¿Se acerca una entrevista? Ponle fecha a tu ruta.",
       "planNothing": "Nada previsto hoy",
       "rustyNone": "Nada oxidado todavía",
-      "rustyOpen": "Abrir el kata",
+      "rustyOpen": "Abrir la kata",
       "reviewMore": "Más acciones de repaso",
       "reviewDue_one": "{{count}} repaso para hoy",
       "reviewDue_other": "{{count}} repasos para hoy",
@@ -385,7 +385,7 @@
       "timeFor": "Tiempo límite ({{language}})",
       "scaled": "ajustado ×{{factor}} para este equipo",
       "seconds": "{{s}} s",
-      "here": "en esta computadora"
+      "here": "en este equipo"
     },
     "hints": {
       "none": "Este problema no tiene pistas.",

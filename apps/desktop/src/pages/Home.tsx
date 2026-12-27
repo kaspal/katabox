@@ -33,7 +33,8 @@ export function Home() {
   const home = useHomePath(), problems = useProblems();
   const s = useSession(home.progress), session = s.session;
   const next = useWatchNext(home.error ? null : home.progress);
-  const [moving, setMoving] = useState<string | null>(null);
+  const [moving, setMoving] = useState<{ row: "path" | "watch"; id: string } | null>(null);
+  const inRow = (row: "path" | "watch") => ({ moving: moving?.row === row ? moving.id : null, onMove: (id: string | null) => setMoving(id === null ? null : { row, id }) });
   const now = new Date();
   const date = new Intl.DateTimeFormat(i18n.language, { weekday: "long", month: "long", day: "numeric" }).format(now);
   const minutes = session?.totalMinutes ?? 0;
@@ -73,8 +74,8 @@ export function Home() {
         <TodayBox session={session} isPending={s.isPending} error={s.error} onRetry={s.refetch} />
       </div>
 
-      <PathRow home={home} moving={moving} onMove={setMoving} />
-      <WatchNext next={next} exclude={[...inSession, ...(pick ? [pick.topic.id] : [])]} moving={moving} onMove={setMoving} />
+      <PathRow home={home} {...inRow("path")} />
+      <WatchNext next={next} exclude={[...inSession, ...(pick ? [pick.topic.id] : [])]} {...inRow("watch")} />
 
       <div className="grid flex-none gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))] low:gap-3" data-testid="home-cards">
         <WeekCard />
