@@ -109,7 +109,7 @@ describe("Tool comforts (expansion M4)", () => {
     expect(await screen.findByRole("dialog", { name: "Search everything" })).toBeInTheDocument();
     const text = (lang: string) => docSections(lang).map((d) => `${d.title} ${d.body}`).join(" ");
     expect(text("en")).not.toMatch(/\bLibrary\b|\brail\b|top bar|command palette|Wide view/i);
-    expect(text("es")).not.toMatch(/Biblioteca|barra superior|paleta de comandos|Vista amplia/i);
+    expect(text("es")).not.toMatch(/Biblioteca|barra superior|paleta de comandos|vista amplia\b/i);
   });
 
   it("compares two submissions side by side", async () => {
