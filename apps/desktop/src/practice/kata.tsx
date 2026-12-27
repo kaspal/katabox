@@ -7,7 +7,6 @@ import { ArrowRight, Dumbbell, Flame, Hourglass, Timer, Trophy } from "lucide-re
 import type { KataOutcome, KataView } from "@/bindings";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { DifficultyLabel, usePatternLabel } from "@/components/Semantic";
-import { ExerciseShell } from "@/components/exercise/ExerciseShell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -15,6 +14,7 @@ import { formatDuration, useKataOverview } from "@/lib/kata";
 import { cn } from "@/lib/utils";
 import { CompactCard, HomeCard } from "@/practice/HomeCards";
 import { SavedReflection } from "@/practice/journal";
+import { SlimBar } from "@/workspace/layout/SlimBar";
 
 /** Milliseconds since `since`, ticking every second from the wall clock. */
 function useElapsed(since: number | null): number {
@@ -72,17 +72,13 @@ export function KataBar({
   const next = view.problems.slice(index + 1).find((p) => p.attempt?.solved_at == null) ?? null;
   const solvedNow = outcome?.attempt.solved_at != null;
   return (
-    <ExerciseShell
-      kind="kata"
+    <SlimBar
+      data-testid="kata-bar"
       icon={<Dumbbell />}
-      title={view.problems[index]?.title ?? problemId}
-      position={index >= 0 ? { index: index + 1, total: view.problems.length } : undefined}
-      timer={<KataClock view={view} />}
-      testId="kata-bar"
-      footer={
+      actions={
         <>
           {next && (
-            <Button asChild size="sm" variant={solvedNow ? "default" : "outline"}>
+            <Button asChild size="sm" variant={solvedNow ? "default" : "secondary"}>
               <Link to="/problems/$problemId" params={{ problemId: next.id }} search={{ kata: view.started_at }}>
                 {solvedNow ? t("kata.next") : t("kata.skip")}
                 <ArrowRight aria-hidden />
@@ -95,15 +91,22 @@ export function KataBar({
         </>
       }
     >
-      <p className="text-sm text-muted-foreground">
+      <span className="font-semibold">{t("exercise.kind.kata")}</span>
+      {index >= 0 && (
+        <span className="text-muted-foreground tabular-nums" data-testid="exercise-position">
+          {t("exercise.position", { index: index + 1, total: view.problems.length })}
+        </span>
+      )}
+      <KataClock view={view} />
+      <span className="text-muted-foreground" role="status">
         {solvedNow
           ? outcome!.new_best
             ? t("kata.newBest", { time: formatDuration(outcome!.attempt.time_ms ?? 0) })
             : t("kata.solvedIn", { time: formatDuration(outcome!.attempt.time_ms ?? 0), count: outcome!.attempt.submits })
           : t("kata.fromMemory")}
-      </p>
+      </span>
       {solvedNow && <SavedReflection problemId={problemId} />}
-    </ExerciseShell>
+    </SlimBar>
   );
 }
 

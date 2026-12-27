@@ -66,7 +66,7 @@ export function FollowupThread({
   };
 
   return (
-    <li className="space-y-2 rounded-md border p-2.5" data-testid="tutor-followup">
+    <li className="space-y-2 rounded-lg border border-card-line px-3 py-2" data-testid="tutor-followup">
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm">{text}</p>
         <Button
@@ -88,7 +88,7 @@ export function FollowupThread({
               {turns.map((turn, i) => (
                 <li
                   key={i}
-                  className={turn.ai ? "space-y-1 rounded-md bg-muted/50 p-2 text-sm" : "text-sm font-medium"}
+                  className={turn.ai ? "space-y-1 rounded-lg bg-card px-3 py-2 text-sm" : "text-sm font-medium"}
                   data-role={turn.ai ? "ai" : "user"}
                 >
                   <span className="sr-only">{turn.ai ? t("tutor.followup.ai") : t("tutor.followup.you")}</span>

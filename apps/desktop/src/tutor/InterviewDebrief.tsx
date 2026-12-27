@@ -21,7 +21,7 @@ export function DebriefBody({ debrief, titles }: { debrief: DebriefOut; titles: 
   return (
     <div className="space-y-4 text-sm" data-testid="debrief">
       <section aria-labelledby="debrief-rubric" className="space-y-1.5">
-        <h4 id="debrief-rubric" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <h4 id="debrief-rubric" className="text-[15px] font-bold">
           {t("interviewer.debrief.rubric")}
         </h4>
         <ul className="space-y-1.5" data-testid="debrief-rubric">
@@ -54,7 +54,7 @@ export function DebriefBody({ debrief, titles }: { debrief: DebriefOut; titles: 
       ))}
       {(debrief.strengths ?? []).length > 0 && (
         <section className="space-y-1">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("interviewer.debrief.strengths")}</h4>
+          <h4 className="text-[15px] font-bold">{t("interviewer.debrief.strengths")}</h4>
           <ul className="list-disc space-y-0.5 pl-5">
             {debrief.strengths!.map((s, i) => (
               <li key={i}>{s}</li>
@@ -64,7 +64,7 @@ export function DebriefBody({ debrief, titles }: { debrief: DebriefOut; titles: 
       )}
       {(debrief.practise ?? []).length > 0 && (
         <section className="space-y-1">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("interviewer.debrief.practise")}</h4>
+          <h4 className="text-[15px] font-bold">{t("interviewer.debrief.practise")}</h4>
           <ul className="space-y-1">
             {debrief.practise!.map((l, i) => (
               <li key={i}>
@@ -113,7 +113,7 @@ export function InterviewDebrief({ sessionId, titles }: { sessionId: number; tit
   };
 
   return (
-    <section className="space-y-3 rounded-lg border border-dashed p-4" aria-labelledby={`debrief-h-${sessionId}`} data-testid="interview-debrief">
+    <section className="space-y-3 rounded-xl border border-dashed border-input p-4" aria-labelledby={`debrief-h-${sessionId}`} data-testid="interview-debrief">
       <header className="space-y-0.5">
         <h3 id={`debrief-h-${sessionId}`} className="flex items-center gap-1.5 font-semibold">
           <Bot aria-hidden className="size-4" />
@@ -129,7 +129,7 @@ export function InterviewDebrief({ sessionId, titles }: { sessionId: number; tit
             <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             {t("interviewer.debrief.held")}
           </p>
-          <Button variant="outline" size="sm" onClick={() => void showAnyway()}>
+          <Button variant="secondary" size="sm" onClick={() => void showAnyway()}>
             {t("tutor.held.show")}
           </Button>
         </div>

@@ -6,6 +6,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SlimBar } from "@/workspace/layout/SlimBar";
 import { api } from "@/lib/api";
 import { usePrefs } from "@/lib/prefs";
 import { usePlacement, useTourPending } from "@/onboarding/state";
@@ -43,18 +44,19 @@ export function PlacementBanner({ problemId }: { problemId: string }) {
   };
 
   return (
-    <div
+    <SlimBar
       role="region"
       aria-label={t("welcome.placement.label")}
-      className="flex flex-wrap items-center gap-3 border-b bg-accent/60 px-4 py-2 text-sm"
       data-testid="placement-banner"
+      icon={<Compass />}
+      actions={
+        <Button size="sm" disabled={busy} onClick={() => void next()}>
+          {last ? t("welcome.placement.finish") : t("welcome.placement.next")}
+        </Button>
+      }
     >
-      <Compass aria-hidden className="size-4 text-primary" />
-      <span className="font-medium">{t("welcome.placement.progress", { k, total })}</span>
+      <span className="font-semibold">{t("welcome.placement.progress", { k, total })}</span>
       <span className="text-muted-foreground">{t("welcome.placement.hint")}</span>
-      <Button size="sm" className="ml-auto" disabled={busy} onClick={() => void next()}>
-        {last ? t("welcome.placement.finish") : t("welcome.placement.next")}
-      </Button>
-    </div>
+    </SlimBar>
   );
 }

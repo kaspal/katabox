@@ -5,8 +5,9 @@
 import { MIN_PX, boxesOf, fit, problemsOf, type Box, type Edge, type Piece, type Pin, type Pose, type Shot, type Tag, type Viewport } from "@katabox/stage/canvas";
 import type { DebugSnapshot, JsonValue, SnapObject, SnapValue } from "@/bindings";
 import { FRONT, type Scene } from "@/learn/poses/common";
-import { DEFAULT_SETTINGS, modelFor, shownOf, type GraphModel } from "@/workspace/debug/visualize/model";
-import { isDrawn, vizScene, type DrawnModel } from "@/workspace/debug/visualize/poses";
+import { DEFAULT_SETTINGS, modelFor, shownOf, type GraphModel, type TreeModel } from "@/workspace/debug/visualize/model";
+import { clip, isDrawn, vizScene, type DrawnModel } from "@/workspace/debug/visualize/poses";
+import { NO_CHANGES, type Changes } from "@/workspace/debug/visualize/diff";
 import type { Signature } from "@/workspace/results/validate";
 
 /** How much of a value is drawn: the picture is small, and the text beside it has it all. */
@@ -40,6 +41,8 @@ export type Part = {
   model: DrawnModel | null;
   /** Only the first of it is drawn. */
   cut: { shown: number; total: number } | null;
+  /** What stands out (`versusOf`). */
+  changes?: Changes;
 };
 
 type J = JsonValue;
@@ -186,7 +189,7 @@ function compose(parts: readonly Part[], output: Part, outName: string, how: How
   const gap = GAP[how];
   let y = 0, x1 = 0;
   const scenes = shown.map(({ p }) => {
-    const s = vizScene(p.model!, { end: "" });
+    const s = vizScene(p.model!, { end: "" }, p.changes);
     return turned ? s : (s.wide?.() ?? s);
   });
   const width = Math.max(...scenes.map((s) => s.shot.box[1] - s.shot.box[0]));
@@ -261,4 +264,71 @@ export function pictureOf(inputs: readonly Part[], output: Part, outName: string
   if (both) return { scene: both, steps: 2 };
   const alone = best(inputs, { ...output, model: null }, outName, view);
   return alone && { scene: alone, steps: 1 };
+}
+
+// ---- A test's expected value and yours ---------------------------------------------------------
+
+/** What to mark: nothing (the test passed, perhaps in another order), the places that differ,
+ * or those with a word at the first one (only where every place has one right value). */
+export type VersusMark = "none" | "places" | "word";
+/** Words at the first place that differs. */
+export type VersusWords = { expected: string; yours: string; shouldBe: (value: string) => string; extra: string; missing: string };
+
+/** A tree's values by their way down from the root. */
+function ways(m: TreeModel): Map<string, { key: string; text: string }> {
+  const found = new Map<string, { key: string; text: string }>();
+  const walk = (i: number | null, way: string) => {
+    if (i === null || !m.nodes[i]) return;
+    const n = m.nodes[i];
+    found.set(way, n);
+    walk(n.left, `${way}l`);
+    walk(n.right, `${way}r`);
+  };
+  walk(m.nodes.length ? 0 : null, "");
+  return found;
+}
+
+/** The two values one under the other, the places that differ lifted, in orange and with a
+ * word at the first one. Null when they cannot be drawn alike, or when the difference lies
+ * outside the part that is drawn: the text says it then. */
+export function versusOf(returns: string, expected: J, actual: J, words: VersusWords, view: Viewport, mark: VersusMark = "word"): Scene | null {
+  const want = partOf(words.expected, returns, expected), got = partOf("", returns, actual), a = want.model, b = got.model;
+  if (!a || !b || a.kind !== b.kind) return null;
+  const mine: Changes = { ...NO_CHANGES, cells: new Set(), nodes: new Set() }, theirs: Changes = { ...NO_CHANGES, cells: new Set(), nodes: new Set() };
+  const draw = (m: { a: DrawnModel; b: DrawnModel }) => best([{ ...want, model: m.a, changes: theirs }], { ...got, model: m.b, changes: mine }, words.yours, view);
+  if (mark === "none") return draw({ a, b });
+  let withWord: { a: DrawnModel; b: DrawnModel } | null = null;
+  const row = (x: readonly { text: string }[], y: readonly { text: string }[], at: (k: number) => string, put: "cells" | "nodes", from = at) => {
+    let first = -1;
+    for (let k = 0; k < Math.max(x.length, y.length); k++) {
+      if (x[k]?.text === y[k]?.text) continue;
+      if (first < 0) first = k;
+      if (k < y.length) mine[put].add(at(k));
+      else theirs[put].add(from(k));
+    }
+    return first;
+  };
+  if (a.kind === "array" && b.kind === "array") {
+    const k = row(a.cells, b.cells, String, "cells");
+    if (k >= 0) {
+      const x = a.cells[k], y = b.cells[k];
+      withWord = y ? { a, b: { ...b, pointers: [{ name: x ? words.shouldBe(clip(x.text)) : words.extra, index: k }] } } : { a: { ...a, pointers: [{ name: words.missing, index: k }] }, b };
+    }
+  } else if (a.kind === "linked" && b.kind === "linked") {
+    const k = row(a.nodes, b.nodes, (i) => b.nodes[i]!.key, "nodes", (i) => a.nodes[i]!.key);
+    const say = <T extends { labels: string[] }>(nodes: T[], text: string) => nodes.map((n, i) => (i === k ? { ...n, labels: [text] } : n));
+    if (k >= 0) {
+      const x = a.nodes[k], y = b.nodes[k];
+      withWord = y ? { a, b: { ...b, nodes: say(b.nodes, x ? words.shouldBe(clip(x.text)) : words.extra) } } : { a: { ...a, nodes: say(a.nodes, words.missing) }, b };
+    }
+  } else if (a.kind === "grid" && b.kind === "grid") {
+    for (let r = 0; r < Math.max(a.rows.length, b.rows.length); r++) row(a.rows[r] ?? [], b.rows[r] ?? [], (k) => `${r},${k}`, "cells");
+  } else if (a.kind === "tree" && b.kind === "tree") {
+    const x = ways(a), y = ways(b);
+    for (const [way, n] of y) if (x.get(way)?.text !== n.text) mine.nodes.add(n.key);
+    for (const [way, n] of x) if (!y.has(way)) theirs.nodes.add(n.key);
+  } else return null;
+  const differ = JSON.stringify(expected) !== JSON.stringify(actual), marked = mine.cells.size + mine.nodes.size + theirs.cells.size + theirs.nodes.size > 0;
+  if (differ && !marked) return null;
+  return (mark === "word" && withWord ? draw(withWord) : null) ?? draw({ a, b });
 }

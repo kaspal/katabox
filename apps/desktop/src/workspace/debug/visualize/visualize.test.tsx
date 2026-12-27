@@ -33,7 +33,7 @@ async function openDebugger() {
   view.dispatch({ selection: { anchor: view.state.doc.line(7).from } });
   view.focus();
   await user.keyboard("{F9}");
-  const card = (await screen.findByText("Public 1")).closest("section")!;
+  const card = (await screen.findByText("Example 1")).closest("section")!;
   await user.click(within(card).getByRole("button", { name: "Debug this case" }));
   const panel = await screen.findByTestId("debug-panel");
   await waitFor(() => expect(within(panel).getByTestId("debug-status")).toHaveTextContent("line 7"));
@@ -44,15 +44,15 @@ describe("Visualize tab (ADR 0027)", () => {
   useFakeApi();
 
   it("asks for snapshots while open, draws the parameters, and stops asking when closed", async () => {
-    const { fake, user, panel } = await openDebugger();
+    const { fake, user } = await openDebugger();
     expect(fake.api.debugStart).toHaveBeenLastCalledWith(expect.objectContaining({ visualize: null }));
 
-    await user.click(within(panel).getByRole("tab", { name: "Visualize" }));
+    await user.click(screen.getByRole("tab", { name: "Visualize" }));
     // The default: the problem's parameters.
     await waitFor(() =>
       expect(fake.api.debugInspect).toHaveBeenLastCalledWith(1, expect.objectContaining({ visualize: ["nums", "target"] })),
     );
-    const viz = await within(panel).findByTestId("debug-visualize");
+    const viz = await screen.findByTestId("debug-visualize");
     const nums = await within(viz).findByTestId("viz-nums");
     expect(nums).toHaveAttribute("data-kind", "array");
     expect(within(nums).getByRole("img")).toHaveAccessibleName(/nums, array: 5, 8, 12, 1, 3/);
@@ -76,30 +76,31 @@ describe("Visualize tab (ADR 0027)", () => {
     expect(await within(viz).findByTestId("viz-seen")).toHaveAttribute("data-kind", "map");
 
     // Continue to the next pass over line 7: seen gains a key and i moves, both marked.
-    await user.click(within(panel).getByRole("button", { name: "Continue" }));
+    await user.click(within(viz).getByRole("button", { name: "Continue" }));
     await waitFor(() => expect(within(viz).getByTestId("viz-seen").querySelector("[data-changed]")).not.toBeNull());
     expect(within(viz).getByTestId("viz-nums").querySelector('[data-pointer="i"][data-changed]')).not.toBeNull();
     expect(within(viz).getByTestId("viz-seen")).toHaveTextContent("1 change");
 
     // Turning `i` off as a pointer removes it.
-    await user.click(within(viz).getByRole("checkbox", { name: "Use i as a pointer" }));
+    await user.click(within(viz).getByRole("button", { name: "Options for i" }));
+    await user.click(await screen.findByRole("menuitemcheckbox", { name: "Use i as a pointer" }));
     await waitFor(() => expect(within(viz).getByTestId("viz-nums").querySelector('[data-pointer="i"]')).toBeNull());
 
     // Back to Variables: the next inspect stops asking for snapshots.
-    await user.click(within(panel).getByRole("tab", { name: "Variables" }));
+    await user.click(screen.getByRole("tab", { name: "Debug" }));
     await waitFor(() => expect(fake.api.debugInspect).toHaveBeenLastCalledWith(1, expect.objectContaining({ visualize: null })));
   });
 
   it("draws the saved choice also when it loads while the first request is running", async () => {
-    const { fake, user, panel } = await openDebugger();
+    const { fake, user } = await openDebugger();
     const answer = vi.mocked(fake.api.debugInspect).getMockImplementation()!;
     let free = () => {};
     vi.mocked(fake.api.debugInspect).mockImplementationOnce(async (...a) => {
       await new Promise<void>((r) => (free = r));
       return answer(...a);
     });
-    await user.click(within(panel).getByRole("tab", { name: "Visualize" }));
-    const viz = await within(panel).findByTestId("debug-visualize");
+    await user.click(screen.getByRole("tab", { name: "Visualize" }));
+    const viz = await screen.findByTestId("debug-visualize");
     await user.click(within(viz).getByRole("checkbox", { name: "Draw seen" }));
     expect(within(viz).queryByTestId("viz-seen")).toBeNull();
     free();
@@ -107,10 +108,10 @@ describe("Visualize tab (ADR 0027)", () => {
   });
 
   it("opens a larger view with its own step controls and zoom", async () => {
-    const { user, panel } = await openDebugger();
-    await user.click(within(panel).getByRole("tab", { name: "Visualize" }));
-    await within(panel).findByTestId("viz-nums");
-    await user.click(within(panel).getByRole("button", { name: "Open larger" }));
+    const { user } = await openDebugger();
+    await user.click(screen.getByRole("tab", { name: "Visualize" }));
+    await screen.findByTestId("viz-nums");
+    await user.click(screen.getByRole("button", { name: "Open larger" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("heading")).toHaveTextContent(/Visualize: step \d+ of \d+/);
     expect(within(dialog).getByRole("toolbar", { name: "Debugger" })).toBeInTheDocument();

@@ -156,22 +156,62 @@ export function ConfirmDialog({
   );
 }
 
-/** "Add to list": a checkbox per list, plus "New list…". */
-export function AddToListMenu({
-  problem,
-  size = "icon",
-  tabIndex,
-}: {
-  problem: string;
-  size?: "icon" | "sm" | "lg";
-  tabIndex?: number;
-}) {
+/** The user's lists as menu items, a checkbox each, and "New list…" with its dialog. The dialog
+ * stands outside the menu, which closes when it opens. */
+export function useAddToList(problem: string): { items: React.ReactNode; dialog: React.ReactNode } {
   const { t } = useTranslation();
   const lists = useLists();
   const holding = useListsWith(problem);
   const actions = useListActions();
   const [creating, setCreating] = useState(false);
   const inList = new Set(holding.data ?? []);
+  return {
+    items: (
+      <>
+        {(lists.data ?? []).map((l) => (
+          <DropdownMenuCheckboxItem
+            key={l.id}
+            checked={inList.has(l.id)}
+            onSelect={(e) => e.preventDefault()}
+            onCheckedChange={(on) =>
+              on ? actions.add.mutate({ id: l.id, problem }) : actions.drop.mutate({ id: l.id, problem })
+            }
+          >
+            {l.name}
+          </DropdownMenuCheckboxItem>
+        ))}
+        {(lists.data?.length ?? 0) > 0 && <DropdownMenuSeparator />}
+        <DropdownMenuItem onSelect={() => setCreating(true)}>{t("practice.lists.newEllipsis")}</DropdownMenuItem>
+      </>
+    ),
+    dialog: (
+      <NameDialog
+        open={creating}
+        title={t("practice.lists.new")}
+        submitLabel={t("practice.lists.create")}
+        onOpenChange={setCreating}
+        onSubmit={async (name) => {
+          const id = await api.createList(name);
+          await actions.add.mutateAsync({ id, problem });
+        }}
+      />
+    ),
+  };
+}
+
+/** "Add to list" as a button with that menu. */
+export function AddToListMenu({
+  problem,
+  size = "icon",
+  tabIndex,
+}: {
+  problem: string;
+  /** `sm`: in the solve page's header. */
+  size?: "icon" | "sm" | "lg";
+  tabIndex?: number;
+}) {
+  const { t } = useTranslation();
+  const { items, dialog } = useAddToList(problem);
   return (
     <>
       <DropdownMenu>
@@ -186,40 +226,18 @@ export function AddToListMenu({
               <span className="narrow:sr-only">{t("practice.lists.addTo")}</span>
             </Button>
           ) : (
-            <Button variant="outline" size="sm" className="gap-1.5" aria-label={t("practice.lists.addTo")}>
+            <Button variant="secondary" className="h-[46px] rounded-xl px-[18px] low:h-10">
               <ListPlus aria-hidden />
-              <span className="hidden xl:inline">{t("practice.lists.addTo")}</span>
+              {t("practice.lists.addTo")}
             </Button>
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-56" onClick={(e) => e.stopPropagation()}>
           <DropdownMenuLabel>{t("practice.lists.addTo")}</DropdownMenuLabel>
-          {(lists.data ?? []).map((l) => (
-            <DropdownMenuCheckboxItem
-              key={l.id}
-              checked={inList.has(l.id)}
-              onSelect={(e) => e.preventDefault()}
-              onCheckedChange={(on) =>
-                on ? actions.add.mutate({ id: l.id, problem }) : actions.drop.mutate({ id: l.id, problem })
-              }
-            >
-              {l.name}
-            </DropdownMenuCheckboxItem>
-          ))}
-          {(lists.data?.length ?? 0) > 0 && <DropdownMenuSeparator />}
-          <DropdownMenuItem onSelect={() => setCreating(true)}>{t("practice.lists.newEllipsis")}</DropdownMenuItem>
+          {items}
         </DropdownMenuContent>
       </DropdownMenu>
-      <NameDialog
-        open={creating}
-        title={t("practice.lists.new")}
-        submitLabel={t("practice.lists.create")}
-        onOpenChange={setCreating}
-        onSubmit={async (name) => {
-          const id = await api.createList(name);
-          await actions.add.mutateAsync({ id, problem });
-        }}
-      />
+      {dialog}
     </>
   );
 }

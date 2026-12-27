@@ -32,7 +32,7 @@ export function HintsTab({ problem }: { problem: ProblemView }) {
         const tier = i + 1;
         const isOpen = open.has(tier);
         return (
-          <li key={tier} className="rounded-lg border p-3" data-testid={`hint-${tier}`}>
+          <li key={tier} className="rounded-xl border border-card-line bg-accent px-4 py-3" data-testid={`hint-${tier}`}>
             <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
               {isOpen ? (
                 <Lightbulb aria-hidden className="size-4 text-difficulty-medium" />

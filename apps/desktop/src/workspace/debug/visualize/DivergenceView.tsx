@@ -5,7 +5,7 @@ import type { Divergence, Side } from "@/workspace/debug/visualize/divergence";
 
 function Vars({ vars, mark }: { vars: Record<string, string>; mark: string | null }) {
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-xs">
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-[13px]">
       {Object.entries(vars).map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="text-muted-foreground">{k}</dt>
@@ -24,7 +24,7 @@ function Vars({ vars, mark }: { vars: Record<string, string>; mark: string | nul
 function Card({ title, children, testId }: { title: string; children: React.ReactNode; testId: string }) {
   return (
     <section className="min-w-0 flex-1 space-y-2 rounded-xl border-[1.5px] border-border bg-panel2 p-3" data-testid={testId}>
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h4>
+      <h4 className="text-xs font-semibold text-muted-foreground">{title}</h4>
       {children}
     </section>
   );
@@ -54,7 +54,7 @@ export function DivergenceView({ d, mine, reference }: { d: Divergence; mine: Si
               <Vars vars={mine.stops[at]!.vars} mark={d.kind === "variable" ? d.name : null} />
             </>
           ) : (
-            <p className="font-mono text-xs">{t("debug.compare.returned", { value: mine.returned ?? "—" })}</p>
+            <p className="font-mono text-[13px]">{t("debug.compare.returned", { value: mine.returned ?? "—" })}</p>
           )}
         </Card>
         <Card title={t("debug.visualize.referenceTag")} testId="divergence-reference">
@@ -64,7 +64,7 @@ export function DivergenceView({ d, mine, reference }: { d: Divergence; mine: Si
               <Vars vars={reference.stops[at]!.vars} mark={d.kind === "variable" ? d.name : null} />
             </>
           ) : (
-            <p className="font-mono text-xs">{t("debug.compare.returned", { value: reference.returned ?? "—" })}</p>
+            <p className="font-mono text-[13px]">{t("debug.compare.returned", { value: reference.returned ?? "—" })}</p>
           )}
         </Card>
       </div>

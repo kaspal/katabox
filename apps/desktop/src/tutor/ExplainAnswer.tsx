@@ -66,14 +66,14 @@ export function ExplainAnswer({
         ))}
       </ol>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="sm" onClick={() => setAt(at - 1)} disabled={at === 0} aria-label={t("tutor.explain.prev")}>
+        <Button variant="secondary" size="sm" onClick={() => setAt(at - 1)} disabled={at === 0} aria-label={t("tutor.explain.prev")}>
           <ChevronLeft aria-hidden className="size-4" />
         </Button>
         <span className="text-xs tabular-nums text-muted-foreground" aria-live="polite" data-testid="tutor-explain-at">
           {t("tutor.explain.step", { n: at + 1, total: steps.length })}
         </span>
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           onClick={() => setAt(at + 1)}
           disabled={at === steps.length - 1}
@@ -84,7 +84,7 @@ export function ExplainAnswer({
         <LineChips ranges={[step.lines]} onLines={onLines} />
         {debug?.canShow && !stale && (
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             className="gap-1.5"
             disabled={busy}

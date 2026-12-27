@@ -32,10 +32,10 @@ function Code({ className, children }: { className?: string; children?: React.Re
   const block = text.includes("\n") || fence !== undefined;
   const runs = useHighlighted(text.replace(/\n$/, ""), block ? fence : undefined);
   if (!block) {
-    return <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]">{children}</code>;
+    return <code className="rounded-md bg-chip px-1.5 py-0.5 font-mono text-[0.85em]">{children}</code>;
   }
   return (
-    <code className="font-mono text-xs" data-fence={fence}>
+    <code className="font-mono text-[13px]" data-fence={fence}>
       {runs
         ? runs.map((r, i) =>
             r.className ? (
@@ -85,13 +85,13 @@ export function Markdown({
 
           code: ({ className: cls, children }) => <Code className={cls}>{children}</Code>,
           pre: ({ children }) => (
-            <pre className="my-3 overflow-x-auto rounded-md border bg-muted/50 p-3 leading-relaxed">{children}</pre>
+            <pre className="my-3 overflow-x-auto rounded-xl border border-card-line bg-accent px-4 py-3 leading-relaxed">{children}</pre>
           ),
           a: ({ children, href }) =>
             internalLink && href?.startsWith("learn:") ? (
               internalLink(href, children)
             ) : (
-              <a href={href} className="text-primary underline underline-offset-2" target="_blank" rel="noreferrer">
+              <a href={href} className="text-link underline underline-offset-2" target="_blank" rel="noreferrer">
                 {children}
               </a>
             ),

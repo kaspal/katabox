@@ -2,13 +2,24 @@
 // the first review scheduled, the daily problem and the "Next" suggestion.
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, CalendarCheck, CheckCircle2, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarCheck, CheckCircle2, RotateCcw } from "lucide-react";
 import type { PracticeOutcome } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { DifficultyLabel, usePatternLabel } from "@/components/Semantic";
 import { StreakBadge, formatDay } from "@/practice/shared";
 
-export function SubmitPractice({ practice, accepted }: { practice: PracticeOutcome; accepted: boolean }) {
+export function SubmitPractice({
+  practice,
+  accepted,
+  whatIf = null,
+  onNote,
+}: {
+  practice: PracticeOutcome;
+  accepted: boolean;
+  /** The first harder version of this problem that is open now. */
+  whatIf?: string | null;
+  onNote?: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const patternLabel = usePatternLabel();
   const review = practice.review;
@@ -17,7 +28,7 @@ export function SubmitPractice({ practice, accepted }: { practice: PracticeOutco
       {review && (
         <p
           role="status"
-          className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm"
+          className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5"
           data-testid="review-outcome"
         >
           <RotateCcw aria-hidden className="size-4 shrink-0" />
@@ -29,7 +40,7 @@ export function SubmitPractice({ practice, accepted }: { practice: PracticeOutco
         </p>
       )}
       {practice.first_solve && !review && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="first-review">
+        <p className="flex items-center gap-2" data-testid="first-review">
           <CalendarCheck aria-hidden className="size-4 shrink-0" />
           {t("practice.review.scheduled", {
             date: formatDay(threeDaysFromToday(), i18n.language),
@@ -37,7 +48,7 @@ export function SubmitPractice({ practice, accepted }: { practice: PracticeOutco
         </p>
       )}
       {practice.daily_solved && (
-        <p className="flex items-center gap-3 text-sm" data-testid="daily-solved">
+        <p className="flex items-center gap-3" data-testid="daily-solved">
           <span className="inline-flex items-center gap-1.5 font-medium text-verdict-accepted">
             <CheckCircle2 aria-hidden className="size-4" />
             {t("practice.daily.solved")}
@@ -46,28 +57,34 @@ export function SubmitPractice({ practice, accepted }: { practice: PracticeOutco
         </p>
       )}
       {accepted && (
-        <section className="flex items-center gap-3 rounded-lg border bg-card p-3" data-testid="next-card">
-          <Sparkles aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        <section className="flex flex-wrap items-center gap-2" data-testid="next-card">
+          {whatIf && (
+            <Button asChild variant="secondary">
+              <Link to="/problems/$problemId" params={{ problemId: whatIf }}>
+                {t("practice.next.whatIf")}
+              </Link>
+            </Button>
+          )}
+          {onNote && (
+            <Button variant="secondary" onClick={onNote}>
+              {t("practice.next.note")}
+            </Button>
+          )}
           {practice.next ? (
             <>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-muted-foreground">{t("practice.next.title")}</p>
-                <p className="truncate text-sm font-medium">{practice.next.title}</p>
-                <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <DifficultyLabel difficulty={practice.next.difficulty} />
-                  <span>·</span>
-                  <span className="truncate">{patternLabel(practice.next.pattern)}</span>
-                </p>
-              </div>
-              <Button asChild size="sm">
+              <Button asChild className="h-auto min-h-10 whitespace-normal">
                 <Link to="/problems/$problemId" params={{ problemId: practice.next.id }}>
-                  {t("practice.next.open")}
+                  {t("practice.next.open", { title: practice.next.title })}
                   <ArrowRight aria-hidden />
                 </Link>
               </Button>
+              <span className="flex items-center gap-2 px-1 text-sm text-muted-foreground">
+                <DifficultyLabel difficulty={practice.next.difficulty} />
+                <span>{patternLabel(practice.next.pattern)}</span>
+              </span>
             </>
           ) : (
-            <p className="text-sm">{t("practice.next.allSolved")}</p>
+            <p>{t("practice.next.allSolved")}</p>
           )}
         </section>
       )}

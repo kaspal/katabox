@@ -3,16 +3,25 @@
 // debugger's structured snapshot; closing it stops asking.
 import { useContext, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Columns2, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import { Check, ChevronDown, Columns2, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { STILL, type Stage } from "@katabox/stage/canvas";
 import type { StopInfo, VarInfo } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ViewSwitch } from "@/learn/canvas/ViewSwitch";
 import { useSetting, useVisualizationsPref } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 import type { Debugger } from "@/workspace/debug/useDebugger";
-import { DebugToolbar, Status } from "@/workspace/debug/DebugPanel";
+import { DebugBar, DebugToolbar } from "@/workspace/debug/DebugPanel";
 import { Draw, type DrawContext } from "@/workspace/debug/visualize/Drawing";
 import { diffModels, NO_CHANGES, nodeIndex } from "@/workspace/debug/visualize/diff";
 import {
@@ -96,87 +105,107 @@ export function StopCanvas({
   );
 }
 
-/** Which variables to draw, which ints are pointers, and how to draw containers. */
-export function Picker({
-  vars,
-  before,
-  names,
-  settings,
-  onChange,
-}: {
-  vars: VarInfo[];
-  /** The same variables at the previous step, to mark what changed. */
-  before: VarInfo[] | null;
-  names: string[];
-  settings: VizSettings;
-  onChange: (s: VizSettings) => void;
-}) {
+/** The variables as chips: a chip draws its variable or not. Its menu has the rest: whether a
+ * number points into the arrays, and how a container is drawn. */
+export function Picker({ vars, names, settings, onChange }: { vars: VarInfo[]; names: string[]; settings: VizSettings; onChange: (s: VizSettings) => void }) {
   const { t } = useTranslation();
   const ints = intLocals(vars);
   return (
-    <fieldset className="space-y-1 text-xs" data-testid="viz-picker">
-      <legend className="mb-1 font-semibold text-muted-foreground uppercase">{t("debug.visualize.choose")}</legend>
-      <ul className="space-y-1">
-        {vars.map((v) => {
-          const shown = names.includes(v.name);
-          const pointer = ints.has(v.name);
-          const changed = before !== null && before.find((b) => b.name === v.name)?.value !== v.value;
-          return (
-            <li key={v.name} className="flex flex-wrap items-center gap-x-3 gap-y-0.5" data-variable={v.name} data-changed={changed ? "" : undefined}>
-              <label className="flex items-center gap-1.5 font-mono">
-                <input
-                  type="checkbox"
-                  checked={shown}
-                  aria-label={t("debug.visualize.show", { name: v.name })}
-                  onChange={() =>
-                    onChange({
-                      ...settings,
-                      show: shown ? names.filter((n) => n !== v.name) : [...names, v.name],
-                    })
-                  }
-                />
-                {v.name}
-              </label>
-              <span className={cn("ml-auto max-w-40 truncate font-mono", changed ? "font-bold text-viz-changed" : "text-muted-foreground")} title={v.value}>
-                {changed && "• "}
-                {v.value}
-              </span>
-              {(pointer || (shown && CONTAINER_TYPES.has(v.type))) && <span aria-hidden className="h-0 basis-full" />}
-              {pointer && (
-                <label className="flex items-center gap-1 pl-5 text-muted-foreground">
-                  <input
-                    type="checkbox"
-                    checked={isPointer(v.name, settings)}
-                    aria-label={t("debug.visualize.pointer", { name: v.name })}
-                    onChange={() =>
-                      onChange({ ...settings, pointers: { ...settings.pointers, [v.name]: !isPointer(v.name, settings) } })
-                    }
-                  />
-                  {t("debug.visualize.pointers")}
-                </label>
-              )}
-              {shown && CONTAINER_TYPES.has(v.type) && (
-                <select
-                  className="ml-5 rounded border bg-background px-1 py-0.5"
-                  aria-label={t("debug.visualize.viewAs", { name: v.name })}
-                  value={settings.as[v.name] ?? "auto"}
-                  onChange={(e) => onChange({ ...settings, as: { ...settings.as, [v.name]: e.target.value as ViewAs } })}
-                >
-                  {(["auto", "graph", "heap"] as const).map((a) => (
-                    <option key={a} value={a}>
-                      {t(`debug.visualize.as.${a}`)}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => onChange({ ...DEFAULT_SETTINGS, ...(settings.view ? { view: settings.view } : {}) })}>
+    <fieldset className="flex min-w-0 flex-wrap items-center gap-1.5" data-testid="viz-picker">
+      <legend className="sr-only">{t("debug.visualize.choose")}</legend>
+      {vars.map((v) => {
+        const shown = names.includes(v.name), pointer = ints.has(v.name), container = shown && CONTAINER_TYPES.has(v.type);
+        return (
+          <span
+            key={v.name}
+            className="inline-flex h-9 items-center rounded-lg border border-card-line bg-chip font-mono text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-chip-hover has-checked:bg-accent-soft has-checked:text-selected-foreground has-focus-visible:outline-2 has-focus-visible:outline-ring"
+            data-chip={v.name}
+          >
+            <label className={cn("flex h-full cursor-pointer items-center gap-1.5 pl-3", pointer || container ? "pr-1.5" : "pr-3")}>
+              <input
+                type="checkbox"
+                className="peer sr-only"
+                checked={shown}
+                aria-label={t("debug.visualize.show", { name: v.name })}
+                onChange={() => onChange({ ...settings, show: shown ? names.filter((n) => n !== v.name) : [...names, v.name] })}
+              />
+              <Check aria-hidden className="hidden size-3.5 peer-checked:block" />
+              {v.name}
+            </label>
+            {(pointer || container) && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button type="button" className="flex h-full items-center rounded-r-lg pr-2 pl-1" aria-label={t("debug.visualize.options", { name: v.name })}>
+                    <ChevronDown aria-hidden className="size-4" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  {pointer && (
+                    <DropdownMenuCheckboxItem
+                      checked={isPointer(v.name, settings)}
+                      aria-label={t("debug.visualize.pointer", { name: v.name })}
+                      onCheckedChange={(on) => onChange({ ...settings, pointers: { ...settings.pointers, [v.name]: on === true } })}
+                    >
+                      {t("debug.visualize.pointers")}
+                    </DropdownMenuCheckboxItem>
+                  )}
+                  {container && (
+                    <>
+                      <DropdownMenuLabel>{t("debug.visualize.viewAs", { name: v.name })}</DropdownMenuLabel>
+                      <DropdownMenuRadioGroup value={settings.as[v.name] ?? "auto"} onValueChange={(as) => onChange({ ...settings, as: { ...settings.as, [v.name]: as as ViewAs } })}>
+                        {(["auto", "graph", "heap"] as const).map((as) => (
+                          <DropdownMenuRadioItem key={as} value={as}>
+                            {t(`debug.visualize.as.${as}`)}
+                          </DropdownMenuRadioItem>
+                        ))}
+                      </DropdownMenuRadioGroup>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </span>
+        );
+      })}
+      <Button size="xs" variant="ghost" onClick={() => onChange({ ...DEFAULT_SETTINGS, ...(settings.view ? { view: settings.view } : {}) })}>
         {t("debug.visualize.defaults")}
       </Button>
     </fieldset>
+  );
+}
+
+/** Every variable's value now, what changed since the step before outlined and marked. */
+export function Values({ vars, before, className }: { vars: VarInfo[]; /** The same variables at the previous step. */ before: VarInfo[] | null; className?: string }) {
+  const { t } = useTranslation();
+  if (vars.length === 0) return null;
+  return (
+    <dl className={cn("flex flex-none flex-wrap gap-2", className)} aria-label={t("debug.variables")} data-testid="viz-values">
+      {vars.map((v) => {
+        const changed = before !== null && before.find((b) => b.name === v.name)?.value !== v.value;
+        return (
+          <div
+            key={v.name}
+            className={cn("max-w-full min-w-16 rounded-xl border bg-accent px-3.5 py-1.5 font-mono", v.value.length > 24 && "min-w-40 flex-1", changed ? "border-viz-changed ring-1 ring-viz-changed" : "border-border")}
+            data-variable={v.name}
+            data-changed={changed ? "" : undefined}
+          >
+            <dt className="text-[13px] text-muted-foreground">
+              {v.name}
+              {changed && (
+                <span className="font-bold text-viz-changed">
+                  {" "}
+                  <span aria-hidden>•</span>
+                  <span className="sr-only">{t("debug.visualize.changed")}</span>
+                </span>
+              )}
+            </dt>
+            <dd className="truncate text-sm font-semibold" title={v.value}>
+              {v.value}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }
 
@@ -197,10 +226,10 @@ export function ZoomButtons({ stages }: { stages: Set<Stage> }) {
     });
   return (
     <div className="flex items-center">
-      <Button size="icon" variant="ghost" className="size-7" aria-label={t("debug.visualize.zoomOut")} title={t("debug.visualize.zoomOut")} onClick={() => by(1 / ZOOM)}>
+      <Button size="icon-sm" variant="ghost" aria-label={t("debug.visualize.zoomOut")} title={t("debug.visualize.zoomOut")} onClick={() => by(1 / ZOOM)}>
         <ZoomOut aria-hidden />
       </Button>
-      <Button size="icon" variant="ghost" className="size-7" aria-label={t("debug.visualize.zoomIn")} title={t("debug.visualize.zoomIn")} onClick={() => by(ZOOM)}>
+      <Button size="icon-sm" variant="ghost" aria-label={t("debug.visualize.zoomIn")} title={t("debug.visualize.zoomIn")} onClick={() => by(ZOOM)}>
         <ZoomIn aria-hidden />
       </Button>
     </div>
@@ -213,9 +242,9 @@ export function VisualizeTab({ dbg, problem, params, controls = false }: { dbg: 
   const [view, setView] = useVizView(settings, setSettings);
   const wide = useContext(WideContext);
   // Remembered per problem: stepping, re-running or a new session reopen it.
-  const large = settings.large === true && !wide.on;
+  const large = settings.large === true;
   const setLarge = (open: boolean) => setSettings({ ...settings, large: open || undefined });
-  const stages = useRef(new Set<Stage>()).current;
+  const stages = useRef(new Set<Stage>()).current, near = useRef(new Set<Stage>()).current;
   const names = useMemo(() => chosenNames(settings, params), [settings, params]);
   const stop = dbg.view?.state.state === "paused" ? dbg.view.state.stop : null;
 
@@ -237,45 +266,42 @@ export function VisualizeTab({ dbg, problem, params, controls = false }: { dbg: 
   }, [stop, dbg]);
 
   const cut = !dbg.stepped;
-  const panel = useMemo<DrawContext>(() => ({ pane: "panel", view, cut, asleep: wide.on || large }), [view, cut, wide.on, large]);
+  const panel = useMemo<DrawContext>(() => ({ pane: wide.on ? "wide" : "panel", view, cut, stages: near, asleep: large }), [view, cut, wide.on, near, large]);
   const dialog = useMemo<DrawContext>(() => ({ pane: "large", view, cut, stages }), [view, cut, stages]);
-  const head = controls && (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <Status dbg={dbg} program={false} />
-      <DebugToolbar dbg={dbg} />
-    </div>
-  );
+  const head = controls && <DebugBar dbg={dbg} />;
   if (!stop)
     return (
-      <div className="space-y-2">
+      <div className="space-y-3 p-4">
         {head}
-        <p className="text-sm text-muted-foreground">{t("debug.visualize.paused")}</p>
+        <p className="text-muted-foreground">{t("debug.visualize.paused")}</p>
       </div>
     );
   const total = dbg.view?.steps ?? 0;
+  const vars = variablesOf(stop);
   return (
-    <div className="space-y-2.5" data-testid="debug-visualize">
+    <div className={cn("flex flex-col gap-3 p-4", wide.on && "[@media(min-height:700px)]:h-full [@media(min-height:700px)]:min-h-0")} data-testid="debug-visualize">
       {head}
-      <div className="flex flex-wrap items-center gap-2">
-        <ChangeLegend />
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+      <div className="flex flex-none flex-wrap items-center gap-2">
+        <Picker vars={vars} names={names} settings={settings} onChange={setSettings} />
+        <div className="ml-auto flex flex-wrap items-center gap-1.5">
+          <ZoomButtons stages={near} />
           <ViewSwitch small view={view} onView={setView} />
-          <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => setLarge(true)}>
-            <Maximize2 aria-hidden className="size-3.5" />
-            {t("debug.visualize.larger")}
+          <Button size="icon-sm" variant="ghost" onClick={() => setLarge(true)} aria-label={t("debug.visualize.larger")} title={t("debug.visualize.larger")}>
+            <Maximize2 aria-hidden />
           </Button>
-          {wide.offered && (
-            <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={wide.toggle} aria-keyshortcuts={WIDE_KEYS.replace("Ctrl", "Control")} title={`${t("debug.wide.hint")} (${WIDE_KEYS})`} data-testid="wide-open">
-              <Columns2 aria-hidden className="size-3.5" />
-              {t("debug.wide.open")}
+          {!wide.on && (
+            <Button size="sm" variant="secondary" onClick={wide.toggle} aria-keyshortcuts={WIDE_KEYS.replace("Ctrl", "Control")} title={`${t("workspace.layouts.pictureHint")} (${WIDE_KEYS})`} data-testid="wide-open">
+              <Columns2 aria-hidden />
+              {t("workspace.layouts.picture")}
             </Button>
           )}
         </div>
       </div>
-      <div className="grid gap-3 md:grid-cols-[minmax(11rem,15rem)_minmax(0,1fr)]">
-        <Picker vars={variablesOf(stop)} before={variablesBefore(dbg, stop)} names={names} settings={settings} onChange={setSettings} />
+      <div className={cn("min-w-0", wide.on && "[@media(min-height:700px)]:min-h-40 [@media(min-height:700px)]:flex-1 [@media(min-height:700px)]:overflow-auto")}>
         <StopCanvas stop={stop} previous={dbg.previous} names={names} settings={settings} draw={panel} />
       </div>
+      <Values vars={vars} before={variablesBefore(dbg, stop)} className={cn(wide.on && "[@media(min-height:700px)]:max-h-[34%] [@media(min-height:700px)]:overflow-auto")} />
+      <ChangeLegend />
       <Dialog open={large} onOpenChange={setLarge}>
         <DialogContent className="max-h-[92vh] overflow-auto sm:max-w-6xl" data-testid="viz-large">
           <DialogHeader>

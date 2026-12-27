@@ -1,13 +1,15 @@
 import { useTranslation } from "react-i18next";
-import { splitConstraints } from "./constraints";
-import { PatternLessonPill } from "@/components/PatternPill";
+import { cn } from "@/lib/utils";
+import { useLearnByPattern } from "@/lib/queries";
+import { ExamplePicture } from "@/problems/ExamplePicture";
+import { WORK_TAB } from "@/workspace/results/ResultsPane";
+import { showsTest, splitConstraints, splitExamples, type StatementExample } from "./constraints";
 import { Link } from "@tanstack/react-router";
 import type { ProblemView } from "@/bindings";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BookOpen, FileText, History, Lightbulb, ListChecks, Lock, NotebookPen, Table2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Lock } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { usePatternLabel, useTagLabel } from "@/components/Semantic";
+import { useTagLabel } from "@/components/Semantic";
 import { Markdown } from "@/workspace/problem/Markdown";
 import { HintsTab } from "@/workspace/problem/HintsTab";
 import { EditorialTab } from "@/workspace/problem/EditorialTab";
@@ -21,37 +23,37 @@ export const PROBLEM_TABS = ["description", "hints", "editorial", "submissions",
 /** `schema`: the Tables tab of an SQL problem (ADR 0031), right after the description. */
 export type ProblemTab = (typeof PROBLEM_TABS)[number] | "schema";
 
-const TAB_ICON: Record<ProblemTab, typeof FileText> = {
-  description: FileText,
-  schema: Table2,
-  hints: Lightbulb,
-  editorial: BookOpen,
-  submissions: ListChecks,
-  notes: NotebookPen,
-  history: History,
-};
-
-/** The time limit for the editor's language (ADR 0017), adjusted to this machine. */
-function TimeLimit({ problem, language }: { problem: ProblemView; language: Language | null }) {
-  const { t } = useTranslation();
+/** The time limit for the editor's language (ADR 0017), adjusted to this machine, and the
+ * memory; then the way to the animated idea. */
+function Limits({ problem, language }: { problem: ProblemView; language: Language | null }) {
+  const { t, i18n } = useTranslation();
+  const topic = useLearnByPattern().data?.find((p) => p.pattern === problem.pattern)?.topics[0];
   const limit = problem.time_limits.find((l) => l.language === language);
   const scaled = Math.abs(problem.time_scale - 1) >= 0.005;
+  const seconds = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format((limit ? limit.time_limit_ms : problem.time_limit_ms) / 1000);
   return (
-    <>
-      <dt>
-        {limit && language
-          ? t("workspace.limits.timeFor", { language: t(`languages.${language}`) })
-          : t("workspace.limits.time")}
-      </dt>
-      <dd className="tabular-nums" data-testid="time-limit">
-        {limit ? limit.time_limit_ms : problem.time_limit_ms} ms
-        {scaled && (
-          <Link to="/settings" search={{ section: "languages" }} className="ml-2 underline-offset-2 hover:underline">
-            {t("workspace.limits.scaled", { factor: problem.time_scale.toFixed(2) })}
-          </Link>
-        )}
-      </dd>
-    </>
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <p className="text-muted-foreground">
+        <span className="tabular-nums" data-testid="time-limit">
+          {limit && language ? `${t(`languages.${language}`)}: ` : ""}
+          {t("workspace.limits.seconds", { s: seconds })}
+          {scaled && (
+            <>
+              {" "}
+              <Link to="/settings" search={{ section: "languages" }} className="underline decoration-dotted underline-offset-2 hover:decoration-solid" title={t("workspace.limits.scaled", { factor: problem.time_scale.toFixed(2) })} aria-label={t("workspace.limits.scaled", { factor: problem.time_scale.toFixed(2) })}>
+                {t("workspace.limits.here", { factor: problem.time_scale.toFixed(2) })}
+              </Link>
+            </>
+          )}
+        </span>
+        , {problem.memory_mb} MB
+      </p>
+      {topic && (
+        <Link to="/learn/$subject/$topic" params={{ subject: topic.subject, topic: topic.id }} title={`${t("learn.patternLinks.prefix")} ${topic.title}`} className="-my-1.5 inline-flex min-h-8 items-center rounded-md font-semibold text-link hover:underline" data-testid="pattern-lesson">
+          {t("workspace.animated.label")}
+        </Link>
+      )}
+    </div>
   );
 }
 
@@ -107,59 +109,28 @@ export function ProblemPane({
   }, [openTab]);
   const locked = (tab: ProblemTab) => locks?.tabs.includes(tab) === true;
   const note = locks ? <LockedNote reason={locks.reason} /> : null;
-  const patternLabel = usePatternLabel();
   const tagLabel = useTagLabel();
   const tabs: readonly ProblemTab[] =
     problem.mode === "sql" ? ["description", "schema", ...PROBLEM_TABS.slice(1)] : PROBLEM_TABS;
   return (
     <Tabs value={current} onValueChange={setCurrent} className="@container flex h-full min-h-0 flex-col gap-0">
-      {/* Narrow panes show icons only (with a tooltip and an accessible name); never overflow. */}
-      <TabsList
-        aria-label={t("workspace.tabs.label")}
-        className="mx-2 mt-2 h-8 w-auto max-w-full justify-start"
-        data-testid="problem-tabs"
-      >
-        {tabs.map((tab) => {
-          const Icon = TAB_ICON[tab];
-          const label = t(`workspace.tabs.${tab}`);
-          return (
-            <Tooltip key={tab}>
-              <TooltipTrigger asChild>
-                <TabsTrigger
-                  value={tab}
-                  aria-label={label}
-                  className="group min-w-0 gap-1 px-2 text-xs"
-                  data-tour={tab === "hints" ? "hints" : undefined}
-                >
-                  <Icon aria-hidden className="size-3.5 shrink-0" />
-                  {/* Narrow panes show icons only, except the active tab's name (aria-selected: the tooltip owns data-state). */}
-                  <span
-                    className="hidden truncate group-aria-selected:inline @[34rem]:inline"
-                    data-tab-label
-                  >
-                    {label}
-                  </span>
-                </TabsTrigger>
-              </TooltipTrigger>
-              <TooltipContent className="@[34rem]:hidden">{label}</TooltipContent>
-            </Tooltip>
-          );
-        })}
+      {/* Whole words always; where they do not fit in one line, they take two. */}
+      <TabsList aria-label={t("workspace.tabs.label")} className="h-auto flex-none flex-wrap justify-start gap-0.5 px-2 pt-3 pb-1 low:pt-1.5" data-testid="problem-tabs">
+        {tabs.map((tab) => (
+          <TabsTrigger key={tab} value={tab} className={cn(WORK_TAB, "px-[9px] text-[13px] max-[1279px]:px-2")} data-tour={tab === "hints" ? "hints" : undefined}>
+            {t(`workspace.tabs.${tab}`)}
+          </TabsTrigger>
+        ))}
       </TabsList>
-      <div className="min-h-0 flex-1 overflow-auto p-4">
-        <TabsContent value="description" className="space-y-4">
-          <Statement text={problem.statement} trust={problem.pack ? "pack" : "app"} />
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t pt-3 text-xs text-muted-foreground">
-            <TimeLimit problem={problem} language={currentLanguage} />
-            <dt>{t("workspace.limits.memory")}</dt>
-            <dd className="tabular-nums">{problem.memory_mb} MB</dd>
-            <dt>{t("pattern.label")}</dt>
-            <dd>
-              <PatternLessonPill pattern={problem.pattern} label={patternLabel(problem.pattern)} />
-            </dd>
-            <dt>{t("library.columns.tags")}</dt>
-            <dd>{problem.tags.map(tagLabel).join(", ")}</dd>
-          </dl>
+      <div className="relative min-h-0 flex-1 overflow-auto px-[22px] pt-3 pb-5 max-[1279px]:px-4">
+        <TabsContent value="description" className="flex min-h-full flex-col gap-4 data-[state=inactive]:hidden">
+          <Statement problem={problem} />
+          <div className="mt-auto space-y-1.5 border-t border-card-line pt-3.5 text-[13px]">
+            <Limits problem={problem} language={currentLanguage} />
+            <p className="text-muted-foreground">
+              {t("library.columns.tags")}: {problem.tags.map(tagLabel).join(", ")}
+            </p>
+          </div>
         </TabsContent>
         {problem.mode === "sql" && (
           <TabsContent value="schema">
@@ -195,23 +166,61 @@ export function ProblemPane({
   );
 }
 
-/** The statement, with its constraints list shown as chips (Stage K5; the text is unchanged). */
-function Statement({ text, trust }: { text: string; trust: "pack" | "app" }) {
+/** The statement: its text, the examples in one box, and the constraints as chips. The words
+ * are the statement's own, in its order. */
+function Statement({ problem }: { problem: ProblemView }) {
+  const trust = problem.pack ? "pack" : "app";
+  const split = useMemo(() => splitExamples(problem.statement), [problem.statement]);
+  if (!split) return <Constraints text={problem.statement} trust={trust} />;
+  return (
+    <>
+      {split.before.trim() && <Constraints text={split.before} trust={trust} />}
+      <Examples problem={problem} examples={split.examples} trust={trust} />
+      {split.after.trim() && <Constraints text={split.after} trust={trust} />}
+    </>
+  );
+}
+
+function Examples({ problem, examples, trust }: { problem: ProblemView; examples: StatementExample[]; trust: "pack" | "app" }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(String(examples[0]!.n));
+  return (
+    <Tabs value={open} onValueChange={setOpen} className="gap-0 overflow-hidden rounded-card border border-card-line bg-accent" data-testid="statement-examples">
+      <TabsList className="flex h-auto w-full flex-wrap gap-1 p-2.5 pb-0" aria-label={t("workspace.examples")}>
+        {examples.map((e) => (
+          <TabsTrigger key={e.n} value={String(e.n)} className="h-[38px] flex-1 px-1 text-[13px]">
+            {e.heading}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {examples.map((e) => {
+        const at = problem.public_tests.findIndex((x) => x.index === e.n), test = problem.public_tests[at];
+        return (
+          <TabsContent key={e.n} value={String(e.n)}>
+            {test && showsTest(e.body, test) && <ExamplePicture problem={problem} index={at} words={false} className="h-[196px] bg-transparent" />}
+            <div className="px-[18px] pt-1 pb-3.5 text-[15px]">
+              <Markdown text={e.body} trust={trust} className={cn("[&_pre]:my-2 [&_pre]:border-0 [&_pre]:bg-transparent [&_pre]:p-0", problem.mode === "function" && "[&_pre]:whitespace-pre-wrap [&_pre]:[overflow-wrap:anywhere]")} />
+            </div>
+          </TabsContent>
+        );
+      })}
+    </Tabs>
+  );
+}
+
+function Constraints({ text, trust }: { text: string; trust: "pack" | "app" }) {
   const split = splitConstraints(text);
   if (!split) return <Markdown text={text} trust={trust} />;
   return (
     <>
-      <Markdown text={split.before} trust={trust} />
+      {split.before.trim() && <Markdown text={split.before} trust={trust} />}
       <section aria-labelledby="statement-constraints" className="space-y-2">
-        <h3 id="statement-constraints" className="font-semibold">
+        <h3 id="statement-constraints" className="text-[13px] font-semibold text-muted-foreground">
           {split.heading}
         </h3>
         <ul className="flex flex-wrap gap-1.5" data-testid="constraint-chips">
           {split.items.map((item, k) => (
-            <li
-              key={k}
-              className="rounded-full border-[1.5px] border-border bg-chip px-2.5 py-0.5 font-mono text-xs [&_p]:inline [&_p]:m-0"
-            >
+            <li key={k} className="rounded-md bg-chip px-2.5 py-1 font-mono text-[13px] [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[13px] [&_p]:m-0 [&_p]:inline">
               <Markdown text={item} trust={trust} />
             </li>
           ))}

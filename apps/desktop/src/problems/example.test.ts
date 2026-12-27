@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { problemsOf, type Viewport } from "@katabox/stage/canvas";
 import type { JsonValue } from "@/bindings";
-import { callsOf, partsOf, pictureOf } from "./example";
+import { callsOf, partsOf, pictureOf, versusOf, type VersusMark } from "./example";
 
 const ROOT = path.resolve(process.cwd(), "../../content/problems");
 type Sig = { name: string; params: { name: string; type: string }[]; returns: string };
@@ -46,5 +46,41 @@ describe("the first example of every problem", () => {
     expect(seen.drawn).toBeGreaterThan(145);
     expect(seen.text.length).toBeLessThan(15);
     expect(seen.calls).toBe(9);
+  });
+});
+
+describe("what was expected over what came back", () => {
+  const WORDS = { expected: "expected", yours: "yours", shouldBe: (v: string) => `should be ${v}`, extra: "extra", missing: "missing" };
+  const VIEW: Viewport = { w: 690, h: 280, pad: [16, 16, 16, 16] };
+  const of = (returns: string, a: JsonValue, b: JsonValue, mark?: VersusMark, view = VIEW) => {
+    const scene = versusOf(returns, a, b, WORDS, view, mark);
+    // Both parts fit, nothing covered, whichever view is chosen.
+    if (scene) for (const v of ["iso", "2d"] as const) for (const k of [0, 1]) expect(problemsOf(scene.pose(k), scene.shot, view, v, []), `${v} ${k}`).toEqual([]);
+    return scene;
+  };
+  const words = (scene: ReturnType<typeof of>) => JSON.stringify(scene!.pose(1));
+
+  it("says at the first differing place what should be there", () => {
+    expect(words(of("int[]", [1, 5, 3], [1, 8, 9]))).toContain("should be 5");
+    expect(words(of("int[]", [1, 5, 3], [1, 8, 9]))).not.toContain("should be 3");
+    expect(words(of("string[]", ["ana", "al"], ["ana", "bo"]))).toMatch(/should be .*al/);
+  });
+  it("names one too many and one too few", () => {
+    expect(words(of("int[]", [1, 2], [1, 2, 3]))).toContain("extra");
+    expect(words(of("int[]", [1, 2, 3], [1, 2]))).toContain("missing");
+  });
+  it("marks nothing for a passed test, and only places where the order is free", () => {
+    for (const mark of ["none", "places"] as const) expect(words(of("int[]", [1, 2], [2, 1], mark))).not.toContain("should be");
+    expect(words(of("int[]", [1, 2], [2, 1], "none"))).not.toBe(words(of("int[]", [1, 2], [2, 1], "places")));
+  });
+  it("draws lists, trees and grids the same way", () => {
+    expect(words(of("ListNode", [1, 2, 3], [1, 3, 2]))).toContain("should be 2");
+    expect(of("TreeNode", [1, 2, 3], [1, 3, 2])).not.toBeNull();
+    expect(of("int[][]", [[1, 2], [3, 4]], [[1, 2], [4, 3]])).not.toBeNull();
+  });
+  it("leaves what cannot be drawn alike, or differs only beyond the drawn part, to the text", () => {
+    expect(of("int", 3, 4)).toBeNull();
+    const long = Array.from({ length: 300 }, (_, k) => k);
+    expect(of("int[]", long, [...long.slice(0, 299), -1])).toBeNull();
   });
 });

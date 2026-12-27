@@ -70,9 +70,9 @@ export function HistoryTab({
         </p>
       )}
       <p className="text-xs text-muted-foreground">{t("workspace.history.help")}</p>
-      <ul className="divide-y rounded-lg border" data-testid="history-list">
+      <ul className="divide-y divide-card-line overflow-hidden rounded-xl border border-card-line bg-accent" data-testid="history-list">
         {list.data.map((s) => (
-          <li key={s.id} className={cn("flex items-center gap-2 px-3 py-2", selected.includes(s.id) && "bg-accent")}>
+          <li key={s.id} className={cn("flex items-center gap-2 px-3 py-2", selected.includes(s.id) && "bg-accent-soft")}>
             <input
               type="checkbox"
               className="size-4 accent-primary"

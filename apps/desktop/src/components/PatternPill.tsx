@@ -29,6 +29,18 @@ export function PatternPill({ pattern, children, className }: { pattern: string;
   );
 }
 
+/** The pattern's name as plain words, a link to its first Learn topic when there is one. */
+export function PatternLessonLink({ pattern, label, className }: { pattern: string; label: string; className?: string }) {
+  const { t } = useTranslation();
+  const topic = useLearnByPattern().data?.find((p) => p.pattern === pattern)?.topics[0];
+  if (!topic) return <span className={cn("font-semibold text-muted-foreground", className)}>{label}</span>;
+  return (
+    <Link to="/learn/$subject/$topic" params={{ subject: topic.subject, topic: topic.id }} title={t("learn.patternLinks.prefix") + " " + topic.title} className={cn("inline-flex min-h-8 items-center rounded-md font-semibold text-link hover:underline", className)} data-testid="header-pattern">
+      {label}
+    </Link>
+  );
+}
+
 /** The workspace's pattern pill: links to the pattern's first Learn lesson when there is one
  * (kb-app learn_by_pattern), else a plain pill. */
 export function PatternLessonPill({ pattern, label }: { pattern: string; label: string }) {

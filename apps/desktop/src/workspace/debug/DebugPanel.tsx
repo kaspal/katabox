@@ -11,8 +11,8 @@ import {
   ChevronDown,
   ChevronRight,
   Loader2,
-  Play,
   RotateCcw,
+  SkipForward,
   Square,
   X,
 } from "lucide-react";
@@ -20,12 +20,10 @@ import type { DebugAction, StopInfo, VarInfo } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AutoPlay } from "./AutoPlay";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { cn } from "@/lib/utils";
 import type { Debugger, VarPath } from "@/workspace/debug/useDebugger";
-import { VisualizeTab } from "@/workspace/debug/visualize/VisualizeTab";
 
 export const DEBUG_KEYS: Record<DebugAction | "stop", string> = {
   continue: "F5",
@@ -42,10 +40,13 @@ function ToolButton({
   keys,
   onClick,
   disabled,
+  strong,
   children,
 }: {
   label: string;
   keys: string;
+  /** The steps, used most. */
+  strong?: boolean;
   onClick: () => void;
   disabled?: boolean;
   children: ReactNode;
@@ -56,7 +57,7 @@ function ToolButton({
         <Button
           size="icon"
           variant="ghost"
-          className="size-7"
+          className={cn("w-9", strong && "border border-card-line bg-chip hover:bg-chip-hover")}
           aria-label={label}
           aria-keyshortcuts={keys}
           onClick={onClick}
@@ -81,31 +82,49 @@ export function DebugToolbar({ dbg }: { dbg: Debugger }) {
     return paused;
   };
   const tool = (a: DebugAction, icon: ReactNode) => (
-    <ToolButton label={t(`debug.actions.${a}`)} keys={DEBUG_KEYS[a]} onClick={() => void dbg.act(a)} disabled={!can(a)}>
+    <ToolButton label={t(`debug.actions.${a}`)} keys={DEBUG_KEYS[a]} onClick={() => void dbg.act(a)} disabled={!can(a)} strong={a === "step_over" || a === "step_back"}>
       {icon}
     </ToolButton>
   );
   return (
-    <div className="flex items-center gap-0.5" role="toolbar" aria-label={t("debug.toolbar")} data-testid="debug-toolbar">
-      {tool("continue", <Play aria-hidden />)}
+    <div className="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label={t("debug.toolbar")} data-testid="debug-toolbar">
+      <AutoPlay dbg={dbg} />
+      {tool("step_back", <ArrowLeft aria-hidden />)}
       {tool("step_over", <ArrowRight aria-hidden />)}
       {tool("step_into", <ArrowDownToLine aria-hidden />)}
       {tool("step_out", <ArrowUpFromLine aria-hidden />)}
-      {tool("step_back", <ArrowLeft aria-hidden />)}
+      {tool("continue", <SkipForward aria-hidden />)}
       {tool("restart", <RotateCcw aria-hidden />)}
       <ToolButton label={t("debug.actions.stop")} keys={DEBUG_KEYS.stop} onClick={() => void dbg.stop()}>
         <Square aria-hidden />
       </ToolButton>
-      <AutoPlay dbg={dbg} />
-      {dbg.busy && <Loader2 aria-label={t("debug.replaying")} className="ml-1 size-4 animate-spin text-muted-foreground" />}
+      {dbg.busy && <Loader2 aria-label={t("debug.replaying")} className="size-4 animate-spin text-muted-foreground" />}
+    </div>
+  );
+}
+
+/** The controls and where the program is: one bar over Debug and Visualize. */
+export function DebugBar({ dbg, program = false }: { dbg: Debugger; program?: boolean }) {
+  const s = dbg.view?.state, stop = s?.state === "paused" ? s.stop : null, total = dbg.view?.steps ?? 0;
+  return (
+    <div className="flex flex-none flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <DebugToolbar dbg={dbg} />
+        {stop && total > 1 && (
+          <div aria-hidden className="h-1.5 min-w-16 flex-1 overflow-hidden rounded-full bg-chip hc:outline-1 hc:outline-border">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${((stop.step + 1) / total) * 100}%` }} />
+          </div>
+        )}
+      </div>
+      <Status dbg={dbg} program={program} />
     </div>
   );
 }
 
 function Section({ title, children, testId }: { title: string; children: ReactNode; testId: string }) {
   return (
-    <section className="min-w-0 space-y-1" aria-label={title} data-testid={testId}>
-      <h4 className="text-xs font-semibold text-muted-foreground uppercase">{title}</h4>
+    <section className="min-w-0 space-y-1.5 rounded-xl border border-card-line bg-accent px-4 py-3" aria-label={title} data-testid={testId}>
+      <h4 className="text-[15px] font-bold">{title}</h4>
       {children}
     </section>
   );
@@ -130,19 +149,19 @@ function VarRow({
   const name = v.name || t("debug.item");
   return (
     <li role="treeitem" aria-expanded={v.children > 0 ? open : undefined} aria-level={depth + 1}>
-      <div className="flex min-w-0 items-baseline gap-1 font-mono text-xs" style={{ paddingLeft: depth * 12 }}>
+      <div className="flex min-w-0 min-h-7 items-center gap-1.5 font-mono text-[13px]" style={{ paddingLeft: depth * 14 }}>
         {v.children > 0 ? (
           <button
             type="button"
-            className="shrink-0 rounded text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="-my-0.5 flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             aria-label={t(open ? "debug.collapse" : "debug.expand", { name })}
             onClick={() => void dbg.toggleExpand(path)}
             disabled={dbg.busy}
           >
-            {open ? <ChevronDown aria-hidden className="size-3" /> : <ChevronRight aria-hidden className="size-3" />}
+            {open ? <ChevronDown aria-hidden className="size-4" /> : <ChevronRight aria-hidden className="size-4" />}
           </button>
         ) : (
-          <span className="inline-block w-3 shrink-0" />
+          <span className="inline-block w-6 shrink-0" />
         )}
         <span className="shrink-0 font-medium text-foreground">{name}</span>
         <span className="truncate" title={v.value}>
@@ -156,7 +175,7 @@ function VarRow({
             <VarRow key={i} v={c} path={[...path, i]} depth={depth + 1} stop={stop} dbg={dbg} />
           ))}
           {kids.more > 0 && (
-            <li className="font-mono text-xs text-muted-foreground" style={{ paddingLeft: (depth + 1) * 12 + 16 }}>
+            <li className="font-mono text-[13px] text-muted-foreground" style={{ paddingLeft: (depth + 1) * 12 + 16 }}>
               {t("debug.more", { count: kids.more })}
             </li>
           )}
@@ -202,19 +221,19 @@ function Watch({ stop, dbg }: { stop: StopInfo | null; dbg: Debugger }) {
         {dbg.watches.map((w, i) => {
           const r = stop?.evals[i];
           return (
-            <li key={`${i}-${w}`} className="flex items-baseline gap-1 font-mono text-xs">
+            <li key={`${i}-${w}`} className="flex items-center gap-2 font-mono text-[13px]">
               <span className="shrink-0 font-medium text-foreground">{w}</span>
               <span className={cn("truncate", r && !r.ok && "text-destructive")}>
                 {r ? (r.ok ? (r.value?.value ?? "") : r.error) : ""}
               </span>
               <button
                 type="button"
-                className="ml-auto shrink-0 text-muted-foreground hover:text-foreground"
+                className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-chip hover:text-foreground"
                 aria-label={t("debug.removeWatch", { expr: w })}
                 onClick={() => void dbg.removeWatch(i)}
                 disabled={dbg.busy}
               >
-                <X aria-hidden className="size-3" />
+                <X aria-hidden className="size-4" />
               </button>
             </li>
           );
@@ -232,7 +251,7 @@ function Watch({ stop, dbg }: { stop: StopInfo | null; dbg: Debugger }) {
           onChange={(e) => setDraft(e.target.value)}
           placeholder={t("debug.addWatch")}
           aria-label={t("debug.addWatch")}
-          className="h-7 font-mono text-xs"
+          className="h-9 bg-card font-mono text-[13px]"
           spellCheck={false}
         />
       </form>
@@ -250,8 +269,8 @@ function CallStack({ stop, dbg }: { stop: StopInfo; dbg: Debugger }) {
             <button
               type="button"
               className={cn(
-                "w-full rounded px-1 text-left font-mono text-xs hover:bg-accent",
-                i === stop.frame && "bg-accent font-semibold",
+                "min-h-8 w-full rounded-md px-2 text-left font-mono text-[13px] hover:bg-chip",
+                i === stop.frame && "bg-chip font-semibold",
               )}
               aria-current={i === stop.frame ? "true" : undefined}
               onClick={() => void dbg.selectFrame(i)}
@@ -272,7 +291,7 @@ function DebugConsole({ dbg }: { dbg: Debugger }) {
   const prints = (dbg.view?.prints ?? []).map((p) => p.text).join("");
   return (
     <Section title={t("debug.console")} testId="debug-console">
-      <div className="max-h-48 overflow-auto rounded-md border bg-muted/50 p-2 font-mono text-xs" aria-live="polite">
+      <div className="max-h-48 overflow-auto rounded-lg bg-card p-2 font-mono text-[13px] empty:hidden" aria-live="polite">
         {prints && <pre className="whitespace-pre-wrap" data-testid="debug-prints">{prints}</pre>}
         {dbg.consoleLog.map((e) => (
           <div key={e.id} className="border-t pt-1 first:border-t-0">
@@ -297,7 +316,7 @@ function DebugConsole({ dbg }: { dbg: Debugger }) {
           placeholder={t("debug.evaluate")}
           aria-label={t("debug.evaluate")}
           aria-describedby="debug-console-help"
-          className="h-7 font-mono text-xs"
+          className="h-9 bg-card font-mono text-[13px]"
           spellCheck={false}
           disabled={!dbg.paused}
         />
@@ -328,18 +347,18 @@ export function Status({ dbg, program }: { dbg: Debugger; program: boolean }) {
     text = t(`debug.failed.${s.reason}` as "debug.failed.load_error");
   }
   return (
-    <div className="space-y-1" data-testid="debug-status">
+    <div className="min-w-0 space-y-1" data-testid="debug-status">
       <p className="text-sm" role="status">
         {dbg.reference && <span className="font-semibold">{t("debug.visualize.referenceTag")} · </span>}
         <span className="font-medium">{dbg.label}</span> · {text}
       </p>
       {s.state === "finished" && s.outcome?.status === "error" && s.outcome.error && (
-        <pre className="max-h-32 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-xs whitespace-pre-wrap">
+        <pre className="max-h-32 overflow-auto rounded-lg bg-accent px-3 py-2 font-mono text-[13px] whitespace-pre-wrap">
           {s.outcome.error}
         </pre>
       )}
       {s.state === "failed" && s.message && (
-        <pre className="max-h-32 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-xs whitespace-pre-wrap">
+        <pre className="max-h-32 overflow-auto rounded-lg bg-accent px-3 py-2 font-mono text-[13px] whitespace-pre-wrap">
           {s.message}
         </pre>
       )}
@@ -349,53 +368,30 @@ export function Status({ dbg, program }: { dbg: Debugger; program: boolean }) {
 
 export function DebugPanel({
   dbg,
-  problem,
-  params,
   program = false,
 }: {
   dbg: Debugger;
-  problem: string;
-  params: string[];
   /** A program problem (ADR 0028): it ends rather than returning a value. */
   program?: boolean;
 }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<"variables" | "visualize">("variables");
   const stop = dbg.view?.state.state === "paused" ? dbg.view.state.stop : null;
   if (!dbg.view && !dbg.busy && !dbg.error) {
-    return <p className="text-sm text-muted-foreground">{t("debug.empty")}</p>;
+    return <p className="p-5 text-muted-foreground">{t("debug.empty")}</p>;
   }
   return (
-    <div className="space-y-3" data-testid="debug-panel">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Status dbg={dbg} program={program} />
-        <DebugToolbar dbg={dbg} />
-      </div>
+    <div className="space-y-3 p-4" data-testid="debug-panel">
+      <DebugBar dbg={dbg} program={program} />
       {dbg.error !== null && <ErrorNotice error={dbg.error} />}
-      <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
-        <TabsList aria-label={t("debug.views")}>
-          <TabsTrigger value="variables">{t("debug.visualize.variablesTab")}</TabsTrigger>
-          <TabsTrigger value="visualize" data-testid="visualize-tab">
-            {t("debug.visualize.tab")}
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="variables">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-3">
-              {stop && <Variables stop={stop} dbg={dbg} />}
-              {/* A reference session (ADR 0043) runs no expressions: no watches, no console. */}
-              {!dbg.reference && <Watch stop={stop} dbg={dbg} />}
-            </div>
-            <div className="space-y-3">
-              {stop && <CallStack stop={stop} dbg={dbg} />}
-              {!dbg.reference && <DebugConsole dbg={dbg} />}
-            </div>
-          </div>
-        </TabsContent>
-        <TabsContent value="visualize">
-          <VisualizeTab dbg={dbg} problem={problem} params={params} />
-        </TabsContent>
-      </Tabs>
+      <div className={cn("grid gap-3", stop && "@[640px]:grid-cols-[1.25fr_1fr]")}>
+        {stop && <Variables stop={stop} dbg={dbg} />}
+        <div className="flex min-w-0 flex-col gap-3">
+          {/* A reference session (ADR 0043) runs no expressions: no watches, no console. */}
+          {!dbg.reference && <Watch stop={stop} dbg={dbg} />}
+          {stop && <CallStack stop={stop} dbg={dbg} />}
+          {!dbg.reference && <DebugConsole dbg={dbg} />}
+        </div>
+      </div>
     </div>
   );
 }
@@ -404,7 +400,9 @@ export function DebugPanel({
 export function DebugCaseButton({
   onDebug,
   disabledReason,
+  className,
 }: {
+  className?: string;
   onDebug: () => void;
   disabledReason: string | null;
 }) {
@@ -412,8 +410,8 @@ export function DebugCaseButton({
   const button = (
     <Button
       size="sm"
-      variant="ghost"
-      className="h-6 px-2 text-xs"
+      variant="secondary"
+      className={className}
       onClick={onDebug}
       disabled={disabledReason !== null}
       aria-keyshortcuts="F5"
@@ -425,7 +423,9 @@ export function DebugCaseButton({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span tabIndex={0}>{button}</span>
+        <span tabIndex={0} className={cn("inline-flex", className)}>
+          {button}
+        </span>
       </TooltipTrigger>
       <TooltipContent>{disabledReason}</TooltipContent>
     </Tooltip>

@@ -130,9 +130,9 @@ describe("Workspace: Run and Submit", () => {
     const { user } = await openWorkspace();
     await editor();
     await user.keyboard("{Control>}{Enter}{/Control}");
-    const view = await screen.findByTestId("result-view");
-    expect(within(view).getByText("2/2 tests passed")).toBeInTheDocument();
-    expect(view.querySelector(".kb-celebrate")).not.toBeNull();
+    await screen.findByTestId("result-view");
+    expect(screen.getByTestId("outcome")).toHaveTextContent(/2 of 2/);
+    expect(document.querySelector(".kb-celebrate")).not.toBeNull();
     expect(fake.api.submit).toHaveBeenCalledTimes(1);
   });
 
@@ -140,7 +140,7 @@ describe("Workspace: Run and Submit", () => {
     const fake = setFakeApi();
     const { user } = await openWorkspace();
     await editor();
-    await user.click(screen.getByRole("button", { name: "Add custom test" }));
+    await user.click(screen.getByRole("button", { name: "Add your own test" }));
     fake.state.runError = { code: "invalid_custom_input", message: "custom input 1: 2 ≤ nums.length ≤ 10⁴" };
     await user.click(screen.getByRole("button", { name: "Run" }));
     const alert = await screen.findByTestId("custom-error");
@@ -156,7 +156,7 @@ describe("Workspace: Run and Submit", () => {
     const { user } = await openWorkspace();
     await editor();
     expect(screen.queryByTestId("validator-needs-python")).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Add custom test" }));
+    await user.click(screen.getByRole("button", { name: "Add your own test" }));
     const note = await screen.findByTestId("validator-needs-python");
     expect(note).toHaveTextContent("only when Python is installed");
     await user.click(within(note).getByRole("button", { name: "Install Python" }));
@@ -167,7 +167,7 @@ describe("Workspace: Run and Submit", () => {
     const fake = setFakeApi();
     const { user } = await openWorkspace();
     await editor();
-    await user.click(screen.getByRole("button", { name: "Add custom test" }));
+    await user.click(screen.getByRole("button", { name: "Add your own test" }));
     const custom = screen.getByTestId("custom-1");
     const target = within(custom).getByLabelText(/target/);
     expect(target).toHaveValue("15"); // copied from public test 1
@@ -243,6 +243,32 @@ describe("Workspace: problem pane", () => {
     expect(within(animated).getByRole("link", { name: "Bubble Sort" })).toBeInTheDocument();
   });
 
+  it.each(["php", "rust"] as const)("a failed test in %s has no debugger button, and says why", async (lang) => {
+    const fake = setFakeApi({ lastLanguage: lang });
+    fake.state.nextReport = makeReport("wrong_answer");
+    const { user } = await openWorkspace();
+    await editor();
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+    expect(await screen.findByTestId("no-debugger")).not.toBeEmptyDOMElement();
+    expect(screen.queryByTestId("see-what")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Debug this case" })).toBeNull();
+  });
+
+  it("\"See what your code did\" opens the failing test's run in Code and picture", async () => {
+    const code = "def two_sum(nums, target):\n    seen = {}\n    for i, n in enumerate(nums):\n        need = target - n\n        if need in seen:\n            return [seen[need], i]\n        seen[n] = i\n    return []\n";
+    const fake = setFakeApi({ lastLanguage: "python", drafts: { "two-sum:python": code } });
+    fake.state.nextReport = makeReport("wrong_answer");
+    const { user } = await openWorkspace();
+    await editor();
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await user.click(await screen.findByTestId("see-what"));
+    await waitFor(() => expect(screen.getByTestId("workspace-panels")).toHaveAttribute("data-layout", "picture"));
+    await waitFor(() => expect(fake.api.debugStart).toHaveBeenCalledTimes(1));
+    expect(await screen.findByTestId("debug-visualize")).toBeInTheDocument();
+    // The failing test's own input, nothing run for the picture above it.
+    expect(JSON.stringify(vi.mocked(fake.api.debugStart).mock.calls[0])).toContain("[7,-3,10,5]");
+  });
+
   it("compares two snapshots and restores one into the editor", async () => {
     const fake = setFakeApi({ drafts: { "two-sum:python": "current = 3\n" }, lastLanguage: "python" });
     fake.snap("two-sum", "python", "first = 1\n", "run", "wrong_answer");
@@ -299,12 +325,12 @@ describe("Workspace: time limits (ADR 0017)", () => {
     const { user } = await openWorkspace();
     await editor();
     const limit = screen.getByTestId("time-limit");
-    expect(screen.getByText("Time limit (Python)")).toBeInTheDocument();
-    expect(limit).toHaveTextContent("3000 ms");
-    expect(limit).not.toHaveTextContent("adjusted");
+    expect(within(limit).getByText(/^Python: /)).toBeInTheDocument();
+    expect(limit).toHaveTextContent("3 s");
+    expect(limit).not.toHaveTextContent("computer");
     await chooseLanguage(user, "TypeScript");
-    expect(await screen.findByText("Time limit (TypeScript)")).toBeInTheDocument();
-    expect(screen.getByTestId("time-limit")).toHaveTextContent("600 ms");
+    expect(await screen.findByText(/^TypeScript: /)).toBeInTheDocument();
+    expect(screen.getByTestId("time-limit")).toHaveTextContent("0.6 s");
   });
 
   it("says when limits are adjusted for this computer, linking to Settings", async () => {
@@ -312,7 +338,7 @@ describe("Workspace: time limits (ADR 0017)", () => {
     const { user, history } = await openWorkspace();
     await editor();
     const limit = screen.getByTestId("time-limit");
-    expect(limit).toHaveTextContent("4500 ms");
+    expect(limit).toHaveTextContent("4.5 s");
     const note = within(limit).getByRole("link", { name: "adjusted ×1.50 for this computer" });
     await user.click(note);
     await waitFor(() => expect(history.location.pathname).toBe("/settings"));
@@ -322,7 +348,7 @@ describe("Workspace: time limits (ADR 0017)", () => {
     const fake = setFakeApi({ lastLanguage: "python" });
     const { user } = await openWorkspace();
     await editor();
-    expect(screen.getByTestId("time-limit")).toHaveTextContent("3000 ms");
+    expect(screen.getByTestId("time-limit")).toHaveTextContent("3 s");
     // The backend measures before judging the first Run.
     fake.api.run = vi.fn(async (_p, _l, _c, _custom, onEvent) => {
       fake.state.calibration = measured(2);
@@ -330,8 +356,8 @@ describe("Workspace: time limits (ADR 0017)", () => {
       return makeReport("accepted");
     });
     await user.click(screen.getByRole("button", { name: "Run" }));
-    await waitFor(() => expect(screen.getByTestId("time-limit")).toHaveTextContent("6000 ms"));
-    expect(screen.getByTestId("time-limit")).toHaveTextContent("adjusted ×2.00");
+    await waitFor(() => expect(screen.getByTestId("time-limit")).toHaveTextContent("6 s"));
+    expect(within(screen.getByTestId("time-limit")).getByRole("link")).toHaveAccessibleName("adjusted ×2.00 for this computer");
   });
 });
 

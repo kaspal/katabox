@@ -17,7 +17,7 @@ import { asRows, parseSqlTables } from "@/workspace/sql/tables";
 import { callsOf, partsOf, pictureOf, type Part } from "./example";
 
 /** Room for the label at the top left, and air at the other sides. */
-const PAD: Space["pad"] = [46, 16, 16, 16];
+const LABELLED: Space["pad"] = [46, 16, 16, 16], PLAIN: Space["pad"] = [10, 12, 10, 12];
 const NOTHING: never[] = [];
 /** How long the input stands before the output comes. */
 const WAIT_MS = 1100;
@@ -86,7 +86,7 @@ function InWords({ problem, index, example }: { problem: ProblemView; index: num
   );
 }
 
-export function ExamplePicture({ problem, index = 0, hold = false, className, label }: { problem: ProblemView; index?: number; /** Another picture moves now. */ hold?: boolean; className?: string; /** What stands at the top left. */ label?: ReactNode }) {
+export function ExamplePicture({ problem, index = 0, hold = false, words = true, className, label }: { problem: ProblemView; index?: number; /** Another picture moves now. */ hold?: boolean; /** Where there is no drawing, show the values in words (false: nothing). */ words?: boolean; className?: string; /** What stands at the top left. */ label?: ReactNode }) {
   const { t } = useTranslation();
   const example = useExample(problem, index);
   // The room a picture has here; the words take the height they need.
@@ -102,8 +102,8 @@ export function ExamplePicture({ problem, index = 0, hold = false, className, la
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const outName = t("problems.output_name");
-  const picture = useMemo(() => (example && !example.calls ? pictureOf(example.inputs, example.output, outName, { ...size, pad: PAD }) : null), [example, outName, size]);
+  const outName = t("problems.output_name"), pad = label ? LABELLED : PLAIN;
+  const picture = useMemo(() => (example && !example.calls ? pictureOf(example.inputs, example.output, outName, { ...size, pad }) : null), [example, outName, size, pad]);
   const key = `${problem.id}:${index}`, end = picture?.steps === 2 ? 1 : 0;
   const [step, setStep] = useState(0);
   useEffect(() => setStep(0), [key]);
@@ -119,10 +119,10 @@ export function ExamplePicture({ problem, index = 0, hold = false, className, la
       <div ref={probe} aria-hidden className={cn("invisible absolute inset-x-0 top-0", className)} />
       {picture ? (
         <div aria-hidden inert className="pointer-events-none absolute inset-0">
-          <CanvasScene key={key} stage={stage} scene={picture.scene} index={still ? end : Math.min(step, end)} theme={theme} view={view} still={still} label="" pad={PAD} keepOut={NOTHING} />
+          <CanvasScene key={key} stage={stage} scene={picture.scene} index={still ? end : Math.min(step, end)} theme={theme} view={view} still={still} label="" pad={pad} keepOut={NOTHING} />
         </div>
       ) : (
-        <div className={cn("px-5 pb-5", label ? "pt-[62px]" : "pt-5")} role="group" aria-label={t("problems.example", { n: index + 1 })}>
+        words && <div className={cn("px-5 pb-5", label ? "pt-[62px]" : "pt-5")} role="group" aria-label={t("problems.example", { n: index + 1 })}>
           <InWords problem={problem} index={index} example={example} />
         </div>
       )}

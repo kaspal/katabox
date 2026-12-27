@@ -24,6 +24,9 @@ export function sourceFor(solved: Language[], current: Language | null, to: Lang
   return solved.find((l) => l !== to) ?? null;
 }
 
+/** The languages it can be solved in next to an accepted solution. */
+export const targetsFor = (solved: Language[], current: Language | null) => JUDGE_LANGUAGES.filter((l) => sourceFor(solved, current, l) !== null);
+
 export function SolveInMenu({
   solved,
   current,
@@ -34,14 +37,14 @@ export function SolveInMenu({
   onPick: (from: Language, to: Language) => void;
 }) {
   const { t } = useTranslation();
-  const targets = JUDGE_LANGUAGES.filter((l) => sourceFor(solved, current, l) !== null);
+  const targets = targetsFor(solved, current);
   if (targets.length === 0) return null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-1.5" aria-label={t("practice.crossLang.solveIn")}>
+        <Button variant="secondary" className="h-[46px] rounded-xl px-[18px] low:h-10">
           <Languages aria-hidden />
-          <span className="hidden xl:inline">{t("practice.crossLang.solveIn")}</span>
+          {t("practice.crossLang.solveIn")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -72,15 +75,15 @@ export function CompareView({
   const name = t(`languages.${language}`);
   return (
     <section
-      className="flex min-h-0 w-1/2 min-w-0 flex-col border-r"
+      className="flex min-h-0 w-1/2 min-w-0 flex-col border-r-2 border-background"
       aria-label={t("practice.crossLang.accepted", { language: name })}
       data-testid="compare-view"
     >
-      <div className="flex items-center gap-2 border-b bg-muted/40 px-3 py-1.5 text-xs">
-        <span className="min-w-0 flex-1 truncate font-medium">
+      <div className="flex items-center gap-2 bg-panel2 py-1 pr-1 pl-4 text-[13px]">
+        <span className="min-w-0 flex-1 font-semibold">
           {t("practice.crossLang.accepted", { language: name })}
         </span>
-        <Button variant="ghost" size="icon" className="size-6" aria-label={t("practice.crossLang.close")} onClick={onClose}>
+        <Button variant="ghost" size="icon-xs" aria-label={t("practice.crossLang.close")} onClick={onClose}>
           <X aria-hidden />
         </Button>
       </div>

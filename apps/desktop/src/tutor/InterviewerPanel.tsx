@@ -185,7 +185,7 @@ export function InterviewerPanel({
         </div>
         <div className="flex flex-wrap gap-2">
           {current && began && !(lastPhase && lastProblem) && (
-            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => void moveOn()} disabled={busy} data-testid="interviewer-move-on">
+            <Button variant="secondary" size="sm" className="gap-1.5" onClick={() => void moveOn()} disabled={busy} data-testid="interviewer-move-on">
               <FastForward aria-hidden className="size-4" />
               {lastPhase ? t("interviewer.nextProblem") : t("interviewer.moveOn")}
             </Button>
@@ -198,7 +198,7 @@ export function InterviewerPanel({
       </header>
 
       {!current && currentId && (
-        <p className="rounded-md border p-2 text-sm" role="note" data-testid="interviewer-elsewhere">
+        <p className="rounded-lg border border-card-line px-3 py-2 text-sm" role="note" data-testid="interviewer-elsewhere">
           {t("interviewer.elsewhere")}{" "}
           <Link to="/problems/$problemId" params={{ problemId: currentId }} className="underline underline-offset-2">
             {titles.get(currentId) ?? currentId}
@@ -210,7 +210,7 @@ export function InterviewerPanel({
         {turns.map((turn) => (
           <li
             key={turn.n}
-            className={turn.ai ? "space-y-1 rounded-md bg-muted/50 p-2 text-sm" : "ml-8 rounded-md border p-2 text-sm"}
+            className={turn.ai ? "space-y-1 rounded-lg bg-card px-3 py-2 text-sm" : "ml-8 rounded-lg border border-card-line px-3 py-2 text-sm"}
             data-role={turn.ai ? "ai" : "user"}
           >
             <span className="block text-xs font-medium text-muted-foreground">
@@ -223,7 +223,7 @@ export function InterviewerPanel({
       </ol>
 
       {held && (
-        <p className="flex items-start gap-2 rounded-md border p-2 text-sm" role="status" data-testid="interviewer-held">
+        <p className="flex items-start gap-2 rounded-lg border border-card-line px-3 py-2 text-sm" role="status" data-testid="interviewer-held">
           <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {t("interviewer.held")}
         </p>
@@ -243,7 +243,7 @@ export function InterviewerPanel({
       )}
 
       {current && !began && (
-        <div className="space-y-2 rounded-md border p-3 text-sm">
+        <div className="space-y-2 rounded-xl border border-card-line bg-accent px-4 py-3 text-sm">
           <p>{t("interviewer.beginIntro")}</p>
           <Button size="sm" className="gap-1.5" onClick={() => void begin()} disabled={busy || !context.language} data-testid="interviewer-begin">
             <Play aria-hidden className="size-4" />
@@ -267,7 +267,7 @@ export function InterviewerPanel({
             <label htmlFor="interviewer-answer" className="sr-only">{t("interviewer.answer")}</label>
             <textarea
               id="interviewer-answer"
-              className="min-h-16 w-full resize-y rounded-md border bg-background p-2 text-sm"
+              className="min-h-16 w-full resize-y rounded-lg border border-input bg-card p-2 text-sm"
               value={draft}
               maxLength={MAX_ANSWER}
               placeholder={t("interviewer.placeholder")}

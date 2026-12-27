@@ -1,13 +1,14 @@
 // The results pane's Tutor tab (ADR 0045, plan D-T6): "Give me a nudge" and "Why is this
 // failing?". Every request is started by a click and previewed first (unless the user turned the
 // preview off). The tutor never changes a verdict: it only reads the last Run or Submit.
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, ClipboardCheck, HelpCircle, Lightbulb, Loader2, Search, TextSelect, X } from "lucide-react";
 import type { AiFeature, AiOutcome, AiRequest, ComplexityClass, Language, LineRange, Report } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { usePrefs } from "@/lib/prefs";
 import { queryKeys, useAiConfig, useAiNudges } from "@/lib/queries";
 import { ExplainAnswer, type TutorDebug } from "@/tutor/ExplainAnswer";
@@ -126,11 +127,14 @@ export function FeatureCard({
   onAsk,
   actions,
   children,
+  shown = true,
 }: {
+  /** Another request is open: this one keeps its answer, out of view. */
+  shown?: boolean;
   id: AiFeature;
   icon: typeof Lightbulb;
   title: string;
-  blurb: string;
+  blurb?: string;
   /** The header's ask button (none: the card asks from its own form, `children`). */
   askLabel?: string;
   canAsk: boolean;
@@ -152,14 +156,14 @@ export function FeatureCard({
   const s = req.state;
   const busy = s.kind === "loading" || s.kind === "preparing";
   return (
-    <section className="space-y-3 rounded-lg border p-3" aria-labelledby={`tutor-${id}-h`} data-testid={`tutor-${id}`}>
+    <section className="flex flex-col gap-3 rounded-card border border-card-line bg-accent px-5 py-[18px]" hidden={!shown} aria-labelledby={`tutor-${id}-h`} data-testid={`tutor-${id}`}>
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-0.5">
-          <h3 id={`tutor-${id}-h`} className="flex items-center gap-1.5 text-sm font-semibold">
+          <h3 id={`tutor-${id}-h`} className="flex items-center gap-2 text-[15px] font-bold">
             <Icon aria-hidden className="size-4" />
             {title}
           </h3>
-          <p className="text-xs text-muted-foreground">{blurb}</p>
+          {blurb && <p className="text-[13px] text-muted-foreground">{blurb}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           {actions}
@@ -176,7 +180,7 @@ export function FeatureCard({
         </div>
       </header>
       {children}
-      {why && !canAsk && <p className="text-xs text-muted-foreground">{why}</p>}
+      {why && !canAsk && <p className="text-[13px] text-muted-foreground">{why}</p>}
       <Busy state={s} onCancel={req.cancel} />
       {s.kind === "error" && <TutorError code={s.code} message={s.message} onRetry={() => void req.start(false)} />}
       {s.kind === "done" &&
@@ -220,6 +224,7 @@ export function TutorPanel({
   locked,
   onLines,
   onOpenHints,
+  onOpenEditorial,
   selection = null,
   debug,
 }: {
@@ -230,6 +235,8 @@ export function TutorPanel({
   onLines: (r: LineRange[]) => void;
   /** Open the Hints tab (the nudge limit suggests the next hint). */
   onOpenHints?: () => void;
+  /** Open the Editorial tab: the questions about it are asked there. */
+  onOpenEditorial?: () => void;
   /** The lines selected in the editor ("Explain this"). */
   selection?: LineRange | null;
   /** The debugger, for an explanation step's "Show in the debugger". */
@@ -286,6 +293,7 @@ export function TutorPanel({
   useLatest("explain", c, enabled, explainReq.show, explainReq.state.kind === "idle");
   useLatest("why", c, enabled && failing(c.report), whyReq.show, whyReq.state.kind === "idle");
 
+  const [open, setOpen] = useState<"nudge" | "why" | "explain" | "review">("nudge");
   const n = nudges.data;
   const nudgeLine = useMemo(() => {
     if (!n) return undefined;
@@ -293,17 +301,57 @@ export function TutorPanel({
     return n.level < n.hint_tiers ? t("tutor.nudge.noneLeftHint", { tier: n.level + 1 }) : t("tutor.nudge.noneLeft");
   }, [n, t]);
 
-  if (locked) return <TutorLockedNotice why={locked} />;
+  if (locked)
+    return (
+      <div className="p-4">
+        <TutorLockedNotice why={locked} />
+      </div>
+    );
   if (config.isLoading) return null;
-  if (!ready) return <TutorSetupNotice />;
+  if (!ready)
+    return (
+      <div className="p-4">
+        <TutorSetupNotice />
+      </div>
+    );
 
   return (
-    <div className="space-y-3" data-testid="tutor-panel">
+    <div className="grid min-h-full content-start gap-4 p-4 @[700px]:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]" data-testid="tutor-panel">
+      <ul className="flex flex-col gap-1.5" aria-label={t("tutor.requests")}>
+        {(
+          [
+            ["nudge", nudgeReq],
+            ["why", whyReq],
+            ["explain", explainReq],
+            ["editorial", null],
+            ["review", reviewReq],
+          ] as const
+        ).map(([id, req]) => (
+          <li key={id} className={cn(id === "editorial" && !onOpenEditorial && "hidden")}>
+            <button
+              type="button"
+              aria-pressed={id === "editorial" ? undefined : open === id}
+              onClick={() => (id === "editorial" ? onOpenEditorial?.() : setOpen(id))}
+              className="flex min-h-[52px] w-full items-center gap-3 rounded-xl px-4 py-1.5 text-left transition-colors hover:bg-accent aria-pressed:bg-accent-soft hc:aria-pressed:ring-2 hc:aria-pressed:ring-ring hc:aria-pressed:ring-inset"
+              data-testid={`tutor-pick-${id}`}
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-bold">{t(`tutor.${id}.title`)}</span>
+                <span className="block text-[13px] text-muted-foreground">{t(`tutor.${id}.blurb`)}</span>
+              </span>
+              {req?.state.kind === "done" && (
+                <span className="flex-none text-[13px] text-muted-foreground">{t("tutor.answered")}</span>
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="flex min-w-0 flex-col gap-3">
       <FeatureCard
         id="nudge"
+        shown={open === "nudge"}
         icon={Lightbulb}
         title={t("tutor.nudge.title")}
-        blurb={t("tutor.nudge.blurb")}
         askLabel={t("tutor.nudge.ask")}
         canAsk={enabled && c.code.trim() !== "" && (n === undefined || n.left > 0)}
         why={nudgeLine}
@@ -323,21 +371,21 @@ export function TutorPanel({
           )
         }
       />
-      {n && n.left > 0 && (
-        <p className="text-xs text-muted-foreground" data-testid="tutor-nudges-left">
+      {open === "nudge" && n && n.left > 0 && (
+        <p className="text-[13px] text-muted-foreground" data-testid="tutor-nudges-left">
           {nudgeLine}
         </p>
       )}
-      {n && n.left === 0 && n.level < n.hint_tiers && onOpenHints && (
+      {open === "nudge" && n && n.left === 0 && n.level < n.hint_tiers && onOpenHints && (
         <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={onOpenHints} data-testid="tutor-open-hints">
           {t("tutor.nudge.openHints")}
         </Button>
       )}
       <FeatureCard
         id="why"
+        shown={open === "why"}
         icon={Search}
         title={t("tutor.why.title")}
-        blurb={t("tutor.why.blurb")}
         askLabel={t("tutor.why.ask")}
         canAsk={enabled && failing(c.report)}
         why={t("tutor.why.needsFailure")}
@@ -350,7 +398,7 @@ export function TutorPanel({
               <TutorMarkdown>{o.output.output.explanation}</TutorMarkdown>
               <ul className="space-y-2" aria-label={t("tutor.why.suspects")}>
                 {o.output.output.suspects.map((s, i) => (
-                  <li key={i} className="space-y-1 rounded-md bg-muted/40 p-2 text-sm">
+                  <li key={i} className="space-y-1 rounded-lg bg-card px-3 py-2 text-sm">
                     <LineChips ranges={[s.lines]} onLines={onLines} />
                     <TutorMarkdown>{s.why}</TutorMarkdown>
                   </li>
@@ -366,9 +414,9 @@ export function TutorPanel({
       />
       <FeatureCard
         id="explain"
+        shown={open === "explain"}
         icon={BookOpen}
         title={t("tutor.explain.title")}
-        blurb={t("tutor.explain.blurb")}
         askLabel={t("tutor.explain.ask")}
         canAsk={enabled && c.code.trim() !== ""}
         onAsk={() => {
@@ -378,8 +426,7 @@ export function TutorPanel({
         actions={
           <Button
             size="sm"
-            variant="outline"
-            className="gap-1.5"
+            variant="secondary"
             disabled={!enabled || selection === null || explainReq.state.kind === "loading" || explainReq.state.kind === "preparing"}
             title={selection === null ? t("tutor.explain.selectionHint") : undefined}
             data-testid="tutor-explain-selection"
@@ -405,9 +452,9 @@ export function TutorPanel({
       />
       <FeatureCard
         id="review"
+        shown={open === "review"}
         icon={ClipboardCheck}
         title={t("tutor.review.title")}
-        blurb={t("tutor.review.blurb")}
         askLabel={t("tutor.review.ask")}
         canAsk={enabled && target !== null}
         why={t("tutor.review.needsAccepted")}
@@ -427,9 +474,10 @@ export function TutorPanel({
           )
         }
       />
-      <p className="text-xs text-muted-foreground" data-testid="tutor-note">
+      <p className="text-[13px] text-muted-foreground" data-testid="tutor-note">
         {t("tutor.note")}
       </p>
+      </div>
     </div>
   );
 }

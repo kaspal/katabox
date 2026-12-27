@@ -77,7 +77,7 @@ export function PreviewDialog({
             </ul>
             {preview.cached && <p className="text-sm">{t("tutor.preview.cached")}</p>}
             <pre
-              className="max-h-[40vh] overflow-auto whitespace-pre-wrap break-words rounded-md border bg-muted/50 p-3 font-mono text-[11px] leading-snug"
+              className="max-h-[40vh] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-card px-3 py-2 font-mono text-[13px] leading-snug"
               data-testid="tutor-preview-body"
               tabIndex={0}
               aria-label={t("tutor.preview.body")}
@@ -89,7 +89,7 @@ export function PreviewDialog({
               {t("tutor.preview.skip")}
             </label>
             <DialogFooter>
-              <Button variant="outline" onClick={onCancel}>
+              <Button variant="secondary" onClick={onCancel}>
                 {t("tutor.cancel")}
               </Button>
               <Button className="gap-2" onClick={() => onSend(skip)} data-testid="tutor-preview-send">

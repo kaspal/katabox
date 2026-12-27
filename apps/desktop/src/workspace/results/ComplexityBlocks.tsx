@@ -65,12 +65,12 @@ export function ComplexityBlocks({ view, label }: { view: ProfileView; label: st
               <Column units={p.units} family="blue" testId={`blocks-you-${p.n}`} />
               {refUnits.has(p.n) && <Column units={refUnits.get(p.n)!} family="sand" dashed testId={`blocks-ref-${p.n}`} />}
             </div>
-            <span className="font-mono text-[11px] text-muted-foreground">n = {p.n.toLocaleString()}</span>
-            <span className="font-mono text-[11px]">×{p.units}</span>
+            <span className="font-mono text-[13px] text-muted-foreground">n = {p.n.toLocaleString()}</span>
+            <span className="font-mono text-[13px]">×{p.units}</span>
           </div>
         ))}
       </div>
-      <p className="text-[11px] text-muted-foreground">{t("complexity.blocks.legend")}</p>
+      <p className="text-[13px] text-muted-foreground">{t("complexity.blocks.legend")}</p>
     </figure>
   );
 }

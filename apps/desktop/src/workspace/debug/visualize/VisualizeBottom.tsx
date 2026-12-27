@@ -77,14 +77,16 @@ export function VisualizeBottom({
   }>({ busy: false });
   if (dbg.view && dbg.reference) {
     return (
-      <div data-testid="visualize-reference">
-        <p className="flex items-center gap-2 px-4 pt-3 text-sm font-semibold">
-          <span className="rounded-md border-[1.5px] border-ol px-2 py-0.5 font-mono text-[11px] font-extrabold uppercase tracking-wider" style={{ background: "var(--fam-violet-top)", color: "var(--on-fam)" }}>
+      <div className="flex h-full min-h-0 flex-col" data-testid="visualize-reference">
+        <p className="flex items-center gap-2 flex-none px-4 pt-3 text-sm font-semibold">
+          <span className="rounded-md border-[1.5px] border-ol px-2 py-0.5 text-[13px] font-bold" style={{ background: "var(--fam-violet-top)", color: "var(--on-fam)" }}>
             {t("debug.visualize.referenceTag")}
           </span>
           {t("debug.visualize.referenceOn", { test: dbg.label })}
         </p>
-        <VisualizeTab dbg={dbg} problem={problem} params={params} controls />
+        <div className="min-h-0 flex-1">
+          <VisualizeTab dbg={dbg} problem={problem} params={params} controls />
+        </div>
       </div>
     );
   }
@@ -93,9 +95,9 @@ export function VisualizeBottom({
     const label = testLabel(t, failure.kind, failure.index);
     return (
       <div className="space-y-3 p-4 text-sm" data-testid="visualize-failing">
-        <p>{t("debug.visualize.failing", { test: label })}</p>
+        <p className="text-base">{t("debug.visualize.failing", { test: label })}</p>
+        <div className="flex flex-wrap gap-2">
         <Button
-          size="sm"
           onClick={() => onTrace(failure.input as CustomInput, label)}
           disabled={disabledReason !== null}
           title={disabledReason ?? undefined}
@@ -106,8 +108,7 @@ export function VisualizeBottom({
         </Button>
         {onCompare && (
           <Button
-            size="sm"
-            variant="outline"
+            variant="secondary"
             disabled={disabledReason !== null || compare.busy}
             onClick={() => {
               setCompare({ busy: true });
@@ -124,8 +125,7 @@ export function VisualizeBottom({
         )}
         {onSideBySide && (
           <Button
-            size="sm"
-            variant="outline"
+            variant="secondary"
             disabled={disabledReason !== null || side.busy || compare.busy}
             onClick={() => {
               setSide({ busy: true });
@@ -140,6 +140,7 @@ export function VisualizeBottom({
             {t("debug.sideBySide.open")}
           </Button>
         )}
+        </div>
         {disabledReason && <p className="text-xs text-muted-foreground">{disabledReason}</p>}
         {compare.busy && <p className="text-xs text-muted-foreground" role="status">{t("debug.compare.comparing")}</p>}
         {compare.error !== undefined && <ErrorNotice error={compare.error} />}
@@ -165,28 +166,27 @@ export function VisualizeBottom({
   const topic = pattern ? byPattern.data?.find((p) => p.pattern === pattern)?.topics[0] : undefined;
   const noReference = isAppError(dbg.error) && dbg.error.code === "reference_unavailable";
   return (
-    <div className="flex flex-wrap items-start gap-4 p-4 text-sm" data-testid="visualize-before">
+    <div className="flex flex-wrap items-start gap-5 p-4" data-testid="visualize-before">
       {topic && (
-        <div className="w-[260px] flex-none overflow-hidden rounded-xl border-[1.5px] border-border">
-          <Suspense fallback={<div className="h-[120px] bg-panel2" />}>
-            <TopicThumb topic={topic.id} playing height={120} />
+        <div className="w-[340px] max-w-full flex-none overflow-hidden rounded-xl border border-card-line">
+          <Suspense fallback={<div className="h-[190px] bg-panel2" />}>
+            <TopicThumb topic={topic.id} playing height={190} />
           </Suspense>
         </div>
       )}
       <div className="min-w-0 flex-1 space-y-2">
-        <p className="font-semibold">{t(judged ? "debug.visualize.passed" : "debug.visualize.beforeRun")}</p>
+        <p className="text-base font-bold">{t(judged ? "debug.visualize.passed" : "debug.visualize.beforeRun")}</p>
         {topic && (
           <p className="text-muted-foreground">
             {t("debug.visualize.lesson")}{" "}
-            <Link to="/learn/$subject/$topic" params={{ subject: topic.subject, topic: topic.id }} className="text-primary hover:underline">
+            <Link to="/learn/$subject/$topic" params={{ subject: topic.subject, topic: topic.id }} className="text-link hover:underline">
               {topic.title}
             </Link>
           </p>
         )}
         {example && onReference && !noReference && (
           <Button
-            size="sm"
-            variant="outline"
+            variant="secondary"
             onClick={() => onReference(example.input, example.label)}
             disabled={disabledReason !== null || dbg.busy}
             data-testid="visualize-see-reference"

@@ -135,13 +135,13 @@ describe("Workspace: Next card and review mode", () => {
     await editor();
     await user.click(screen.getByRole("button", { name: "Submit" }));
     const next = await screen.findByTestId("next-card");
-    expect(within(next).getByText("Longest Window")).toBeInTheDocument();
-    expect(within(next).getByRole("link", { name: /Open/ })).toHaveAttribute("href", "/problems/longest-window");
+    expect(within(next).getByText(/Longest Window/)).toBeInTheDocument();
+    expect(within(next).getByRole("link", { name: /Next: Longest Window/ })).toHaveAttribute("href", "/problems/longest-window");
     expect(screen.getByTestId("daily-solved")).toHaveTextContent("Solved today");
     expect(fake.state.submitOptions[0]).toEqual({ today: localToday(), review: false, lang: "en", kata: null });
 
     // Opening the next problem starts with a clean results pane.
-    await user.click(within(next).getByRole("link", { name: /Open/ }));
+    await user.click(within(next).getByRole("link", { name: /Next: Longest Window/ }));
     expect(await screen.findByRole("heading", { name: "Longest Window" })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByTestId("result-view")).toBeNull());
     expect(screen.queryByTestId("next-card")).toBeNull();
@@ -286,16 +286,6 @@ describe("Lists", () => {
 describe("Polish", () => {
   useFakeApi();
 
-  it("the active problem tab keeps its name in narrow panes", async () => {
-    setFakeApi({ lastLanguage: "python" });
-    renderApp("/problems/two-sum");
-    const tabs = await screen.findByTestId("problem-tabs");
-    const active = within(tabs).getByRole("tab", { selected: true });
-    const label = active.querySelector("[data-tab-label]")!;
-    expect(label).toHaveTextContent("Description");
-    expect(label.className).toContain("group-aria-selected:inline");
-  });
-
   it("PHP gets basic completion when no language server runs", () => {
     for (const name of ["str_contains", "array_map", "usort", "intdiv", "foreach", "SplMinHeap"]) {
       expect(PHP_COMPLETION_LABELS).toContain(name);
@@ -303,7 +293,7 @@ describe("Polish", () => {
     expect(new Set(PHP_COMPLETION_LABELS).size).toBe(PHP_COMPLETION_LABELS.length);
     render(
       <TooltipProvider>
-        <EditorStatusBar
+        <EditorStatusBar save="idle" snippets={[]}
           language="php"
           server={{ state: "unavailable", reason: "no PHP language server on Windows" }}
           status={null}

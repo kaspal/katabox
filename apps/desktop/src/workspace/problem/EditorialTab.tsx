@@ -33,7 +33,7 @@ export function EditorialTab({
   if (!e.available) return <p className="text-sm text-muted-foreground">{t("workspace.editorial.none")}</p>;
   if (!e.unlocked) {
     return (
-      <div className="flex items-start gap-3 rounded-lg border border-dashed p-4" data-testid="editorial-locked">
+      <div className="flex items-start gap-3 rounded-xl border border-dashed border-input p-4" data-testid="editorial-locked">
         <Lock aria-hidden className="mt-0.5 size-5 text-muted-foreground" />
         <div className="space-y-1 text-sm">
           <p className="font-medium">{t("workspace.editorial.locked")}</p>

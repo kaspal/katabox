@@ -143,7 +143,7 @@ describe("SQL problems in the workspace (ADR 0031)", () => {
     expect(within(test).getByText("members · 2 rows")).toBeInTheDocument();
     expect(within(within(test).getByTestId("public-1-expected")).getByRole("cell", { name: "ana" })).toBeInTheDocument();
     // No custom tests or debugger, each with its reason.
-    expect(screen.queryByRole("button", { name: /Add custom test/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add your own test/ })).toBeNull();
     expect(screen.getByTestId("sql-no-custom")).toHaveTextContent("editing tables is coming later");
     expect(within(test).getByRole("button", { name: "Debug this case" })).toBeDisabled();
   });

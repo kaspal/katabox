@@ -62,27 +62,27 @@ function RowsEditor({ name, type, value, onValue }: { name: string; type: string
       <ol className="space-y-1">
         {value.map((v, i) => (
           <li key={i} className="flex items-center gap-1">
-            <span className="w-6 text-right font-mono text-[11px] text-muted-foreground">{i}</span>
+            <span className="w-6 text-right font-mono text-[13px] text-muted-foreground">{i}</span>
             <Input
               value={show(v)}
               onChange={(e) => onValue(value.map((x, k) => (k === i ? read(e.target.value) : x)))}
               aria-label={t("builders.row", { name, index: i })}
               spellCheck={false}
-              className="h-7 font-mono text-xs"
+              className="h-8 bg-card font-mono text-[13px]"
             />
-            <Button size="icon" variant="ghost" className="size-7" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t("builders.up", { index: i })}>
+            <Button size="icon-xs" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t("builders.up", { index: i })}>
               <ArrowUp aria-hidden />
             </Button>
-            <Button size="icon" variant="ghost" className="size-7" disabled={i === value.length - 1} onClick={() => move(i, 1)} aria-label={t("builders.down", { index: i })}>
+            <Button size="icon-xs" variant="ghost" disabled={i === value.length - 1} onClick={() => move(i, 1)} aria-label={t("builders.down", { index: i })}>
               <ArrowDown aria-hidden />
             </Button>
-            <Button size="icon" variant="ghost" className="size-7" onClick={() => onValue(value.filter((_, k) => k !== i))} aria-label={t("builders.removeRow", { index: i })}>
+            <Button size="icon-xs" variant="ghost" onClick={() => onValue(value.filter((_, k) => k !== i))} aria-label={t("builders.removeRow", { index: i })}>
               <Trash2 aria-hidden />
             </Button>
           </li>
         ))}
       </ol>
-      <Button size="sm" variant="outline" className="h-7" onClick={() => onValue([...value, blank()])}>
+      <Button size="sm" variant="secondary" onClick={() => onValue([...value, blank()])}>
         <Plus aria-hidden />
         {t("builders.addRow")}
       </Button>
@@ -117,12 +117,12 @@ function TreeBuilder({ name, value, onValue }: { name: string; value: unknown; o
   return (
     <div className="space-y-2" data-testid={`builder-tree-${name}`}>
       {tree.root === null ? (
-        <Button size="sm" variant="outline" className="h-7" onClick={() => commit(addChild(tree, null, "left", 0), 0)}>
+        <Button size="sm" variant="secondary" onClick={() => commit(addChild(tree, null, "left", 0), 0)}>
           <Plus aria-hidden />
           {t("builders.addRoot")}
         </Button>
       ) : (
-        <div className="relative w-full rounded-md border bg-muted/30" style={{ height: `${depth * 44 + 8}px` }}>
+        <div className="relative w-full rounded-lg border border-card-line bg-card" style={{ height: `${depth * 44 + 8}px` }}>
           <svg aria-hidden className="absolute inset-0 size-full" preserveAspectRatio="none" viewBox="0 0 100 100">
             {placed
               .filter((p) => p.parent !== null)
@@ -152,7 +152,7 @@ function TreeBuilder({ name, value, onValue }: { name: string; value: unknown; o
               aria-label={t("builders.node", { value: tree.val[p.id] })}
               data-node={tree.val[p.id]}
               className={cn(
-                "absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-card font-mono text-xs",
+                "absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-card font-mono text-[13px]",
                 sel === p.id && "border-primary ring-2 ring-primary/40",
               )}
               style={{ left: `${X(p.x)}%`, top: `${Y(p.depth)}%` }}
@@ -172,14 +172,13 @@ function TreeBuilder({ name, value, onValue }: { name: string; value: unknown; o
               if (Number.isSafeInteger(v)) commit({ ...tree, val: tree.val.map((x, k) => (k === sel ? v : x)) }, sel);
             }}
             aria-label={t("builders.nodeValue")}
-            className="h-7 w-24 font-mono text-xs"
+            className="h-8 w-24 bg-card font-mono text-[13px]"
           />
           {(["left", "right"] as const).map((side) => (
             <Button
               key={side}
               size="sm"
               variant="outline"
-              className="h-7"
               disabled={tree[side][sel] !== null}
               onClick={() => {
                 const next = addChild(tree, sel, side, 0);
@@ -190,7 +189,7 @@ function TreeBuilder({ name, value, onValue }: { name: string; value: unknown; o
               {t(side === "left" ? "builders.addLeft" : "builders.addRight")}
             </Button>
           ))}
-          <Button size="sm" variant="ghost" className="h-7" onClick={() => commit(removeNode(tree, sel), at.get(sel)?.parent ?? null)}>
+          <Button size="sm" variant="ghost" onClick={() => commit(removeNode(tree, sel), at.get(sel)?.parent ?? null)}>
             <Trash2 aria-hidden />
             {t("builders.removeNode")}
           </Button>
@@ -233,7 +232,7 @@ function GridBuilder({ name, value, onValue }: { name: string; value: string[]; 
                     onClick={() => cycle(r, c)}
                     onKeyDown={(e) => onKey(e, r, c)}
                     aria-label={t("builders.cell", { row: r, col: c, value: ch })}
-                    className={cn("size-7 border font-mono text-xs", ch === "#" ? "bg-foreground/80 text-background" : "bg-card")}
+                    className={cn("size-8 border font-mono text-[13px]", ch === "#" ? "bg-foreground/80 text-background" : "bg-card")}
                   >
                     {ch}
                   </button>
@@ -243,7 +242,7 @@ function GridBuilder({ name, value, onValue }: { name: string; value: string[]; 
           ))}
         </tbody>
       </table>
-      <p className="text-[11px] text-muted-foreground">{t("builders.gridHint", { chars: charset.join(" ") })}</p>
+      <p className="text-[13px] text-muted-foreground">{t("builders.gridHint", { chars: charset.join(" ") })}</p>
     </div>
   );
 }
@@ -270,7 +269,7 @@ function GraphBuilder({ name, value, onValue }: { name: string; value: number[][
   const P = (v: number) => 6 + v * 88;
   return (
     <div className="space-y-2" data-testid={`builder-graph-${name}`}>
-      <div className="relative w-full rounded-md border bg-muted/30" style={{ height }}>
+      <div className="relative w-full rounded-lg border border-card-line bg-card" style={{ height }}>
         <svg aria-hidden className="absolute inset-0 size-full" preserveAspectRatio="none" viewBox="0 0 100 100">
           {value.map((e, i) => (
             <line
@@ -294,7 +293,7 @@ function GraphBuilder({ name, value, onValue }: { name: string; value: number[][
             aria-label={t(from === null ? "builders.graphNode" : "builders.graphNodeTo", { node: k, from })}
             data-graph-node={k}
             className={cn(
-              "absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-card font-mono text-xs",
+              "absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-card font-mono text-[13px]",
               from === k && "border-primary ring-2 ring-primary/40",
             )}
             style={{ left: `${P(pos(k).x)}%`, top: `${P(pos(k).y)}%` }}
@@ -303,10 +302,10 @@ function GraphBuilder({ name, value, onValue }: { name: string; value: number[][
           </button>
         ))}
       </div>
-      <p className="text-[11px] text-muted-foreground">{t("builders.graphHint")}</p>
+      <p className="text-[13px] text-muted-foreground">{t("builders.graphHint")}</p>
       <ul className="flex flex-wrap gap-1.5" aria-label={t("builders.edges")}>
         {value.map((e, i) => (
-          <li key={i} className="flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-xs">
+          <li key={i} className="flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[13px]">
             {e[0]}–{e[1]}
             {weighted && (
               <Input
@@ -318,16 +317,16 @@ function GraphBuilder({ name, value, onValue }: { name: string; value: number[][
                   if (Number.isSafeInteger(w)) onValue(value.map((x, k) => (k === i ? [x[0]!, x[1]!, w] : x)));
                 }}
                 aria-label={t("builders.weight", { u: e[0], v: e[1] })}
-                className="h-6 w-16 font-mono text-xs"
+                className="h-8 w-16 bg-card font-mono text-[13px]"
               />
             )}
-            <Button size="icon" variant="ghost" className="size-6" onClick={() => onValue(value.filter((_, k) => k !== i))} aria-label={t("builders.removeEdge", { u: e[0], v: e[1] })}>
+            <Button size="icon-xs" variant="ghost" onClick={() => onValue(value.filter((_, k) => k !== i))} aria-label={t("builders.removeEdge", { u: e[0], v: e[1] })}>
               <Trash2 aria-hidden />
             </Button>
           </li>
         ))}
       </ul>
-      <Button size="sm" variant="outline" className="h-7" onClick={() => setExtra((x) => x + 1)}>
+      <Button size="sm" variant="secondary" onClick={() => setExtra((x) => x + 1)}>
         <Plus aria-hidden />
         {t("builders.addNode")}
       </Button>
@@ -354,7 +353,7 @@ export function ParamBuilder({ name, type, text, onText }: Props & { type: strin
       <Button
         size="sm"
         variant="ghost"
-        className="h-6 px-1.5 text-xs"
+        className="px-2"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         data-testid={`build-${name}`}
@@ -374,7 +373,7 @@ export function ParamBuilder({ name, type, text, onText }: Props & { type: strin
               onValueChange={(v) => v && setKind(v as BuilderKind)}
             >
               {kinds.map((k) => (
-                <ToggleGroupItem key={k} value={k} className="h-6 text-xs">
+                <ToggleGroupItem key={k} value={k} className="h-8 px-2.5 text-[13px]">
                   {t(`builders.kind.${k}`)}
                 </ToggleGroupItem>
               ))}

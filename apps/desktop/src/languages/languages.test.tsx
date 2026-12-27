@@ -128,7 +128,7 @@ describe("Language server status", () => {
     const onInstall = vi.fn();
     const { rerender } = render(
       <TooltipProvider>
-        <EditorStatusBar
+        <EditorStatusBar save="idle" snippets={[]}
           language="rust"
           server={{ state: "unavailable", reason: "not installed" }}
           status={null}
@@ -142,7 +142,7 @@ describe("Language server status", () => {
     // Other reasons (PHP on Windows) are not fixed by installing.
     rerender(
       <TooltipProvider>
-        <EditorStatusBar
+        <EditorStatusBar save="idle" snippets={[]}
           language="php"
           server={{ state: "unavailable", reason: "phpactor needs the PHP posix extension" }}
           status={null}

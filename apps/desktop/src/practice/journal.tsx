@@ -94,7 +94,7 @@ export function MistakeEditor({ submission }: { submission: number }) {
     }
   };
   return (
-    <section className="space-y-2 rounded-lg border p-3" data-testid="mistake-editor">
+    <section className="space-y-2 rounded-xl border border-card-line bg-accent px-4 py-3" data-testid="mistake-editor">
       <h4 className="flex items-center gap-2 text-sm font-semibold">
         <Tag aria-hidden className="size-4" />
         {t("journal.title")}
@@ -132,11 +132,11 @@ export function MistakeEditor({ submission }: { submission: number }) {
             setNote(e.target.value);
             setStatus("idle");
           }}
-          className="rounded-md border bg-background px-2 py-1 text-sm text-foreground"
+          className="h-10 rounded-lg border border-input bg-card px-3 text-sm text-foreground"
         />
       </label>
       <div className="flex items-center gap-2">
-        <Button size="sm" variant="outline" onClick={() => void save()}>
+        <Button size="sm" variant="secondary" onClick={() => void save()}>
           {t("journal.save")}
         </Button>
         <span role="status" className="text-xs text-muted-foreground">
@@ -234,7 +234,7 @@ export function ReflectionCard({ problemId }: { problemId: string }) {
     }
   };
   return (
-    <section className="space-y-2 rounded-lg border p-3" data-testid="reflection-card">
+    <section className="space-y-3 rounded-xl border border-card-line bg-accent px-4 py-3" data-testid="reflection-card">
       <h4 className="flex items-center gap-2 text-sm font-semibold">
         <Lightbulb aria-hidden className="size-4" />
         {t("reflection.title")}
@@ -248,7 +248,7 @@ export function ReflectionCard({ problemId }: { problemId: string }) {
             setWhy(e.target.value);
             setSaved(false);
           }}
-          className="rounded-md border bg-background px-2 py-1 text-sm text-foreground"
+          className="h-10 rounded-lg border border-input bg-card px-3 text-sm text-foreground"
         />
       </label>
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
@@ -281,7 +281,7 @@ export function ReflectionCard({ problemId }: { problemId: string }) {
             </Select>
           </span>
         ))}
-        <Button size="sm" variant="outline" onClick={() => void save()} disabled={!why.trim() && !time && !space}>
+        <Button size="sm" variant="secondary" onClick={() => void save()} disabled={!why.trim() && !time && !space}>
           {t("reflection.save")}
         </Button>
         <span role="status">{saved ? t("reflection.saved") : ""}</span>
@@ -299,7 +299,7 @@ export function ReflectionNote({ reflection, className }: { reflection: Reflecti
     reflection.space_class && t("reflection.spaceIs", { c: reflection.space_class }),
   ].filter(Boolean);
   return (
-    <div className={cn("flex items-start gap-2 rounded-md border bg-muted/40 p-2 text-sm", className)} data-testid="reflection-note">
+    <div className={cn("flex items-start gap-2 rounded-lg bg-card px-3 py-2 text-sm", className)} data-testid="reflection-note">
       <NotebookPen aria-hidden className="mt-0.5 size-4 shrink-0" />
       <span>
         <span className="font-medium">{t("reflection.yours")}</span> {reflection.why}
